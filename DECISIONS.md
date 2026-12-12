@@ -27,6 +27,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-006 | 2026-12-12 | Interaction accounting | no | active |
 | D-007 | 2026-12-12 | Checkpoints and target objectives | no | active |
 | D-008 | 2026-12-12 | Probe size and state splits | no | active |
+| D-009 | 2026-12-12 | Operational go/no-go definitions | no | active |
 
 ## Entries
 
@@ -99,5 +100,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.9, p.14; A-11; docs/design/PROBE_POWER.md
 - Reason: Simulation shows 64 x 16 has 11-65% power for a 15% relative gain even when the map is known.
 - Consequences: Higher source cost, fully counted and identical for all reward-informed methods. The PDF conditions larger probes on runtime, so an unaffordable size is reported as a limitation.
+- Deviation from the PDF: no
+- Status: active
+
+### D-009: Operational go/no-go definitions
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Headroom: base success on the objective lies in [10%, 90%], and at least one small local-search shift improves it. Stable denominator: the 95% interval of the reward-linear energy excludes zero. Repeatable gain: pooled relative gain of at least 15%, a paired 95% interval above zero with episodes as clusters, and a positive sign in at least two of three independent continuation-seed replicates. Only one validation extension is allowed. The hierarchical bootstrap is used only with at least 5 seeds and 3 targets; otherwise raw per-seed results are shown.
+- PDF reference: p.9, p.10, p.14; A-13
+- Reason: The PDF leaves these terms undefined; fixing them before data prevents post hoc choices.
+- Consequences: If the interval includes zero and the minimum detectable effect exceeds 15%, the outcome is called inconclusive, not negative.
 - Deviation from the PDF: no
 - Status: active
