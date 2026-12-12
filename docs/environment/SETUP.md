@@ -45,7 +45,7 @@ DSRL fork the `dsrl` repo uses as submodule), `external/stable-baselines3-dsrl` 
   from the *global* numpy RNG. `RobomimicLowdimEnv.reset(seed)` seeds numpy/python RNGs; `model_seed` fixes the Lift
   cube size. Can/Square have no construction-time random model parameters (verified by comparing all float model arrays
   for three global seeds). One process should own one env (global RNG).
-* Snapshot restore is bit-exact (see tests/envs/test_snapshot*.py and the report in the task summary). What is
+* Snapshot restore is bit-exact vs the live continuation (tests/envs/test_snapshot*.py), also when restored into a different env instance of the same task/model_seed and after pickling. What is
   captured: MjData array fields incl. derived buffers and `qacc_warmstart`, controller + gripper Python state,
   observable caches, env/wrapper counters, numpy and `random` RNG. Not restorable through the Python API: `ncon`,
   `contact`, `efc_*` and island arrays, which MuJoCo regenerates in the next `forward`; do not read contacts between
