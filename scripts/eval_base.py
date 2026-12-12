@@ -117,6 +117,14 @@ def cmd_run(a):
     from reframe.generators import load_generator, task_of, max_episode_steps
     out = RUNS / f"{a.ckpt}_ddim{a.ddim}{'' if a.weights == 'ema' else '_' + a.weights}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
+    start = out / "run_start.json"
+    if start.exists():  # resuming: refuse if the code changed since the run began
+        prev = json.loads(start.read_text())["code"]["source_sha256_16"]
+        if prev != code0["source_sha256_16"]:
+            changed = sorted(k for k in set(prev) | set(code0["source_sha256_16"]) if prev.get(k) != code0["source_sha256_16"].get(k))
+            sys.exit(f"refusing to resume {out}: source changed since run start: {changed}; use a new --tag")
+    else:
+        start.write_text(json.dumps(dict(code=code0, args=vars(a), started=time.time()), indent=1))
     done = set()
     for p in out.glob("shard_*.jsonl"):
         for line in p.read_text().splitlines():
