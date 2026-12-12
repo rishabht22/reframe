@@ -23,9 +23,12 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Generator adapter audited: 22 tests pass, parity with the DPPO and DSRL code below 1e-5 for six checkpoints, initial noise never clipped. One always-true assertion was found and fixed.
 - ICML 2027: main body limit 8 pages, mandatory AI disclosure, author list frozen on January 14. Re-read the rules after the update announced for December 15.
 - Base success with native noise (DDIM 8, success_dppo, CPU, Wilson 95%): Can e5000 48.0% [41.2, 54.9] and Can e8000 74.5% [68.0, 80.0], Square td20 e8000 38.0% [31.6, 44.9], Square td100 e3000 48.5% [41.7, 55.4], n = 200 each. All four lie inside the D-009 headroom range. Provisional until the construction-time randomness check is done.
-- Lift e5000: 75/100 in the first run, 79/100 after the simulator model seed was fixed (fe3438e). Lift e8000: 96/100 in the first run, rerun in progress. The raw records of the first Lift runs were overwritten; reruns now get their own directories.
+- Lift e5000: 75/100 in the first run, 79/100 after the simulator model seed was fixed (fe3438e). Lift e8000: 96/100 in the first run, rerun in progress. The raw records of the first Lift runs were first reported lost but survive, and are kept as v1_SUPERSEDED directories.
 - CPU throughput: about 750 low-level steps/s with 10 workers on a shared host.
 - GPU 3 is in use by another user. Our decode benchmark is queued and starts when the GPU is free (D-015).
+- Simulator stage audited. Snapshot restore is bit-exact: 56 points in the agent's sweep, plus my own check of 100 steps on Can and Square in a second environment instance, error 0.0. Can and Square have no construction-time random model parameters, so their base results stand. Reported by the agent: 49 generator and environment tests pass.
+- Decode benchmark on GPU 3 (81 s): 8 to 200 times the CPU rate at batch 64 and above, 88 MiB peak, CPU/GPU difference at most 7e-5. At small batches simulation time dominates.
+- Generator settings locked (D-018). Started: source probes and reward registry; mean-shift PPO learner.
 
 ## Gate status
 
