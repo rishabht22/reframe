@@ -1,6 +1,6 @@
 # REFRAME Experiments: Run Status Table and Planned-Run Matrix
 
-The PDF (p.17) requires: "Save an explicit run status table for all planned, completed, failed and excluded runs." (RUN-05) and (p.10) "Record every failed run." (STAT-03). No experiments have been run. No results are recorded here; none may be entered except from saved logs and manifests.
+The PDF (p.17) requires: "Save an explicit run status table for all planned, completed, failed and excluded runs." (RUN-05) and (p.10) "Record every failed run." (STAT-03). Rows are entered only from saved logs and manifests (base evaluations: `scripts/register_base_eval.py`).
 
 Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `failed` and `excluded` run keeps its row with the reason in the Result column. Excluded objectives need the pre-fixed rule ID (FEA-02, FEA-05). The Result column holds a pointer to a saved summary or a short metric from the run's own logs, never a hand-typed number without a log path.
 
@@ -8,8 +8,23 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 
 | Run ID | Experiment | Config | Commit | Seed | Checkpoint hash | Status | Artifact path | Result |
 |---|---|---|---|---|---|---|---|---|
+| base-can_dppo_e5000_ddim10 | base evaluation | can_dppo_e5000_ddim10 | b3642d9 | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim10 | success 120/200 = 60.0% [53.1, 66.5]; sampler sensitivity only |
+| base-can_dppo_e5000_ddim8 | base evaluation | can_dppo_e5000_ddim8 | 71047cb | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8 | success 96/200 = 48.0% [41.2, 54.9] |
+| base-can_dppo_e5000_ddim8_mj237 | base evaluation | can_dppo_e5000_ddim8_mj237 | 7bb1ccd | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8_mj237 | success 96/200 = 48.0% [41.2, 54.9]; MuJoCo version control only |
+| base-can_dppo_e5000_ddim8_model | base evaluation | can_dppo_e5000_ddim8_model | 3b06d39 | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8_model | success 145/200 = 72.5% [65.9, 78.2]; non-EMA sensitivity only |
+| base-can_dppo_e8000_ddim10 | base evaluation | can_dppo_e8000_ddim10 | 7bb1ccd | 10000-10199 | f2960563eb82 | completed | runs/base_eval/can_dppo_e8000_ddim10 | success 182/200 = 91.0% [86.2, 94.2]; sampler sensitivity only |
+| base-can_dppo_e8000_ddim8 | base evaluation | can_dppo_e8000_ddim8 | 65ee22a | 10000-10199 | f2960563eb82 | completed | runs/base_eval/can_dppo_e8000_ddim8 | success 149/200 = 74.5% [68.0, 80.0] |
+| base-lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | base evaluation | lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | de6bcdf | 10000-10099 | 019af475a958 | completed | runs/base_eval/lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | success 75/100 = 75.0% [65.7, 82.5]; superseded: random cube size per worker, replaced by v2 |
+| base-lift_dppo_e5000_ddim8_v2_fixedcube | base evaluation | lift_dppo_e5000_ddim8_v2_fixedcube | 79082ca | 10000-10099 | 019af475a958 | completed | runs/base_eval/lift_dppo_e5000_ddim8_v2_fixedcube | success 79/100 = 79.0% [70.0, 85.8] |
+| base-lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | base evaluation | lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | de6bcdf | 10000-10099 | 5feb20188cdb | completed | runs/base_eval/lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | success 96/100 = 96.0% [90.2, 98.4]; superseded: random cube size per worker, replaced by v2 |
+| base-lift_dppo_e8000_ddim8_v2_fixedcube | base evaluation | lift_dppo_e8000_ddim8_v2_fixedcube | c21659d | 10000-10099 | 5feb20188cdb | completed | runs/base_eval/lift_dppo_e8000_ddim8_v2_fixedcube | success 97/100 = 97.0% [91.5, 99.0]; excluded from adaptation: ceiling (D-018) |
+| base-square_dppo_td20_e8000_ddim10 | base evaluation | square_dppo_td20_e8000_ddim10 | ab098a7 | 10000-10199 | 368ce5872948 | completed | runs/base_eval/square_dppo_td20_e8000_ddim10 | success 79/200 = 39.5% [33.0, 46.4]; sampler sensitivity only |
+| base-square_dppo_td20_e8000_ddim8 | base evaluation | square_dppo_td20_e8000_ddim8 | 7164a58 | 10000-10199 | 368ce5872948 | completed | runs/base_eval/square_dppo_td20_e8000_ddim8 | success 76/200 = 38.0% [31.6, 44.9] |
+| base-square_dsrl_td100_e3000_ddim10 | base evaluation | square_dsrl_td100_e3000_ddim10 | a2ab570 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim10 | success 106/200 = 53.0% [46.1, 59.8]; sampler sensitivity only |
+| base-square_dsrl_td100_e3000_ddim8 | base evaluation | square_dsrl_td100_e3000_ddim8 | 079f459 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim8 | success 97/200 = 48.5% [41.7, 55.4] |
+| bench-decode-gpu3 | decode benchmark | scripts/bench_decode.py | f24de7b | 0 | all six | completed | runs/bench_decode | CPU and GPU timings; max CPU/GPU difference 6.8e-5 |
 
-(No runs yet. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
+(The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 
 ## Planned-run matrix (empty; derived from pp. 10, 11 and 17)
 
