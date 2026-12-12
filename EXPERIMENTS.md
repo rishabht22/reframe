@@ -119,3 +119,9 @@ Report: `docs/results/probe_pilot.md`. 64 fit and 64 validation states, 16 estim
 - Outcome: inconclusive. No basis has linear energy distinguishable from zero on validation states, and no trained map improved on its starting point.
 - Component check on fit and validation states: the first chunk explains 10% of the variance of the full progress return and 13% for effort. Over its own four steps, the linear part is about 0.6 of the variance for progress, effort and path length.
 - Next step: the single extension in D-023.
+
+## Source probe extension: ext_can_e5000_v1 (D-023)
+
+Simulation finished on 2026-12-12 at 11:01 after 5.3 hours, without errors. 128 fit, 64 validation and 128 test states, 288 draws each. Fit and validation files passed the integrity checks. Known issue: a small number of repeated noise vectors (D-029).
+
+- Outcome: not analysed. Test states are sealed until the methods are frozen.
