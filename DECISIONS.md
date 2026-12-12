@@ -39,6 +39,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-018 | 2026-12-12 | Frozen generator settings locked | no | active (verifies and replaces D-003) |
 | D-019 | 2026-12-12 | Map initialization and the headroom bound | no (one added variant) | active |
 | D-020 | 2026-12-12 | Reward registry: span problem and added objectives | no | active |
+| D-021 | 2026-12-12 | CPU quota of 6 cores and scheduling | no | active |
 
 ## Entries
 
@@ -223,5 +224,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: RQ2 asks about unseen objectives. An in-span target would answer it trivially.
 - Consequences: More training objectives for every reward-informed method, the same for all. No new simulation is needed, because the raw features are stored per step. The registry is frozen by hash after the pilot and before the confirmatory fit.
 - Note: an episode ends at the first benchmark success, so a tight criterion is judged at that moment, without a chance to correct. This is part of the objective's definition and is stated in the paper.
+- Deviation from the PDF: no
+- Status: active
+
+### D-021: CPU quota of 6 cores and scheduling
+- Date: 2026-12-12
+- Finding: The host limits this account to 6 CPU cores in total (cgroup `cpu.max` = 600000/100000), shared by all our processes. A Can simulator step costs about 7 ms of CPU, so the ceiling is about 800 low-level steps/s across all jobs. Running more workers than that only adds waiting.
+- Decision: Treat the quota as the lab's allocation and do not work around it. Run one simulation-heavy job at a time with 6 to 8 workers and one thread each. Plan from the total of about 800 steps/s. Move network inference, map fitting and PPO updates to GPU 3 whenever it is available, since that frees CPU for simulation.
+- PDF reference: p.14 (resource rule: plan from measured throughput), p.17 (4 to 16 workers, adjust after the benchmark)
+- Consequences: With 50 episodes every 10,000 steps, evaluation costs more simulation than the 100,000 training steps. A 45-run suite needs roughly 11 million steps, about 4 hours at the ceiling, and a 256 x 64 probe about 1 hour. Both fit the research window. Timings taken while jobs overlapped are not valid performance measurements.
 - Deviation from the PDF: no
 - Status: active
