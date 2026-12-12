@@ -62,21 +62,26 @@ attained by $\alpha=\pi\mathbf 1[w<0]$, so $\rho=2/\pi$ is the supremum over a s
 For any measurable $T$ with $T_\#\gam=\gam$ (bijection or not), $\rho_{T,U}\le\rhoNS(b):=\bigl(\E[\,b\,\Phi^{-1}(F_b(b))\,]\bigr)^2/\E b^2$ when $\varepsilon=0$ and $F_b$ is continuous.
 \end{proposition}
 % EA reports rhoNS = 0.906 for b = w v1 (normal-score bound, 4e6 samples). Attainability by a bijection is NOT proved (DD calls it a sketch); only the upper bound is claimed.
-Hence the room that a nonlinear map has over the linear subspace at $k=D$ is at most $\rhoNS(b)-\rho_{I}(b)$, and it is positive only when $b$ has non-linear structure; for a Gaussian-distributed $b$ it is zero.
+Hence the room that a nonlinear map has over full linear steering ($k=D$) is at most $\rhoNS(b)-\rho_I(b)$. It is zero when $b$ is linear in $x$, where both terms equal one.
+It can be large when $b$ is Gaussian-distributed without being linear: then $\rhoNS(b)=1$, and for the twisted coordinate $b=(T_\kappa x)_1$ we have $\rho_I=(1+\kappa^2)^{-2}$ while the map $T_\kappa^{-1}$ attains $\rho=1$.
+% Derivation: b(T_kappa^{-1} z) = z_1 is linear in z, so rho = 1; b has the law of z_1, so rhoNS = 1; rho_I = (1+kappa^2)^{-2} by Example ex:twist (g = E[z (T_kappa z)_1]).
 
 \paragraph{Limits (stated with the same weight).}
 \emph{(i) Radius.} If $b$ depends on $\norm{x}$ only and $T$ preserves the radius (all maps here do), $\gT=0$ in every dimension; in general $\norm{\gT}^2\le\E b^2-\E[(\E[b\mid\norm x])^2]$.
 \emph{(ii) Parity.} If $T$ is odd and $b$ even then $\gT=0$. A pair-rotation layer is odd iff its angle is even in the untouched block; for $D=2$ there is no block, so every $2$-D map of this family is odd and
 cannot expose $x_1x_2$, $x_1^2-x_2^2$ or any other even reward, a wider limit than the radial one. In $D=2$ the exact rule is harmonic: only the angular modes $m=\pm1$ of $b$ matter. A conditioning block ($D\ge3$) can break parity (Example~\ref{ex:sep}).
-\emph{(iii) Stationarity of the identity.} Since $\rho=\norm{\gT}^2$, if $\gT=0$ at the initial map then $\nabla_\phi\rho=0$ there. The identity is therefore a stationary point of the training objective for every advantage with no linear Gaussian part
-(D-019); it is a minimum of the energy, not a trap by itself: minibatch noise leaves it in our one-layer synthetic example (EA), which does not show that it happens for other rewards or for a robot policy.
-\emph{(iv) Shared maps.} One map shared by all states and objectives can only expose features that carry energy in every state. The actor chooses the sign and size of $\mu(s)$ per state, so the sign of a feature's effect may differ across states; what is required is that the same few features carry the per-state energy,
-not that the averaged gradient is nonzero. The training objective averages per-state energies, not the energy of an average (D-030, which corrects the statement in D-024 that the shared mean must be nonzero).
+\emph{(iii) Stationarity of the identity.} Since $\rho=\norm{\gT}^2$, if $\gT=0$ at the initial map then $\nabla_\phi\rho=0$ there. The identity is therefore a stationary point of the training objective for every advantage with no linear Gaussian part; it is a minimum of the energy,
+% D-019
+ not a trap by itself: minibatch noise leaves it in our one-layer synthetic example, which does not show that it happens for other rewards or for a robot policy.
+\emph{(iv) Shared maps.} One map shared by all states and objectives exposes at most $k$ functions of the noise, the same ones in every state. It helps to the extent that these functions carry energy on average over states and objectives; they need not carry it in every state.
+The actor chooses the sign and size of $\mu(s)$ per state, so the sign of a feature's effect may differ across states. The training objective averages per-state energies and is not the energy of an averaged gradient, which may be zero.
+% D-030, correcting D-024.
 \emph{(v) Scope of the bounds.} The latent KL bounds the action KL only from above (data processing); a smaller action KL, or none, is possible and equality is not claimed. The gain $\sqrt{2\delta}\norm{\Ut\gT}$ is first order with an $O(\delta)$ remainder whose constant scales with $\norm{b}_{L^2}$, not with $\norm{\Ut\gT}$, so it is informative only when $\norm{\Ut\gT}\gg C\sqrt\delta$.
 The bound holds per state and objective; for a shared neural controller $\mu_\psi(s)$ the attainable updates are more restricted, so it is a diagnostic and not a guarantee.
 \emph{(vi) Absorption.} If the controller family is unrestricted, any invertible map can be absorbed into it; the benefit of a nonlinear map exists only because of the mean-shift restriction, and depends on the distribution of future tasks.
 
-\begin{remark}[baseline and the denominator, D-034]\label{rem:baseline}
+\begin{remark}[baseline and the denominator] % D-034
+\label{rem:baseline}
 Eq.~\eqref{eq:g} is invariant to adding a constant $c_s$ to $b$ in state $s$ (since $\E z=0$), so a baseline error independent of the sampled noise does not bias the numerator.
 It does enter $\E(b+c_s)^2=\E b^2+c_s^2$, which therefore measures baseline error as well as advantage, and it adds variance to the numerator. The energy is thus unbiased but $\rho$ is
 deflated by $\E b^2/(\E b^2+c_s^2)$, and the choice of baseline changes the denominator.
