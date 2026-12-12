@@ -70,3 +70,82 @@ overlapping intervals is predicted to be resolved by three seeds.
 Notes: the energies are for can_train_a, the registered objective closest to plain success; plain success itself is not a
 registry objective. The reward-linear basis was fitted on five training objectives, and its in-sample energy is not the
 quantity predicted here. Intervals use 64 validation states from few episodes; a tie is the expected outcome.
+
+---
+
+# Results (appended after the predictions above were committed; nothing above was changed)
+
+Runs `lin_can_{reward_linear,pss,random}_s{0,1,2}_100k` and the finished full-mean runs `ppo_can_full_s{0,1,2}_100k`, all
+`can_dppo_e5000`, plain success, 8 workers, same seed and evaluation seeds per seed index, seeding version 1.
+Check at zero mean shift: the initial evaluation (50 episodes) of all nine new runs equals the full-mean run with the same
+seed episode by episode (success, return, length, decisions all identical; prior distance exactly 0). Training ends at
+106,123 to 106,231 steps (13 updates each).
+
+| method | seed | AUC 0-100k | start | final (n=100) | final on the 50 shared seeds (start -> final) | fail->success / success->fail | mean update KL | final ||mu||^2/2 |
+|---|---|---|---|---|---|---|---|---|
+| full mean (k=28) | 0 | 0.511 | 0.42 | 0.59 | 0.42 -> 0.64 | 12 / 1 | 0.0140 | 0.284 |
+| full mean | 1 | 0.497 | 0.38 | 0.60 | 0.38 -> 0.66 | 14 / 0 | 0.0141 | 0.228 |
+| full mean | 2 | 0.567 | 0.46 | 0.70 | 0.46 -> 0.76 | 17 / 2 | 0.0142 | 0.259 |
+| reward-linear | 0 | 0.477 | 0.42 | 0.57 | 0.42 -> 0.54 | 10 / 4 | 0.0078 | 0.165 |
+| reward-linear | 1 | 0.436 | 0.38 | 0.54 | 0.38 -> 0.60 | 11 / 0 | 0.0080 | 0.152 |
+| reward-linear | 2 | 0.572 | 0.46 | 0.57 | 0.46 -> 0.62 | 13 / 5 | 0.0079 | 0.169 |
+| PSS-style | 0 | 0.508 | 0.42 | 0.62 | 0.42 -> 0.70 | 14 / 0 | 0.0078 | 0.147 |
+| PSS-style | 1 | 0.511 | 0.38 | 0.65 | 0.38 -> 0.60 | 13 / 2 | 0.0077 | 0.233 |
+| PSS-style | 2 | 0.549 | 0.46 | 0.60 | 0.46 -> 0.58 | 13 / 7 | 0.0077 | 0.154 |
+| random | 0 | 0.407 | 0.42 | 0.51 | 0.42 -> 0.54 | 9 / 3 | 0.0078 | 0.193 |
+| random | 1 | 0.418 | 0.38 | 0.48 | 0.38 -> 0.46 | 7 / 3 | 0.0078 | 0.182 |
+| random | 2 | 0.477 | 0.46 | 0.46 | 0.46 -> 0.58 | 9 / 3 | 0.0082 | 0.126 |
+
+Mean AUC over the three seeds: full mean 0.525, reward-linear 0.495, PSS-style 0.523, random 0.434. Paired AUC differences
+per seed (seeds 0, 1, 2; raw, no interval, no significance claim):
+
+| contrast | seed 0 | seed 1 | seed 2 |
+|---|---|---|---|
+| PSS - reward-linear | +0.032 | +0.075 | -0.022 |
+| random - reward-linear | -0.070 | -0.018 | -0.095 |
+| random - PSS | -0.102 | -0.093 | -0.072 |
+| reward-linear - full mean | -0.035 | -0.061 | +0.004 |
+| PSS - full mean | -0.003 | +0.014 | -0.018 |
+| random - full mean | -0.105 | -0.079 | -0.090 |
+
+Evaluation-noise reminder: each evaluation point has n = 50 (Wilson half-width about 0.13), so single points in the curves
+are noisy; AUC averages ten such points. Seeds are the units; with three seeds nothing here is a significance claim.
+
+## Optimisation: the KL budget is not equal across k
+
+The k = 8 methods never reach the update-KL stop (0 early stops in 13 updates in all nine runs, mean KL 0.008, maximum
+0.011) while the full-mean runs sit at 0.014 and early-stop in 2 to 5 of 13 updates. With the same learning rate and the
+same 32 actor steps per update, the 8-dimensional mean moves less in KL than the 28-dimensional one. So at equal update
+count the methods have spent different latent-KL budgets (final ||mu||^2/2: full mean 0.23-0.28, k = 8 0.13-0.23); the
+settings are identical across methods as required, but the step size, not the KL target, limits the k = 8 runs. The
+comparison is a comparison at equal updates, not at equal KL. Per unit of KL spent the ordering of random against the
+informed bases is the same as per update (random reaches ||mu||^2/2 of 0.13-0.19, comparable to PSS and reward-linear
+0.15-0.23, with the lowest success).
+
+## Comparison with the predictions
+
+Primary prediction (eq. 8 normalisation, all marginal intervals overlap): a tie among reward-linear, PSS-style and random, with
+PSS >= reward-linear weakly and random seed 1 slowest, random seed 0 fastest.
+* PSS >= reward-linear: the paired differences are +0.032, +0.075, -0.022 (2 of 3 seeds in the predicted direction;
+  mean +0.028). Consistent with the weak prediction and with a tie.
+* Tie among the three: NOT borne out for random. Random is below PSS in all three seeds (-0.10, -0.09, -0.07) and below
+  reward-linear in all three (-0.07, -0.02, -0.095). A tie between the two informed bases fits (signs differ across seeds).
+* Seed order within random: predicted seed 0 fastest and seed 1 slowest; observed AUC 0.407, 0.418, 0.477, i.e. seed 2 best,
+  seed 0 worst. This prediction FAILED (the validation energies of single random bases, with intervals that overlap zero or
+  each other, did not rank the single bases).
+* Full mean at least as fast as any k = 8 basis (ties allowed): consistent. Full mean is above reward-linear in 2 of 3 seeds,
+  within +-0.02 of PSS, and about 0.09 above random in all three.
+
+Secondary prediction (D-033, pooled energy: random 0.008 to 0.015 below PSS-style 0.060 and reward-linear 0.046): random learns
+more slowly than both informed bases. Observed in 3 of 3 seeds for both contrasts (AUC and final success: random final 0.46 to
+0.51 against 0.54 to 0.65). The pooled normalisation fits better than the per-state normalisation of eq. 8 for the
+contrast of informed against random bases, because eq. 8 predicts a tie there and the data show a consistent gap; neither
+normalisation separates reward-linear from PSS-style, and the data do not either (differences of both signs). This is three
+seeds of one objective on one policy; no significance is claimed, and the energies, being on can_train_a rather than plain
+success, are only an approximation of the quantity learned.
+
+## Source cost (separately from the 100,000 RL steps each run used)
+
+Reward-linear: 5,276,393 low-level steps and 1,324,452 decoder calls of fit-split branching (plus 2,517,234 steps of the
+validation split used for the predictions); PSS-style: 59,392 decoder calls; random: none. These source costs exceed the
+100,000-step RL budget by a factor of about 50 for the reward-linear basis, which a one-off target would have to count.
