@@ -61,6 +61,14 @@ class PPOConfig:
     cg_iters: int = 20
     cg_damping: float = 1e-3
     ls_steps: int = 12
+    # KL handling of the actor update.  "cap" (the behaviour of every run before D-035): early-stop after the minibatch step that
+    # exceeds kl_stop_factor * target_kl, at most `epochs` epochs.  "target" (D-035): take minibatch steps until the batch-mean
+    # KL(old||new) reaches target_kl, at most `max_actor_epochs` epochs; a last step that overshoots by more than
+    # `kl_overshoot` is scaled back by interpolating the actor parameters so that KL == target_kl.  The critic always
+    # trains for exactly `epochs` epochs and never stops with the actor.
+    kl_mode: str = "cap"
+    max_actor_epochs: int = 20
+    kl_overshoot: float = 0.10
 
 
 def compute_gae(rewards, discounts, terminated, done, values, next_values, lam):
@@ -153,20 +161,30 @@ class PPO:
             self._natgrad_step(obs, y, logp_old, adv, mu_old, ls_old, stats)
             kl_traj.append(stats["ng_kl_after"])
             stopped = False
-        epochs = c.epochs
+        target_mode = c.kl_mode == "target"
+        if c.kl_mode not in ("cap", "target"):
+            raise ValueError(f"unknown kl_mode {c.kl_mode!r}")
+        epochs = c.max_actor_epochs if (target_mode and c.algo == "ppo") else c.epochs
+        actor_params = [p for p in self.actor.parameters() if p.requires_grad]
+        interp_alpha, epochs_used = 1.0, 0
         for ep in range(epochs):
+            if ep >= c.epochs and stopped:
+                break
+            epochs_used = ep + 1
             perm = torch.randperm(B, generator=self.gen).to(self.device)
             for s in range(0, B - mb + 1, mb):
                 idx = perm[s:s + mb]
                 o, yy, lo, a, r = obs[idx], y[idx], logp_old[idx], adv[idx], ret[idx]
-                vloss = 0.5 * ((self.critic(o) - r) ** 2).mean()
-                self.opt_critic.zero_grad(set_to_none=True)
-                vloss.backward()
-                gn_c.append(torch.nn.utils.clip_grad_norm_(self.critic.parameters(), c.max_grad_norm).item())
-                self.opt_critic.step()
-                vf_l.append(vloss.item())
+                if ep < c.epochs:
+                    vloss = 0.5 * ((self.critic(o) - r) ** 2).mean()
+                    self.opt_critic.zero_grad(set_to_none=True)
+                    vloss.backward()
+                    gn_c.append(torch.nn.utils.clip_grad_norm_(self.critic.parameters(), c.max_grad_norm).item())
+                    self.opt_critic.step()
+                    vf_l.append(vloss.item())
                 if c.algo != "ppo" or stopped:
                     continue
+                theta_prev = _get_flat(actor_params) if target_mode else None
                 mu, ls = self._dist(o)
                 logp = gaussian_logp(yy, mu, ls)
                 pg, ratio = ppo_policy_loss(logp, lo, a, c.clip)
@@ -183,9 +201,27 @@ class PPO:
                 clipf.append(((ratio - 1).abs() > c.clip).float().mean().item())
                 apx.append((lo - logp).mean().item())
                 kl = self.batch_kl(obs, mu_old, ls_old)
-                kl_traj.append(kl)
-                if kl > c.kl_stop_factor * c.target_kl:
-                    stopped = True
+                if target_mode:
+                    if kl >= c.target_kl:
+                        stopped = True
+                        if kl > (1.0 + c.kl_overshoot) * c.target_kl:   # scale the last step back: KL == target
+                            theta_new = _get_flat(actor_params)
+                            lo_a, hi_a = 0.0, 1.0
+                            for _ in range(30):
+                                mid = 0.5 * (lo_a + hi_a)
+                                _set_flat(actor_params, theta_prev + mid * (theta_new - theta_prev))
+                                if self.batch_kl(obs, mu_old, ls_old) < c.target_kl:
+                                    lo_a = mid
+                                else:
+                                    hi_a = mid
+                            interp_alpha = 0.5 * (lo_a + hi_a)
+                            _set_flat(actor_params, theta_prev + interp_alpha * (theta_new - theta_prev))
+                            kl = self.batch_kl(obs, mu_old, ls_old)
+                    kl_traj.append(kl)
+                else:
+                    kl_traj.append(kl)
+                    if kl > c.kl_stop_factor * c.target_kl:
+                        stopped = True
         with torch.no_grad():
             mu_new, ls_new = self._dist(obs)
             kl_final = kl_gauss(mu_old, ls_old.expand_as(mu_old), mu_new, ls_new.expand_as(mu_new)).mean().item()
@@ -194,6 +230,8 @@ class PPO:
             logp_new = gaussian_logp(y, mu_new, ls_new)
         stats.update(
             kl_update=kl_final, kl_max_in_update=max(kl_traj) if kl_traj else 0.0, kl_stopped_early=bool(stopped),
+            actor_epochs_used=epochs_used, kl_epoch_cap_hit=bool(target_mode and c.algo == "ppo" and not stopped),
+            kl_step_scaled=bool(interp_alpha < 1.0), kl_interp_alpha=float(interp_alpha),
             n_actor_steps=n_actor_steps, prior_kl_new=prior_new, mu_norm_new=mu_norm_new,
             pg_loss=float(np.mean(pg_l)) if pg_l else 0.0, vf_loss=float(np.mean(vf_l)) if vf_l else 0.0,
             clip_fraction=float(np.mean(clipf)) if clipf else 0.0, approx_kl_sample=float(np.mean(apx)) if apx else 0.0,
