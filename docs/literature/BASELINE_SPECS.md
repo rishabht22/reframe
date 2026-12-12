@@ -40,7 +40,7 @@ Local copies: `/ICONAS/users/rishabh/reframe/external/papers/<arxiv-id>/` (PDF +
 | Flow backbone | same DiffusionMLP; linear path `x_tau = (1 - tau) w + tau a`, velocity `a - w`; AdamW lr 1e-4, wd 1e-6, batch 256, 3000 epochs, cosine decay after 100 warm-up steps, EMA 0.995; flow-time `t = (0.999 - u) / 0.999`, `u ~ Beta(1.5, 1)`; checkpoints at epoch 2500 (Lift, Square) and 3000 (Can); fixed-step Euler, 8 NFE |
 
 ### Tasks, budgets, seeds, evaluation
-- Tasks: RoboMimic Lift, Can, Square with diffusion and flow generators (Table II lists six task-generator pairs; the text refers to "five matched pairs", an unexplained discrepancy in the paper); one humanoid VLA study (closed-source 3B flow VLA, 10 trials per condition, 6/10 vs 2/10, no matched full-latent baseline).
+- Tasks: RoboMimic Lift, Can, Square with diffusion and flow generators (Table II lists six task-generator pairs; the text refers to "five matched pairs", presumably because Flow-Square uses different noise bounds for PSS ([-1, 1]) and full-latent ([-1.5, 1.5]) and so is not matched); one humanoid VLA study (closed-source 3B flow VLA, 10 trials per condition, 6/10 vs 2/10, no matched full-latent baseline).
 - Evaluation: every **48,000** low-level actions (Lift, Can) or **64,000** (Square), 200 stochastic episodes per checkpoint, unsmoothed curves, summary = mean of the last five evaluations (Flow-Lift: last five at or before 2e6 steps of a ~4e6 run).
 - Training length (figure axes, Figs. 5-7): about 0.6e6 low-level steps (diffusion Lift), 2e6 reporting horizon for flow Lift, and 4e6 for Can and Square.
 - **Seeds: one training seed per simulation condition** (Sec. V-A and limitations, p.8). Ablations (basis and k) only on Diffusion-Square.

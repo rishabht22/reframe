@@ -31,7 +31,7 @@ Accessed 2026-12-12 (the proposal date). Primary sources were fetched directly f
 | Final decisions | May 3, 2027 |
 | Conference | Jul 31 to Aug 6, 2027, Rio de Janeiro, in person (expo Jul 31, tutorials Aug 1, main Aug 2-4, workshops Aug 5-6) |
 
-Both deadlines say "AOE or ..." in the raw HTML. I checked the HTML: the text after "or" is an empty element (probably a time-zone widget that did not render), not a second deadline. The Dates page lists Jan 14 and Jan 22 AOE only. "Abstract and paper submission deadlines are strict. In no circumstances will extensions be given."
+Both deadlines say "AOE or ..." in the raw HTML. In the raw HTML the line ends with "or" and is followed by a `<span class="abstractdeadline-countdown">` element filled by a jQuery countdown script (the span is empty in the static HTML), so I read it as a client-side countdown, not a second deadline. This is an inference from the markup. The Dates page lists Jan 14 and Jan 22 AOE only. "Abstract and paper submission deadlines are strict. In no circumstances will extensions be given."
 
 **The PDF's dates (abstract Jan 14, 2027; full paper Jan 22, 2027) match the official pages. No contradiction on dates.** AOE is UTC-12, so 11:59 PM AOE on Jan 14 is 11:59 UTC on Jan 15, and Jan 22 AOE is 11:59 UTC on Jan 23. Use the site's own time-zone display as the authority.
 
@@ -45,7 +45,7 @@ Both deadlines say "AOE or ..." in the raw HTML. I checked the HTML: the text af
 ## Anonymisation and preprints
 
 - Double-blind. "refer to their prior work in the third person wherever possible. They should refrain from including acknowledgements, grant numbers, or links to public code repositories in their submissions." Anonymous references to own work under review must be uploaded as supplementary material.
-- From the CFP (as summarised by the page text): arXiv preprints are allowed; talks about the work are allowed; the work must not be advertised as an ICML submission during review; a non-anonymised version posted before decisions must not be referred to by the submission.
+- CFP text (quoted): "Authors are allowed to post versions of their work on preprint servers such as arXiv. They are also allowed to give talks on the work(s) submitted to ICML during the review. However, under no circumstances should the work be advertised as an ICML submission at any time during the review period ... If the authors have posted or plan to post a non-anonymized version of the paper online before the ICML decisions are made, the submitted version must not refer to the non-anonymized version." Also: "Advertising work (e.g., in a talk, on social media) as being under submission to ICML during the review period is forbidden."
 - **Consequence for this project:** the repository must not be linked from the paper; any code supplement must be anonymised (no names, no licences). The `external/` code I cloned (MIT / unlicensed third-party code) must be cited, not copied into the submission.
 
 ## Contribution types (Contribution Types page)
@@ -75,7 +75,7 @@ Relevant to REFRAME:
 
 ## Other items that differ from or are absent in the PDF plan
 
-1. **Author list is frozen at the abstract deadline** (Jan 14): "After the abstract deadline, authors may be reordered, but not added or removed." Title and abstract may still be edited, but "placeholder" abstracts that are substantially rewritten risk removal. The PDF schedule (p.13, which has Jan 14 to 22 as "Submit abstract; complete paper") is compatible, but note that a complete author list and a real abstract are due on Jan 14.
+1. **Author list is frozen at the abstract deadline** (Jan 14): "After the abstract deadline, authors may be reordered, but not added or removed." Title and abstract may still be edited, but "placeholder" abstracts that are substantially rewritten risk removal. The PDF schedule (section 13, on PDF p.14, which has Jan 14 to 22 as "Submit abstract; complete paper") is compatible, but note that a complete author list and a real abstract are due on Jan 14.
 2. **Two-stage review.** Papers can be rejected at a first stage (area chair, confirmed by a senior AC) with notification by Feb 23, before full review. An incomplete experimental story (single seed, missing controls) risks this stage.
 3. **Mandatory AI Disclosure Statement** (above).
 4. **Reciprocal-reviewer and quota rules** (above); desk-rejection risk if the designated reviewer fails to review.

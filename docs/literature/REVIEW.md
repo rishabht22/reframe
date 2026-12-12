@@ -21,7 +21,7 @@ Reading depth: FULL / PARTIAL / ABSTRACT / TITLE as defined in `SEARCH_LOG.md`. 
 |---|---|
 | PSS 2609.33765 | FULL (the paper is 8 pages and has no appendix) |
 | LARBRID 2611.07275 | Main text, Appendix H and I (experiments, hyperparameters) FULL. Theory appendices A-G: proof of Prop. 3 and Sec. G.1-G.2 read, the other proofs skimmed only. |
-| DSRL 2506.15799 | Sections 3-5, Appendix A-C (online, offline, pi0 hyperparameter tables) read. Real-robot appendices skimmed. |
+| DSRL 2506.15799 | Read: Sec. 3, Sec. 4 (first page), Sec. 5.1-5.2, Appendix B, Appendix C.1 (online hyperparameter Tables 3-5), and the start of the offline section. Grepped or skimmed only: Sec. 5.3-5.6, Appendix A, C.2-C.5 and the real-robot parts. |
 | LoRN 2611.23628 | First 330 lines (abstract to Section 5.1), appendix A.3, reference list, grepped the rest |
 | LP-DS 2606.01151 | Lines 1-400 (abstract, related work, method, Algorithm 1, first experiments), grepped the rest |
 | DLSRL 2609.11270 | Abstract, introduction, figure 1, grepped the rest |
@@ -153,11 +153,11 @@ Ordered by how much they threaten the claims.
 ## C1. Noise Hypernetworks: Amortizing Test-Time Compute in Diffusion Models (Eyring et al.), arXiv 2508.09968, NeurIPS 2025
 URL: https://arxiv.org/abs/2508.09968 . Depth: PARTIAL (grepped; Appendix lemma on invertibility read; search-engine summary for the rest).
 
-**Overlap.** A **learned invertible nonlinear map of the initial noise of a frozen generator**, `T_phi(x0) = x0 + f_phi(x0)`, made a global diffeomorphism by an `L < 1` Lipschitz condition (Lemma 5), trained to maximise a reward with a KL-to-Gaussian penalty computed by change of variables (with a Jacobian log-determinant approximation, Thm. 1). It is trained on a set of prompts and **generalizes to unseen prompts** (Tab. 8), i.e. an amortised, source-trained noise map used on held-out inputs for the same reward family.
+**Overlap.** A **learned nonlinear residual map of the initial noise of a frozen generator**, `T_phi(x0) = x0 + f_phi(x0)`, trained to maximise a reward with a KL-to-Gaussian penalty derived by change of variables. Invertibility is an **assumption** of the analysis (Assumption 1, global diffeomorphism), with `L < 1` Lipschitz continuity of `f_phi` given as a sufficient condition (Lemma 5, Appendix); the practical objective replaces the log-determinant by an L2 penalty on `f_phi`, justified when `L` is small (main text Sec. 3.1, Thm. 1). I did not find an architectural guarantee of invertibility or of preservation. It is trained on a set of prompts and **generalizes to unseen prompts** (Tab. 8), i.e. an amortised, source-trained noise map used on held-out inputs for the same reward family.
 
 **What differs.** Text-to-image, distilled one-step generators, a single reward model at a time, soft KL regularisation (the pushforward is not equal to the prior), no mean-shift controller, no linear-subspace comparison.
 
-**Decision.** KEEP as the closest published precedent for "learned, reward-trained, invertible noise map that transfers to unseen inputs". **Effect:** C3 and the amortisation half of C4 are not new in generative modelling. What remains new is exact preservation by construction, the policy/RL setting with held-out *rewards*, and the matched linear-subspace comparison.
+**Decision.** KEEP as the closest published precedent for "learned, reward-trained noise map that is assumed invertible and transfers to unseen inputs". **Effect:** C3 and the amortisation half of C4 are not new in generative modelling. What remains new is exact preservation **by construction** (Noise Hypernetworks only penalises and assumes it), the policy/RL setting with held-out *rewards*, and the matched linear-subspace comparison.
 
 ## C2. Noise Policy Optimization (Shin et al.), arXiv 2610.21125, Oct 2026
 URL: https://arxiv.org/abs/2610.21125 . Depth: ABSTRACT plus grep (no invertibility or subspace hits).
@@ -214,7 +214,7 @@ LAW rotates disjoint pairs of initial diffusion-noise elements by a bit-dependen
 
 | Paper | Depth | Relation | Decision |
 |---|---|---|---|
-| Golden Ticket, 2603.15757 (single fixed noise vector found by derivative-free search; cross-task evidence in 46 of 51 tasks) | ABSTRACT plus grep | constant, reward-trained, non-learned-map noise; cross-task | cite |
+| Golden Ticket, 2603.15757 (single fixed noise vector found by derivative-free search; abstract reports improvement on 46 of 51 tasks) | ABSTRACT plus grep | constant reward-trained noise, not a learned map. A search summary mentioned cross-task generalisation; I did not verify it in the text | cite |
 | UniSteer 2605.10821, Flow Reversal Steering 2606.13675, Unlocking Hidden Skills 2611.39249, FlowDAgger 2607.08877 | ABSTRACT plus grep | steering by inversion of the decoder or by human data; change the noise distribution; none prior-preserving by construction | cite selectively |
 | Flow-Reversed Action Anchors 2610.22852 | ABSTRACT plus grep | policy improvement through anchor noise | cite |
 | OGPO 2605.03065 | grep only | full fine-tuning method that also uses a DSRL+ variant (per search summary) | cite |
@@ -223,9 +223,14 @@ LAW rotates disjoint pairs of initial diffusion-noise elements by a bit-dependen
 | RiDEx 2611.22052 (cites PSS; images) | ABSTRACT plus grep | reward-informed exploration subspaces of the denoising velocity field, a second example of reward-aware linear subspaces | cite |
 | TACT 2612.14276, Active Noise Maps 2612.08215, AWLS 2610.27736 (text extraction failed), Safe Real-Time Steering 2609.21220, Bottleneck Latent RL 2605.19919, Latent Policy Steering 2603.05296 | ABSTRACT or TITLE | task-specific noise axes, LPS hypersphere projection, learned bottlenecks | cite where space allows; none constructs a prior-preserving nonlinear map |
 
+## C11b. MAESN: Meta-Reinforcement Learning of Structured Exploration Strategies (Gupta, Mendonca, Liu, Abbeel, Levine), arXiv 1802.07245
+URL: https://arxiv.org/abs/1802.07245 . Depth: ABSTRACT only (arXiv API). Venue not verified by me (the bib entry is a misc entry).
+
+Found by the checklist query "meta-learned policy adaptation". It meta-learns, on source tasks, a **latent exploration space that injects structured stochasticity into a policy**, so that fast adaptation on new tasks uses prior experience. This is precedent for the "learn an interface on source tasks, adapt on held-out tasks" framing of C4. **Differs:** no frozen pretrained generator, no preservation of a base distribution, the policy parameters are meta-trained jointly, MDP tasks rather than reward changes of a fixed generator. **Decision:** cite. **Effect:** reduces the novelty of the transfer framing, not of the specific construction.
+
 ## C12. Seen only as titles or poster summaries (cannot be cleared)
 
-- **Rotations on Latent Hyperspheres: a Geometry-Aware Guiding Framework for Diffusion Models** (Sacchetto, Diepold; NeurIPS 2026 poster 149879). The poster summary says it uses "a rotation-matrix scheme" for **RL over the initial noise of frozen diffusion models** based on the sphere geometry of high-dimensional Gaussians. It is the closest in mechanism to a rotation-based noise parameterisation. I could only read the poster summary; no arXiv version was found. **This must be read before submission.** If its rotations are state- or reward-dependent learned maps, it may contest contribution 2; if they are rotations of a search direction, it does not.
+- **Rotations on Latent Hyperspheres: a Geometry-Aware Guiding Framework for Diffusion Models** (Sacchetto, Diepold; NeurIPS 2026 poster 149879). The poster summary says it uses "a rotation-matrix scheme" for **RL over the initial noise of frozen diffusion models** based on the sphere geometry of high-dimensional Gaussians. It is the closest in mechanism to a rotation-based noise parameterisation. I could only read the poster summary (re-fetched on 2026-12-12; the NeurIPS page links no PDF, and openreview.net/pdf for both submission ids returns the same 403 challenge). No arXiv version was found. The page does not say whether the rotations are sample-dependent exploration moves or a learned, state- or reward-conditioned reparameterization, so **this is the top unresolved risk and must be read before submission.** If its rotations are state- or reward-dependent learned maps, it may contest contribution 2; if they are rotations of a search direction, it does not.
 - **Moment-Constrained Latent Steering for Flow Policy (MCFS)**, NeurIPS 2026 poster 154706: a statistical-budget (moment) constraint on the steering distribution instead of hard support. Abstract only.
 - **Typicality Constrained Latent RL for Generative Policies** (ICLR 2027 submission cIlGZca87F) and **DS-GRPO** (ICLR 2027 submission fYjpvbs2cX): titles only (OpenReview blocked). Typicality constraints are in the same family as LoRN / LP-DS.
 - Unread citations of DSRL (about 250) as listed in `SEARCH_LOG.md`.
@@ -256,7 +261,7 @@ What is **already known** and must not be claimed as new:
 | RL on the noise of a frozen policy | DSRL 2506.15799 |
 | Low-dimensional controlled subspace with Gaussian complement | PSS, LoRN |
 | Reward-aware linear noise subspace from a gradient outer product | ASNS 2609.38920 (RiDEx for images) |
-| Learned, invertible, reward-trained noise map of a frozen generator that transfers to unseen inputs | Noise Hypernetworks 2508.09968 |
+| Learned residual noise map of a frozen generator, assumed invertible (Lipschitz `L < 1`), reward-trained with a KL penalty, evaluated on unseen prompts | Noise Hypernetworks 2508.09968 |
 | Learned nonlinear noise-conditioned map equal to the prior at initialization | LP-DS (ICML 2026), CNDO |
 | Learned noise transports / flow priors for frozen generators | NPO 2610.21125, EIP-Flow 2612.14764 |
 | Source-trained invertible noise-to-action map, then low-dimensional RL in its Gaussian base on new tasks | Parrot 2011.10024 |
@@ -269,7 +274,7 @@ What is **plausibly new**, and therefore the only thing the paper can claim: the
 
 ## Strongest objection a reviewer will raise
 
-> "Learned nonlinear noise maps that equal the prior at initialization already exist (LP-DS, CNDO, Noise Hypernetworks), reward-trained invertible noise maps transfer to unseen inputs (Noise Hypernetworks), and invertible-map-then-linear-steering is known (Parrot, INNSteer). Exact preservation is not shown to matter: a zero-initialised residual map is equal to the base distribution at step zero too. The paper constrains the map to preserve the Gaussian and the controller to a k-dimensional mean shift, and then shows a gain only inside that restriction. A state-and-noise-conditioned controller (LP-DS) or a richer actor (the PDF's own invariance paragraph, p.6) already contains `T` followed by mean shift. If the gain comes from nonlinearity and amortised source training rather than from preservation, the preservation constraint is an unneeded restriction. If the gain comes only from the restriction, it is an artefact of the weak controller. Show it against LP-DS-style controllers and a non-preserving nonlinear map with identical training, at matched capacity, on several seeds and held-out rewards."
+> "Learned nonlinear noise maps that equal the prior at initialization already exist (LP-DS, CNDO, Noise Hypernetworks), reward-trained noise maps, assumed invertible, transfer to unseen inputs (Noise Hypernetworks), and invertible-map-then-linear-steering is known (Parrot, INNSteer). Exact preservation is not shown to matter: a zero-initialised residual map is equal to the base distribution at step zero too. The paper constrains the map to preserve the Gaussian and the controller to a k-dimensional mean shift, and then shows a gain only inside that restriction. A state-and-noise-conditioned controller (LP-DS) or a richer actor (the PDF's own invariance paragraph, p.6) already contains `T` followed by mean shift. If the gain comes from nonlinearity and amortised source training rather than from preservation, the preservation constraint is an unneeded restriction. If the gain comes only from the restriction, it is an artefact of the weak controller. Show it against LP-DS-style controllers and a non-preserving nonlinear map with identical training, at matched capacity, on several seeds and held-out rewards."
 
 This objection is partly answered by the PDF's own risk table (p.15, "Natural gradient / rich actor wins", "Artificially created effect"), but the plan does not yet include the baselines that would answer it.
 
