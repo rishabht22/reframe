@@ -34,6 +34,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-013 | 2026-12-12 | Dates | no | active |
 | D-014 | 2026-12-12 | GPU 3 only, one job at a time | no | active (replaces the GPU selection rule in D-002) |
 | D-015 | 2026-12-12 | Do not start GPU jobs beside another user's job | no | active (tightens D-014) |
+| D-016 | 2026-12-12 | Claims narrowed after the novelty review | no | active |
 
 ## Entries
 
@@ -170,5 +171,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: none: operational
 - Reason: the other user returned to GPU 3 at about 00:54 and the cause of the earlier ending is unknown.
 - Consequences: GPU availability is uncertain, so plans and budgets assume CPU inference unless profiling shows a GPU is needed.
+- Deviation from the PDF: no
+- Status: active
+
+### D-016: Claims narrowed after the novelty review
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The paper claims only the combination: exact prior preservation by construction, source training on first-order accessible energy, and evaluation on held-out rewards against the best reward-aware linear subspace at matched capacity. Pair rotations, learned noise maps, reward-aware linear noise subspaces and source-trained invertible noise maps are cited as prior work. Contribution 2 is described as the objective and protocol, not as a new architecture.
+- PDF reference: p.2, p.4, p.15; docs/literature/REVIEW.md section E
+- Reason: No equivalent method was found, but every ingredient has precedent (LP-DS, Noise Hypernetworks, Parrot, ASNS, LAW). The spot-checked quotes match the papers.
+- Consequences: STOP-03 is not triggered. 'Rotations on Latent Hyperspheres' (NeurIPS 2026) could not be read in full and remains an open novelty risk that must be closed before submission.
 - Deviation from the PDF: no
 - Status: active
