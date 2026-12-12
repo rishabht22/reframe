@@ -24,9 +24,39 @@ def np_rng(run_seed: int, stream: str, *idx) -> np.random.Generator:
 
 
 def torch_gen(run_seed: int, stream: str, *idx):
+    """Seeding version 1 (kept to reproduce existing runs).  PyTorch's CPU generator uses only the low 32 bits of this seed, which
+    collide far above chance for our structured keys (D-029)."""
     import torch
     s = int(seed_seq(run_seed, stream, *idx).generate_state(1, dtype=np.uint64)[0] % (2 ** 62))
     return torch.Generator().manual_seed(s)
+
+
+SEEDING_VERSION = 1      # process-wide; set by the probe driver from the run's config (new runs: 2; absent in old configs = 1)
+
+
+def set_seeding_version(v: int):
+    global SEEDING_VERSION
+    if v not in (1, 2):
+        raise ValueError(f"unknown seeding version {v}")
+    SEEDING_VERSION = int(v)
+
+
+class NoiseStream:
+    """Standard-normal noise from a named stream.  Version 1: PyTorch generator seeded as before.  Version 2 (D-029): numpy
+    ``default_rng`` on the FULL SeedSequence state (128 bit), converted to float32 torch tensors."""
+
+    def __init__(self, run_seed: int, stream: str, *idx, version: int | None = None):
+        self.version = SEEDING_VERSION if version is None else version
+        if self.version == 1:
+            self._g = torch_gen(run_seed, stream, *idx)
+        else:
+            self._rng = np_rng(run_seed, stream, *idx)
+
+    def randn(self, *shape):
+        import torch
+        if self.version == 1:
+            return torch.randn(*shape, generator=self._g)
+        return torch.as_tensor(self._rng.standard_normal(shape), dtype=torch.float32)
 
 
 def sha256_bytes(b: bytes) -> str:

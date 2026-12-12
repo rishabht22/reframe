@@ -22,7 +22,7 @@ from ..envs import ChunkEnv
 from ..envs.rewards import FeatureRecorder, read_raw, task_constants
 from ..envs.snapshot import restore_snapshot, take_snapshot
 from .collect import env_seed
-from .common import array_hash, torch_gen
+from .common import array_hash, NoiseStream
 from .rollout import step_chunk_recorded
 
 FEATS = ("prog", "success", "effort", "clearance", "obj_pos", "obj_quat", "target_pos", "eef_pos", "gripper", "actions")
@@ -97,12 +97,12 @@ def run_state(gen, cenvs: list, sel: dict, ep_data: dict, cfg: dict, progress_cf
         for e, d in zip(envs, draws):
             restore_snapshot(e, snap0)
             recs.append(FeatureRecorder(e.env, progress_cfg))
-            x = torch.randn(1, D, generator=torch_gen(run_seed, "probe_noise", sid, d))
+            x = NoiseStream(run_seed, "probe_noise", sid, d).randn(1, D)
             x_all[d] = x[0].numpy()
             noise.append([x[0].numpy()])
             alive.append(True)
         # independent continuation seeds per block (block index in the stream key); single-block runs keep the old keys
-        gens = {(d, c): torch_gen(run_seed, "cont_noise", sid, d, c, *((block_of(d),) if n_blocks > 1 else ()))
+        gens = {(d, c): NoiseStream(run_seed, "cont_noise", sid, d, c, *((block_of(d),) if n_blocks > 1 else ()))
                 for d in draws for c in range(n_cont)}
         # ---- first chunk (identical for every continuation of a draw)
         t0 = time.perf_counter()
@@ -136,7 +136,7 @@ def run_state(gen, cenvs: list, sel: dict, ep_data: dict, cfg: dict, progress_cf
             n0 = {k: len(cur[k]["rec"].rows) for k in cur}
             while any(v["alive"] for v in cur.values()):
                 ks = [k for k, v in cur.items() if v["alive"]]
-                xs = torch.stack([torch.randn(D, generator=gens[(draws[k], c)]) for k in ks])
+                xs = torch.stack([gens[(draws[k], c)].randn(D) for k in ks])
                 obs_l = [envs[k].env.last_obs for k in ks]
                 t0 = time.perf_counter()
                 acts = _decode(gen, obs_l, xs, device)

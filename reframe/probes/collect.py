@@ -13,7 +13,7 @@ import torch
 
 from ..envs import ChunkEnv, RobomimicLowdimEnv
 from ..envs.rewards import FeatureRecorder, read_raw, stage_progress, task_constants
-from .common import np_rng, torch_gen
+from .common import np_rng, NoiseStream
 from .rollout import step_chunk_recorded
 
 SPLIT_NAMES = ("fit", "validation", "test", "baseline")
@@ -41,14 +41,14 @@ def collect_episode(gen, cenv: ChunkEnv, run_seed: int, ep: int, progress_cfg: d
     cenv.total_low_level_steps = 0
     rec = FeatureRecorder(renv, progress_cfg)
     consts = task_constants(renv)
-    g = torch_gen(run_seed, "base_noise", ep)
+    g = NoiseStream(run_seed, "base_noise", ep)
     D = gen.spec.noise_dim
     obs_b, x_b, stage_b, t_b = [obs.copy()], [], [], []
     raw = read_raw(renv)
     stage_b.append(stage_progress(renv.task, raw.eef_pos, raw.obj_pos, raw.target_pos, progress_cfg))
     reason = None
     while reason is None:
-        x = torch.randn(1, D, generator=g)
+        x = g.randn(1, D)
         chunk = gen.decode(torch.as_tensor(obs, dtype=torch.float32)[None].to(device), x.to(device))[0].cpu().numpy()
         t_b.append(len(rec.rows))
         x_b.append(x[0].numpy())

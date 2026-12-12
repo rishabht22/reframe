@@ -33,6 +33,8 @@ def _init(cfg, device):
     os.nice(10)
     import torch
     torch.set_num_threads(1)
+    from reframe.probes.common import set_seeding_version
+    set_seeding_version(int(cfg.get("seeding_version", 1)))
     from reframe.envs import ChunkEnv, RobomimicLowdimEnv
     from reframe.envs.rewards import Registry
     from reframe.generators import load_generator, max_episode_steps, task_of
@@ -95,6 +97,12 @@ def main():
     a = ap.parse_args()
     code0 = code_state()
     cfg = yaml.safe_load(open(a.config))
+    # noise seeding version (D-029): new runs use 2 (numpy 128-bit streams); a resumed run keeps the version of its start; version 1
+    # is not written into the config, so that the config hash of existing runs is unchanged
+    _sf = PROBE_ROOT / cfg["name"] / "run_start.json"
+    sv = int(json.loads(_sf.read_text())["config"].get("seeding_version", 1)) if (a.resume and _sf.exists()) else int(cfg.get("seeding_version", 2))
+    if sv != 1:
+        cfg["seeding_version"] = sv
     workers = min(a.workers or cfg.get("workers", 12), MAX_WORKERS)
     from reframe.envs.rewards import Registry as _R
     chash = config_hash(dict(cfg, device=a.device, progress_cfg=_R.load(REPO / cfg["registry"]).progress_cfg(
@@ -195,7 +203,7 @@ def main():
     ck = CHECKPOINTS[cfg["ckpt"]]
     g = load_generator(cfg["ckpt"], ddim_steps=cfg.get("ddim_steps", 8))
     man = dict(name=cfg["name"], code=code0, config=cfg, config_hash=chash, registry_sha256=CTX_REG_HASH(cfg),
-               checkpoint=g.manifest(), seeds=dict(run_seed=cfg["seed"], streams="numpy SeedSequence(run_seed, spawn_key=(stream, ...)); see reframe/probes/common.py"),
+               seeding_version=int(cfg.get("seeding_version", 1)), checkpoint=g.manifest(), seeds=dict(run_seed=cfg["seed"], streams="numpy SeedSequence(run_seed, spawn_key=(stream, ...)); see reframe/probes/common.py"),
                split_episode_ids=splits, selection_file="selection.json",
                low_level_steps=dict(base_total=sum(base_steps.values()), branch_total=sum(state_steps.values()),
                                     total=sum(base_steps.values()) + sum(state_steps.values()),
