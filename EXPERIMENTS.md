@@ -84,3 +84,18 @@ Scheduling rule (p.17): methods round-robin so no method has systematically diff
 |---|---|---|---|---|
 
 (None yet. Exclusions must follow a rule fixed on pilot/validation objectives; confirmatory targets are never discarded because REFRAME loses.)
+
+## Source-objective PPO checks (plain success; no map, no held-out objective)
+
+These runs test the learner and the interaction budget. They compare no methods and are not evidence for REFRAME. Run directories are under `runs/adapt/` on the NAS.
+
+| Run | Policy | Controller | Seed | Training steps | Success at start | Success at end | Status |
+|---|---|---|---|---|---|---|---|
+| RUN-01_lift_full_cpu | lift_dppo_e5000 | full mean | 0 | 24,397 | 35/50 | 38/50 | finished; pipeline check only |
+| ppo_can_full_s0_100k | can_dppo_e5000 | full mean | 0 | 106,162 | 21/50 | 59/100, Wilson 95% [0.49, 0.68] | finished; seeds 1 and 2 pending |
+
+Notes on ppo_can_full_s0_100k:
+- The starting evaluation and the final one share 50 episode seeds. On those, 12 failures became successes and 1 success became a failure (exact two-sided p = 0.003). This concerns one training seed and says nothing about variation between training seeds.
+- The run ends at 106,162 steps because updates are made of whole rollouts of 2,048 decisions.
+- Update KL was 0.011 to 0.016. The target is 0.01 and the early-stop threshold is 0.015, so the final step of an update can overshoot slightly.
+- The run used the code before 382b67e. That commit should not change training on plain success; a regression run is pending.
