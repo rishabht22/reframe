@@ -98,7 +98,7 @@ Notes on ppo_can_full_s0_100k:
 - The starting evaluation and the final one share 50 episode seeds. On those, 12 failures became successes and 1 success became a failure (exact two-sided p = 0.003). This concerns one training seed and says nothing about variation between training seeds.
 - The run ends at 106,162 steps because updates are made of whole rollouts of 2,048 decisions.
 - Update KL was 0.011 to 0.016. The target is 0.01 and the early-stop threshold is 0.015, so the final step of an update can overshoot slightly.
-- The run used the code before 382b67e. That commit should not change training on plain success; a regression run is pending.
+- The run used the code before 382b67e. The regression run `regress_can_full_s0` repeats its first two updates with the new code: every logged training value, both evaluations and all 100 evaluation episodes are identical, timings aside. Seeds 0, 1 and 2 are therefore comparable.
 
 ## Experiment A (synthetic diagnostic)
 
