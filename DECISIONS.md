@@ -50,6 +50,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-029 | 2026-12-12 | Repeated noise draws caused by 32-bit seeding | no | active |
 | D-030 | 2026-12-12 | Frozen basis limits the map; signal check on fit and validation data; correction to D-024 | no | active |
 | D-031 | 2026-12-12 | Signal check result; one last bounded change to the map, then the verdict | no | active |
+| D-032 | 2026-12-12 | Pilot of the linear baselines in RL on the source objective | no | active |
 
 ## Entries
 
@@ -372,5 +373,18 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   4. In either case the methods are then frozen and the test states are opened once. There is no further round.
 - If the verdict is not a go, the project narrows as p.14 and p.15 require. The main question becomes whether linear, reward-aware steering is already sufficient for a naturally trained policy, as a bounded negative result supported by the theory, the diagnostics and matched RL runs. The proposal allows this only if it is robust and informative (p.15).
 - PDF reference: p.7 (eq. 6, fixed or learned U, one pair at a time or parallel pairs), p.14, p.15
+- Deviation from the PDF: no
+- Status: active
+
+### D-032: Pilot of the linear baselines in RL on the source objective
+- Date: 2026-12-12, before any of these runs
+- Purpose: The matched linear baselines are needed whatever the verdict on the map is. The pilot also gives a first test of RQ3: does accessible energy measured on probes predict how fast RL learns?
+- Design: can_dppo_e5000, plain success (a source objective), 100,000 steps, seeds 0, 1 and 2, the same PPO settings for all. Methods: full mean (k = 28, the three finished runs), reward-linear (k = 8), PSS-style (k = 8), random basis (k = 8, one fixed basis for each seed). The bases are built from the extension's fit states only.
+- Fixed before training: the bases with their hashes, and the energy of each basis on the validation states for can_train_a, the registered objective closest to plain success. The predicted order follows from those energies.
+- Primary quantity: normalized area under the success curve up to 100,000 steps (D-012), as paired differences per seed. Raw values are shown for every seed. With three seeds no significance is claimed.
+- Seeds: these runs keep the first seeding version (D-029), so that they pair with the finished full-mean runs. The main suite uses the new version.
+- Not used for: choosing map settings, thresholds or held-out objectives.
+- Budget: from the 500,000-step run, 100,000 steps stays the primary budget. It measures early learning speed, at a little under half of the gain seen by 500,000 steps. A 250,000-step secondary run for the two strongest methods is optional.
+- PDF reference: p.10 (baselines, endpoints), p.14 (controlled pilot)
 - Deviation from the PDF: no
 - Status: active
