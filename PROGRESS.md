@@ -13,6 +13,9 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Reference repositories cloned to `/ICONAS/users/rishabh/reframe/external`: dppo (commit cc7234a), dsrl (commit 8d21b9c), robomimic (commit d309eae). Their HEAD commits were re-checked on 2026-12-12 and match.
 - `/ICONAS/users/rishabh/reframe` currently contains: cache, checkpoints, data, external, logs, runs.
 - No code, no experiments and no results exist yet.
+- Audited RESEARCH_PLAN.md against the PDF: 226 requirements, 18 ambiguities. Resolved the open ambiguities in D-004 to D-013 before any robot data.
+- Probe power simulation: the 64 x 16 starting budget has 11-65% power for a 15% gain (docs/design/PROBE_POWER.md, D-008).
+- In progress: literature review, simulator and checkpoint setup, Gaussian-preserving maps and Experiment A.
 
 ## Gate status
 
@@ -29,7 +32,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 ## Next actions
 
 1. Stage S0 (CPU, no GPU): start the literature check (LIT-01..03) and record date, URL, overlap and keep/drop per source. Verify the PSS and LARBRID facts quoted in the PDF (Ambiguity A-16).
-2. Record decisions for the open ambiguities that block early work, at least A-01 (shared U), A-02 (state input to the primary angle MLP), A-06 (evaluation steps in budget), A-07/A-08 (checkpoint and target counts), A-11 (state counts per split) in DECISIONS.md.
+2. (Done: D-004 to D-013) Record decisions for the open ambiguities that block early work, at least A-01 (shared U), A-02 (state input to the primary angle MLP), A-06 (evaluation steps in budget), A-07/A-08 (checkpoint and target counts), A-11 (state counts per split) in DECISIONS.md.
 3. Stage S1 (CPU): scaffold the repository layout from p.12, the run-manifest schema, the reward registry with the test-ID access guard (ISO-01), and a pinned environment after the first reproducible run.
 4. Stage S2 (CPU): implement Experiment A, the 2D contextual bandit with the closed-form twist gradient for kappa in {0, 0.5, 1, 2, 4} (KILL-D1).
 5. Inspect the DSRL and DPPO Robomimic checkpoints in `external/` and under `/ICONAS/users/rishabh/reframe/checkpoints`; verify H, da, D, sampler steps and normalizers against D-003 before any GPU use.
