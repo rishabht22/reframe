@@ -45,6 +45,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-024 | 2026-12-12 | Amendment to D-023: a failed fit is not a no-go; tune map training before real data | no | active |
 | D-025 | 2026-12-12 | Angle networks must be shared across pairs, as the PDF specifies | corrects one | active |
 | D-026 | 2026-12-12 | Disclosure: progress check read metadata of nine sealed test states | no | active |
+| D-027 | 2026-12-12 | GPU 2 allowed as well as GPU 3 | no | active |
 
 ## Entries
 
@@ -301,4 +302,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Prevention: progress is checked only through file counts and the run log.
 - PDF reference: p.13 (isolation)
 - Deviation from the PDF: no; a lapse in our own sealing rule
+- Status: active
+
+### D-027: GPU 2 allowed as well as GPU 3
+- Date: 2026-12-12, 10:04
+- Decision: The project owner offered GPU 2. `scripts/run_gpu3.py` now accepts `REFRAME_GPU=2`; GPU 3 remains the default and every other GPU is refused. One REFRAME job runs at a time over both GPUs, with one lock. The rules of D-014 and D-015 apply on both: no start while anyone else is on the GPU, uncapped when alone, reduced share and pausing when someone joins.
+- Evidence: at 10:04 GPU 2 had no process, 2 MiB in use and 0% load in repeated readings. A short job through the launcher ran on it, GPU 4 was refused, and GPU 3 was refused because it was occupied.
+- PDF reference: p.1 and p.14 (one to two GPUs, explicit device IDs)
+- Consequences: updates D-014. Map tuning, the synthetic power study and the Experiment A rerun move to GPU 2.
+- Deviation from the PDF: no
 - Status: active
