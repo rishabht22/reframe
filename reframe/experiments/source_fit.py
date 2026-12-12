@@ -49,6 +49,7 @@ class FitConfig:
     eps: float = 1e-3
     seed: int = 0
     n_val_splits: int = 8        # random A/B splits averaged in the validation score
+    val_estimator: str = "ab"   # "allpairs": evaluation by the all-pairs U-statistic (D-023); training always uses the A/B split (eq. 7-8)
     fd_weight: float = 0.0
 
 
@@ -186,6 +187,12 @@ def batch_loss(T, x, b, v, U, cfg: FitConfig, idx_a, idx_b):
 def evaluate(T, data: GroupData, U, cfg: FitConfig, seed: int = 123, per_group: bool = False):
     """Cross-fitted rho over fixed random A/B splits (averaged), per group & objective if requested."""
     G, n, D = data.x.shape
+    if cfg.val_estimator == "allpairs" and not hasattr(T, "inverse_logdet"):
+        from ..geometry.bases import allpairs_energy
+        z = T.inverse(data.x.reshape(G * n, D)).reshape(G, n, D)
+        e = allpairs_energy(z, data.b, U)
+        r = rho(e, data.v, cfg.eps)
+        return r if per_group else float(r.mean())
     gen = torch.Generator().manual_seed(seed)
     rs = []
     for _ in range(cfg.n_val_splits):

@@ -1,0 +1,129 @@
+"""Go / no-go analysis of the D-023 extension (arrays in, verdict out).
+
+Pipeline (fixed in D-023 before any extension data exists):
+  1. eps fixed from fit-state statistics; U_R (k = 8) from the A/B symmetrised cross-products on the fit states;
+     optional AGOP basis; the stronger linear basis is chosen on VALIDATION states by the all-pairs energy.
+  2. Maps (identity start and the D-019 small-random start) are fitted on the fit states with eq. 8 (A/B split); checkpoint and
+     variant are selected on VALIDATION states only, evaluated with the all-pairs estimator.
+  3. Everything is frozen (hashes returned).  Test states are then read once: relative gain of the map over the selected linear
+     basis in mean normalised energy e / (v + eps), averaged over the evaluation objectives; episode-clustered bootstrap;
+     sign of the gain in each draw block.
+  4. Verdict.  GO: linear-energy 95% interval above 0, gain >= 15%, gain interval above 0, gain positive in >= 2 of 3 blocks.
+     NO-GO: the gain interval lies below 15%.  Otherwise INCONCLUSIVE.  Estimates are never clipped.
+
+Inputs are arrays only; the caller decides which labels it passes (real data: through load_source and its guards).
+"""
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+from ..geometry.bases import agop_basis, allpairs_energy, cluster_boot, reward_linear_basis
+from .source_fit import FitConfig, GroupData, evaluate, fit_map, map_hash
+
+GAIN_THRESHOLD = 0.15
+
+
+def _ab_halves(S, n, seed):
+    rng = np.random.default_rng(seed)
+    perm = np.stack([rng.permutation(n) for _ in range(S)])
+    return perm[:, : n // 2], perm[:, n // 2: 2 * (n // 2)]
+
+
+def _grads(x, b, ia, ib):
+    g = lambda idx: np.einsum("snd,snq->sqd", np.take_along_axis(x, idx[..., None], 1), np.take_along_axis(b, idx[..., None], 1)) / idx.shape[1]
+    return g(ia), g(ib)
+
+
+def _rho(T, x, b, v, U, eps, sl=None):
+    """[S, Q] all-pairs normalised energy of the map T (None = identity) on draws ``sl`` (index array or None)."""
+    xt = torch.as_tensor(x if sl is None else x[:, sl], dtype=torch.float32)
+    bt = torch.as_tensor(b if sl is None else b[:, sl], dtype=torch.float32)
+    S, n, D = xt.shape
+    with torch.no_grad():
+        z = xt if T is None else T.inverse(xt.reshape(S * n, D)).reshape(S, n, D)
+        e = allpairs_energy(z, bt, None if U is None else torch.as_tensor(U, dtype=torch.float32))
+    return (e / (torch.as_tensor(v, dtype=torch.float32) + eps)).numpy()
+
+
+def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
+    """Cluster-bootstrap interval of mean(num) / mean(den) - 1 style ratios; unbounded if the denominator is not stable."""
+    num_den = np.asarray(num_den)                        # [S, 2]
+    est = num_den[:, 0].mean() / num_den[:, 1].mean() - 1.0
+    ue = np.unique(clusters)
+    groups = [np.flatnonzero(clusters == e) for e in ue]
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(n_boot):
+        idx = np.concatenate([groups[i] for i in rng.integers(0, len(ue), len(ue))])
+        m = num_den[idx].mean(0)
+        vals.append(m[0] / m[1] - 1.0 if m[1] > 1e-12 else np.nan)
+    vals = np.asarray(vals)
+    if np.isnan(vals).mean() > 0.025:
+        return float(est), -np.inf, np.inf
+    return float(est), float(np.nanquantile(vals, 0.025)), float(np.nanquantile(vals, 0.975))
+
+
+def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None) -> dict:
+    """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
+    val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
+    cfg = cfg or FitConfig()
+    out = {}
+    eps = float(0.1 * np.median(fit["v"]))
+    cfg = FitConfig(**{**cfg.__dict__, "eps": eps, "val_estimator": "allpairs", "seed": seed})
+    S, n, D = fit["x"].shape
+    ia, ib = _ab_halves(S, n, seed + 1)
+    gA, gB = _grads(fit["x"], fit["b"], ia, ib)
+    cands = {"U_R": reward_linear_basis(gA, gB, fit["v"], eps, k).U.numpy()}
+    if use_agop:
+        cands["AGOP"] = agop_basis(fit["obs0"], fit["x"], fit["b"], fit["v"], eps, k, seed=seed, clusters=fit["ep"])["eig"].U.numpy()
+    vscore = {name: float(_rho(None, val["x"], val["b"], val["v"], U, eps).mean()) for name, U in cands.items()}
+    best_lin = max(vscore, key=vscore.get)
+    U = cands[best_lin]
+    out.update(eps=eps, linear_candidates_val_rho=vscore, linear_basis=best_lin)
+    tr = GroupData(torch.as_tensor(fit["x"], dtype=torch.float32), torch.as_tensor(fit["b"], dtype=torch.float32),
+                   torch.as_tensor(fit["v"], dtype=torch.float32), fit["ep"])
+    va = GroupData(torch.as_tensor(val["x"], dtype=torch.float32), torch.as_tensor(val["b"], dtype=torch.float32),
+                   torch.as_tensor(val["v"], dtype=torch.float32), val["ep"])
+    fits = {}
+    if oracle_map is not None:      # power-study only: skip fitting, use a known map (separates pipeline power from learnability)
+        class _R:  # minimal stand-in for FitResult
+            best_val = float(_rho(oracle_map, val["x"], val["b"], val["v"], U, eps).mean()); best_update = -1
+            map_hash = "oracle"; step0 = {}
+        fits["oracle"] = (oracle_map, _R)
+    else:
+        for kind in variants:
+            T, r = fit_map(tr, va, U, cfg, kind=kind)
+            fits[kind] = (T, r)
+    sel = max(fits, key=lambda kd: fits[kd][1].best_val)
+    T, res = fits[sel]
+    out.update(map_variant=sel, map_best_update=res.best_update, map_val_rho=res.best_val, map_hash=res.map_hash,
+               map_step0=res.step0, variant_val_rho={kd: fits[kd][1].best_val for kd in fits},
+               map_identity_selected=bool(res.best_update == 0 and sel == "identity"))
+    out["U_hash"] = map_hash_array(U)
+    # ---- frozen; read the test states once
+    lin = _rho(None, test["x"], test["b"], test["v"], U, eps)               # [S, Q]
+    mp = _rho(T, test["x"], test["b"], test["v"], U, eps)
+    ep = test["ep"]
+    ls, ms = lin.mean(1), mp.mean(1)
+    l_est, l_lo, l_hi = cluster_boot(ls, ep, np.mean, n_boot, seed)
+    g_est, g_lo, g_hi = ratio_ci(np.stack([ms, ls], 1), ep, n_boot, seed)
+    blocks = np.unique(test["block"])
+    pos = []
+    for bk in blocks:
+        sl = np.flatnonzero(test["block"] == bk)
+        d = (_rho(T, test["x"], test["b"], test["v"], U, eps, sl) - _rho(None, test["x"], test["b"], test["v"], U, eps, sl)).mean()
+        pos.append(float(d))
+    out.update(linear_energy=dict(est=float(l_est), lo=float(l_lo), hi=float(l_hi)), gain=dict(est=g_est, lo=g_lo, hi=g_hi),
+               block_differences=pos, blocks_positive=int(sum(p > 0 for p in pos)),
+               per_objective=[dict(lin=float(lin[:, q].mean()), map=float(mp[:, q].mean())) for q in range(lin.shape[1])])
+    go = (l_lo > 0) and (g_est >= GAIN_THRESHOLD) and (g_lo > 0) and out["blocks_positive"] >= 2
+    nogo = np.isfinite(g_hi) and g_hi < GAIN_THRESHOLD
+    out["verdict"] = "go" if go else ("no-go" if nogo else "inconclusive")
+    return out
+
+
+def map_hash_array(U) -> str:
+    import hashlib
+    return hashlib.sha256(np.ascontiguousarray(U, dtype=np.float32).tobytes()).hexdigest()
