@@ -141,3 +141,27 @@ def test_snapshot_does_not_alias_live_state():
     # restoring must keep the numpy views held by robosuite valid (in-place writes)
     env.step(np.zeros(7))
     assert not np.array_equal(env.env.sim.data.qpos, q0)
+
+
+@needs_ckpt
+def test_snapshot_portable_across_instances_and_pickle():
+    """Snapshot env A mid-motion (in contact), pickle it, restore into a fresh env B: identical trace."""
+    import pickle
+
+    gen = load_generator("can_dppo_e5000")
+    A = ChunkEnv(RobomimicLowdimEnv("can", terminate_on_success=False))
+    obs = A.reset(seed=3)
+    g = torch.Generator().manual_seed(1)
+    _, obs = policy_rollout(gen, A, obs, g, 25)
+    snap = pickle.loads(pickle.dumps(take_snapshot(A)))
+    fut, _ = policy_rollout(gen, A, obs, g, 6)
+    ref_live = None
+    B = ChunkEnv(RobomimicLowdimEnv("can", terminate_on_success=False))
+    B.reset(seed=99)  # B is in a different episode / state
+    for a in fut[:2]:
+        B.step_chunk(a)
+    restore_snapshot(B, snap)
+    t_b = replay(B, fut)
+    restore_snapshot(A, snap)
+    t_a = replay(A, fut)
+    assert np.array_equal(t_a, t_b)

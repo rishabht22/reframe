@@ -72,19 +72,30 @@ def test_deterministic_and_batch_independent():
     assert (a1 - a_single).abs().max() < 1e-5
 
 
-def test_normalisation_roundtrip_and_noise_not_clipped():
+def test_normalisation_endpoints():
     gen = load_generator("can_dppo_e5000")
-    s, x = _inputs(gen, 8)
-    n = gen.normalize_obs(gen.obs_min)
-    assert torch.allclose(n, -torch.ones_like(n), atol=1e-4)
-    a_n = torch.linspace(-1, 1, 7)
-    raw = gen.unnormalize_action(a_n)
-    assert torch.allclose(raw[0], gen.action_min[0], atol=1e-6)
-    assert torch.allclose(raw[-1], gen.action_max[-1], atol=1e-6)
-    # an extreme noise value (|x|=8 > randn_clip 3) must change the output: x is used as given
-    x2 = x.clone(); x2[:, 0] = 8.0
-    x3 = x.clone(); x3[:, 0] = 3.0
-    assert (gen.decode(s, x2) - gen.decode(s, x3)).abs().max() > 0
+    n_lo, n_hi = gen.normalize_obs(gen.obs_min), gen.normalize_obs(gen.obs_max)
+    assert torch.allclose(n_lo, -torch.ones_like(n_lo), atol=1e-4) and torch.allclose(n_hi, torch.ones_like(n_hi), atol=1e-4)
+    d = gen.spec.action_dim
+    assert torch.allclose(gen.unnormalize_action(-torch.ones(d)), gen.action_min)
+    assert torch.allclose(gen.unnormalize_action(torch.ones(d)), gen.action_max)
+    assert torch.allclose(gen.unnormalize_action(torch.zeros(d)), (gen.action_min + gen.action_max) / 2)
+
+
+@pytest.mark.parametrize("name", ["can_dppo_e5000", "square_dsrl_td100_e3000"])
+def test_extreme_noise_is_used_unclipped_and_matches_reference(name):
+    """|x| in [5, 8] (beyond randn_clip_value=3): the released code must not clip x_T, and neither do we."""
+    gen = load_generator(name)
+    ref = load_reference(DSRL_FORK, gen.spec, gen.checkpoint_path)
+    s, x = _inputs(gen, 32, seed=3)
+    x = torch.sign(x) * (5.0 + 3.0 * torch.rand_like(x))
+    s_norm = gen.normalize_obs(s)
+    with torch.no_grad():
+        a_ref = ref(cond={"state": s_norm, "noise_action": x.view(-1, 4, 7)}, deterministic=True).trajectories
+        a_clip3 = ref(cond={"state": s_norm, "noise_action": x.clamp(-3, 3).view(-1, 4, 7)}, deterministic=True).trajectories
+    a = gen.decode_normalized(s_norm, x)
+    assert (a - a_ref).abs().max().item() < 1e-5
+    assert (a_ref - a_clip3).abs().max().item() > 1e-3  # clipping would have changed the output, so it is not happening
 
 
 def test_decoder_shapes_all():

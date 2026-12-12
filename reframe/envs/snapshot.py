@@ -9,6 +9,8 @@ Captured:
   * episode counters of ``RobomimicLowdimEnv`` (time-limit counter, done flag, success flag, seed) and of
     ``ChunkEnv`` (budget counters),
   * the global numpy and ``random`` RNG states that robosuite's object placement uses on reset.
+A snapshot holds only arrays/scalars and attribute paths (no live objects): it can be pickled and restored
+into another ``RobomimicLowdimEnv`` of the same task and ``model_seed``.
 ``restore_snapshot`` returns the (stored) observation of the restored state without touching observables.
 """
 from __future__ import annotations
@@ -33,37 +35,52 @@ def _skip_class(obj) -> bool:
     return not mod.startswith("robosuite") or mod.startswith("robosuite.models")
 
 
-def _walk(obj, path, out, seen, depth):
-    """Collect restorable leaves as {path: (owner, key, kind)}; values copied at capture time."""
+def _walk(obj, root, steps, out, seen, depth):
+    """Collect restorable leaves as {path: (kind, root, owner_steps, (mode, key), value)}.
+
+    Only (root name, attribute/index path) are stored -- never live objects -- so a snapshot is picklable and
+    can be restored into a different env instance built with the same task/model_seed.
+    """
     if depth > _MAX_DEPTH or id(obj) in seen:
         return
     seen.add(id(obj))
-    items = None
+    items, mode = None, None
     if isinstance(obj, dict):
-        items = list(obj.items())
+        items, mode = list(obj.items()), "k"
     elif isinstance(obj, (list, deque)):
-        items = list(enumerate(obj))
+        items, mode = list(enumerate(obj)), "k"
     elif hasattr(obj, "__dict__") and not _skip_class(obj):
-        items = [(k, v) for k, v in vars(obj).items() if k not in _SKIP_ATTRS]
+        items, mode = [(k, v) for k, v in vars(obj).items() if k not in _SKIP_ATTRS], "a"
     if items is None:
         return
     for k, v in items:
-        p = f"{path}/{k}"
+        p = f"{root}{''.join('/' + str(x[1]) for x in steps)}/{k}"
         if isinstance(v, np.ndarray) and v.dtype != object:
-            out[p] = ("arr", obj, k, v.copy())
+            out[p] = ("arr", root, tuple(steps), (mode, k), v.copy())
         elif isinstance(v, _LEAF):
-            out[p] = ("leaf", obj, k, v)
+            out[p] = ("leaf", root, tuple(steps), (mode, k), v)
         elif isinstance(v, (dict, list, deque)) or (hasattr(v, "__dict__") and not _skip_class(v) and not callable(v)):
-            _walk(v, p, out, seen, depth + 1)
+            _walk(v, root, steps + [(mode, k)], out, seen, depth + 1)
 
 
-def _set(owner, key, value):
-    if isinstance(owner, dict) or isinstance(owner, list):
-        owner[key] = value
-    elif isinstance(owner, deque):
-        owner[key] = value
+def _resolve(roots, root, steps):
+    o = roots[root]
+    for mode, k in steps:
+        o = getattr(o, k) if mode == "a" else o[k]
+    return o
+
+
+def _get(owner, mk):
+    mode, k = mk
+    return getattr(owner, k) if mode == "a" else owner[k]
+
+
+def _set(owner, mk, value):
+    mode, k = mk
+    if mode == "a":
+        setattr(owner, k, value)
     else:
-        setattr(owner, key, value)
+        owner[k] = value
 
 
 _ARENA_PREFIXES = ("efc_", "contact")
@@ -144,7 +161,7 @@ def take_snapshot(env) -> Snapshot:
     saved = _capture_mjdata(sim.data._data)
     py, seen = {}, set()
     for name, root in _roots(renv).items():
-        _walk(root, name, py, seen, 0)
+        _walk(root, name, [], py, seen, 0)
     counters = dict(t=renv.t, done=renv.done, success_seen=renv.success_seen, episode_seed=renv.episode_seed,
                     last_obs=None if renv.last_obs is None else renv.last_obs.copy())
     rng = dict(np=np.random.get_state(), py=random.getstate())
@@ -155,15 +172,17 @@ def restore_snapshot(env, snap: Snapshot) -> np.ndarray:
     renv = env.env if hasattr(env, "step_chunk") else env
     sim = renv.env.sim
     _restore_mjdata(sim.data._data, snap.mjdata)
-    for p, (kind, owner, key, val) in snap.py.items():
+    roots = _roots(renv)
+    for p, (kind, root, steps, mk, val) in snap.py.items():
+        owner = _resolve(roots, root, steps)
         if kind == "arr":
-            cur = owner[key] if isinstance(owner, (dict, list, deque)) else getattr(owner, key)
+            cur = _get(owner, mk)
             if isinstance(cur, np.ndarray) and cur.shape == val.shape and cur.dtype == val.dtype:
                 cur[...] = val  # in place: keeps aliasing with sim buffers intact
             else:
-                _set(owner, key, val.copy())
+                _set(owner, mk, val.copy())
         else:
-            _set(owner, key, val)
+            _set(owner, mk, val)
     for k, v in snap.counters.items():
         setattr(renv, k, v)
     np.random.set_state(snap.rng["np"])
