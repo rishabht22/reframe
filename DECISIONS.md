@@ -48,6 +48,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-027 | 2026-12-12 | GPU 2 allowed as well as GPU 3 | no | active |
 | D-028 | 2026-12-12 | Power study: planted structure must not be aligned with the fitted map | no | active |
 | D-029 | 2026-12-12 | Repeated noise draws caused by 32-bit seeding | no | active |
+| D-030 | 2026-12-12 | Frozen basis limits the map; signal check on fit and validation data; correction to D-024 | no | active |
 
 ## Entries
 
@@ -341,3 +342,16 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.16 (independent noise draws), p.12 (seeds in the manifest)
 - Deviation from the PDF: no
 - Status: active; new seeding assigned, not yet implemented
+
+### D-030: Frozen basis limits the map; signal check on fit and validation data; correction to D-024
+- Date: 2026-12-12, 11:25, before any return of the extension data has been analysed
+- Finding on synthetic data: No training setting reached a go on the random layout (9 settings, 5 datasets for each of 3 structures, 30% ideal gain). The frozen reward-linear basis contains the linear direction (squared projection 0.92 to 0.98) but the planted nonlinear pair only about as much as a random basis would (0.23 to 0.74, chance 0.29). The ideal map, read through that basis, gains 14%, 2% and 10% instead of 30%. A map that also turns the nonlinear signal into the basis could do better, but the fixed random pairing often cannot.
+- Correction to D-024 item 4: It said that second-order energy shared across states must be non-zero for a common map to help. That is wrong. The energy is averaged over states after squaring, and the actor can choose the sign of its shift in each state. A common map can expose a feature whose effect changes sign between states. The relevant quantity is the per-state energy, and whether a few features carry it in all states. The shared mean is only a special case.
+- Decision: Before more engineering, measure on the real fit and validation states whether there is a signal to work with. Test states stay sealed. Reported for every training and validation objective, with episode-clustered intervals and a within-state permutation null:
+  1. linear energy over all 28 directions, and in the basis fitted on fit states and evaluated on validation states;
+  2. per-state second-order Hermite energy;
+  3. second-order energy in the best 8 features, chosen on fit states and evaluated on validation states.
+- Use: these numbers guide the next engineering step. They are not the verdict. Two readings are fixed now. If the lower end of the linear interval is not above zero, the go rule of D-023 cannot be met with this policy. If the second-order energy is also indistinguishable from zero, changes to the map are not justified by this data, and the project moves to the narrowing step of p.14.
+- PDF reference: p.7 (the basis may be learned or fixed; frozen for the primary comparison), p.8 (tuning on source validation), p.14 (kill or narrow)
+- Deviation from the PDF: no
+- Status: active
