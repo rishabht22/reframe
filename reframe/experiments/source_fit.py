@@ -117,11 +117,16 @@ class ResidualAffineMap(nn.Module):
         return (z, params) if return_angles else z
 
 
-def make_map(kind: str, D: int, seed: int = 0, hidden: int = 64, n_layers: int = 4, last_scale: float = 0.1, shared: bool = True):
+def make_map(kind: str, D: int, seed: int = 0, hidden: int = 64, n_layers: int = 4, last_scale: float = 0.1, shared: bool = True, U=None):
     if kind == "identity":                    # primary (PDF p.7): zero-initialised last layer
         return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=True, shared=shared)
     if kind == "small_random":                # D-019 pre-registered variant: one fixed scale, fixed seed
         return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=0.1, shared=shared)
+    if kind.startswith("adapted_"):            # D-031: basis-adapted forms; suffix _rand = the small-random initialisation of D-019
+        from ..transforms import BasisAdaptedMap
+        base = kind[:-5] if kind.endswith("_rand") else kind
+        return BasisAdaptedMap(U, base, seed=seed, hidden=hidden, shared=shared, zero_init=not kind.endswith("_rand"),
+                               last_scale=last_scale, n_layers=n_layers if base == "adapted_parallel" else None)
     if kind == "residual":                    # D-017 a (identity start, non-preserving)
         # capacity matched to the shared-network pair map (D = 28, hidden 64: 22,788 vs 22,512 parameters at hidden 56); separate ablation keeps hidden
         return ResidualAffineMap(D, n_layers=n_layers, hidden=int(round(hidden * 0.875)) if shared else hidden, seed=seed)
@@ -239,7 +244,7 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
     """Returns (T_selected, FitResult).  ``train`` and ``val`` are different groups (different episodes) by construction."""
     D = train.x.shape[-1]
     torch.manual_seed(cfg.seed)
-    T = make_map(kind, D, seed=cfg.seed, hidden=cfg.hidden, shared=cfg.shared) if T is None else T
+    T = make_map(kind, D, seed=cfg.seed, hidden=cfg.hidden, shared=cfg.shared, U=U) if T is None else T
     T = T.to(device)
     train, val = train.to(device), val.to(device)
     U = None if U is None else torch.as_tensor(U, dtype=F32, device=device)
