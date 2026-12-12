@@ -95,9 +95,10 @@ These runs test the learner and the interaction budget. They compare no methods 
 | ppo_can_full_s0_100k | can_dppo_e5000 | full mean | 0 | 106,162 | 21/50 | 59/100, Wilson 95% [0.49, 0.68] | finished |
 | ppo_can_full_s1_100k | can_dppo_e5000 | full mean | 1 | 106,204 | 19/50 | 60/100, Wilson 95% [0.50, 0.69] | finished |
 | ppo_can_full_s2_100k | can_dppo_e5000 | full mean | 2 | 106,114 | 23/50 | 70/100, Wilson 95% [0.60, 0.78] | finished |
+| ppo_can_full_s0_500k | can_dppo_e5000 | full mean | 0 | 505,167 | 21/50 | 80/100, Wilson 95% [0.71, 0.87] | finished; one seed |
 | regress_can_full_s0 | can_dppo_e5000 | full mean | 0 | 2 updates | 21/50 | not applicable | finished; code check only |
 
-All three Can seeds improve. On the 50 episode seeds shared by the first and last evaluation, failures that became successes against successes that became failures are 12/1, 14/0 and 17/2 (exact two-sided p = 0.003, 0.0001 and 0.0007). The 100,000-step budget therefore shows learning on this task but not saturation. The 500,000-step continuation is still to run. Full report: `docs/results/ppo_source_check.md`.
+All three Can seeds improve. On the 50 episode seeds shared by the first and last evaluation, failures that became successes against successes that became failures are 12/1, 14/0 and 17/2 (exact two-sided p = 0.003, 0.0001 and 0.0007). The 100,000-step budget therefore shows learning on this task but not saturation. One seed was run to 505,167 steps and reached 80/100. Its first 13 updates equal the 100,000-step run exactly. It had not clearly levelled off, so 100,000 steps covers a bit less than half of the gain seen by 500,000. The primary budget stays at 100,000 steps and measures early learning speed, not final performance. Full report: `docs/results/ppo_source_check.md`.
 
 Notes on ppo_can_full_s0_100k:
 - The starting evaluation and the final one share 50 episode seeds. On those, 12 failures became successes and 1 success became a failure (exact two-sided p = 0.003). This concerns one training seed and says nothing about variation between training seeds.
