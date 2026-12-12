@@ -99,9 +99,8 @@ Whole runs, process-tree CPU (8 workers): seed 1: 2157 CPU-s for 106,204 trainin
 2136 CPU-s for 106,114 + 139,084; that is 8.7 CPU-s per 1,000 steps counting training and evaluation steps alike (the
 parallel version costs about 15% more than the single process because of idle polling and inter-process transfer).
 Evaluation is as large as the training: 50 evaluation episodes cost about 12,000 steps (25% of an episode budget per
-evaluation at 40-50% success), about 1.35 x the training steps over a 100k run. Wall time at 8 workers without
-contention: about 0.65 s per 1,000 training steps for rollouts (seeds 1 and 2: 171 s and 180 s for the 13 rollouts)
-and about 1.7 s per 1,000 evaluation steps per run in the same conditions; under contention (seed 0) 7.3 s.
+evaluation at 40-50% success), about 1.35 x the training steps over a 100k run. Wall time at 8 workers without contention (seeds 1 and 2): about 1.6 s per 1,000 training steps (171 s and 180 s of
+rollout plus update for 13 updates) and about 1.7 s per 1,000 evaluation steps; under contention (seed 0) 7.3 s.
 A full 100k run with 50-episode evaluations costs about 2,150 CPU-s (36 CPU-min); with 6 cores that is 6 minutes of
 wall time at best.
 
