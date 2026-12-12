@@ -46,6 +46,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-025 | 2026-12-12 | Angle networks must be shared across pairs, as the PDF specifies | corrects one | active |
 | D-026 | 2026-12-12 | Disclosure: progress check read metadata of nine sealed test states | no | active |
 | D-027 | 2026-12-12 | GPU 2 allowed as well as GPU 3 | no | active |
+| D-028 | 2026-12-12 | Power study: planted structure must not be aligned with the fitted map | no | active |
 
 ## Entries
 
@@ -310,5 +311,18 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Evidence: at 10:04 GPU 2 had no process, 2 MiB in use and 0% load in repeated readings. A short job through the launcher ran on it, GPU 4 was refused, and GPU 3 was refused because it was occupied.
 - PDF reference: p.1 and p.14 (one to two GPUs, explicit device IDs)
 - Consequences: updates D-014. Map tuning, the synthetic power study and the Experiment A rerun move to GPU 2.
+- Deviation from the PDF: no
+- Status: active
+
+### D-028: Power study: planted structure must not be aligned with the fitted map
+- Date: 2026-12-12, 10:42, after the first tuning results on synthetic data and before the freeze or any analysis of the extension data
+- Finding: The synthetic study plants its structure on a coordinate pair that the first layer of the fitted map rotates, with the right coordinate as context, because both use map seed 0. With other seeds tried (17, 1017, 2017, 3017, 4017, 5017), no layer has that combination. Real structure has no reason to match the arbitrary pairing of our map, so power measured this way is too optimistic.
+- Decision:
+  1. The coordinates of the planted structure are drawn at random for each dataset, independently of the map's pairing. Tuning and the power study use this random layout. The aligned layout is reported separately as a best case.
+  2. D-024 item 3 did not say how to combine the planted structures. The stricter reading applies: the tuned procedure must reach a go in at least 80% of datasets at a 30% ideal gain for each of the three structures, under the random layout. If it does not, a no-go on real data is reported as inconclusive about nonlinear maps in general.
+  3. The ideal gain is measured in the true planted subspace. An earlier definition, through the estimated basis, let learned maps appear to gain about 100%. Those runs are discarded for power but kept on file.
+- Seen before this decision: aligned tuning runs at a 30% ideal gain with the starting values, six datasets per structure (go in 3, 6 and 5). No real extension result was seen. The choice makes a claimed no-go harder, and does not change what counts as a go.
+- Also recorded: sharing the angle networks (D-025) did not reduce overfitting in these runs. It stays because the PDF specifies it.
+- PDF reference: p.14 (go criteria)
 - Deviation from the PDF: no
 - Status: active
