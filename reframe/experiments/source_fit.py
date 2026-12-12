@@ -51,6 +51,9 @@ class FitConfig:
     n_val_splits: int = 8        # random A/B splits averaged in the validation score
     val_estimator: str = "ab"   # "allpairs": evaluation by the all-pairs U-statistic (D-023); training always uses the A/B split (eq. 7-8)
     fd_weight: float = 0.0
+    weight_decay: float = 0.0    # D-024 tuning knobs (starting values: 0 / 64 / no early stop)
+    hidden: int = 64
+    stop_frac: float = 0.0       # >0: stop when validation energy falls this fraction below its best (and best_update >= 1 eval ago)
 
 
 # ------------------------------------------------------------------ maps
@@ -233,11 +236,11 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
     """Returns (T_selected, FitResult).  ``train`` and ``val`` are different groups (different episodes) by construction."""
     D = train.x.shape[-1]
     torch.manual_seed(cfg.seed)
-    T = make_map(kind, D, seed=cfg.seed) if T is None else T
+    T = make_map(kind, D, seed=cfg.seed, hidden=cfg.hidden) if T is None else T
     T = T.to(device)
     train, val = train.to(device), val.to(device)
     U = None if U is None else torch.as_tensor(U, dtype=F32, device=device)
-    opt = torch.optim.Adam(T.parameters(), lr=cfg.lr)
+    opt = torch.optim.AdamW(T.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay) if cfg.weight_decay > 0 else torch.optim.Adam(T.parameters(), lr=cfg.lr)
     gen = torch.Generator().manual_seed(cfg.seed + 17)
     G, n, _ = train.x.shape
     t0 = time.time()
@@ -257,7 +260,7 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
     best, best_sd, best_u = v0, copy.deepcopy(T.state_dict()), 0
     hist = [dict(update=0, val_rho=v0, grad_norm=gn0, train_loss=loss0)]
     for u in range(1, cfg.updates + 1):
-        gi = torch.randperm(G, generator=gen)[: cfg.group_batch].to(device)
+        gi = torch.randperm(G, generator=gen)[: min(cfg.group_batch, G)].to(device)
         ia, ib = split_ab(n, shuffle=True, generator=gen)
         loss, st = batch_loss(T, train.x[gi], train.b[gi], train.v[gi], U, cfg, ia.to(device), ib.to(device))
         opt.zero_grad(); loss.backward(); opt.step()
@@ -269,6 +272,8 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
                 log(row)
             if vr > best:
                 best, best_sd, best_u = vr, copy.deepcopy(T.state_dict()), u
+            elif cfg.stop_frac > 0 and vr < best - cfg.stop_frac * abs(best) and u > best_u:
+                break
     T.load_state_dict(best_sd)
     T = T.cpu()
     res = FitResult(best_sd, best_u, best, hist, step0, map_hash(T, kind), rms_angle(T, D), time.time() - t0, asdict(cfg))

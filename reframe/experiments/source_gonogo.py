@@ -65,13 +65,15 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None) -> dict:
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
-    cfg = cfg or FitConfig()
+    # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
+    settings = settings or {"cfg": cfg or FitConfig()}
+    cfg = next(iter(settings.values()))
     out = {}
     eps = float(0.1 * np.median(fit["v"]))
-    cfg = FitConfig(**{**cfg.__dict__, "eps": eps, "val_estimator": "allpairs", "seed": seed})
+    cfg = FitConfig(**{**cfg.__dict__, "eps": eps, "val_estimator": "allpairs"})   # cfg.seed is the MAP seed (fixed); `seed` seeds the splits and bootstraps
     S, n, D = fit["x"].shape
     ia, ib = _ab_halves(S, n, seed + 1)
     gA, gB = _grads(fit["x"], fit["b"], ia, ib)
@@ -93,15 +95,23 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
             map_hash = "oracle"; step0 = {}
         fits["oracle"] = (oracle_map, _R)
     else:
-        for kind in variants:
-            T, r = fit_map(tr, va, U, cfg, kind=kind)
-            fits[kind] = (T, r)
+        for sname, scfg in settings.items():
+            scfg = FitConfig(**{**scfg.__dict__, "eps": eps, "val_estimator": "allpairs"})
+            for kind in variants:
+                T, r = fit_map(tr, va, U, scfg, kind=kind, device=device, log=(lambda row, _n=f"{sname}/{kind}": log(_n, row)) if log else None)
+                fits[f"{sname}/{kind}"] = (T, r)
     sel = max(fits, key=lambda kd: fits[kd][1].best_val)
     T, res = fits[sel]
     out.update(map_variant=sel, map_best_update=res.best_update, map_val_rho=res.best_val, map_hash=res.map_hash,
                map_step0=res.step0, variant_val_rho={kd: fits[kd][1].best_val for kd in fits},
                map_identity_selected=bool(res.best_update == 0 and sel == "identity"))
     out["U_hash"] = map_hash_array(U)
+    out["no_map_selected"] = bool(oracle_map is None and res.best_update == 0)
+    if out["no_map_selected"]:      # training never beat its own start on validation: no map, no gain interval (D-024)
+        le, ll, lh = cluster_boot(_rho(None, test["x"], test["b"], test["v"], U, eps).mean(1), test["ep"], np.mean, n_boot, seed)
+        out.update(verdict="no map selected", gain=dict(est=float("nan"), lo=float("nan"), hi=float("nan")), blocks_positive=0,
+                   block_differences=[], linear_energy=dict(est=float(le), lo=float(ll), hi=float(lh)), per_objective=[])
+        return out
     # ---- frozen; read the test states once
     lin = _rho(None, test["x"], test["b"], test["v"], U, eps)               # [S, Q]
     mp = _rho(T, test["x"], test["b"], test["v"], U, eps)
@@ -122,6 +132,55 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
     nogo = np.isfinite(g_hi) and g_hi < GAIN_THRESHOLD
     out["verdict"] = "go" if go else ("no-go" if nogo else "inconclusive")
     return out
+
+
+# ----------------------------------------------------------------------------- Hermite-2 diagnostic (D-024 item 4)
+_IU = {}
+
+
+def hermite2_features(x):
+    """Orthonormal second-order Hermite features of x [n, D]: x_i x_j (i<j) and (x_i^2 - 1)/sqrt 2, [n, D(D+1)/2]."""
+    D = x.shape[-1]
+    if D not in _IU:
+        _IU[D] = np.triu_indices(D)
+    i, j = _IU[D]
+    H = x[:, i] * x[:, j]
+    d = i == j
+    H[:, d] = (H[:, d] - 1) / np.sqrt(2)
+    return H
+
+
+def _h2_stats(Hs, b):
+    C, E = [], []
+    for H, bs in zip(Hs, b):
+        c = bs - bs.mean(); n = len(c); m = H.T @ c / n
+        C.append(m); E.append((n * n * (m @ m) - ((H * c[:, None]) ** 2).sum()) / (n * (n - 1)))
+    C = np.array(C); S = len(C); t = C.sum(0)
+    return C, np.array(E), float((t @ t - (C ** 2).sum()) / (S * (S - 1)))
+
+
+def hermite2_coefficients(x, b):
+    """Per-state coefficients c_s = mean_i h2(x_i)(b_i - mean b) [S, P] and per-state unbiased |c_s|^2 estimates [S]."""
+    C, E, _ = _h2_stats([hermite2_features(np.asarray(xs, dtype=np.float64)) for xs in x], b)
+    return C, E
+
+
+def hermite2_energy(x, b, n_perm: int = 200, seed: int = 0) -> dict:
+    """Second-order Hermite energy of one advantage channel b [S, n] on states x [S, n, D]: per-state mean and shared across states
+    (mean over s != t of c_s . c_t), with a permutation null (b permuted over draws inside each state) for both.
+    Shared energy near zero: no quadratic structure that one map common to all states could expose."""
+    rng = np.random.default_rng(seed)
+    Hs = [hermite2_features(np.asarray(xs, dtype=np.float64)) for xs in x]
+    _, e, sh = _h2_stats(Hs, b); per = float(e.mean())
+    null = []
+    for _ in range(n_perm):
+        bp = np.stack([bs[rng.permutation(len(bs))] for bs in b])
+        _, e0, s0 = _h2_stats(Hs, bp); null.append((float(e0.mean()), s0))
+    null = np.array(null)
+    p = lambda v, nv: float((1 + (nv >= v).sum()) / (1 + len(nv)))
+    return dict(per_state=per, shared=sh, null_per_state=(float(null[:, 0].mean()), float(null[:, 0].std())),
+                null_shared=(float(null[:, 1].mean()), float(null[:, 1].std())),
+                p_per_state=p(per, null[:, 0]), p_shared=p(sh, null[:, 1]))
 
 
 def map_hash_array(U) -> str:

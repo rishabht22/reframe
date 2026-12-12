@@ -1,12 +1,18 @@
-"""Synthetic power study for the D-023 go/no-go analysis (reframe/experiments/source_gonogo.py), WITH map fitting.
+"""Synthetic power study for the D-023/D-024 go/no-go analysis (reframe/experiments/source_gonogo.py), with map fitting.
 
-Planted structure (per state s, objective q; v = 1 after normalisation):
-    b = sqrt(rl) a_s (sqrt(.98) x_0 + sqrt(.02) x_1) + sqrt(qn) x_20 x_1 + sqrt(1 - rl a_s^2 - qn) eps,        x ~ N(0, I_28)
-The linear energy of the best basis is rl (state-mean).  The pair rotation of (x_1, x_2) by pi when x_20 < 0 maps x_20 x_1 to
-|x_20| x_1' and exposes 2/pi of the quadratic part qn as first-order energy, so the net relative gain of the ideal map is
-(2/pi qn - 0.02 rl)/(0.98 rl) (x_1 carries 2% of the linear energy so that U_R includes it; the flip removes that part); qn is set so that this equals the planted gain (0, 0.15, 0.30).  The learned map must find this itself.
-Sizes follow D-023: 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws, 3 blocks.
-Usage: python scripts/probe_gonogo_power.py --reps 20 --rl 0.04 --out <json>
+Sizes follow D-023: 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws, 3 blocks, D = 28.
+The planted structure lives INSIDE the map family: coordinates are taken from the first layer of the pair schedule of map seed 0
+(pair (I, J) = (6, 26) rotated by an angle that depends on the conditioning coordinate K = 1; A = 5 carries the linear signal).
+    b = sqrt(rl) a_s x_A + sqrt(0.02 rl) x_I + sqrt(rq) u_s z_I + noise,   z_I = cos(th) x_I + sin(th) x_J,   th = sgn_s * th0(x_K)
+(the 2% linear part on x_I is there so that the linear basis U_R can contain I; the reward-linear basis cannot see a coordinate
+without linear energy).  Structures:
+  flip    th0 = pi 1[x_K < 0]                   (exact pair rotation by pi: z_I = sign(x_K) x_I; sgn_s = +1, u_s = 1)
+  smooth  th0 = (pi/2)(1 - tanh(2 x_K))         (bounded smooth angle, inside the family: alpha = pi tanh(.)); sgn_s = +1, u_s = 1
+  varying th0 as smooth, but sgn_s = +-1 (half each) and u_s ~ U(0.5, 1.5): the strength and the sign vary across states, so one
+          global map exposes only part (the ideal GLOBAL map is th0, which fully exposes the sgn = +1 states only).
+rq is calibrated per structure so that the realized gain of the IDEAL GLOBAL map (oracle, through the same analysis, with the
+estimated U_R) equals the target (0, 0.15, 0.30).  `ideal gain` below always means that realized oracle gain.
+Commands: calib | tune | power  (see --help).  Long jobs: run through scripts/run_gpu3.py --wait with --device cuda.
 """
 import argparse, json, os, time
 os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -15,52 +21,117 @@ torch.set_num_threads(1)
 from reframe.experiments.source_fit import FitConfig
 from reframe.experiments.source_gonogo import decide
 
+I, J, K, A = 6, 26, 1, 5
+STRUCTS = ("flip", "smooth", "varying")
+SETTINGS = {                       # "start" = p.8 values; "tuned" is filled in from tune results (see TUNED)
+    "start": dict(lam=1e-3, lr=3e-4, hidden=64, group_batch=16, weight_decay=0.0, updates=2000),
+}
+TUNED = dict(lam=1e-3, lr=3e-4, hidden=64, group_batch=16, weight_decay=0.0, updates=2000, stop_frac=0.25)   # overwritten by --tuned json
 
-def gen_split(S, n_est, n_norm, rl, gain, rng, D=28, Q=2, ep0=0):
-    qn = (gain * 0.98 + 0.02) * rl / (2 / np.pi) if gain >= 0 else 0.0   # net of the 2% of linear energy on x_1 that the map flips away
-    a = rng.uniform(0.5, 1.5, (S, 1, 1)); a = a / np.sqrt((a ** 2).mean())
+
+def theta0(xk, structure):
+    if structure == "flip":
+        return np.pi * (xk < 0)
+    return (np.pi / 2) * (1 - np.tanh(2 * xk))
+
+
+def gen_split(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0):
+    a = rng.uniform(0.5, 1.5, (S, 1)); a = a / np.sqrt((a ** 2).mean())
+    sg = np.where(rng.random((S, 1)) < 0.5, 1.0, -1.0) if structure == "varying" else np.ones((S, 1))
+    u = rng.uniform(0.5, 1.5, (S, 1)) if structure == "varying" else np.ones((S, 1))
+    if structure == "varying":
+        u = u / np.sqrt((u ** 2).mean())
+
     def draw(n):
         x = rng.standard_normal((S, n, D))
-        res = np.clip(1 - rl * a ** 2 - qn, 0.05, None)
-        noise = np.sqrt(res) * rng.standard_normal((S, n, Q))
-        b = np.sqrt(rl) * a * (np.sqrt(0.98) * x[..., :1] + np.sqrt(0.02) * x[..., 1:2]) + np.sqrt(qn) * (x[..., 20] * x[..., 1])[..., None] * np.ones(Q) + noise
+        th = sg * theta0(x[..., K], structure)
+        z = np.cos(th) * x[..., I] + np.sin(th) * x[..., J]
+        sd = np.sqrt(np.clip(1 - rl * a ** 2 - 0.02 * rl - rq * u ** 2, 0.05, None))
+        mean = np.sqrt(rl) * a * x[..., A] + np.sqrt(0.02 * rl) * x[..., I] + np.sqrt(rq) * u * z
+        b = mean[..., None] + sd[..., None] * rng.standard_normal((S, n, Q))
         return x, b
     x, b = draw(n_est)
     _, bn = draw(n_norm)
-    v = (bn ** 2).mean(1)
-    return dict(x=x, b=b, v=v, ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
+    return dict(x=x, b=b, v=(bn ** 2).mean(1), ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
 
 
 class OracleMap:
-    """The planted ideal map: rotate (x_1, x_2) by pi when x_20 < 0 (Gaussian preserving, self-inverse)."""
+    """Ideal global map: inverse(x) = pair rotation of (I, J) by th0(x_K) (Gaussian preserving)."""
+    def __init__(self, structure):
+        self.s = structure
+
     def inverse(self, x):
-        y = x.clone(); m = (x[:, 20] < 0).to(x.dtype) * -2 + 1
-        y[:, 1] = x[:, 1] * m; y[:, 2] = x[:, 2] * m
+        th = torch.as_tensor(theta0(x[:, K].numpy(), self.s), dtype=x.dtype)
+        y = x.clone(); c, s = torch.cos(th), torch.sin(th)
+        y[:, I] = c * x[:, I] + s * x[:, J]; y[:, J] = -s * x[:, I] + c * x[:, J]
         return y
 
 
-def one(rl, gain, seed, updates, oracle=False):
+def datasets(structure, rl, rq, seed):
     rng = np.random.default_rng(seed)
-    fit = gen_split(128, 256, 32, rl, gain, rng); val = gen_split(64, 256, 32, rl, gain, rng, ep0=1000); te = gen_split(128, 256, 32, rl, gain, rng, ep0=2000)
-    r = decide(fit, val, te, FitConfig(updates=updates), k=8, use_agop=False, seed=seed, n_boot=500, oracle_map=OracleMap() if oracle else None)
-    return r
+    return (gen_split(128, 256, 32, rl, rq, rng, structure), gen_split(64, 256, 32, rl, rq, rng, structure, ep0=1000),
+            gen_split(128, 256, 32, rl, rq, rng, structure, ep0=2000))
+
+
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random")):
+    fit, val, te = datasets(structure, rl, rq, seed)
+    st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, device=device, log=log,
+                  oracle_map=OracleMap(structure) if oracle else None)
+
+
+def calibrate(structure, target, reps=12, rl=0.04):
+    """Secant search of rq so that the mean realized oracle gain equals ``target``."""
+    if target == 0:
+        return 0.0
+    f = lambda rq: float(np.mean([one(structure, rq, 50000 + r, oracle=True, n_boot=2)["gain"]["est"] for r in range(reps)])) - target
+    x0, x1 = 0.3 * rl, 0.6 * rl; f0, f1 = f(x0), f(x1)
+    for _ in range(6):
+        if abs(f1) < 0.005 or f1 == f0:
+            break
+        x0, f0, x1 = x1, f1, max(1e-4, x1 - f1 * (x1 - x0) / (f1 - f0)); f1 = f(x1)
+    return x1
+
+
+def classify(v):
+    return {"go": "go", "no-go": "no-go", "inconclusive": "inconclusive", "no map selected": "no map"}[v]
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--reps", type=int, default=20); ap.add_argument("--rl", type=float, default=0.04)
-    ap.add_argument("--gains", type=float, nargs="+", default=[0.0, 0.15, 0.30]); ap.add_argument("--updates", type=int, default=2000)
-    ap.add_argument("--oracle", action="store_true"); ap.add_argument("--out", required=True); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("cmd", choices=["calib", "tune", "power"]); ap.add_argument("--out", required=True)
+    ap.add_argument("--calib", default=None, help="calibration json (from `calib`)")
+    ap.add_argument("--structs", nargs="+", default=list(STRUCTS)); ap.add_argument("--gains", nargs="+", type=float, default=[0.0, 0.15, 0.30])
+    ap.add_argument("--reps", type=int, default=20); ap.add_argument("--seed0", type=int, default=0)
+    ap.add_argument("--settings", default=None, help="json dict name -> FitConfig overrides (tune: one or more; power: start and tuned)")
+    ap.add_argument("--device", default="cpu"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
     a = ap.parse_args()
     res = json.load(open(a.out)) if os.path.exists(a.out) else {}
-    for g in a.gains:
-        rows = res.setdefault(str(g), [])
-        for r in range(len(rows), a.reps):
-            t = time.time(); o = one(a.rl, g, a.seed + 1000 * r + int(100 * g), a.updates, a.oracle)
-            rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
-                             variant=o["map_variant"], best_update=o["map_best_update"], wall=time.time() - t))
-            json.dump(res, open(a.out, "w"), indent=1)
-            print(g, r, rows[-1]["verdict"], "gain %.3f [%.3f, %.3f]" % (o["gain"]["est"], o["gain"]["lo"], o["gain"]["hi"]), "%.0fs" % rows[-1]["wall"], flush=True)
-    for g, rows in res.items():
-        vs = [x["verdict"] for x in rows]
-        print("planted", g, {k: sum(v == k for v in vs) / len(vs) for k in ("go", "no-go", "inconclusive")}, "n=%d" % len(vs))
+    cal = json.load(open(a.calib)) if a.calib and os.path.exists(a.calib) else {}
+    save = lambda: json.dump(res, open(a.out, "w"), indent=1)
+    if a.cmd == "calib":
+        for s in a.structs:
+            for g in a.gains:
+                if f"{s}/{g}" not in res:
+                    res[f"{s}/{g}"] = calibrate(s, g); save(); print(s, g, "rq=%.4f" % res[f"{s}/{g}"], flush=True)
+    else:
+        settings = json.load(open(a.settings)) if a.settings else {"start": SETTINGS["start"]}
+        for s in a.structs:
+            for g in a.gains:
+                if g == 0 and s != a.structs[0]:
+                    continue                                      # the 0% case does not depend on the structure's strength
+                key = f"{s}/{g}"; rq = cal.get(key, 0.0 if g == 0 else None)
+                if rq is None:
+                    raise SystemExit(f"no calibration for {key}")
+                rows = res.setdefault(key, [])
+                for r in range(len(rows), a.reps):
+                    t = time.time(); curves = {}
+                    o = one(s, rq, a.seed0 + 1000 * r + 17, settings, device=a.device, variants=tuple(a.variants),
+                            log=(lambda name, row: curves.setdefault(name, []).append({k: row[k] for k in ("update", "val_rho", "train_loss") if k in row})))
+                    rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
+                                     selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],
+                                     step0_val=o["map_step0"].get("val_rho"), curves=curves, wall=time.time() - t))
+                    save(); print(key, r, o["verdict"], o["map_variant"], o["map_best_update"], "gain %.3f" % o["gain"]["est"], "%.0fs" % rows[-1]["wall"], flush=True)
+        for key, rows in res.items():
+            vs = [classify(x["verdict"]) for x in rows]
+            print(key, {k: round(sum(v == k for v in vs) / len(vs), 2) for k in ("go", "no-go", "inconclusive", "no map")}, "n=%d" % len(vs))
