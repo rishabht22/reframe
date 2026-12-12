@@ -24,7 +24,7 @@ Reading depth: FULL / PARTIAL / ABSTRACT / TITLE as defined in `SEARCH_LOG.md`. 
 | DSRL 2506.15799 | Read: Sec. 3, Sec. 4 (first page), Sec. 5.1-5.2, Appendix B, Appendix C.1 (online hyperparameter Tables 3-5), and the start of the offline section. Grepped or skimmed only: Sec. 5.3-5.6, Appendix A, C.2-C.5 and the real-robot parts. |
 | LoRN 2611.23628 | First 330 lines (abstract to Section 5.1), appendix A.3, reference list, grepped the rest |
 | LP-DS 2606.01151 | Lines 1-400 (abstract, related work, method, Algorithm 1, first experiments), grepped the rest |
-| DLSRL 2609.11270 | Abstract, introduction, figure 1, grepped the rest |
+| DLSRL 2609.11270 | Abstract, introduction, Sec. III (problem formulation, dual-latent actor, Algorithm 1; read), grepped the rest. Its noise latent `z_t` is a plain noise-space actor output; the extra latent injects into hidden states of a frozen transformer, so it is not a noise-map precedent. |
 | SteerGenPO 2606.16572 | Abstract, introduction, preliminaries paragraph on invertibility, grepped the rest |
 | 2609.24317 (social navigation) | Abstract, introduction, grepped |
 | PDP 2606.00336 | Abstract, introduction, Figure 1, grepped |
