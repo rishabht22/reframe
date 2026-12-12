@@ -37,6 +37,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-016 | 2026-12-12 | Claims narrowed after the novelty review | no | active |
 | D-017 | 2026-12-12 | Controls added by the novelty review | no (additional controls) | active |
 | D-018 | 2026-12-12 | Frozen generator settings locked | no | active (verifies and replaces D-003) |
+| D-019 | 2026-12-12 | Map initialization and the headroom bound | no (one added variant) | active |
 
 ## Entries
 
@@ -201,4 +202,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: These are the published latent-steering settings for this setup. All four main checkpoints fall inside the D-009 headroom range with them.
 - Consequences: Base success depends strongly on these settings. Can e5000: 48% as locked, 60.0% with 10 DDIM steps, 72.5% with non-EMA weights. Can e8000: 74.5% as locked, 91% with 10 steps. Results therefore describe this deployed policy, not the best sampler for the checkpoint. This is stated in the paper, and the alternative sampler is a robustness check if the primary result is positive.
 - Deviation from the PDF: no
+- Status: active
+
+### D-019: Map initialization and the headroom bound
+- Date: 2026-12-12 (before any robot map is trained)
+- Decision: The primary map keeps the identity initialization the PDF specifies. One additional variant is pre-registered: the same architecture with a small random last layer (a single scale fixed in advance, 0.1), trained on the same source data. The choice between the two uses source-validation groups only and is made once. Both are reported. The pilot also reports the normal-score bound rho_NS, the largest first-order energy any Gaussian-preserving map could reach for the measured advantages.
+- PDF reference: p.7, p.16 step 4, p.17; docs/theory/DERIVATIONS.md sections 10 and 11
+- Reason: The identity is a stationary point of eq. 8 when an advantage has zero linear Gaussian projection, which is where a nonlinear map could help most. With a nonzero linear projection inside U it is generally not stationary, so the PDF default may work. This is measured, not assumed. A non-identity start still preserves the prior exactly.
+- Consequences: One extra map fit per checkpoint, counted in source cost. Selecting between two variants adds a little validation optimism, so the final estimate uses test states only.
+- Caveat: the bound applies per state and objective. A single map shared across states and objectives can reach much less, and noisy returns inflate or deflate the estimate, so it is a diagnostic and not a target.
+- Deviation from the PDF: no for the primary map; the variant is an addition
 - Status: active
