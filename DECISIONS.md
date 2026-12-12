@@ -379,7 +379,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Deviation from the PDF: no
 - Status: active
 
-- Addendum, 2026-12-12, 13:25: At 12:20 the sequential form was dropped from the power study because it stayed below a 15% gain in U_R even without noise (0.093, 0.128 and 0.126 for flip, smooth and varying). That shortcut conflicts with item 3, which needs both forms compared on synthetic validation energy. The first four datasets of the parallel form gave 0.02 to 0.11, which is lower. The sequential form is therefore back in the tuning step. The form and setting with the highest mean validation gain over the 15 tuning datasets is used, and a dataset without a selected map counts as zero gain.
+- Addendum, 2026-12-12, 13:25: After its noiseless fits finished at 12:33, the sequential form was dropped from the power study because it stayed below a 15% gain in U_R even without noise (0.093, 0.128 and 0.126 for flip, smooth and varying). That shortcut conflicts with item 3, which needs both forms compared on synthetic validation energy. The first four datasets of the parallel form gave 0.02 to 0.11, which is lower. The sequential form is therefore back in the tuning step. The form and setting with the highest mean validation gain over the 15 tuning datasets is used, and a dataset without a selected map counts as zero gain.
 
 ### D-032: Pilot of the linear baselines in RL on the source objective
 - Date: 2026-12-12, before any of these runs
