@@ -1,0 +1,53 @@
+# REFRAME Decisions and Deviations
+
+Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every departure from it, is recorded here before the affected work starts. A decision that resolves an entry in RESEARCH_PLAN.md section 14 (Ambiguities) cites its A-number. A deviation changes or drops something the PDF requires and must say so explicitly; it never edits RESEARCH_PLAN.md rows (mark the row `dropped (D-nnn)` instead).
+
+## Template (copy for each new entry)
+
+```
+### D-nnn: short title
+- Date: YYYY-MM-DD
+- Decision:
+- PDF reference: page / section / requirement ID(s) (or "none: operational")
+- Reason:
+- Consequences:
+- Deviation from the PDF: yes / no (if yes, state exactly which requirement is changed)
+- Status: proposed / active / superseded by D-nnn
+```
+
+## Index
+
+| ID | Date | Title | Deviation | Status |
+|---|---|---|---|---|
+| D-001 | 2026-12-12 | Large artifacts under /ICONAS | no | active |
+| D-002 | 2026-12-12 | GPU usage policy | no | active |
+| D-003 | 2026-12-12 | Initial checkpoint candidates | no | proposed, pending verification |
+
+## Entries
+
+### D-001: Large artifacts live under /ICONAS/users/rishabh/reframe
+- Date: 2026-12-12
+- Decision: Large artifacts (checkpoints, datasets, source trajectories, replay buffers, logs, caches, run outputs, external reference repositories) are stored under `/ICONAS/users/rishabh/reframe` (subdirectories currently: cache, checkpoints, data, external, logs, runs). The repository holds code, configs, manifests and small summaries. The in-repo `artifacts/` path from the PDF layout is gitignored and may be a symlink into the /ICONAS tree.
+- PDF reference: p.12 section 11 ("Store large replay buffers outside the repository and save reproducible manifests"; layout lists `artifacts/` as gitignored); MAN-03, SW-03.
+- Reason: keeps the repository small and satisfies the PDF rule on replay buffers; compatible with the layout.
+- Consequences: manifests must record absolute paths and SHA-256 hashes so runs are reproducible from the repository plus the /ICONAS tree. Resolves Ambiguity A-18.
+- Deviation from the PDF: no.
+- Status: active
+
+### D-002: GPU usage policy
+- Date: 2026-12-12
+- Decision: Use at most two GPUs in total, and only GPUs that are completely idle at launch (no other users' processes). Every GPU job sets `CUDA_VISIBLE_DEVICES` explicitly and records the IDs in its run manifest. Prefer one GPU per independent run; no multi-GPU training. CPU-only work is done first. Host as observed 2026-12-12: 64 CPUs, 377 GiB RAM, 7 NVIDIA L40S GPUs, all shared with other users' processes at 00:36.
+- PDF reference: p.1 ("One to two GPUs"); p.12 MAN-04 ("Run all experiments with explicit GPU IDs and avoid multi-GPU training unless profiling shows a clear need"); p.17 CFG-11 ("one GPU per independent run").
+- Reason: the GPUs are shared; the PDF caps the plan at one to two GPUs and requires explicit IDs.
+- Consequences: GPU runs may be delayed when no GPU is idle; schedule GPU stages (S3 onward) against availability and record waits in PROGRESS.md. Profiling (RES-01) must use the same policy.
+- Deviation from the PDF: no (stricter than the PDF, which does not require idle GPUs).
+- Status: active
+
+### D-003: Initial checkpoint candidates (pending verification)
+- Date: 2026-12-12
+- Decision: Initial candidates for the frozen generator are the released DSRL / DPPO Robomimic checkpoints with H = 4, da = 7, D = 28 and an 8-step DDIM sampler. These values are taken from the starting configuration in the PDF and from the plan to use these checkpoints; they are not yet verified against the actual checkpoints.
+- PDF reference: p.9 BEN-01, BEN-02; p.17 CFG-02, CFG-03 ("Example H = 4, da = 7, D = 28"; "Infer from actual checkpoint"; "Published checkpoint architecture, normalizers and sampler settings take precedence").
+- Reason: the PDF names released DSRL or DPPO-compatible checkpoints as the primary path.
+- Consequences: Before use, verify checkpoint SHA-256, H, da, D, executed prefix he, sampler (DDIM steps), normalizers, observation horizon and deterministic sampling; reload test TST-01 must pass. If any value differs, the checkpoint values take precedence over this entry and a new decision supersedes it. If compatibility fails see RSK-08 and BEN-04.
+- Deviation from the PDF: no.
+- Status: proposed, pending verification
