@@ -21,7 +21,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 |---|---|---|---|---|
 | D-001 | 2026-12-12 | Large artifacts under /ICONAS | no | active |
 | D-002 | 2026-12-12 | GPU usage policy | no | active |
-| D-003 | 2026-12-12 | Initial checkpoint candidates | no | proposed, pending verification |
+| D-003 | 2026-12-12 | Initial checkpoint candidates | no | verified, superseded by D-018 |
 | D-004 | 2026-12-12 | Which methods share the basis U | no | active |
 | D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
 | D-006 | 2026-12-12 | Interaction accounting | no | active |
@@ -36,6 +36,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-015 | 2026-12-12 | Do not start GPU jobs beside another user's job | no | active (tightens D-014) |
 | D-016 | 2026-12-12 | Claims narrowed after the novelty review | no | active |
 | D-017 | 2026-12-12 | Controls added by the novelty review | no (additional controls) | active |
+| D-018 | 2026-12-12 | Frozen generator settings locked | no | active (verifies and replaces D-003) |
 
 ## Entries
 
@@ -64,7 +65,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: the PDF names released DSRL or DPPO-compatible checkpoints as the primary path.
 - Consequences: Before use, verify checkpoint SHA-256, H, da, D, executed prefix he, sampler (DDIM steps), normalizers, observation horizon and deterministic sampling; reload test TST-01 must pass. If any value differs, the checkpoint values take precedence over this entry and a new decision supersedes it. If compatibility fails see RSK-08 and BEN-04.
 - Deviation from the PDF: no.
-- Status: proposed, pending verification
+- Status: verified, superseded by D-018
 
 ### D-004: Which methods share the basis U
 - Date: 2026-12-12 (before any robot probe or RL data)
@@ -191,4 +192,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: These answer the strongest expected objection: that preservation is unnecessary, or that the gain only reflects a weak controller.
 - Consequences: Extra source fitting and runs. They come before optional ablations and after the primary matched suite.
 - Deviation from the PDF: no (additional controls)
+- Status: active
+
+### D-018: Frozen generator settings locked
+- Date: 2026-12-12 (after base evaluation, before any probe or RL data)
+- Decision: All experiments use the DSRL release settings: EMA weights, 8-step DDIM with eta = 0, unclipped N(0, I) initial noise, H = he = 4, D = 28. Checkpoints: can_dppo_e5000 (screening), can_dppo_e8000, square_dppo_td20_e8000 and square_dsrl_td100_e3000. Lift e5000 is for integration tests only; Lift e8000 is excluded because its success is at the ceiling (97%).
+- PDF reference: p.9, p.17 (published sampler settings take precedence); D-007
+- Reason: These are the published latent-steering settings for this setup. All four main checkpoints fall inside the D-009 headroom range with them.
+- Consequences: Base success depends strongly on these settings. Can e5000: 48% as locked, 60.5% with 10 DDIM steps, 72.5% with non-EMA weights. Can e8000: 74.5% as locked, 91% with 10 steps. Results therefore describe this deployed policy, not the best sampler for the checkpoint. This is stated in the paper, and the alternative sampler is a robustness check if the primary result is positive.
+- Deviation from the PDF: no
 - Status: active
