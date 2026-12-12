@@ -99,37 +99,67 @@ _ALLOWED = {"train": {"train"}, "validation": {"train", "validation"}, "test": {
 
 
 class RegistryReward:
-    """Per-step reward of a registry objective from raw simulator geometry (see reframe/envs/rewards.py)."""
+    """Per-step reward of a registry objective, computed through the SAME functions as the offline path.
 
-    def __init__(self, spec, registry):
-        self.spec, self.registry = spec, registry
+    The reward at low-level step t is ``RewardSpec.step_rewards(trace[:t+1])[t]`` where ``trace`` is the
+    ``FeatureRecorder`` trace of the episode so far (all channels, the criterion success and the deadline need only
+    the past, so the prefix value equals the value in the full offline trace).  Nothing of the formula is
+    re-implemented here.  Per-episode state (the recorder rows/actions and the step count) is part of
+    ``state()``/``load_state()``, so resume in the middle of an episode is exact.  Unknown success kinds, missing
+    criterion parameters and weights without a matching channel raise at construction.
+    """
+
+    def __init__(self, spec, registry_digest: str = ""):
+        from reframe.envs import rewards as R
+        self.R, self.spec, self.digest = R, spec, registry_digest
         self.id, self.role = spec.id, spec.split
-        self.cfg = registry.progress_cfg(spec.task)
-        self.prev = 0.0
+        if len(spec.weights) != R.N_CH:
+            raise ValueError(f"{spec.id}: {len(spec.weights)} weights for {R.N_CH} channels {R.CHANNELS}")
+        # validate the criterion kind and its parameters now (a dummy one-step success trace), not at the first success
+        z = np.zeros((1, 3))
+        R.criterion_success(spec.success_kind, spec.success_params,
+                            dict(success=np.ones(1), obj_pos=z, target_pos=z), dict(region_half=[1.0, 1.0], floor=0.0))
+        self.rec = None
+        self.consts = None
+        self.env = None
+        self.t = 0
 
     def reset(self, env):
-        from reframe.envs.rewards import progress, read_raw
-        self.prev = progress(self.spec.task, read_raw(env), self.cfg)
+        R = self.R
+        self.env = env
+        self.rec = R.FeatureRecorder(env, dict(self.spec.task_cfg["progress"]))
+        self.consts = R.task_constants(env)
+        self.t = 0
 
     def step(self, env, action, res):
-        from reframe.envs.rewards import criterion_success, progress, read_raw, task_constants
-        raw = read_raw(env)
-        p = progress(self.spec.task, raw, self.cfg)
-        dp, self.prev = p - self.prev, p
-        a = np.asarray(action, dtype=np.float64)
-        succ = 0.0
-        if res.success:
-            tr = dict(success=np.array([1.0]), obj_pos=raw.obj_pos[None], target_pos=raw.target_pos[None])
-            succ = float(criterion_success(self.spec.success_kind, self.spec.success_params, tr, task_constants(env))[0])
-        w = self.spec.weights
-        return float(w[0] * dp + w[1] * succ - w[2] * (a @ a) / a.size - w[3])
+        self.rec.record(action)
+        self.t += 1
+        return float(self.spec.step_rewards(self.rec.arrays(), self.consts)[-1])
 
     def manifest(self):
         return dict(id=self.id, role=self.role, weights=list(self.spec.weights), success_kind=self.spec.success_kind,
-                    success_params=self.spec.success_params, registry_sha256=self.registry.digest())
+                    success_params=self.spec.success_params, registry_sha256=self.digest)
 
-    def state(self): return {"prev": self.prev}
-    def load_state(self, s): self.prev = s["prev"]
+    def state(self):
+        r = self.rec
+        if r is None:
+            return {}
+        return dict(rows=list(r.rows), actions=list(r.actions), start=r.start, start_stage=r.start_stage, t=self.t,
+                    consts=self.consts)
+
+    def bind(self, env):
+        self.env = env
+
+    def load_state(self, s):
+        R = self.R
+        if not s:
+            return
+        rec = object.__new__(R.FeatureRecorder)
+        rec.renv = self.env
+        rec.task, rec.cfg = self.spec.task, dict(self.spec.task_cfg["progress"])
+        rec.rows, rec.actions, rec.start, rec.start_stage = list(s["rows"]), list(s["actions"]), s["start"], s["start_stage"]
+        rec.da = len(rec.actions[0]) if rec.actions else 7
+        self.rec, self.t, self.consts = rec, s["t"], s["consts"]
 
 
 _REGISTRY = None
@@ -148,7 +178,7 @@ def get_reward(reward_id: str, job_role: str):
     from reframe.envs.rewards import Registry
     if _REGISTRY is None:
         _REGISTRY = Registry.load()
-    return RegistryReward(_REGISTRY.get(reward_id, job_role), _REGISTRY)
+    return RegistryReward(_REGISTRY.get(reward_id, job_role), _REGISTRY.digest())
 
 
 # ====================================================================== environment wrapper
@@ -202,6 +232,7 @@ class RewardedChunkEnv:
         if self.env.last_obs is None:   # a fresh instance has no populated observable caches until its first reset
             self.env.reset(0)
         restore_snapshot(self.env, snap["sim"])
+        getattr(self.reward_fn, "bind", lambda e: None)(self.env)
         getattr(self.reward_fn, "load_state", lambda s: None)(snap["reward"])
         self.train_steps = snap["train_steps"]
 
@@ -341,6 +372,8 @@ class AdaptConfig:
     budget_steps: int = 100_000
     n_envs: int = 8
     eval_every: int = 10_000
+    eval_every_late: Optional[int] = None   # evaluation spacing once training passes eval_late_after steps
+    eval_late_after: Optional[int] = None
     eval_episodes: int = 50
     final_eval_episodes: int = 100
     ckpt_every: int = 1
@@ -758,6 +791,12 @@ class AdaptRun:
         self._append("eval_summary.jsonl", [summ])
         return summ
 
+    def _next_eval(self, steps: int) -> int:
+        c = self.cfg
+        if c.eval_late_after is not None and steps >= c.eval_late_after:
+            return (steps // c.eval_every_late + 1) * c.eval_every_late
+        return (steps // c.eval_every + 1) * c.eval_every
+
     # ------------------------------------------------------------------ main loop
     def run(self, max_updates: Optional[int] = None, stop_after_ckpt: bool = True) -> dict:
         """Run (or continue) until the budget is reached; ``max_updates`` stops early after that many updates of this
@@ -810,7 +849,7 @@ class AdaptRun:
                 self._append("train_log.jsonl", [row])
                 if final or self.steps >= self.next_eval_at:
                     self.evaluate(cfg.final_eval_episodes if final else cfg.eval_episodes, "final" if final else "periodic")
-                    self.next_eval_at = (self.steps // cfg.eval_every + 1) * cfg.eval_every
+                    self.next_eval_at = self._next_eval(self.steps)
                 self.wall_total += time.perf_counter() - t0
                 self.pause_total = pause0 + (meter.total if meter else 0.0)
                 if self.update_idx % cfg.ckpt_every == 0 or final:

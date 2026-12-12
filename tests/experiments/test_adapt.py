@@ -12,10 +12,10 @@ from reframe.steering import PPOConfig
 from tests.experiments.toy import ToyGenerator, ToyEnv
 
 
-def make(tmp_path, name="run", budget=2 * 256 * 6, eval_every=1000, gen_kw=None, ppo_kw=None, final_n=24, **kw):
+def make(tmp_path, name="run", budget=2 * 256 * 6, eval_every=1000, gen_kw=None, ppo_kw=None, final_n=24, eval_late_after=None, eval_every_late=None, **kw):
     ppo = dict(decisions_per_update=256, minibatch=64, epochs=4, target_kl=0.02)
     ppo.update(ppo_kw or {})
-    cfg = AdaptConfig(ckpt="toy", budget_steps=budget, n_envs=8, eval_every=eval_every, eval_episodes=16,
+    cfg = AdaptConfig(ckpt="toy", budget_steps=budget, n_envs=8, eval_every=eval_every, eval_late_after=eval_late_after, eval_every_late=eval_every_late, eval_episodes=16,
                       final_eval_episodes=final_n, backend="serial", env_factory="tests.experiments.toy:make_env",
                       generator_factory="x:y", ppo=PPOConfig(**ppo), **kw)
     gen = ToyGenerator()
@@ -157,3 +157,9 @@ def test_rollout_stores_true_discount_and_truncation_semantics(tmp_path):
     assert np.allclose(buf["nobs"][1, 0], s0 + 0.2, atol=1e-5)
     assert not np.allclose(buf["nobs"][1, 0], buf["obs"][2, 0])
     assert info["steps"] == 256 * 3
+
+
+def test_late_evaluation_schedule(tmp_path):
+    cfg, gen, d = make(tmp_path, "late", eval_every=1000, eval_late_after=4000, eval_every_late=2500)
+    run = AdaptRun(cfg, d, generator=gen, log=lambda m: None)
+    assert [run._next_eval(s) for s in (0, 999, 1000, 3999, 4000, 4100, 5000, 7500)] == [1000, 1000, 2000, 4000, 5000, 5000, 7500, 10000]
