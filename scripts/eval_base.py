@@ -68,12 +68,12 @@ def run_episode(gen, task, max_steps, ep, seed_base, ddim, env):
 
 
 def worker(args):
-    name, eps, seed_base, ddim, shard = args
+    name, eps, seed_base, ddim, shard, weights = args
     import torch
     torch.set_num_threads(1)
     from reframe.generators import load_generator, task_of, max_episode_steps
     from reframe.envs import RobomimicLowdimEnv
-    gen = load_generator(name, ddim_steps=ddim)
+    gen = load_generator(name, ddim_steps=ddim, weights=weights)
     env = RobomimicLowdimEnv(task_of(name), max_episode_steps=max_episode_steps(name), terminate_on_success=False)
     with open(shard, "a") as f:
         for ep in eps:
@@ -99,7 +99,7 @@ def versions():
 def cmd_run(a):
     import multiprocessing as mp
     from reframe.generators import load_generator, task_of, max_episode_steps
-    out = RUNS / f"{a.ckpt}_ddim{a.ddim}"
+    out = RUNS / f"{a.ckpt}_ddim{a.ddim}{'' if a.weights == 'ema' else '_' + a.weights}{a.tag}"
     out.mkdir(parents=True, exist_ok=True)
     done = set()
     for p in out.glob("shard_*.jsonl"):
@@ -112,7 +112,7 @@ def cmd_run(a):
     t0 = time.time()
     if todo:
         chunks = [todo[i::a.workers] for i in range(a.workers)]
-        jobs = [(a.ckpt, c, a.seed_base, a.ddim, str(out / f"shard_{i}.jsonl")) for i, c in enumerate(chunks) if c]
+        jobs = [(a.ckpt, c, a.seed_base, a.ddim, str(out / f"shard_{i}.jsonl"), a.weights) for i, c in enumerate(chunks) if c]
         with mp.get_context("spawn").Pool(len(jobs)) as pool:
             pool.map(worker, jobs, chunksize=1)
     wall = time.time() - t0
@@ -131,7 +131,7 @@ def cmd_run(a):
         k = sum(r[key] for r in recs)
         lo, hi = wilson(k, n)
         summ[key] = dict(k=k, n=n, rate=k / n, wilson95=[lo, hi])
-    gen = load_generator(a.ckpt, ddim_steps=a.ddim)
+    gen = load_generator(a.ckpt, ddim_steps=a.ddim, weights=a.weights)
     steps = sum(r["steps"] for r in recs)
     man = dict(commit=git_commit(), ckpt=a.ckpt, task=task_of(a.ckpt), config=dict(vars(a), max_episode_steps=max_episode_steps(a.ckpt),
                protocol="DPPO-eval: H=4 all executed, no success termination, native noise N(0,I) unclipped, eta=0"),
@@ -180,11 +180,43 @@ def cmd_bench(a):
     print(json.dumps(res, indent=1))
 
 
+def cmd_gpubench(a):
+    """CPU vs GPU decode: timing and agreement. Must be started through scripts/run_gpu3.py."""
+    import numpy as np, torch
+    from reframe.generators import load_generator
+    assert torch.cuda.is_available(), "no GPU visible (start via scripts/run_gpu3.py)"
+    torch.set_num_threads(8)
+    cpu, gpu = load_generator(a.ckpt, ddim_steps=a.ddim), load_generator(a.ckpt, ddim_steps=a.ddim, device="cuda")
+    g = torch.Generator().manual_seed(0)
+    out = {}
+    for B in (1, 16, 64, 256, 1024, 4096):
+        s = cpu.obs_min + (cpu.obs_max - cpu.obs_min) * torch.rand(B, cpu.spec.obs_dim, generator=g)
+        x = torch.randn(B, 28, generator=g)
+        ac = cpu.decode(s, x); ag = gpu.decode(s.cuda(), x.cuda()).cpu()
+        row = dict(max_abs_diff=float((ac - ag).abs().max()), max_rel_diff=float(((ac - ag).abs() / (ac.abs() + 1e-6)).max()))
+        for name, gen, dev in (("cpu", cpu, "cpu"), ("gpu", gpu, "cuda")):
+            ss, xx = s.to(dev), x.to(dev)
+            gen.decode(ss, xx)
+            if dev == "cuda": torch.cuda.synchronize()
+            t0 = time.perf_counter(); n = 10 if B < 1024 else 3
+            for _ in range(n): gen.decode(ss, xx)
+            if dev == "cuda": torch.cuda.synchronize()
+            row[f"{name}_s_per_call"] = (time.perf_counter() - t0) / n
+        out[B] = row
+    out = dict(ckpt=a.ckpt, ddim=a.ddim, cpu_threads=8, peak_gpu_mem_mb=torch.cuda.max_memory_allocated() / 2**20, by_batch=out,
+               torch=torch.__version__, cuda=torch.version.cuda)
+    d = RUNS / "throughput"; d.mkdir(parents=True, exist_ok=True)
+    (d / f"gpu_decode_{a.ckpt}_ddim{a.ddim}.json").write_text(json.dumps(out, indent=1))
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
     r = sp.add_parser("run"); r.add_argument("--ckpt", required=True); r.add_argument("--episodes", type=int, default=100)
     r.add_argument("--workers", type=int, default=8); r.add_argument("--ddim", type=int, default=8); r.add_argument("--seed-base", type=int, default=10000)
+    r.add_argument("--weights", default="ema", choices=["ema", "model"]); r.add_argument("--tag", default="")
     b = sp.add_parser("bench"); b.add_argument("--ckpt", required=True); b.add_argument("--steps", type=int, default=10000); b.add_argument("--ddim", type=int, default=8)
+    gb = sp.add_parser("gpubench"); gb.add_argument("--ckpt", required=True); gb.add_argument("--ddim", type=int, default=8)
     a = ap.parse_args()
-    {"run": cmd_run, "bench": cmd_bench}[a.cmd](a)
+    {"run": cmd_run, "bench": cmd_bench, "gpubench": cmd_gpubench}[a.cmd](a)
