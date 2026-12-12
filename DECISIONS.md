@@ -25,6 +25,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-004 | 2026-12-12 | Which methods share the basis U | no | active |
 | D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
 | D-006 | 2026-12-12 | Interaction accounting | no | active |
+| D-007 | 2026-12-12 | Checkpoints and target objectives | no | active |
 
 ## Entries
 
@@ -79,5 +80,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.3, p.10, p.14, p.17; A-06
 - Reason: Evaluation does not inform the learner. Charging it would only rescale the axis equally for all methods.
 - Consequences: If he = 4, 100,000 steps is about 12 PPO updates of 2048 decisions. Whether that is enough is decided on validation objectives only, as p.14 allows, and applied equally to every method.
+- Deviation from the PDF: no
+- Status: active
+
+### D-007: Checkpoints and target objectives
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Can and Square are the two primary tasks. Confirmation uses two checkpoints per task where a second released one exists; otherwise the gap is reported. The target suite has at least three objectives in total with both tasks represented, and aims for two per task if measured throughput allows. The exact list is frozen with a hash before any target run.
+- PDF reference: p.9, p.14; A-07, A-08
+- Reason: Takes the stronger reading of the PDF where affordable and its stated minimum otherwise.
+- Consequences: Any reduction follows the p.14 resource rule and is recorded here.
 - Deviation from the PDF: no
 - Status: active
