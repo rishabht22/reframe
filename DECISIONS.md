@@ -30,6 +30,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-009 | 2026-12-12 | Operational go/no-go definitions | no | active |
 | D-010 | 2026-12-12 | Evidence required for RQ4 | no (stricter) | active |
 | D-011 | 2026-12-12 | Seeds and random streams | no | active |
+| D-012 | 2026-12-12 | Order of external baselines and PPO stability test | no | active |
 
 ## Entries
 
@@ -129,5 +130,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.7, p.10, p.12, p.17; A-12
 - Reason: Gives the paired comparisons p.10 requires.
 - Consequences: Stream definitions are stored in every manifest.
+- Deviation from the PDF: no
+- Status: active
+
+### D-012: Order of external baselines and PPO stability test
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Original DSRL/PSS (SAC) and LARBRID are attempted after the primary suite and before optional ablations. PPO counts as stable when, on validation objectives with 3 seeds, no run diverges, the mean update KL stays within twice the target, and full-mean steering improves on the base.
+- PDF reference: p.8, p.10, p.17; A-15
+- Reason: The PDF calls them priority external baselines but gates SAC on a stable primary pipeline.
+- Consequences: Failures to reproduce are disclosed, and modified versions are never given the published name.
 - Deviation from the PDF: no
 - Status: active
