@@ -123,7 +123,7 @@ if __name__ == "__main__":
     ap.add_argument("--structs", nargs="+", default=list(STRUCTS)); ap.add_argument("--gains", nargs="+", type=float, default=[0.0, 0.15, 0.30])
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--settings", default=None, help="json dict name -> FitConfig overrides (tune: one or more; power: start and tuned)")
-    ap.add_argument("--device", default="cpu"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
+    ap.add_argument("--device", default="cpu"); ap.add_argument("--per-setting", action="store_true", help="analyse every setting alone (own selection, own key)"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
     a = ap.parse_args()
     res = json.load(open(a.out)) if os.path.exists(a.out) else {}
     cal = json.load(open(a.calib)) if a.calib and os.path.exists(a.calib) else {}
@@ -139,18 +139,20 @@ if __name__ == "__main__":
             for g in a.gains:
                 if g == 0 and s != a.structs[0]:
                     continue                                      # the 0% case does not depend on the structure's strength
-                key = f"{s}/{g}"; rq = cal.get(key, 0.0 if g == 0 else None)
+                key0 = f"{s}/{g}"; rq = cal.get(key0, 0.0 if g == 0 else None)
                 if rq is None:
-                    raise SystemExit(f"no calibration for {key}")
-                rows = res.setdefault(key, [])
-                for r in range(len(rows), a.reps):
-                    t = time.time(); curves = {}
-                    o = one(s, rq, a.seed0 + 1000 * r + 17, settings, device=a.device, variants=tuple(a.variants),
-                            log=(lambda name, row: curves.setdefault(name, []).append({k: row[k] for k in ("update", "val_rho", "train_loss") if k in row})))
-                    rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
-                                     selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],
-                                     step0_val=o["map_step0"].get("val_rho"), curves=curves, wall=time.time() - t))
-                    save(); print(key, r, o["verdict"], o["map_variant"], o["map_best_update"], "gain %.3f" % o["gain"]["est"], "%.0fs" % rows[-1]["wall"], flush=True)
+                    raise SystemExit(f"no calibration for {key0}")
+                groups = [(f"{key0}/{n}", {n: c}) for n, c in settings.items()] if a.per_setting else [(key0, settings)]
+                for key, st_ in groups:
+                    rows = res.setdefault(key, [])
+                    for r in range(len(rows), a.reps):
+                        t = time.time(); curves = {}
+                        o = one(s, rq, a.seed0 + 1000 * r + 17, st_, device=a.device, variants=tuple(a.variants),
+                                log=(lambda name, row: curves.setdefault(name, []).append({k: row[k] for k in ("update", "val_rho", "train_loss") if k in row})))
+                        rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
+                                         selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],
+                                         step0_val=o["map_step0"].get("val_rho"), curves=curves, wall=time.time() - t))
+                        save(); print(key, r, o["verdict"], o["map_variant"], o["map_best_update"], "gain %.3f" % o["gain"]["est"], "%.0fs" % rows[-1]["wall"], flush=True)
         for key, rows in res.items():
             vs = [classify(x["verdict"]) for x in rows]
             print(key, {k: round(sum(v == k for v in vs) / len(vs), 2) for k in ("go", "no-go", "inconclusive", "no map")}, "n=%d" % len(vs))
