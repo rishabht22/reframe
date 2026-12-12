@@ -1,0 +1,32 @@
+{
+ "start_p8": {
+  "lr": 0.0003,
+  "lam": 0.001,
+  "hidden": 64,
+  "group_batch": 16,
+  "weight_decay": 0.0,
+  "updates": 2000,
+  "eval_every": 50,
+  "patience": 5,
+  "shared": true,
+  "kinds": [
+   "identity",
+   "small_random"
+  ]
+ },
+ "tuned_seq_p8": {
+  "lr": 0.0003,
+  "lam": 0.001,
+  "hidden": 64,
+  "group_batch": 16,
+  "weight_decay": 0.0,
+  "updates": 2000,
+  "eval_every": 50,
+  "patience": 5,
+  "shared": true,
+  "kinds": [
+   "adapted_sequential",
+   "adapted_sequential_rand"
+  ]
+ }
+}
