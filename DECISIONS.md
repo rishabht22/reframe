@@ -40,6 +40,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-019 | 2026-12-12 | Map initialization and the headroom bound | no (one added variant) | active |
 | D-020 | 2026-12-12 | Reward registry: span problem and added objectives | no | active |
 | D-021 | 2026-12-12 | CPU quota of 6 cores and scheduling | no | active |
+| D-022 | 2026-12-12 | Success criteria must reach the labels; offline and online rewards must agree | no | active |
 
 ## Entries
 
@@ -235,3 +236,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: With 50 episodes every 10,000 steps, evaluation costs more simulation than the 100,000 training steps. A 45-run suite needs roughly 11 million steps, about 4 hours at the ceiling, and a 256 x 64 probe about 1 hour. Both fit the research window. Timings taken while jobs overlapped are not valid performance measurements.
 - Deviation from the PDF: no
 - Status: active
+
+### D-022: Success criteria must reach the labels; offline and online rewards must agree
+- Date: 2026-12-12 (found in code review, before the pilot analysis and before any run on a registry objective)
+- Finding: Three faults in committed code. (1) The offline label path (`reward_matrix`, `load_source`) ignored the success criterion, so the deadline objective had the same labels as ordinary success, and the tight-placement and tight-insertion tests would have too. (2) The learner's online reward used only the first four of seven weights, dropping clearance, path and alignment penalties. (3) The learner evaluated criteria on one-step traces, so a deadline always counted as met.
+- Affected results: none. The finished Lift run and the running Can check use the plain success objective.
+- Decision: Both paths compute rewards through the same functions. An objective whose criterion or weight has no matching channel raises an error and never falls back to ordinary success. A test compares offline and online rewards for every registered objective on real rollouts. Deadlines count low-level steps from the start of the episode, also for probes that branch in mid-episode.
+- PDF reference: p.9 (task table), p.13 (splits and isolation), p.17 (registry)
+- Consequences: No result on a registry objective is valid unless it was produced after this fix. The pilot simulation is unaffected, because it stores raw features.
+- Deviation from the PDF: no
+- Status: active; fixes assigned, not yet verified
