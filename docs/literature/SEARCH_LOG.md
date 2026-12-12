@@ -111,3 +111,20 @@ Chain files: `/ICONAS/users/rishabh/reframe/external/citations/`.
 - No paper found learns a nonlinear map of the noise of a frozen generator with exact Gaussian preservation by construction, trains it on source rewards, freezes it, and then evaluates low-dimensional mean-shift adaptation on held-out rewards.
 - Several papers contain pieces. They are discussed in `REVIEW.md`. The pieces that most affect the claims are: LP-DS and CANDO (noise-conditioned residual maps equal to the prior at initialization), Noise Hypernetworks and NPO (learned reward-trained noise maps), Parrot (learned invertible noise-to-action map, then RL on new tasks), INNSteer (invertible map then linear steering, LLM activations), ASNS (reward-aware linear noise subspace by gradient outer product), LAW watermarking and Geodesic Gaussian Preserving Flows (the pair-rotation primitive).
 - The absence of a hit is not a proof of absence: no Google Scholar, no OpenReview forum text, no Semantic Scholar, and the arXiv API does not search full text.
+
+## 6. Second pass (2026-12-12, after coordinator review)
+
+| Query / action | Where | Result |
+|---|---|---|
+| `"Rotations on Latent Hyperspheres" Geometry-Aware Guiding Framework for Diffusion Models Sacchetto Diepold` | WebSearch | Only the NeurIPS 2026 poster page (neurips.cc/virtual/2026/poster/149879) plus unrelated hypersphere papers (HyperSphereDiff, HEART). No PDF, arXiv or code. |
+| WebFetch of the poster page | neurips.cc | Abstract only; "Log in" and "Papers" links; no PDF, arXiv, OpenReview or code link; does not say whether the rotations are learned or exploration moves. |
+| arXiv API `all:"latent hyperspheres" OR (au:Sacchetto AND au:Diepold)` | export.arxiv.org | 6 unrelated hits, no matching paper. |
+| `gh search repos "latent hyperspheres diffusion rotation"`, `gh search repos Sacchetto diffusion` | GitHub | No results. |
+| `https://openreview.net/pdf?id=<id>` for the two OpenReview ids from the first pass | openreview.net | HTTP 403, HTML challenge page (12,692 bytes). Not bypassed. Author and lab pages and institutional repositories were not searched separately beyond the web search above. |
+| OpenAlex `cites:W4415164172` with `abstract_inverted_index`, pages 1-4 (page parameter, no API key; cursor paging needs a key and I did not request one) | api.openalex.org | 309 citing works, 307 with abstracts. One first request returned HTTP 401 with a custom User-Agent and one 429 on rapid paging; slowed down and retried. |
+| Term scan of title plus abstract: invertib, bijectiv, measure/Gaussian/volume-preserv, reparameteriz, subspace, transfer, meta, normalizing flow, noise space, latent noise, initial noise, pushforward, diffeomorph | local | 67 matches, listed and triaged in `REVIEW.md` Sec. F. Most "transfer" matches are sim-to-real. Hits that needed more: 2611.38517 (downloaded and grepped), 2609.27070 (abstract). |
+| arXiv API for 2611.38517 | export.arxiv.org | Title and 11 authors, used for `references.bib`. |
+| Full downloads for close reading | arxiv.org/pdf | 2209.10873 (GPF), 2607.22386 (LAW), 2611.38517; the other close-read papers were downloaded in the first pass. |
+| Close reads this pass (parts read are stated in `REVIEW.md` and `BASELINE_SPECS.md`) | local | LARBRID Appendices A-G in full; LP-DS Sec. 3-5 and App. A-C; ASNS Alg. 1, Sec. 3, App. A.3, B.2.5; DSRL Sec. 4, 5.3-5.6, App. A, B, C.1-C.2; NSL Sec. 3; CNDO Sec. III-A; Parrot Sec. 3; GPF Sec. 3 and App. B.1; LAW Sec. 3. |
+
+Not done in the second pass: full reads of the proofs in ASNS Appendix C, DPPO beyond Sec. 4.1, DSRL Sec. 5.5 and C.3-C.5, the experiments of NH, RTN, NSL, CNDO, PDP and Posterior BC, and LAW and GPF experiments. Google Scholar, Semantic Scholar, DBLP and OpenReview forum pages remain inaccessible.

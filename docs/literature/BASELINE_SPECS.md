@@ -106,9 +106,10 @@ Per environment step: (3) sample a batch; (4) update the action feature `phi_the
 - Headline claims: at least 21% more reward on HalfCheetah, about 70% better than DSRL on Transport; up to 2-3x gains.
 
 ### Initial noise distribution
-Warm-up rollouts `w ~ N(0, I)` (Def. 3). The learned `pi_dp,rho` is a SAC Gaussian actor with a tanh-bounded box (`action_magnitude`). In `collect_rollouts` the warm-up noise is **clipped to the box for the SAC-type variants** (`dsrl_sac`) but not for `dsrl_na` / `larbrid` (`utils.py`, lines 184-188 of the LARBRID copy), so the warm-up distribution differs between variants. In the DPPO `DiffusionEval` network `controllable_noise: True` passes the noise through unchanged; with DDIM the per-step `std` is zero so the `randn_clip_value` clip does not alter the initial noise (`diffusion.py`, lines 284 and 300-315). Native initial noise is therefore an unclipped `N(0, I)`.
+Warm-up rollouts `w ~ N(0, I)` (Def. 3). The learned `pi_dp,rho` is a SAC Gaussian actor with a tanh-bounded box (`action_magnitude`). In `collect_rollouts` the warm-up noise is **clipped to the box for the SAC-type variants** (`dsrl_sac`) but not for `dsrl_na` / `larbrid` (`utils.py`, lines 184-188 of the LARBRID copy), so the warm-up distribution differs between variants. In the DPPO `DiffusionModel` `controllable_noise: True` passes the noise through unchanged; with DDIM the per-step `std` is zero so the `randn_clip_value` clip does not alter the initial noise (`diffusion.py`, lines 284 and 300-315). Native initial noise is therefore an unclipped `N(0, I)`.
 
 ### Notes
+- Theory appendices A-G read in full (second pass). Props. 1-2 need Assumption 1 (the base MDP is a linear MDP with a known feature `phi*`), Assumption 2 (deterministic decoder) and Assumption 3 (an optimal policy is realisable as the pushforward of some latent policy through the decoder); Prop. 3 shows the warm-up rollouts are a valid offline dataset with covariance concentration `O(sqrt(N d log(dH/delta)))`; Thm. 1 is the FTPedel minimax bound on that latent linear MDP; App. G (Prop. 4, Cor. 1-2) bounds the learned-feature error `<= 2 L_match + 2 L_act` in distribution, and G.2 states that no end-to-end guarantee covers learned features plus SAC. Assumption 3 requires the **full** noise space, so a restricted subspace controller (PSS, REFRAME) is outside it.
 - LARBRID needs the DSRL stack (Python 3.10, DPPO fork with robomimic and gym extras, SB3 fork). A GPU is required; I did not run anything.
 - LARBRID has not been independently replicated; OpenAlex lists no citing work (2026-12-12).
 
@@ -154,3 +155,72 @@ Warm-up: rollouts of `pi_dp` with `w ~ N(0, I)` fill the buffer ("Initial rollou
 2. Re-implement PSS (about 20 lines for the probe plus the actor wrapper); there is no public code.
 3. Run DSRL-NA with the LARBRID/DSRL configs unchanged for Can, Square, Lift as a sanity run before any REFRAME comparison; expected final success near 1.0 for Lift and Can, high for Square (DSRL Fig. 4).
 4. Report the number of seeds actually run. The published baselines have 1 (PSS), 4 (LARBRID) and 5 (DSRL online) seeds, so they cannot be treated as reference distributions.
+
+---
+
+## 4. LP-DS (Simsir, Oguz), ICML 2026, PMLR 306:113360-113374, arXiv 2606.01151: implementation spec for an "LP-DS-style" controller
+
+Read in full: Sec. 3-5 and Appendices A-C (the code is not linked in the paper; I did not find a repository). It is built on the DSRL-NA codebase ("Implementation given by DSRL is used", App. A.1). It is the nearest published learned noise-conditioned map, so a matched-capacity version is the main controller baseline.
+
+### Policy and objective
+- Frozen deterministic decoder `Phi(s, w)` (DDIM or flow ODE). Draw `eps ~ N(0, I_d)`, query `w = eps + Delta_theta(s, eps)` (Eq. 4, Alg. 1 line 4). `Delta_theta : S x W -> W` is a state- and noise-conditioned network; `Delta_theta = 0` recovers the base policy exactly.
+- Trust-region constraint: `E_{s, eps} ||Delta_theta(s, eps)||^2 <= delta` (Eq. 7), a surrogate for `E_s KL(q_theta(.|s) || N(0, I))` using the small-Jacobian approximation `KL ~ (1/2) E ||Delta||^2` (Eq. 6, from Noise Hypernetworks). Lagrangian `L(theta, alpha) = E[ Q^W(s, eps + Delta_theta(s, eps)) - alpha (||Delta_theta||^2 - delta) ]` (Eq. 8); saddle `min_{alpha >= 0} max_theta L` (Eq. 9).
+- Per environment step (Alg. 1): (1) collect with the steered policy and store `(s, a, r, s')` (**actions**, not noises); (2) action critic TD update `y = r + gamma * Qbar^A(s', Phi(w'; s'))` with `w' = eps' + Delta_theta'(s', eps')` using the target actor; (3) distillation `L_phi = E_{s, eps~N(0,I)} (Q^W_phi(s, eps) - Q^A_psi(s, Phi(eps; s)))^2` (the DSRL-NA step, on base-prior noise); (4) actor ascent `theta <- theta + eta_theta grad L`; (5) dual update `alpha <- [alpha + eta_alpha * E ||Delta_theta(s, eps)||^2 - delta]_+` (Eq. 10, projected gradient ascent on the multiplier); (6) target updates.
+- Note the actor is evaluated through `Q^W(s, w)` on `w = eps + Delta`, but `Q^W` is distilled only at `w = eps ~ N(0, I)`, so it is queried off its training distribution whenever `Delta != 0`; the trust region is what keeps this tolerable.
+
+### Hyperparameters stated
+- `delta` (single new hyperparameter): 0.35 for RoboMimic Square, Can, Walker2D, HalfCheetah, Adroit Pen/Door/Relocate; 0.10 for Lift and Adroit Hammer; 0.50 for Hopper (Table 2). Toy study: delta in {0.01, 0.05, 0.1}; sensitivity: values above 0.1 behave similarly (0.35, 0.5, 0.66).
+- All other settings "inherited unchanged from the DSRL configuration" (App. A.1, A.3): for RoboMimic and Gym, DSRL App. C.1 values (see Sec. 3 above: lr 3e-4, batch 256, `b_W` 1.5 etc., 2048-wide critics for RoboMimic).
+- Adroit (Table 1): hidden size 256, UTD 10, `Q^W` update steps 10, gamma 0.99, action-magnitude bound 2.5, initial environment steps 2,000, ODE backbone, 3 actor/critic layers, 2 critics, target entropy 0 for DSRL. Hard clip `b_W` 2.5 on Adroit; the toy task uses 1.5 for DSRL.
+- Seeds: 6 for the main benchmarks (Fig. 3), 3 for entropy analyses and ablations (App. A.4); same seeds across methods. Evaluation is deterministic decoding (DDIM or ODE).
+- Ablations: removing the Lagrangian term destabilises learning and collapses entropy; removing only the hard noise clip does not (Sec. 5.3); an action-space residual variant LP-DS-A is worse (Sec. 5.5).
+
+### NOT stated in the paper (must be chosen and reported by us)
+- The architecture of `Delta_theta` (depth, width, input concatenation, output activation; Adroit says only 3 layers of width 256 for the actor/critic family), its **parameter count**, `eta_theta`, `eta_alpha`, the initial `alpha`, how `Delta_theta = 0` is achieved at initialisation (the algorithm lists `Delta_theta ~ 0` in line 1; I assume a zero or near-zero final layer), the dual-update batch (expectation over the replay batch assumed), whether `Delta_theta` shares the DSRL actor's tanh squashing, and any code release.
+- Whether the hard clip `||w|| <= 100` of Fig. 2 applies to LP-DS in the main runs (the ablation says LP-DS without hard clipping "remains competitive").
+
+### How to build the matched-capacity "LP-DS-style" baseline
+1. Same decoder, same warm-up, same critic code as the DSRL-NA baseline in Sec. 3 so that only the actor family differs.
+2. `Delta_theta`: MLP on `[s, eps]` (input `obs_dim + D`, output `D`), hidden width and depth chosen so that `#params(Delta_theta)` equals `#params` of the REFRAME controller plus the map `T` (the REFRAME controller is `mu(s)` of output dimension `k`, plus the frozen `T`); report both numbers. Zero-initialise the last layer. Parameter count of a plain MLP: `(in + 1) h + (L - 1)(h + 1) h + (h + 1) D`.
+3. Lagrangian: `delta` from Table 2 of the paper for the task (or a sweep over {0.1, 0.35, 0.5}); `alpha` initial 1.0 (our choice, state it), `eta_alpha` equal to the actor learning rate (our choice, state it); log `E||Delta||^2` against `delta`.
+4. Report it as "LP-DS-style (our re-implementation from the paper)", not "LP-DS", because the paper omits the items above.
+5. Keep a mean-shift-only variant (`Delta` independent of `eps`) as a control; the paper's `Delta(s, eps)` depends on the noise, which gives it a nonlinear pushforward that REFRAME's controller does not have.
+
+---
+
+## 5. ASNS estimator (Lu, Singh, Ma, Wang), arXiv 2609.38920: exact reward-aware linear comparator
+
+Read: Algorithm 1, Sec. 3.1-3.3 (Eq. 7-10, Theorem 1, Proposition 1), Appendix A.3 (Table 4) and B.2.5. Proofs (Appendix C) not read. Setting: offline multi-objective optimisation with a flow model `Phi_theta`, objectives `f_a`, weights `w`; scalar `H_w = sum_a w_a g_a` where `g_a(z) = f_a(Phi_theta(z))`. No public code was checked (not looked for in this pass).
+
+### Estimator (once per task, independent of the trade-off weight `w`)
+1. Draw `z_1..z_n ~ N(0, I_D)`, decode `x_i = Phi(z_i)`, score `y_i = f_hat(x_i)` (proxy values).
+2. For each objective `a`, fit a **Recursive Feature Machine** on `{(z_i, y_{i,a})}`: kernel ridge regression with a Laplace kernel under a Mahalanobis metric `M_a`, initialised `M_a^(0) = I_D`, iterated `T` times by `M_a^(q+1) = (1/n) sum_i grad phi_a^(q)(z_i) grad phi_a^(q)(z_i)^T` (Eq. 7), where `phi_a^(q)` is the kernel ridge fit under `M_a^(q)`. Kernel-machine gradients are closed-form. Keep the final surrogate gradients.
+3. Cache `C_ab = (1/n) sum_i grad phi_a(z_i) grad phi_b(z_i)^T` (D x D blocks).
+4. Per weight: `M_hat_w = sum_{a,b} w_a w_b C_ab` (Eq. 8), eigendecompose `M_hat_w = sum_j lambda_j u_j u_j^T`, retain the top `k_eff(w) = min{ r : sum_{j>r} lambda_j < eps_rank sum_j lambda_j }` directions (Eq. 9), or soft weights `beta_j = (lambda_j / lambda_1)^alpha`.
+5. Orientation: `sigma_j = sign(corr( <z_i, u_j>, w^T y_i ))` over the cache (Stein's identity gives the sign of the mean derivative).
+6. Steering (Eq. 10): `z_w = z + gamma sum_j beta_j sigma_j u_j`, then decode `Phi(z_w)`. This is a **mean shift** of the Gaussian noise, so like REFRAME's controller it leaves the prior only by a shift.
+
+The single-objective case, which is what an RL reward needs, is `m = 1`: `M_hat = C_11`, the AGOP of the fitted surrogate. The AGOP is the second moment `E[grad H grad H^T]` of the objective's gradient, not the PDF's `M = E[g g^T / v]` built from score-function mean-shift gradients; the paper's Proposition 1 shows its top-`r` eigenspace captures the largest expected squared gradient among all `r`-dimensional subspaces, and `lambda_j = E[(u_j^T grad H)^2]`. For RL the "objective" would be the (return of the) rollout from state `s` and noise `z`; ASNS itself has no RL, no state conditioning and no held-out reward (it computes one basis per task offline), so the adaptation to our setting is ours and must be labelled "ASNS-style".
+
+### Hyperparameters (Table 4, same for all tasks)
+Laplace kernel, bandwidth `ell = 20`, ridge `lambda = 1e-3` (equivalently `lambda_stat = 1e-7` with `lambda = n * lambda_stat`), samples `n = 10,000` (5,000 for MORL), AGOP iterations `T = 7` (4 for MORL), retained directions `D` with soft weights (100 for MORL), steering strength `gamma = 10`, soft exponent `alpha = 0.3`, 256 weights x 2 draws, 1,000 Euler steps, 5 seeds (0-4). Sensitivity grids: `n in {5000, 10000, 20000}`, `T in {4, 7, 11}`, `ell in {10, 20, 40}` (App. B.2.5). Proxy and flow architectures: Table 4 (flow: 4 residual blocks, width 512; proxy: 2 hidden layers of 2048).
+
+### Using it as the second linear comparator
+- Estimator input: `n` rollouts per source task from the frozen generator with `z ~ N(0, I)` and return as the scalar; output: the top-`k` eigenvectors of `C_11`, used as a **fixed** basis `U` (matching PSS's frozen basis and the PDF's `M`). For a state-conditioned version, include `s` in the RFM input. Report the eigenspectrum and the principal angles between the AGOP basis, PSS's response basis and the PDF's `M` basis.
+- Cost: RFM fitting is `O(n^2 D)` memory for the kernel matrix; at `n = 10,000`, `D = 28` it is cheap.
+
+---
+
+## 6. Additions to the DSRL section (second pass)
+
+- Offline (App. C.2, Tables 6-7): flow policy from FQL (Park et al.) trained 1M steps; DSRL uses **10 critics** (mean aggregation), hidden 512, 4 actor/critic layers, GELU, lr 3e-4, batch 256, tau 0.005, 10 flow steps, no clipped double Q; per-task `b_W` (0.5 to 1.25 in the rows I saw) and discount; baselines' numbers copied from FQL.
+- Online ablations (Sec. 5.6, App. A), all on Robomimic Can with 5 seeds: DSRL-NA needs about half the samples of DSRL-SAC on Square (Fig. 10); policy width 128 to 2048, data quality (Better / Okay / Worse splits), training epochs 3000/6000/9000, and denoising steps 5 to 100 have little effect, so steering is robust to the base policy (Fig. 11-15).
+- Real robot (Sec. 5.4): single-task pick-and-place, base policy 2/10, RLPD 0/10, RLPD+interventions 0/10, DSRL 9/10 (Table 2); DSRL-SAC with a replay buffer initialised from 10 (single-task) or 20 (multi-task) base rollouts; one training run per condition as far as the text says.
+- Offline-to-online (Sec. 5.3, Fig. 5): adding the demonstration data speeds DSRL by about 2x; RLPD and Cal-QL fail to learn on Can and Square.
+- Sec. 5.5 (pi0) and C.3-C.5 (real-robot hyperparameters) were not read in this pass.
+
+---
+
+## 7. DPPO sampling check (done in the second pass)
+
+There is no `diffusion_eval.py` in the LARBRID copy of DPPO (`online/dppo/model/diffusion/` has `diffusion.py`; the earlier mention of a `DiffusionEval` class was wrong). `DiffusionModel.forward` (diffusion.py lines 267-315) draws the initial `x = torch.randn(...)` with no clipping (line 285), or takes `cond["noise_action"]` when `controllable_noise` is true (line 287); `randn_clip_value` (default 10 in the class, 3 in the configs) is applied only to the per-step noise `torch.randn_like(x).clamp_` at lines 312-313, which is scaled by a zero std under DDIM. So the native initial noise is an unclipped `N(0, I)`, and a steered `noise_action` enters unchanged.
