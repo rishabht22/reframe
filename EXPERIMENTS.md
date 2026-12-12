@@ -92,7 +92,12 @@ These runs test the learner and the interaction budget. They compare no methods 
 | Run | Policy | Controller | Seed | Training steps | Success at start | Success at end | Status |
 |---|---|---|---|---|---|---|---|
 | RUN-01_lift_full_cpu | lift_dppo_e5000 | full mean | 0 | 24,397 | 35/50 | 38/50 | finished; pipeline check only |
-| ppo_can_full_s0_100k | can_dppo_e5000 | full mean | 0 | 106,162 | 21/50 | 59/100, Wilson 95% [0.49, 0.68] | finished; seeds 1 and 2 pending |
+| ppo_can_full_s0_100k | can_dppo_e5000 | full mean | 0 | 106,162 | 21/50 | 59/100, Wilson 95% [0.49, 0.68] | finished |
+| ppo_can_full_s1_100k | can_dppo_e5000 | full mean | 1 | 106,204 | 19/50 | 60/100, Wilson 95% [0.50, 0.69] | finished |
+| ppo_can_full_s2_100k | can_dppo_e5000 | full mean | 2 | 106,114 | 23/50 | 70/100, Wilson 95% [0.60, 0.78] | finished |
+| regress_can_full_s0 | can_dppo_e5000 | full mean | 0 | 2 updates | 21/50 | not applicable | finished; code check only |
+
+All three Can seeds improve. On the 50 episode seeds shared by the first and last evaluation, failures that became successes against successes that became failures are 12/1, 14/0 and 17/2 (exact two-sided p = 0.003, 0.0001 and 0.0007). The 100,000-step budget therefore shows learning on this task but not saturation. The 500,000-step continuation is still to run. Full report: `docs/results/ppo_source_check.md`.
 
 Notes on ppo_can_full_s0_100k:
 - The starting evaluation and the final one share 50 episode seeds. On those, 12 failures became successes and 1 success became a failure (exact two-sided p = 0.003). This concerns one training seed and says nothing about variation between training seeds.
