@@ -49,6 +49,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-028 | 2026-12-12 | Power study: planted structure must not be aligned with the fitted map | no | active |
 | D-029 | 2026-12-12 | Repeated noise draws caused by 32-bit seeding | no | active |
 | D-030 | 2026-12-12 | Frozen basis limits the map; signal check on fit and validation data; correction to D-024 | no | active |
+| D-031 | 2026-12-12 | Signal check result; one last bounded change to the map, then the verdict | no | active |
 
 ## Entries
 
@@ -353,5 +354,23 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   3. second-order energy in the best 8 features, chosen on fit states and evaluated on validation states.
 - Use: these numbers guide the next engineering step. They are not the verdict. Two readings are fixed now. If the lower end of the linear interval is not above zero, the go rule of D-023 cannot be met with this policy. If the second-order energy is also indistinguishable from zero, changes to the map are not justified by this data, and the project moves to the narrowing step of p.14.
 - PDF reference: p.7 (the basis may be learned or fixed; frozen for the primary comparison), p.8 (tuning on source validation), p.14 (kill or narrow)
+- Deviation from the PDF: no
+- Status: active
+
+### D-031: Signal check result; one last bounded change to the map, then the verdict
+- Date: 2026-12-12, 11:30. Test states are still sealed.
+- Result of D-030 on 128 fit and 64 validation states (`docs/design/checks/extension_signal.py`), objective can_val_a, as a share of the return variance:
+  - linear energy 0.041 [0.028, 0.055], permutation null SD 0.003. The other six objectives give 0.030 to 0.047, and every interval is above zero.
+  - The basis fitted on fit states captures the linear energy on validation states: 0.051 [0.029, 0.074].
+  - second-order energy 0.023 [-0.002, 0.047], null SD 0.013. The intervals of all seven objectives include zero, most of them only just.
+  - second-order energy in the best 8 features, chosen on fit states and read on validation states: 0.003 [-0.003, 0.009].
+- Reading: D-030 fixed readings for two cases, and neither fits exactly. Linear signal is clearly present, so a go is possible. Second-order signal is weak and not established, and no common second-order features were found. For scale, a 15% gain on can_val_a needs about 0.006. The held-out estimate is 0.003, and its interval includes 0.006. This suggests a small effect or none, but does not settle it. Orders above two are not covered by this check.
+- Decision: one last change to the map, with a fixed end.
+  1. The map works in coordinates adapted to the frozen basis: T' = Q T Q^T, where the first 8 columns of the fixed orthogonal matrix Q are the basis and the rest complete it. T' is Gaussian-preserving, because Q is orthogonal. The pairs join one coordinate inside the basis with one outside, so that a rotation can carry nonlinear signal into the basis. U itself, the objective and the controls do not change.
+  2. Exactly two forms are tried on synthetic data: parallel pairs in four layers as now, and one pair per layer with all other coordinates as context. p.7 allows both. Nothing else is added.
+  3. If one form passes the gate of D-028, it becomes the tuned setting of D-024. If none passes, the tuned setting is the better of the two on synthetic validation energy, and a no-go on real data can only be reported as inconclusive.
+  4. In either case the methods are then frozen and the test states are opened once. There is no further round.
+- If the verdict is not a go, the project narrows as p.14 and p.15 require. The main question becomes whether linear, reward-aware steering is already sufficient for a naturally trained policy, as a bounded negative result supported by the theory, the diagnostics and matched RL runs. The proposal allows this only if it is robust and informative (p.15).
+- PDF reference: p.7 (eq. 6, fixed or learned U, one pair at a time or parallel pairs), p.14, p.15
 - Deviation from the PDF: no
 - Status: active

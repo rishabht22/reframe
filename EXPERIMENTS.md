@@ -124,4 +124,5 @@ Report: `docs/results/probe_pilot.md`. 64 fit and 64 validation states, 16 estim
 
 Simulation finished on 2026-12-12 at 11:01 after 5.3 hours, without errors. 128 fit, 64 validation and 128 test states, 288 draws each. Fit and validation files passed the integrity checks. Known issue: a small number of repeated noise vectors (D-029).
 
-- Outcome: not analysed. Test states are sealed until the methods are frozen.
+- Signal check on fit and validation states (D-030, D-031): linear energy 0.041 [0.028, 0.055] of the return variance for can_val_a, clearly above zero. Second-order energy 0.023 [-0.002, 0.047], not established. The best 8 second-order features do not carry over to validation states (0.003 [-0.003, 0.009]).
+- Verdict: none yet. Test states are sealed until the methods are frozen.
