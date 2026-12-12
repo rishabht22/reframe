@@ -35,6 +35,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-014 | 2026-12-12 | GPU 3 only, one job at a time | no | active (replaces the GPU selection rule in D-002) |
 | D-015 | 2026-12-12 | Do not start GPU jobs beside another user's job | no | active (tightens D-014) |
 | D-016 | 2026-12-12 | Claims narrowed after the novelty review | no | active |
+| D-017 | 2026-12-12 | Controls added by the novelty review | no (additional controls) | active |
 
 ## Entries
 
@@ -181,4 +182,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: No equivalent method was found, but every ingredient has precedent (LP-DS, Noise Hypernetworks, Parrot, ASNS, LAW). The spot-checked quotes match the papers.
 - Consequences: STOP-03 is not triggered. 'Rotations on Latent Hyperspheres' (NeurIPS 2026) could not be read in full and remains an open novelty risk that must be closed before submission.
 - Deviation from the PDF: no
+- Status: active
+
+### D-017: Controls added by the novelty review
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Added to the plan: (a) a non-preserving residual map with the same capacity and source training, (b) an LP-DS-style state- and noise-conditioned controller at matched parameter count, (c) a second estimator of the linear comparator based on an average gradient outer product of a fitted advantage model. The stronger of the two linear bases on source validation is the main comparator. (a) and (b) run on at least one Can target after the primary suite.
+- PDF reference: p.4, p.10, p.11; D-012
+- Reason: These answer the strongest expected objection: that preservation is unnecessary, or that the gain only reflects a weak controller.
+- Consequences: Extra source fitting and runs. They come before optional ablations and after the primary matched suite.
+- Deviation from the PDF: no (additional controls)
 - Status: active
