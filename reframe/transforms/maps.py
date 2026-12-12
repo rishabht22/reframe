@@ -145,7 +145,7 @@ class GaussianPairMap(Compose):
     """
 
     def __init__(self, dim: int, n_layers: int = 4, mode: str = "parallel", hidden: int = 64,
-                 seed: int = 0, obs_dim: int = 0, shared: bool = False, zero_init: bool = True,
+                 seed: int = 0, obs_dim: int = 0, shared: bool = True, zero_init: bool = True,
                  last_scale: float = 1.0, angle_scale: float = math.pi):
         sched = (parallel_schedule if mode == "parallel" else sequential_schedule)(dim, n_layers, seed)
         layers = [PairRotationLayer(dim, s["pairs"], s["cond"], obs_dim=obs_dim, hidden=hidden,
@@ -153,7 +153,7 @@ class GaussianPairMap(Compose):
                                     angle_scale=angle_scale, seed=seed * 1000 + l)
                   for l, s in enumerate(sched)]
         super().__init__(layers)
-        self.dim, self.obs_dim, self.schedule = dim, obs_dim, sched
+        self.dim, self.obs_dim, self.schedule, self.shared = dim, obs_dim, sched, shared
 
     def dependency_matrix(self, n_points: int = 4, seed: int = 0, tol: float = 1e-8) -> torch.Tensor:
         """Boolean [D, D] pattern: entry (i, j) True if output i depends on input j

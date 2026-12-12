@@ -63,13 +63,21 @@ def test_conditioning_block_can_break_parity_and_even_angle_cannot():
     zz = torch.cat([z, -z])
     for name, b in EVEN.items():
         assert (zz * b(Te(zz)).unsqueeze(-1)).mean(0).abs().max() < 1e-12, name
-    # and the unrestricted D=4 map really does create signal for some even product
+    # and the unrestricted D=4 map really does create signal for some even product: compare with the Monte Carlo null given by the
+    # even-angle (hence odd) map on the SAME draws, in units of the standard error over 20 independent chunks
     big = torch.randn(400_000, 4, dtype=torch.double)
-    gs = [((big * (big[:, i] * big[:, j]).unsqueeze(-1)[:, :1] * 0 + 0)) for i in range(0)]  # placeholder, no-op
-    best = 0.0
-    for i in range(4):
-        for j in range(i + 1, 4):
-            b = big[:, i] * big[:, j]
-            g = (T.inverse(big) * b.unsqueeze(-1)).mean(0)
-            best = max(best, float(g.norm() ** 2))
-    assert best > 0.02
+    chunks = big.reshape(20, -1, 4)
+
+    def stat(F):
+        best = (0.0, 0.0)
+        for i in range(4):
+            for j in range(i + 1, 4):
+                gc = torch.stack([(F(c) * (c[:, i] * c[:, j]).unsqueeze(-1)).mean(0) for c in chunks])   # [20, 4] per-chunk g
+                n2 = (gc.mean(0).norm() ** 2).item()
+                se = (gc.norm(dim=1) ** 2).std().item() / 20 ** 0.5
+                if n2 > best[0]:
+                    best = (n2, se)
+        return best
+    sig, _ = stat(T.inverse)
+    null, se_null = stat(Te.inverse)
+    assert sig - null > 20 * max(se_null, 1e-6), (sig, null, se_null)

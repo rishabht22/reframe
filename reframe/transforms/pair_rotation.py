@@ -94,7 +94,7 @@ class PairRotationLayer(nn.Module):
     """
 
     def __init__(self, dim: int, pairs: Sequence[Sequence[int]], cond: Optional[Sequence[int]] = None,
-                 obs_dim: int = 0, hidden: int = 64, shared: bool = False, zero_init: bool = True,
+                 obs_dim: int = 0, hidden: int = 64, shared: bool = True, zero_init: bool = True,
                  last_scale: float = 1.0, angle_scale: float = math.pi, seed: int = 0):
         super().__init__()
         pairs_t = torch.as_tensor(list(pairs), dtype=torch.long).reshape(-1, 2)
