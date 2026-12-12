@@ -127,3 +127,18 @@ Simulation finished on 2026-12-12 at 11:01 after 5.3 hours, without errors. 128 
 
 - Signal check on fit and validation states (D-030, D-031): linear energy 0.041 [0.028, 0.055] of the return variance for can_val_a, clearly above zero. Second-order energy 0.023 [-0.002, 0.047], not established. The best 8 second-order features do not carry over to validation states (0.003 [-0.003, 0.009]).
 - Verdict: none yet. Test states are sealed until the methods are frozen.
+
+## Linear baselines in RL, pilot (D-032): lin_can_{reward_linear,pss,random}_s{0,1,2}_100k
+
+can_dppo_e5000, plain success (source objective), k = 8, 106,000 steps and 13 updates per run. All nine runs finished. The initial evaluation equals the full-mean run of the same seed in every episode. Recomputed from the raw records.
+
+| Method | AUC to 100,000 steps, seeds 0, 1, 2 | Final successes of 100 | Mean KL per update |
+|---|---|---|---|
+| full mean (k = 28) | 0.511, 0.497, 0.567 | 59, 60, 70 | 0.014 |
+| reward-linear | 0.477, 0.436, 0.572 | 57, 54, 57 | 0.008 |
+| PSS-style | 0.508, 0.511, 0.549 | 62, 65, 60 | 0.008 |
+| random | 0.407, 0.418, 0.477 | 51, 48, 46 | 0.008 |
+
+- Outcome: random bases were slower than both informed bases in all three seeds. Reward-linear and PSS-style are not separated. No significance claim.
+- Limitation: full mean spent almost twice the KL per update, so it is not comparable with the k = 8 methods here (D-035).
+- Details and predictions: docs/results/linear_pilot.md

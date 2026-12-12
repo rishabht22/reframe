@@ -53,6 +53,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-032 | 2026-12-12 | Pilot of the linear baselines in RL on the source objective | no | active |
 | D-033 | 2026-12-12 | Linear comparator and normalization of the energy | no | active |
 | D-034 | 2026-12-12 | Per-state correction of the advantage baseline | yes, small | active |
+| D-035 | 2026-12-12 | Result of the linear pilot; match the KL spent per update, not only its cap | no | active |
 
 ## Entries
 
@@ -435,3 +436,16 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.5 (eq. 3), p.8 (baseline on disjoint episodes, eq. 7 and 8), p.16 (steps 3 and 4, reward estimation details)
 - Deviation from the PDF: yes, small. The baseline comes from disjoint draws at the same state, and not from a model fitted on separate episodes. Independence from the draws in the numerator, which is the reason for the rule on p.8, is kept. The price is that this baseline needs repeated draws per state, which only the probe data have.
 - Status: active; code change assigned
+
+### D-035: Result of the linear pilot; match the KL spent per update, not only its cap
+- Date: 2026-12-12, after all nine runs of D-032. Recomputed from the raw records.
+- Result (normalized area under the success curve to 100,000 steps, seeds 0, 1, 2): full mean 0.511, 0.497, 0.567; reward-linear 0.477, 0.436, 0.572; PSS-style 0.508, 0.511, 0.549; random 0.407, 0.418, 0.477.
+- Predictions:
+  1. The committed prediction was a tie among the three k = 8 methods (eq. 8 normalization). It holds for reward-linear against PSS-style and fails for the random bases, which are lower in all three seeds. The predicted order among the random bases also failed.
+  2. The secondary prediction (pooled energy, D-033) was that random bases learn more slowly. It holds in all three seeds against both other bases.
+  3. Three seeds of one checkpoint support no significance claim. The secondary prediction was added after the fit of the two normalizations on validation data was known, and before any random run had trained.
+- Flaw in the design: All methods had the same KL cap but did not spend the same KL. The mean KL per update was 0.014 for full mean, which stopped early in 2 to 5 of 13 updates, and 0.008 for every k = 8 run, which never stopped early. Comparisons among the k = 8 methods are at equal KL. Comparisons of k = 8 with full mean are not, and no conclusion is drawn from them.
+- Decision for the main suite: match the KL that is spent. In each update the actor takes minibatch steps until the latent KL to the old policy reaches the target of 0.01, with at most 20 epochs. The critic keeps its 4 epochs. The number of updates, the data per update and the network sizes stay equal. The KL actually spent is reported for every run. Whether the target is reached by all methods is checked on the source objective first.
+- PDF reference: p.8 (latent KL target, initially 0.01 per update; matched update count), p.10 (matched protocol)
+- Deviation from the PDF: no. The PDF asks for a KL target; the earlier implementation used it only as a cap.
+- Status: active; code change and check assigned
