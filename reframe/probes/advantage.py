@@ -241,3 +241,18 @@ def grads_ab(x: np.ndarray, b: np.ndarray, idx_a: np.ndarray, idx_b: np.ndarray)
 def normalizer(b_norm: np.ndarray) -> np.ndarray:
     """v [S, Q] = mean b^2 over the independent normaliser draws (cont 0 only): b_norm [S, n_norm, Q]."""
     return (b_norm ** 2).mean(1)
+
+
+# --------------------------------------------------------------------------- D-034: per-state baseline from the independent draws
+ESTIMATOR_VERSION = "d034-normalizer-baseline-v1"
+
+
+def normalizer_baseline(G: np.ndarray, n_est: int):
+    """D-034.  G [S, n_est + n_norm, Q]: returns of one continuation (no fitted baseline).  b = G_est - mean over the state's independent
+    normaliser draws, v = sample variance (ddof 1) of the same draws.  The normaliser draws do not enter the numerator, so the energy stays
+    unbiased; a fitted baseline V(s) does not depend on the draw and would cancel exactly.  Returns b [S, n_est, Q], v [S, Q]."""
+    G = np.asarray(G, dtype=np.float64)
+    Gn = G[:, n_est:]
+    if Gn.shape[1] < 2:
+        raise ValueError("need at least two independent normaliser draws")
+    return G[:, :n_est] - Gn.mean(1, keepdims=True), Gn.var(1, ddof=1)

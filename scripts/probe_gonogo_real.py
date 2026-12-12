@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO))
 import numpy as np, torch
 from reframe.envs.rewards import Registry
 from reframe.generators import max_episode_steps
-from reframe.probes.advantage import advantages, fit_baseline, load_source, normalizer, resolve, check_freeze
+from reframe.probes.advantage import advantages, fit_baseline, load_source, normalizer, normalizer_baseline, resolve, check_freeze, ESTIMATOR_VERSION
 from reframe.probes.common import PROBE_ROOT
 from reframe.experiments.source_fit import FitConfig, make_map
 from reframe.experiments.source_gonogo import select_stage, test_stage, first_occurrence_masks, hermite2_energy
@@ -35,29 +35,31 @@ def sha_file(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def _bl_hash(bl):
-    h = hashlib.sha256()
-    for k, v in sorted(bl.net.state_dict().items()):
-        h.update(k.encode()); h.update(v.detach().cpu().numpy().tobytes())
-    return h.hexdigest()
-
-
-def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True):
+def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True, old=False, with_old=False):
     """x [S, n_est, D], b [S, n_est, len(cols)] (continuation 0), v [S, len(cols)], ep, obs0, block (estimation draws).
-    Fit and validation arrays are cached on disk (keyed by run, split, registry hash, objectives, columns, baseline fit); the TEST split is never
-    cached."""
+    Main path (D-034): b = G - mean of the state's independent normaliser draws, v = their sample variance (ddof 1), no fitted baseline
+    (`bl` is not used and may be None).  old=True returns instead (and with_old=True returns in addition, as b_old and v_old, from the SAME single read of the states) the previous analysis (fitted baseline V(s) from `bl`, v = mean b^2) for the
+    side-by-side report; it is never cached.  Fit and validation arrays are cached on disk, keyed by the estimator version, run, split,
+    registry hash, objectives and columns; the TEST split is never cached."""
     cf = None
-    if cache and role_split[0] != "test":
-        key = hashlib.sha256(json.dumps([str(root), role_split, reg.digest(), list(ids), list(cols), _bl_hash(bl)]).encode()).hexdigest()[:16]
-        cf = PREP_CACHE / f"prep_{Path(root).name}_{role_split[0]}_{key}.npz"
+    if cache and not old and role_split[0] != "test":
+        key = hashlib.sha256(json.dumps([ESTIMATOR_VERSION, str(root), role_split, reg.digest(), list(ids), list(cols)]).encode()).hexdigest()[:16]
+        cf = PREP_CACHE / f"prep_{ESTIMATOR_VERSION}_{Path(root).name}_{role_split[0]}_{key}.npz"
         if cf.exists():
             with np.load(cf) as z:
                 return {k: z[k] for k in z.files}
     d, W, _ = load_source(root, role_split[0], role_split[1], reg.gamma, tcfg, reg, ids)
-    B = advantages(d, W, bl)
     n = d.n_est
-    out = dict(x=d.x[:, :n].astype(np.float32), b=B[:, :n, 0, :][..., cols], v=normalizer(B[:, n:, 0, :])[:, cols], ep=d.ep, obs0=d.obs0,
+    if old:
+        B = advantages(d, W, bl); b, v = B[:, :n, 0, :][..., cols], normalizer(B[:, n:, 0, :])[:, cols]
+    else:
+        b, v = normalizer_baseline(d.returns(W)[:, :, 0, :][..., cols], n)
+    if with_old:
+        B = advantages(d, W, bl); b_old, v_old = B[:, :n, 0, :][..., cols], normalizer(B[:, n:, 0, :])[:, cols]
+    out = dict(x=d.x[:, :n].astype(np.float32), b=b, v=v, ep=d.ep, obs0=d.obs0,
                block=(d.block[:n] if d.block is not None else np.arange(n) * 3 // n))
+    if with_old:
+        out.update(b_old=b_old, v_old=v_old)
     if cf is not None:
         cf.parent.mkdir(parents=True, exist_ok=True); tmp = cf.with_suffix(".tmp.npz"); np.savez(tmp, **out); tmp.rename(cf)
     return out
@@ -117,7 +119,7 @@ def read_settings(path):
     return j
 
 
-def setup(run):
+def setup(run, need_baseline=False):
     root = PROBE_ROOT / run
     cfgrun = json.loads((root / "run_start.json").read_text())["config"]
     reg = Registry.load(REPO / "configs/rewards/registry.yaml")
@@ -127,7 +129,7 @@ def setup(run):
     cols_va = [i for i, q in enumerate(ids) if reg.get(q, "validation").split == "validation"]
     splits = json.loads((root / "splits.json").read_text())["splits"]
     _, crit = resolve(reg, ids, "validation")
-    bl = fit_baseline(root, splits["baseline"], reg.gamma, max_episode_steps(cfgrun["ckpt"]), tcfg, crit)
+    bl = None if not need_baseline else fit_baseline(root, splits["baseline"], reg.gamma, max_episode_steps(cfgrun["ckpt"]), tcfg, crit)
     return root, reg, tcfg, ids, cols_tr, cols_va, bl
 
 
@@ -160,7 +162,7 @@ def main(argv=None):
     ap.add_argument("--n-boot", type=int, default=2000); ap.add_argument("--n-perm", type=int, default=200)
     a = ap.parse_args(argv)
     pss_dir = pss_dir_for(a.run, a.rehearsal)
-    root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run)
+    root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run, need_baseline=(a.stage == "test"))   # the fitted baseline is only for the side-by-side old analysis
     if a.stage == "select":
         sj = read_settings(a.settings); settings_json = sj["settings"]
         fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)
@@ -205,12 +207,21 @@ def main(argv=None):
     T.load_state_dict(sd["state"]); T.eval()
     fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks
     val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
-    test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va)
+    test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va, with_old=True)       # ONE read of the test states
     test["state_idx"] = np.arange(len(test["x"]))
     masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": test["x"]})
     Uo = np.load(d / "U_other.npy") if (d / "U_other.npy").exists() else None
     excl = [i for i in EXCLUDE_TEST if i < len(test["x"])]
     res = test_stage(sel, U, T, sel["eps"], test, U_other=Uo, seed=0, n_boot=a.n_boot, exclude_test=excl, test_mask=masks["test"], gate_passed=sj["gate_passed"])
+    # D-034 item 2: the previous analysis (fitted baseline alone, v = mean b^2) beside the result, same frozen basis, map and eps.  Verdict unchanged.
+    old = {k: v for k, v in test.items() if k not in ("b_old", "v_old")}; old.update(b=test["b_old"], v=test["v_old"])
+    try:
+        r_old = test_stage(sel, U, T, sel["eps"], old, U_other=Uo, seed=0, n_boot=a.n_boot, exclude_test=excl, test_mask=masks["test"], gate_passed=sj["gate_passed"])
+        res["old_analysis_fitted_baseline"] = dict(note="D-034 item 2: information only; fitted baseline, v = mean b^2, same frozen U, map and eps; does not change the verdict",
+                                                   **{k: r_old.get(k) for k in ("verdict", "reported_verdict", "gain", "linear_energy", "pooled", "blocks_positive", "block_differences")})
+    except Exception as e:                                           # never let the side-by-side line block the primary result
+        res["old_analysis_fitted_baseline"] = dict(error=repr(e))
+    res["estimator_version"] = ESTIMATOR_VERSION
     res["hermite2_test"] = [hermite2_energy(test["x"], test["b"][..., q], n_perm=a.n_perm) for q in range(test["b"].shape[-1])]
     res["freeze_commit"] = fz["git_commit"]; res["rehearsal"] = bool(a.rehearsal)
     res_path.write_text(json.dumps(res, indent=1, default=float))

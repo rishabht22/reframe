@@ -21,6 +21,7 @@ import numpy as np, torch
 torch.set_num_threads(1)
 from reframe.experiments.source_fit import FitConfig
 from reframe.experiments.source_gonogo import decide
+from reframe.probes.advantage import normalizer_baseline
 
 I, J, K, A = 6, 26, 1, 5
 ALIGNED = (A, I, J, K)      # the layout of the first layer of map seed 0: 'best case' (D-028); the main study draws a random layout
@@ -43,7 +44,14 @@ def theta0(xk, structure):
     return (np.pi / 2) * (1 - np.tanh(2 * xk))
 
 
-def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0, layout=ALIGNED, noise_scale=1.0):
+OFFSET = 1.0                      # D-034: per-state offset sd of the synthetic returns
+
+
+def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0, layout=ALIGNED, noise_scale=1.0, offset=None):
+    """D-034: returns G = b + o_s with a per-state, per-objective offset o_s ~ N(0, offset^2) shared by the estimation and the normaliser draws of
+    the state (offset = 1 makes the squared per-state mean about half of the mean of G^2, as on the real states).  b and v then come from the
+    same function as the real data (normalizer_baseline).  offset=0 gives the old synthetic data (up to the normaliser baseline)."""
+    offset = OFFSET if offset is None else offset
     A, I, J, K = layout
     a = rng.uniform(0.5, 1.5, (S, 1)); a = a / np.sqrt((a ** 2).mean())
     sg = np.where(rng.random((S, 1)) < 0.5, 1.0, -1.0) if structure == "varying" else np.ones((S, 1))
@@ -61,7 +69,9 @@ def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, e
         return x, b
     x, b = draw(n_est)
     _, bn = draw(n_norm)
-    return dict(x=x, b=b, v=(bn ** 2).mean(1), ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
+    o = offset * rng.standard_normal((S, 1, Q))
+    b, v = normalizer_baseline(np.concatenate([b + o, bn + o], 1), n_est)
+    return dict(x=x, b=b, v=v, ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
 
 
 def gen_split(S, n_est, n_norm, rl, gain, rng, D=28, Q=2, ep0=0):

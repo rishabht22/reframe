@@ -92,7 +92,7 @@ def test_rehearsal_flag_only_for_marked_rehearsal_runs(world, tmp_path):
 def test_test_stage_refuses_second_run_before_loading_anything(world, tmp_path, monkeypatch):
     run, sel = world
     pwf.write_freeze("REHEARSAL_t", sel, confirmed=True)
-    monkeypatch.setattr(real, "setup", lambda r: (run, FakeReg(), None, [], [], [], None))
+    monkeypatch.setattr(real, "setup", lambda r, **k: (run, FakeReg(), None, [], [], [], None))
     loaded = []
     monkeypatch.setattr(real, "make_map", lambda *a, **k: __import__("torch").nn.Identity())
     monkeypatch.setattr(real, "prepare", lambda *a, **k: loaded.append(a[1]) or (_ for _ in ()).throw(RuntimeError("stop after marker")))
