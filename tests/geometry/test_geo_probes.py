@@ -92,3 +92,25 @@ def test_cross_product_biased_when_A_and_B_share_samples():
     T = GaussianPairMap(D).double()
     m, se, _ = mc(None, a, T, U, reps, N, overlap=True)
     assert m - truth > 4 * se
+
+
+def test_pooled_baseline_on_same_samples_gives_downward_bias_about_g2_over_n():
+    """The pooled-mean baseline is NOT independent of the samples; bias = -|g|^2/n + |g|^2/(2n^2), n = |A|."""
+    torch.manual_seed(7)
+    D, N, reps = 3, 20, 40000
+    a = torch.tensor([1.5, 0.0, 0.0], dtype=torch.double)
+    g = torch.Generator().manual_seed(1)
+    vals = []
+    for _ in range(reps):
+        x = torch.randn(1, N, D, generator=g, dtype=torch.double)
+        b = (x @ a).unsqueeze(-1)
+        b = b - b.mean(1, keepdim=True)                       # baseline fitted on the same samples
+        ia, ib = split_ab(N)
+        gA, gB = crossfit_gradients(x, b, ia, ib)
+        vals.append(cross_energy(gA, gB).item())
+    v = torch.tensor(vals, dtype=torch.double)
+    n = N // 2
+    expect = float(a.norm() ** 2) * (1 - 1 / n + 1 / (2 * n * n))
+    se = float(v.std() / math.sqrt(reps))
+    assert abs(float(v.mean()) - expect) < 4 * se, (float(v.mean()), expect, se)
+    assert float(v.mean()) < float(a.norm() ** 2) - 3 * se       # detectably below the unbiased value
