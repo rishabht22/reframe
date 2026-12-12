@@ -18,3 +18,15 @@ def test_sensitivity_exclusion_changes_only_the_reported_sensitivity_line():
     assert "sensitivity_without_states" not in a
     s = b["sensitivity_without_states"]
     assert s["excluded"] == ex and s["n_kept"] == 128 - len(ex) and s["gain"]["est"] != a["gain"]["est"]
+
+
+def test_random_layouts_vary_and_oracle_reaches_the_target_gain():
+    import numpy as np
+    from probe_gonogo_power import random_layout, ALIGNED, calibrate
+    ls = [random_layout(s) for s in range(40)]
+    assert len(set(ls)) > 30 and all(len(set(l)) == 4 for l in ls) and ALIGNED not in ls
+    assert len({l[3] for l in ls}) > 15                                  # the context coordinate varies too
+    # the true-subspace oracle gain does not depend on the layout: ~ the calibrated target for every one of several layouts
+    for structure, rq in (("flip", 0.0138), ("smooth", 0.0169), ("varying", 0.0235)):
+        g = [one(structure, rq, 900 + s, oracle=True, true_U=True, layout="random", n_boot=2)["gain"]["est"] for s in range(6)]
+        assert abs(np.mean(g) - 0.30) < 0.06 and min(g) > 0.15, (structure, g)

@@ -23,6 +23,12 @@ from reframe.experiments.source_fit import FitConfig
 from reframe.experiments.source_gonogo import decide
 
 I, J, K, A = 6, 26, 1, 5
+ALIGNED = (A, I, J, K)      # the layout of the first layer of map seed 0: 'best case' (D-028); the main study draws a random layout
+
+
+def random_layout(seed, D=28):
+    """(A, I, J, K): distinct random coordinates from their own seed stream, independent of the map's pairing (D-028)."""
+    return tuple(int(c) for c in np.random.default_rng([seed, 28]).permutation(D)[:4])
 TRUE_U = np.eye(28)[:, [A, I, J]]      # the planted subspace: calibration of the ideal gain uses it, the study uses the estimated U_R
 STRUCTS = ("flip", "smooth", "varying")
 SETTINGS = {                       # "start" = p.8 values; "tuned" is filled in from tune results (see TUNED)
@@ -37,7 +43,8 @@ def theta0(xk, structure):
     return (np.pi / 2) * (1 - np.tanh(2 * xk))
 
 
-def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0):
+def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0, layout=ALIGNED):
+    A, I, J, K = layout
     a = rng.uniform(0.5, 1.5, (S, 1)); a = a / np.sqrt((a ** 2).mean())
     sg = np.where(rng.random((S, 1)) < 0.5, 1.0, -1.0) if structure == "varying" else np.ones((S, 1))
     u = rng.uniform(0.5, 1.5, (S, 1)) if structure == "varying" else np.ones((S, 1))
@@ -75,35 +82,37 @@ def gen_split(S, n_est, n_norm, rl, gain, rng, D=28, Q=2, ep0=0):
 
 class OracleMap:
     """Ideal global map: inverse(x) = pair rotation of (I, J) by th0(x_K) (Gaussian preserving)."""
-    def __init__(self, structure):
-        self.s = structure
+    def __init__(self, structure, layout=ALIGNED):
+        self.s, (self.A, self.I, self.J, self.K) = structure, layout
 
     def inverse(self, x):
+        I, J, K = self.I, self.J, self.K
         th = torch.as_tensor(theta0(x[:, K].numpy(), self.s), dtype=x.dtype)
         y = x.clone(); c, s = torch.cos(th), torch.sin(th)
         y[:, I] = c * x[:, I] + s * x[:, J]; y[:, J] = -s * x[:, I] + c * x[:, J]
         return y
 
 
-def datasets(structure, rl, rq, seed):
+def datasets(structure, rl, rq, seed, layout=ALIGNED, scale=1):
     rng = np.random.default_rng(seed)
-    return (gen_structured(128, 256, 32, rl, rq, rng, structure), gen_structured(64, 256, 32, rl, rq, rng, structure, ep0=1000),
-            gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=2000))
+    return (gen_structured(128 * scale, 256, 32, rl, rq, rng, structure, layout=layout), gen_structured(64 * scale, 256, 32, rl, rq, rng, structure, ep0=100000, layout=layout),
+            gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=200000, layout=layout))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False):
-    fit, val, te = datasets(structure, rl, rq, seed)
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1):
+    L = random_layout(seed) if layout == "random" else (layout if isinstance(layout, tuple) else ALIGNED)
+    fit, val, te = datasets(structure, rl, rq, seed, L, data_scale)
     te["state_idx"] = np.arange(len(te["ep"]))
     st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
-    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=TRUE_U if true_U else None, device=device, log=log,
-                  oracle_map=OracleMap(structure) if oracle else None)
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=np.eye(28)[:, list(L[:3])] if true_U else None, device=device, log=log,
+                  oracle_map=OracleMap(structure, L) if oracle else None)
 
 
 def calibrate(structure, target, reps=12, rl=0.04):
     """Secant search of rq so that the mean realized oracle gain equals ``target``."""
     if target == 0:
         return 0.0
-    f = lambda rq: float(np.mean([one(structure, rq, 50000 + r, oracle=True, n_boot=2, true_U=True)["gain"]["est"] for r in range(reps)])) - target
+    f = lambda rq: float(np.mean([one(structure, rq, 50000 + r, oracle=True, n_boot=2, true_U=True, layout="random")["gain"]["est"] for r in range(reps)])) - target
     x0, x1 = 0.3 * rl, 0.6 * rl; f0, f1 = f(x0), f(x1)
     for _ in range(6):
         if abs(f1) < 0.005 or f1 == f0:
@@ -123,7 +132,7 @@ if __name__ == "__main__":
     ap.add_argument("--structs", nargs="+", default=list(STRUCTS)); ap.add_argument("--gains", nargs="+", type=float, default=[0.0, 0.15, 0.30])
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--settings", default=None, help="json dict name -> FitConfig overrides (tune: one or more; power: start and tuned)")
-    ap.add_argument("--device", default="cpu"); ap.add_argument("--per-setting", action="store_true", help="analyse every setting alone (own selection, own key)"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
+    ap.add_argument("--device", default="cpu"); ap.add_argument("--layout", default="random", choices=["random", "aligned"]); ap.add_argument("--per-setting", action="store_true", help="analyse every setting alone (own selection, own key)"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
     a = ap.parse_args()
     res = json.load(open(a.out)) if os.path.exists(a.out) else {}
     cal = json.load(open(a.calib)) if a.calib and os.path.exists(a.calib) else {}
@@ -147,7 +156,7 @@ if __name__ == "__main__":
                     rows = res.setdefault(key, [])
                     for r in range(len(rows), a.reps):
                         t = time.time(); curves = {}
-                        o = one(s, rq, a.seed0 + 1000 * r + 17, st_, device=a.device, variants=tuple(a.variants),
+                        o = one(s, rq, a.seed0 + 1000 * r + 17, st_, device=a.device, variants=tuple(a.variants), layout=a.layout,
                                 log=(lambda name, row: curves.setdefault(name, []).append({k: row[k] for k in ("update", "val_rho", "train_loss") if k in row})))
                         rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
                                          selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],
