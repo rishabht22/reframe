@@ -33,6 +33,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-012 | 2026-12-12 | Order of external baselines and PPO stability test | no | active |
 | D-013 | 2026-12-12 | Dates | no | active |
 | D-014 | 2026-12-12 | GPU 3 only, one job at a time | no | active (replaces the GPU selection rule in D-002) |
+| D-015 | 2026-12-12 | Do not start GPU jobs beside another user's job | no | active (tightens D-014) |
 
 ## Entries
 
@@ -160,5 +161,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: project owner's instruction of 2026-12-12. It replaces the rule in D-002 that allowed up to two completely idle GPUs.
 - Consequences: GPU jobs queue behind each other. Wall-clock results must report paused time, which the launcher logs. Timing comparisons are valid only for runs without sharing.
 - Incident: another user's job on GPU 3 ended within about 20 seconds of our first 17-second, 528 MiB launcher test (00:48:51 to 00:49:08). No signal was sent to it and no uncorrected GPU memory errors were recorded; the cause is unknown.
+- Deviation from the PDF: no
+- Status: active
+
+### D-015: Do not start GPU jobs beside another user's job
+- Date: 2026-12-12
+- Decision: Until the job that ended near our first GPU test (D-014, incident) is known to have ended normally, no REFRAME job starts on GPU 3 while another user's process is on it. If someone joins during one of our runs, the D-014 sharing limits apply. Work that can run on CPU does so instead of waiting.
+- PDF reference: none: operational
+- Reason: the other user returned to GPU 3 at about 00:54 and the cause of the earlier ending is unknown.
+- Consequences: GPU availability is uncertain, so plans and budgets assume CPU inference unless profiling shows a GPU is needed.
 - Deviation from the PDF: no
 - Status: active
