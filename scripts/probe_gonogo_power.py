@@ -4,14 +4,15 @@ Sizes follow D-023: 128 fit / 64 validation / 128 test states, 256 estimation + 
 The planted structure lives INSIDE the map family: coordinates are taken from the first layer of the pair schedule of map seed 0
 (pair (I, J) = (6, 26) rotated by an angle that depends on the conditioning coordinate K = 1; A = 5 carries the linear signal).
     b = sqrt(rl) a_s x_A + sqrt(0.02 rl) x_I + sqrt(rq) u_s z_I + noise,   z_I = cos(th) x_I + sin(th) x_J,   th = sgn_s * th0(x_K)
-(the 2% linear part on x_I is there so that the linear basis U_R can contain I; the reward-linear basis cannot see a coordinate
+(1% + 1% linear parts on x_I and x_J are there so that the reward-linear basis U_R can contain I and J; it cannot see a coordinate
 without linear energy).  Structures:
   flip    th0 = pi 1[x_K < 0]                   (exact pair rotation by pi: z_I = sign(x_K) x_I; sgn_s = +1, u_s = 1)
   smooth  th0 = (pi/2)(1 - tanh(2 x_K))         (bounded smooth angle, inside the family: alpha = pi tanh(.)); sgn_s = +1, u_s = 1
   varying th0 as smooth, but sgn_s = +-1 (half each) and u_s ~ U(0.5, 1.5): the strength and the sign vary across states, so one
           global map exposes only part (the ideal GLOBAL map is th0, which fully exposes the sgn = +1 states only).
-rq is calibrated per structure so that the realized gain of the IDEAL GLOBAL map (oracle, through the same analysis, with the
-estimated U_R) equals the target (0, 0.15, 0.30).  `ideal gain` below always means that realized oracle gain.
+rq is calibrated per structure so that the gain of the IDEAL GLOBAL map (oracle map, through the same analysis, energy measured in the
+TRUE planted subspace {A, I, J}) equals the target (0, 0.15, 0.30): this is what `ideal gain` means.  The study itself uses the
+ESTIMATED basis U_R and learned maps.  A learned map can exceed the ideal gain only by exposing structure outside that definition.
 Commands: calib | tune | power  (see --help).  Long jobs: run through scripts/run_gpu3.py --wait with --device cuda.
 """
 import argparse, json, os, time
@@ -22,6 +23,7 @@ from reframe.experiments.source_fit import FitConfig
 from reframe.experiments.source_gonogo import decide
 
 I, J, K, A = 6, 26, 1, 5
+TRUE_U = np.eye(28)[:, [A, I, J]]      # the planted subspace: calibration of the ideal gain uses it, the study uses the estimated U_R
 STRUCTS = ("flip", "smooth", "varying")
 SETTINGS = {                       # "start" = p.8 values; "tuned" is filled in from tune results (see TUNED)
     "start": dict(lam=1e-3, lr=3e-4, hidden=64, group_batch=16, weight_decay=0.0, updates=2000),
@@ -47,7 +49,7 @@ def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, e
         th = sg * theta0(x[..., K], structure)
         z = np.cos(th) * x[..., I] + np.sin(th) * x[..., J]
         sd = np.sqrt(np.clip(1 - rl * a ** 2 - 0.02 * rl - rq * u ** 2, 0.05, None))
-        mean = np.sqrt(rl) * a * x[..., A] + np.sqrt(0.02 * rl) * x[..., I] + np.sqrt(rq) * u * z
+        mean = np.sqrt(rl) * a * x[..., A] + np.sqrt(0.01 * rl) * (x[..., I] + x[..., J]) + np.sqrt(rq) * u * z
         b = mean[..., None] + sd[..., None] * rng.standard_normal((S, n, Q))
         return x, b
     x, b = draw(n_est)
@@ -89,11 +91,11 @@ def datasets(structure, rl, rq, seed):
             gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=2000))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None):
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False):
     fit, val, te = datasets(structure, rl, rq, seed)
     te["state_idx"] = np.arange(len(te["ep"]))
     st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
-    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, device=device, log=log,
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=TRUE_U if true_U else None, device=device, log=log,
                   oracle_map=OracleMap(structure) if oracle else None)
 
 
@@ -101,7 +103,7 @@ def calibrate(structure, target, reps=12, rl=0.04):
     """Secant search of rq so that the mean realized oracle gain equals ``target``."""
     if target == 0:
         return 0.0
-    f = lambda rq: float(np.mean([one(structure, rq, 50000 + r, oracle=True, n_boot=2)["gain"]["est"] for r in range(reps)])) - target
+    f = lambda rq: float(np.mean([one(structure, rq, 50000 + r, oracle=True, n_boot=2, true_U=True)["gain"]["est"] for r in range(reps)])) - target
     x0, x1 = 0.3 * rl, 0.6 * rl; f0, f1 = f(x0), f(x1)
     for _ in range(6):
         if abs(f1) < 0.005 or f1 == f0:

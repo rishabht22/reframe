@@ -65,7 +65,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None) -> dict:
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -78,7 +78,9 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
     ia, ib = _ab_halves(S, n, seed + 1)
     gA, gB = _grads(fit["x"], fit["b"], ia, ib)
     cands = {"U_R": reward_linear_basis(gA, gB, fit["v"], eps, k).U.numpy()}
-    if use_agop:
+    if U_fixed is not None:          # synthetic calibration only: the true planted subspace instead of the estimated basis
+        cands = {"U_true": np.asarray(U_fixed, dtype=np.float64)}
+    if use_agop and U_fixed is None:
         cands["AGOP"] = agop_basis(fit["obs0"], fit["x"], fit["b"], fit["v"], eps, k, seed=seed, clusters=fit["ep"])["eig"].U.numpy()
     vscore = {name: float(_rho(None, val["x"], val["b"], val["v"], U, eps).mean()) for name, U in cands.items()}
     best_lin = max(vscore, key=vscore.get)
