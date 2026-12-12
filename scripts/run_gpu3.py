@@ -5,7 +5,8 @@ GPU 3 only, one job at a time, light jobs only. The GPU is shared with another u
 has priority. Alone on the GPU we run uncapped. When anyone else is on it, our compute share
 is held near MAX_OURS by duty cycling (SIGSTOP/SIGCONT), we pause when the GPU gets busy and
 resume when there is room, and we stop if memory gets tight. This limits our impact; it cannot
-guarantee zero impact. Environment overrides can only make the limits stricter.
+guarantee zero impact. By default we do not START while anyone else is on the GPU, even if their
+job is idle; REFRAME_GPU_ALLOW_SHARED=1 lifts that (needs the owner's go-ahead, D-015). Environment overrides can only make the limits stricter.
 
 Usage: scripts/run_gpu3.py [--wait] <command> [args...]
   --wait  queue behind our other job, or until the GPU has room, instead of refusing
@@ -92,12 +93,13 @@ def main():
         return 75
     told = False
     while True:
-        _, others, _, _ = sample(None, 10)
+        _, others, _, shared = sample(None, 10)
+        shared = shared and "REFRAME_GPU_ALLOW_SHARED" not in os.environ
         free = free_mb()
-        if free >= MIN_FREE_MB and others < MAX_OTHERS:
+        if free >= MIN_FREE_MB and others < MAX_OTHERS and not shared:
             break
         if not wait:
-            log(f"refused: others use {others:.0f}% compute, {free:.0f} MiB free")
+            log(f"refused: {"someone else is on the GPU, " if shared else ""}others use {others:.0f}% compute, {free:.0f} MiB free")
             return 75
         if not told:
             log(f"queued: others use {others:.0f}% compute, {free:.0f} MiB free")
