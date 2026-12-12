@@ -16,6 +16,9 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Audited RESEARCH_PLAN.md against the PDF: 226 requirements, 18 ambiguities. Resolved the open ambiguities in D-004 to D-013 before any robot data.
 - Probe power simulation: the 64 x 16 starting budget has 11-65% power for a 15% gain (docs/design/PROBE_POWER.md, D-008).
 - In progress: literature review, simulator and checkpoint setup, Gaussian-preserving maps and Experiment A.
+- GPU 3 approved for project runs, one job at a time (D-014). Launcher tested: 96% utilization alone, about 25% with the sharing cap forced on, oversized job stopped when shared.
+- Released checkpoints downloaded for Lift, Can and Square from both the DPPO and DSRL folders; not yet verified.
+- Early review of the transform and energy code found no violation of the exact-preservation rules; tests and the formal audit are pending.
 
 ## Gate status
 
