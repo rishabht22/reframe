@@ -24,6 +24,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-003 | 2026-12-12 | Initial checkpoint candidates | no | proposed, pending verification |
 | D-004 | 2026-12-12 | Which methods share the basis U | no | active |
 | D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
+| D-006 | 2026-12-12 | Interaction accounting | no | active |
 
 ## Entries
 
@@ -69,5 +70,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.3, p.7; A-02
 - Reason: p.7 states a global (state-independent) map for the primary method.
 - Consequences: None beyond the ablation plan.
+- Deviation from the PDF: no
+- Status: active
+
+### D-006: Interaction accounting
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The executed prefix he is the released checkpoint's own act_steps. The per-run budget counts training low-level simulator actions. Evaluation steps do not consume the budget but are logged separately and included in total cost. All source, probe-branch and validation steps are counted in source cost. Evaluation runs on the current policy when training first crosses each 10,000-step mark, and the actual step count is recorded.
+- PDF reference: p.3, p.10, p.14, p.17; A-06
+- Reason: Evaluation does not inform the learner. Charging it would only rescale the axis equally for all methods.
+- Consequences: If he = 4, 100,000 steps is about 12 PPO updates of 2048 decisions. Whether that is enough is decided on validation objectives only, as p.14 allows, and applied equally to every method.
 - Deviation from the PDF: no
 - Status: active
