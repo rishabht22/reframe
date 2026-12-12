@@ -41,6 +41,21 @@ def discounted(ch: np.ndarray, gamma: float) -> np.ndarray:
     return (ch * (gamma ** np.arange(len(ch)))[:, None]).sum(0)
 
 
+def check_freeze(root, reg: Registry):
+    """The test split of a run may be read only after ``freeze.json`` exists in the run directory with non-empty hashes of the
+    registry (must equal the current registry), of the selected bases and of the selected maps (D-023 item 3)."""
+    f = Path(root) / "freeze.json"
+    if not f.exists():
+        raise PermissionError(f"test split of {root} is sealed: no freeze.json (registry, bases, maps hashes)")
+    fr = json.loads(f.read_text())
+    for k in ("registry_sha256", "bases_sha256", "maps_sha256"):
+        v = fr.get(k)
+        if not (isinstance(v, str) and len(v) == 64):
+            raise PermissionError(f"freeze.json lacks a valid {k}")
+    if fr["registry_sha256"] != reg.digest():
+        raise PermissionError("freeze.json registry hash does not match the registry in use")
+
+
 def resolve(reg: Registry, ids, role: str):
     """Role-guarded specs and the ordered list of distinct non-benchmark criteria they need."""
     specs = [reg.get(i, role) for i in ids]          # raises RewardAccessError for IDs above the role's clearance
@@ -81,6 +96,7 @@ class SourceData:
     decoder_calls: np.ndarray
     criteria: tuple = ()
     hash: str = ""
+    block: np.ndarray | None = None      # [n_tot] block index of each draw (-1 = normaliser draw); None for single-block runs
 
     def returns(self, W: np.ndarray) -> np.ndarray:
         """G [S, n_tot, C, Q] for reward matrix W [Q, 7 + K]."""
@@ -92,6 +108,8 @@ def load_source(root, split: str, role: str, gamma: float, task_cfg: dict, reg: 
     role cannot obtain the success criterion of a test objective; only the criteria of the requested IDs get a column."""
     if role not in _SPLIT_ROLES.get(split, ()):
         raise PermissionError(f"role {role!r} may not load probe split {split!r}")
+    if split == "test":
+        check_freeze(root, reg)
     specs, criteria = resolve(reg, ids, role)
     files = sorted((Path(root) / "states").glob(f"{split}_*.npz"))
     if not files:
@@ -110,12 +128,13 @@ def load_source(root, split: str, role: str, gamma: float, task_cfg: dict, reg: 
                 c = _source_channels(trace_from_flat(z, j), task_cfg, meta["consts"]["task"], criteria, meta["consts"], tt0)
                 ch[z["br_draw"][j], z["br_cont"][j]] = discounted(c, gamma)
             xs.append(z["x"]); chans.append(ch); obs0.append(z["obs0"])
+            blocks = z["block"].copy() if "block" in z.files else None
         t0.append(tt0); eps.append(meta["ep"]); stage.append(meta["stage"])
         multi.append(meta["multi"]); steps.append(meta["steps"]); calls.append(meta["decoder_calls"])
     C = max(c.shape[1] for c in chans)
     chans = [np.concatenate([c, np.full((c.shape[0], C - c.shape[1], F), np.nan)], 1) for c in chans]
     d = SourceData(split, np.stack(xs), np.stack(chans), np.stack(obs0), np.array(t0), np.array(eps), np.array(stage),
-                   np.array(multi), n_est, n_norm, np.array(steps), np.array(calls), tuple(criteria))
+                   np.array(multi), n_est, n_norm, np.array(steps), np.array(calls), tuple(criteria), block=blocks)
     d.hash = array_hash(d.x, np.nan_to_num(d.chan))
     return d, reward_matrix(specs, criteria), specs
 

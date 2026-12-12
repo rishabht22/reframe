@@ -100,6 +100,14 @@ def main():
     chash = config_hash(dict(cfg, device=a.device, progress_cfg=_R.load(REPO / cfg["registry"]).progress_cfg(
         __import__("reframe.generators", fromlist=["task_of"]).task_of(cfg["ckpt"]))))
     root = PROBE_ROOT / cfg["name"]
+    if cfg.get("disjoint_from") and not a.resume:
+        from reframe.probes.collect import env_seed, assign_episodes
+        mine = {env_seed(cfg["seed"], e) for e in range(sum(cfg["episodes"].values()))}
+        for other in cfg["disjoint_from"]:
+            oc = json.loads((PROBE_ROOT / other / "run_start.json").read_text())["config"]
+            theirs = {env_seed(oc["seed"], e) for e in range(sum(oc["episodes"].values()))}
+            if mine & theirs or oc["seed"] == cfg["seed"]:
+                sys.exit(f"episode seeds are not disjoint from {other}")
     start_f = root / "run_start.json"
     if a.resume:
         if not start_f.exists():
@@ -160,10 +168,12 @@ def main():
             n_multi = int(np.ceil(cfg["branch"]["cont2_fraction"] * len(sel[s]))) if cfg["branch"]["n_cont"] > 1 else 0
             for st in sel[s]:
                 jobs.append((st, st["idx"] < n_multi, str(root / "base"), str(root / "states")))
+        if cfg["branch"].get("interleave"):      # round-robin by relative position: a partial run stays balanced
+            jobs.sort(key=lambda j: ((j[0]["idx"] + 0.5) / len(sel[j[0]["split"]]), j[0]["split"]))
         jobs = [j for j in jobs if not (root / "states" / f"{j[0]['split']}_{j[0]['idx']:04d}.npz").exists()]
         t1 = time.time()
         br_steps_new = calls = 0
-        for i, (s, idx, st, nc, w) in enumerate(pool.imap_unordered(_state_job, jobs)):
+        for i, (s, idx, st, nc, w) in enumerate(pool.imap_unordered(_state_job, jobs, chunksize=1)):
             br_steps_new += st; calls += nc
             if i % 8 == 0:
                 print(f"[branch] {i + 1}/{len(jobs)} states, {br_steps_new} steps, {time.time() - t1:.0f}s", flush=True)

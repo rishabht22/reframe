@@ -1,0 +1,16 @@
+# D-023: the single validation extension.  can_dppo_e5000, new episodes (disjoint env seeds from pilot_can_e5000_v1),
+# 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws per state, one continuation each, estimation
+# draws in 3 disjoint blocks (independent continuation seeds, block index stored).  States are simulated interleaved over the three
+# splits so that a partial run is balanced.  The test split is simulated but sealed: load_source refuses it without freeze.json.
+name: ext_can_e5000_v1
+ckpt: can_dppo_e5000
+registry: configs/rewards/registry.yaml
+seed: 20261215
+disjoint_from: [pilot_can_e5000_v1]
+he: 4
+ddim_steps: 8
+workers: 6
+n_bins: 4
+episodes: {fit: 160, validation: 80, test: 160, baseline: 160}
+states: {fit: 128, validation: 64, test: 128}
+branch: {splits: [fit, validation, test], n_draws: 256, n_norm: 32, n_cont: 1, cont2_fraction: 0.0, n_blocks: 3, interleave: true, envs_per_worker: 8}

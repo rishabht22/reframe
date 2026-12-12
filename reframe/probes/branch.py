@@ -81,6 +81,8 @@ def run_state(gen, cenvs: list, sel: dict, ep_data: dict, cfg: dict, progress_cf
     he, D = cfg["he"], gen.spec.noise_dim
     n_est, n_norm, n_cont = cfg["n_draws"], cfg["n_norm"], (cfg["n_cont"] if multi else 1)
     n_tot = n_est + n_norm
+    n_blocks = int(cfg.get("n_blocks", 1))
+    block_of = lambda d: (d * n_blocks) // n_est if d < n_est else n_blocks      # normaliser draws form their own pseudo-block
     K = len(cenvs)
     obs0 = replay_to_chunk(cenvs[0], ep_data, sel["chunk"], he)
     snap0 = take_snapshot(cenvs[0])
@@ -99,7 +101,9 @@ def run_state(gen, cenvs: list, sel: dict, ep_data: dict, cfg: dict, progress_cf
             x_all[d] = x[0].numpy()
             noise.append([x[0].numpy()])
             alive.append(True)
-        gens = {(d, c): torch_gen(run_seed, "cont_noise", sid, d, c) for d in draws for c in range(n_cont)}
+        # independent continuation seeds per block (block index in the stream key); single-block runs keep the old keys
+        gens = {(d, c): torch_gen(run_seed, "cont_noise", sid, d, c, *((block_of(d),) if n_blocks > 1 else ()))
+                for d in draws for c in range(n_cont)}
         # ---- first chunk (identical for every continuation of a draw)
         t0 = time.perf_counter()
         first = _decode(gen, [obs0] * len(draws), torch.as_tensor(np.stack([n[0] for n in noise])), device)
@@ -149,7 +153,7 @@ def run_state(gen, cenvs: list, sel: dict, ep_data: dict, cfg: dict, progress_cf
                 new_total = len(v["rec"].rows) if c == 0 else new
                 br.add(draws[k], c, v["rec"], v["noise"], v["reason"], new_total)
     out = br.pack()
-    out.update(x=x_all, obs0=obs0.astype(np.float32), n_est=np.int64(n_est), n_norm=np.int64(n_norm), n_cont=np.int64(n_cont))
+    out.update(block=np.array([block_of(d) if d < n_est else -1 for d in range(n_tot)]), x=x_all, obs0=obs0.astype(np.float32), n_est=np.int64(n_est), n_norm=np.int64(n_norm), n_cont=np.int64(n_cont))
     meta = dict(sel, steps=int(steps), decoder_calls=int(calls), decode_s=dec_s, wall_s=time.perf_counter() - t_wall,
                 multi=bool(multi), consts=consts, obs0_hash=array_hash(obs0), n_branches=int(len(out["T"])))
     out["meta_json"] = np.array(json.dumps(meta, default=float))
