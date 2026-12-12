@@ -79,7 +79,8 @@ def test_normalisation_roundtrip_and_noise_not_clipped():
     assert torch.allclose(n, -torch.ones_like(n), atol=1e-4)
     a_n = torch.linspace(-1, 1, 7)
     raw = gen.unnormalize_action(a_n)
-    assert torch.allclose(raw[0], gen.action_min[0]) or True
+    assert torch.allclose(raw[0], gen.action_min[0], atol=1e-6)
+    assert torch.allclose(raw[-1], gen.action_max[-1], atol=1e-6)
     # an extreme noise value (|x|=8 > randn_clip 3) must change the output: x is used as given
     x2 = x.clone(); x2[:, 0] = 8.0
     x3 = x.clone(); x3[:, 0] = 3.0
