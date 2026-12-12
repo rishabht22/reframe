@@ -32,6 +32,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-011 | 2026-12-12 | Seeds and random streams | no | active |
 | D-012 | 2026-12-12 | Order of external baselines and PPO stability test | no | active |
 | D-013 | 2026-12-12 | Dates | no | active |
+| D-014 | 2026-12-12 | GPU 3 only, one job at a time | no | active (replaces the GPU selection rule in D-002) |
 
 ## Entries
 
@@ -149,5 +150,15 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.1, p.4, p.14; A-03, A-04
 - Reason: The narrowest reading consistent with every passage.
 - Consequences: None.
+- Deviation from the PDF: no
+- Status: active
+
+### D-014: GPU 3 only, one job at a time
+- Date: 2026-12-12
+- Decision: GPU work runs only on GPU 3, one job at a time, started through `scripts/run_gpu3.py`. Alone on the GPU a job runs uncapped. If another user's process is present, our compute share is held near 25%, the job pauses when the GPU is busy, and it is stopped above 4 GiB or when free memory gets low. The GPU is not held with placeholder jobs.
+- PDF reference: p.1, p.12, p.17; operational
+- Reason: project owner's instruction of 2026-12-12. It replaces the rule in D-002 that allowed up to two completely idle GPUs.
+- Consequences: GPU jobs queue behind each other. Wall-clock results must report paused time, which the launcher logs. Timing comparisons are valid only for runs without sharing.
+- Incident: another user's job on GPU 3 ended within about 20 seconds of our first 17-second, 528 MiB launcher test (00:48:51 to 00:49:08). No signal was sent to it and no uncorrected GPU memory errors were recorded; the cause is unknown.
 - Deviation from the PDF: no
 - Status: active
