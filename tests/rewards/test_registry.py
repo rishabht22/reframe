@@ -98,3 +98,11 @@ def test_extra_channels_formulas():
     np.testing.assert_allclose(c[:, 1], [0.2, 0.0, 0.2], atol=1e-6)
     tilt = 0.5
     np.testing.assert_allclose(c[1:, 2], tilt / (np.pi / 2) * np.array([1.0, 1.0]), atol=1e-5)
+
+
+def test_too_many_weights_rejected():
+    import yaml
+    cfg = yaml.safe_load(open("configs/rewards/registry.yaml"))
+    cfg["tasks"]["can"]["rewards"][0]["weights"] = [1, 1, 0, 0, 0, 0, 0, 5.0]
+    with pytest.raises(ValueError):
+        Registry(cfg, "x")

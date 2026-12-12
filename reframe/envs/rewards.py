@@ -294,6 +294,8 @@ class Registry:
                 if r["split"] not in SPLITS:
                     raise ValueError(f"bad split in {r}")
                 w = [float(x) for x in r["weights"]]
+                if len(w) > N_CH:
+                    raise ValueError(f"{r['id']}: {len(w)} weights given, at most {N_CH} channels exist")
                 w += [0.0] * (N_CH - len(w))
                 s = RewardSpec(r["id"], task, r["split"], tuple(w), r.get("success", {}).get("kind", "benchmark"),
                                {k: v for k, v in r.get("success", {}).items() if k != "kind"}, t, "", bool(r.get("placeholder", False)))
