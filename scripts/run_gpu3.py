@@ -99,7 +99,8 @@ def main():
         if free >= MIN_FREE_MB and others < MAX_OTHERS and not shared:
             break
         if not wait:
-            log(f"refused: {"someone else is on the GPU, " if shared else ""}others use {others:.0f}% compute, {free:.0f} MiB free")
+            who = "someone else is on the GPU, " if shared else ""
+            log(f"refused: {who}others use {others:.0f}% compute, {free:.0f} MiB free")
             return 75
         if not told:
             log(f"queued: others use {others:.0f}% compute, {free:.0f} MiB free")
