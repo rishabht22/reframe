@@ -1,0 +1,110 @@
+% Proof appendix. Source: docs/theory/DERIVATIONS.md (DD). Differences from the proposal PDF are flagged in comments beginning "PDF DIFF".
+% Standing assumptions: s fixed; gamma = N(0,I_D); T measurable bijection with measurable inverse and T_# gamma = gamma;
+% b in L^2(gamma) unless stated; U in R^{D x k} with U^T U = I_k; h = b o T.
+\section{Proofs}
+\label{app:proofs}
+
+\subsection{Exact preservation and invertibility (Proposition~\ref{prop:pres})}\label{app:pres}
+\paragraph{Layer.} Let the coordinates be split into disjoint pairs $v_1,\dots,v_P\in\R^2$, an untouched block $w$ and possibly other coordinates $u$ that the layer does not read or change.
+Let $o$ be an optional observation, independent of $z$ and held fixed. Put $r_p=\norm{v_p}$ and
+$T(z)$: $v_p\mapsto R(\alpha_p)v_p$ with $\alpha_p=A_p(w,o,r_p^2)$, $A_p$ measurable, $w,u$ unchanged.
+\begin{lemma}[bijection]
+$T$ is a bijection with inverse $v_p\mapsto R(-A_p(w,o,r_p^2))v_p$, the \emph{same} angle evaluated at the output.
+\end{lemma}
+\begin{proof}
+$R(\alpha)$ preserves $\norm{v_p}$ and $w,o$ are unchanged, so $A_p(w,o,\norm{R(\alpha_p)v_p}^2)=A_p(w,o,r_p^2)=\alpha_p$. Applying $R(-\alpha_p)$ to the output returns $v_p$; the same computation gives $T\circ T^{-1}=\mathrm{id}$. Both maps are measurable.
+\end{proof}
+\noindent If $A_p$ read the pair's angle $\theta_p$, the output angle $\theta_p+A(\theta_p)$ need not be injective and the inverse could not recompute $A$ from the output. If $A_p$ read coordinates of another rotated pair, its arguments would differ between input and output and the inverse would require a fixed-point solve.
+\begin{proposition}[preservation]
+$T_\#\gam=\gam$ for every measurable $A_p$ of the stated arguments.
+\end{proposition}
+\begin{proof}[Proof A (conditional uniformity)]
+Write $v_p=r_p(\cos\theta_p,\sin\theta_p)$. The density of $(v_1,\dots,v_P,w,u)$ is $\prod_p(2\pi)^{-1}e^{-r_p^2/2}r_p\,dr_p\,d\theta_p\;\gam(w)\gam(u)$. Hence $(r,w,u)$ and $(\theta_1,\dots,\theta_P)$ are independent and the $\theta_p$ are i.i.d.\ uniform on $S^1$.
+Conditionally on $(r,w,u)$ the output angles are $\theta_p+a_p \bmod 2\pi$ with $a_p=A_p(w,o,r_p^2)$ constant under the conditioning. Translation by a constant preserves the uniform (Haar) law on $S^1$, so the conditional law of the output angles is again i.i.d.\ uniform; $r,w,u$ are unchanged. The joint law is therefore unchanged.
+\end{proof}
+\begin{proof}[Proof B (change of variables, independent check)]
+$\norm{Tz}=\norm z$, so $\gam(Tz)=\gam(z)$ pointwise. Where $A_p$ is differentiable, order coordinates as $(v_1,\dots,v_P\,|\,w,u)$. Output pair $p$ depends on $v_p$ and $w$ only, and $w,u$ are the identity, so the Jacobian is block triangular with diagonal blocks $\partial\,\mathrm{out}_p/\partial v_p$ and $I$. With $R'=RK$, $K=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ and $\mathrm{out}=R(a(r^2))v$,
+\[\frac{\partial\,\mathrm{out}}{\partial v}=R+(RKv)(2a'v^\top)=R\bigl(I+2a'\,(Kv)v^\top\bigr),\qquad \det=1\cdot(1+2a'\,v^\top Kv)=1,\]
+by the matrix determinant lemma, since $v^\top Kv=0$ ($K$ antisymmetric). Thus $\abs{\det J_T}=1$ and $\gam(Tz)\abs{\det J_T}=\gam(z)$, which is preservation under the change-of-variables formula. This also holds for arbitrarily sharp angle networks.
+\end{proof}
+\begin{corollary}
+Compositions of such layers, coordinate permutations (determinant $\pm1$) and orthogonal matrices (rotation invariance of $\gam$) are bijections preserving $\gam$ and $\norm z$.
+\end{corollary}
+% Remark kept out of the main text: conditioning pair p also on the RADII of other pairs would still preserve gamma (radii are unchanged inside the layer) but makes the Jacobian non-triangular; not used.
+\paragraph{Coupling schedule.} In one layer a rotated coordinate depends on its own pair and the whole untouched block only. Split coordinates (seeded permutation) into $A$ and $B$. Odd layers rotate pairs inside $A$ conditioned on $B$; even layers rotate pairs inside $B$ (plus one $A$-coordinate if $\abs B$ is odd) conditioned on the rest of $A$.
+After layer 1, $A$ outputs depend on their pair and on all of $B$. After layer 2, each $B$ output depends on its pair and on all of $A$'s layer-1 values, which depend on $B$; so $B$ outputs depend on every input. After layer 3, $A$ outputs depend on the already fully mixed $B$, hence on every input. Three layers suffice, two do not ($A$ outputs after two layers see only their pair and $B$), and the default four leaves one spare layer. For $D=2$ there is no untouched block and the angle depends on $r$ only.
+% PDF DIFF (clarification): proposal p.7 asks that four layers with a fixed conditioning block still let every coordinate interact; it does not give the schedule. The above is the schedule used and was checked numerically (Jacobian pattern) for D in {2..9,12,15,16,28,31,40} (DD Sec. 1).
+
+\subsection{The steering gradient (Proposition~\ref{prop:grad})}
+Let $h\in L^p(\gam)$, $p>1$, $p'=p/(p-1)$. The density ratio of $\N(U\mu,I)$ to $\gam$ is $L_\mu(z)=\exp(\mu^\top\Ut z-\norm\mu^2/2)$ (uses $\Ut U=I$), so $j(\mu)=\E_\gam[hL_\mu]$. By H\"older, $\E\abs h L_\mu\le\norm h_p\norm{L_\mu}_{p'}<\infty$ since $\E e^{c\norm z}<\infty$ for all $c$.
+Moreover $\partial_\mu L_\mu=(\Ut z-\mu)L_\mu$, and for $\norm\mu\le R$, $\abs h\,\abs{\Ut z-\mu}L_\mu\le\abs h(\norm z+R)e^{R\norm z}$, which is integrable by H\"older because $(\norm z+R)e^{R\norm z}\in L^{p'}(\gam)$. Dominated convergence permits differentiation under the integral; iterating (polynomial times $e^{R\norm z}$ factors) gives all orders, so $j$ is $C^\infty$ (indeed analytic).
+At $\mu=0$, $L_0=1$ and $\nabla j(0)=\E[h(z)\Ut z]=\Ut\E[zh(z)]$. Finally, with $x=T(z)$, $T$ bijective and $T_\#\gam=\gam$, $\E_z[zb(T(z))]=\E_x[T^{-1}(x)b(x)]$.
+% PDF DIFF: the proposal (p.5) assumes "finite second moments and the regularity needed to differentiate the Gaussian mean family". Only b o T in L^p, p>1, is needed; no smoothness of b or T.
+% Also: E b = 0 is not needed for the gradient (a constant c adds c E[z] = 0); it is needed for j(0)=0 and for E b^2 to be a variance.
+
+\subsection{KL-constrained gain and the O(delta) remainder (Proposition~\ref{prop:kl})}
+\paragraph{KL.} KL is invariant under bimeasurable bijections and $T_\#\gam=\gam$, so $\KL(T_\#\N(U\mu,I)\|\gam)=\KL(\N(U\mu,I)\|\N(0,I))=\norm{U\mu}^2/2=\norm\mu^2/2$, in native noise space as well as in latent space. For a non-injective decoder $f$ the action KL is at most this (data processing); no lower bound holds.
+\paragraph{Maximiser.} By Cauchy--Schwarz, $\max_{\norm\mu\le\sqrt{2\delta}}\mu^\top a=\sqrt{2\delta}\norm a$ at $\mu=\sqrt{2\delta}\,a/\norm a$, with $a=\Ut\gT$. The Fisher information of $\N(U\mu,I)$ in $\mu$ is $\Ut U=I_k$, so the natural-gradient direction equals the Euclidean one.
+\paragraph{Remainder.} By Taylor's theorem along $[0,\mu]$, for $\norm\mu\le R=\sqrt{2\delta}$,
+$\abs{j(\mu)-\mu^\top\Ut\gT}\le\tfrac12\sup_{\norm\nu\le R}\norm{\nabla^2j(\nu)}_{\mathrm{op}}\,\norm\mu^2\le C(R)\delta$.
+Differentiating twice under the integral (justified as above), $\nabla^2j(\nu)=\E_\gam[h\,((u-\nu)(u-\nu)^\top-I)L_\nu]$, $u=\Ut z$. With $F=\norm{(u-\nu)(u-\nu)^\top-I}_{\mathrm{op}}\le\norm{u-\nu}^2+1$, Cauchy--Schwarz gives
+\[\norm{\nabla^2j(\nu)}_{\mathrm{op}}\le\norm h_{L^2}\bigl(\E_\gam[F^2L_\nu^2]\bigr)^{1/2}=\norm h_{L^2}\Bigl(e^{\norm\nu^2}\,\E_{u\sim\N(2\nu,I_k)}[F^2]\Bigr)^{1/2},\]
+a finite continuous function of $\norm\nu$ times $\norm b_{L^2}$ (using $\E_\gam[L_\nu^2]$ with $L_\nu^2=e^{2\nu^\top u-\norm\nu^2}$). Hence the Hessian is bounded on every ball for $b\in L^2$ and $\abs{\max_{\norm\mu\le\sqrt{2\delta}}j(\mu)-\sqrt{2\delta}\norm{\Ut\gT}}\le C(R)\delta$ (both the value at the first-order maximiser and the true maximum are within $C\delta$ of $\sqrt{2\delta}\norm{\Ut\gT}$: for any $\mu$ in the ball $j(\mu)\le\mu^\top\Ut\gT+C\delta\le\sqrt{2\delta}\norm{\Ut\gT}+C\delta$, and at $\mu^\star$ the lower bound holds).
+% PDF DIFF (imprecision, not an error): the proposal says "O(delta) remainder when its Hessian is bounded". Boundedness is automatic for b in L^2 on every ball; the constant scales with ||b||_2, not with |U^T g|.
+\paragraph{Example.} Identity map, $b=x_1+c(x_1^2-1)$: $j(\mu)=\mu_1+c\mu_1^2$, so the gap at the maximiser is exactly $2c\delta$ (EA, ``Natural-gradient / exact local-KL steps'').
+
+\subsection{Range of rho and the cross-product (Proposition~\ref{prop:rho})}
+Let $u_j=(\Ut z)_j$; they are orthonormal in $L^2(\gam)$ and $\langle h,u_j\rangle=(\Ut\gT)_j$. Bessel gives $\norm{\Ut\gT}^2\le\norm h_2^2=\E[b(T(z))^2]=\E b^2$ (preservation); since $\E b=0$ and $u_j\perp1$, even $\le\operatorname{Var}h=\E b^2$. Hence $0\le\rho\le\E b^2/(\E b^2+\varepsilon)<1$ for $\varepsilon>0$; with $\varepsilon=0$, $\rho=1$ iff $h$ is linear in $\Ut z$.
+\paragraph{Unbiasedness of the cross-product.} Samples $i=1,\dots,N$ in one state: $x_i\sim\gam$ i.i.d., return $R_i=Q(x_i)+\xi_i$ with $\E[\xi_i\mid x_i]=0$, $(x_i,\xi_i)$ independent across $i$; $\hat b_i=R_i-\hat V$; $z_i=T^{-1}(x_i)$; $\hat g_A=\abs A^{-1}\sum_{i\in A}z_i\hat b_i$; $A\cap B=\emptyset$.
+Assumptions: (I1) independence across $i$ with no common random numbers between $A$ and $B$; (I2) $\hat V$ independent of $\{x_i:i\in A\cup B\}$ (it may depend on other episodes and, harmlessly, on the continuation noises); (I3) $\E\norm{z\hat b}^2<\infty$.
+Conditioning on $\hat V$: $\E[z_i\hat b_i\mid\hat V]=\E[z_iQ(x_i)]-\hat V\,\E z_i=\gT$ because $\E z_i=0$ and $Q-V$ is the advantage up to a constant. By (I1) $\hat g_A,\hat g_B$ are conditionally independent with common mean $\gT$, so $\E[\hat g_A^\top UU^\top\hat g_B\mid\hat V]=\norm{\Ut\gT}^2$.
+\paragraph{What breaks it.} (a) Overlap of $A$ and $B$: positive bias. (b) A baseline fitted on the same samples: for the pooled mean $\hat V=\overline{R}_{A\cup B}$, $\abs A=\abs B=n$, $\E b=0$, a direct expansion using $\E z=0$ and $\E[zb]=\gT$ gives $\E[\hat g_A^\top\hat g_B]=\norm\gT^2(1-1/n+1/(2n^2))$ (downward, confirmed by Monte Carlo in the test suite, tests/geometry/test\_geo\_probes.py). (c) A baseline that depends on $x_i$. (d) The ratio $\hat e/(\hat v+\varepsilon)$: with $\hat v$ independent of $\hat e$, $\E[\hat e/(\hat v+\varepsilon)]=\E\hat e\,\E[1/(\hat v+\varepsilon)]$, which exceeds $\rho$ by Jensen; unbiased only for a fixed $v$. (e) Maximising over $\phi$ on the same batch is biased upward (optimiser's curse); independent validation groups are needed.
+\paragraph{Variance.} For independent $X,Y$ with means $g$ and covariances $S_X,S_Y$: $\operatorname{Var}(X^\top Y)=\tr(S_XS_Y)+g^\top S_Xg+g^\top S_Yg$.
+% PDF DIFF (precision): p.8 says the cross-product is unbiased "when the groups and fitted baseline are appropriately independent"; the exact conditions are (I1)-(I2) above. Also p.5/p.8 use v_q(s) and E b^2 interchangeably; they coincide only if E b = 0.
+\paragraph{Chebyshev.} For $n$ i.i.d.\ samples, $\E\norm{\hat g-g}^2=\tr\operatorname{Cov}(zb)/n$, so $\Pr(\norm{\hat g-g}\ge\eta\norm g)\le\tr(C_1)/(n\eta^2\norm g^2)$ with $C_1$ the \emph{per-sample} covariance (Markov on the squared norm).
+% PDF DIFF (ambiguity): p.6 writes "for a projected estimator with covariance C" and then tr(C)/(n eta^2 |g|^2). If C is the covariance of the estimator the factor 1/n must not appear; the displayed bound is correct only for C per-sample.
+Because all maps used preserve $\norm z$, $\tr\operatorname{Cov}(zb)=\E[\norm x^2b^2]-\norm\gT^2$ and the first term does not depend on $T$ for $k=D$.
+
+\subsection{Best linear comparator and orthogonal maps}
+\paragraph{Top-$k$ eigenvectors.} Let $M$ be symmetric with eigenvalues $\lambda_1\ge\dots\ge\lambda_D$ and eigenvectors $m_i$. For orthonormal $U$, $\tr(\Ut MU)=\sum_i\lambda_iw_i$ with $w_i=\norm{\Ut m_i}^2=m_i^\top UU^\top m_i\in[0,1]$ and $\sum_iw_i=\tr(UU^\top)=k$. Maximising a linear function over $\{0\le w\le1,\sum w=k\}$ puts $w=1$ on the $k$ largest $\lambda_i$ (attained by $U=[m_1,\dots,m_k]$). Positive semidefiniteness is never used, so the statement holds for an indefinite estimate. It optimises only the weighted average of $\rho_{I,U}$ with weights $1/(v_q+\varepsilon)$.
+\paragraph{Cross-product matrix.} $\E[\tfrac12(\hat g_A\hat g_B^\top+\hat g_B\hat g_A^\top)]=gg^\top$ under (I1)--(I2); the eigendecomposition is nonlinear, so the selected subspace has an upward-biased in-sample energy and an estimate with negative eigenvalues can arise even if $M\succeq0$.
+\paragraph{Orthogonal maps.} For $T(z)=Qz$: $T^{-1}(x)=Q^\top x$, $g_Q=\E[Q^\top xb(x)]=Q^\top g_I$, hence $\norm{\Ut g_Q}=\norm{(QU)^\top g_I}$ and $\rho_{Q,U}=\rho_{I,QU}$. Also $T_\#\N(U\mu,I)=\N(QU\mu,I)$. For $k=D$, $\{QU\mu\}=\R^D$: the reachable family is identical.
+% PDF DIFF (nuance): "rotation alone should not yield a fundamental improvement" (p.5) is right for the reachable family and the first-order energy. It does not state that coordinatewise optimisers (Adam, diagonal covariance) are not rotation-equivariant, so a fixed Q can still change training dynamics.
+
+\subsection{Twist example}
+$D=2$, $z=re^{i\theta}$, $T_\kappa z=ze^{i\kappa\norm z^2/2}$, $b(x)=x_1$, $\phi=\kappa r^2/2$. Then $b(Tz)=r\cos(\theta+\phi)$ and $\gT=\E[z\,b(Tz)]$ in complex notation is $\E[r^2e^{i\theta}\cos(\theta+\phi)]$. Since $e^{i\theta}\cos(\theta+\phi)=\tfrac12(e^{i(2\theta+\phi)}+e^{-i\phi})$ and $\theta$ is uniform and independent of $r$, the average over $\theta$ is $\tfrac12 e^{-i\phi}$. With $u=r^2/2\sim\mathrm{Exp}(1)$,
+\[\gT=\tfrac12\E[r^2e^{-i\kappa r^2/2}]=\E[ue^{-i\kappa u}]=\frac{1}{(1+i\kappa)^2}.\]
+Real and imaginary parts are $g_1=(1-\kappa^2)/(1+\kappa^2)^2$, $g_2=-2\kappa/(1+\kappa^2)^2$, $\norm\gT=1/(1+\kappa^2)$, $\rho=(1+\kappa^2)^{-2}$ ($\E b^2=1$); $g_1=0$ at $\kappa=1$. Check: $b(Tz)=z_1-\tfrac{\kappa r^2}{2}z_2+O(\kappa^2)$, so $g_2\approx-\tfrac\kappa2\E[r^2z_2^2]=-2\kappa$.
+% PDF DIFF (sign convention): the proposal (p.6) writes E[r^2 e^{i kappa r^2/2}]/2 = (1 - i kappa)^{-2} "up to the sign convention for rotation". The identity itself is correct (E[2u e^{i kappa u}]/2 = (1 - i kappa)^{-2}),
+% but for T_kappa as defined there (counter-clockwise by +kappa r^2/2) and g = E[z b(Tz)] = E[T^{-1}(x) b(x)], the gradient is the complex conjugate (1 + i kappa)^{-2}. "Proportional to" can be "equal to". The magnitude 1/(1+kappa^2) is unaffected.
+% Not reported to the coordinator as an error beyond sign; verified by Monte Carlo (EA: score, inverse form and finite differences).
+
+\subsection{Radial, parity and harmonic limits}
+\paragraph{Radius.} Let $b=\varphi(\norm x)$ and $\norm{T^{-1}x}=\norm x$. Then $\gT=\E[T^{-1}(x)\varphi(\norm{T^{-1}x})]=\E_{z\sim\gam}[z\varphi(\norm z)]=0$, using $T^{-1}_\#\gam=\gam$ and oddness of the integrand. For general $b$ write $b=b_{\mathrm{rad}}+b_\perp$ with $b_{\mathrm{rad}}=\E[b\mid\norm x]$; $b_{\mathrm{rad}}$ contributes $0$, so by Bessel $\norm{\gT}^2\le\E b_\perp^2=\E b^2-\E b_{\mathrm{rad}}^2$ (using $\E b=0$; $\E b_{\mathrm{rad}}^2=\mathrm{Var}(b_{\mathrm{rad}})$).
+\paragraph{Parity.} If $T(-z)=-T(z)$ and $b(-x)=b(x)$ then $h(-z)=h(z)$ and $\E[zh(z)]=0$ by symmetry of $\gam$. For a pair-rotation layer, $T(-z)=(R(A(-w,o,r^2))(-v),-w)$ (the observation $o$ is not negated), which equals $-T(z)$ iff $A(-w,o,r^2)=A(w,o,r^2)$. For $D=2$ the block is empty, $A=A(o,r^2)$, so every layer and every composition (and the twist) is odd. Permutations and orthogonal maps are odd.
+\paragraph{Harmonics ($D=2$).} Write $b(re^{i\theta})=\sum_mb_m(r)e^{im\theta}$. A layer $re^{i\theta}\mapsto re^{i(\theta+a(r))}$ maps mode $m$ to mode $m$, so $\gT=\E[T^{-1}(x)b(x)]=\E[re^{-ia(r)}e^{i\theta}b(re^{i\theta})]$ involves only modes $m=\pm1$ (the $\theta$-average of $e^{i\theta}e^{im\theta}$ vanishes unless $m=-1$, and the real/imaginary parts combine $m=\pm1$). For $b=f(r)\cos\theta$, $\gT=\tfrac12\E[rf(r)e^{-ia(r)}]$. Modes $m=0,2,3,\dots$ ($\varphi(r)$, $x_1x_2$, $x_1^2-x_2^2$, $\mathrm{Re}\,z^3$) are invisible. $\mathrm{He}_3(x_1)=x_1^3-3x_1$ has zero Gaussian-linear projection but $m=1$ content $(\tfrac34r^3-3r)\cos\theta$, and is exposed by $a(r)=\pi\mathbf 1[rf(r)<0]$ with $f(r)=\tfrac34r^3-3r$.
+% EA: trained D=2 maps reach rho = 0.436 +- 0.003 for He3(x1) against the analytic single-layer supremum 0.4396; even rewards stay at |rho| < 4e-5.
+
+\subsection{Strict separation}
+$D=3$, $x=(v_1,v_2,w)$, $b=wv_1$. Linear: $g_I=(\E[wv_1^2],\E[wv_1v_2],\E[w^2v_1])=0$, so $g_Q=Q^\top g_I=0$ for every orthogonal $Q$ and every $k\le D$.
+Rotate $(v_1,v_2)$ by $a=\alpha(w,r)$; $T^{-1}x=(v_1\cos a+v_2\sin a,\,-v_1\sin a+v_2\cos a,\,w)$. In polar form $v=r(\cos t,\sin t)$ with $t$ uniform and independent of $(r,w)$, $\E_t[v_1^2]=r^2/2$, $\E_t[v_1v_2]=0$, so
+$g_1-ig_2=\E[w\tfrac{r^2}{2}e^{ia(w,r)}]$, $g_3=\E[w^2v_1]=0$. Since $r\perp w$ and $\E r^2=2$, $\norm g\le\E[\abs w\,r^2/2]=\E\abs w=\sqrt{2/\pi}$, with equality iff $e^{ia}=e^{ic}\,\mathrm{sign}(w)$ a.e.; $\E b^2=1$ so $\sup\rho=2/\pi$ over single-layer angles, attained at $\alpha=\pi\mathbf 1[w<0]$.
+For $\alpha_c(w)=\pi\tanh(c\max(-w,0))$ (continuous, in $[0,\pi)$), $\rho(c)=\abs{\E[we^{i\alpha_c(w)}]}^2\to(\E\abs w)^2$ by dominated convergence ($\abs{we^{i\alpha}}\le\abs w$, $\alpha_c\to\pi\mathbf 1[w<0]$ pointwise a.e.).
+% EA quadrature: rho(c) = 0.457, 0.605, 0.633, 0.636, 0.6366 for c = 1, 3, 10, 30, 100; Monte Carlo of the step layer 0.6360 +- 0.0016.
+% The coordinator's statement was checked independently: it is correct. Note that this is a supremum over one layer; the default 4-layer D=3 map reached 0.856 +- 0.035 (EA), above 2/pi.
+
+\subsection{The normal-score upper bound (Proposition~\ref{prop:ns})}
+Let $T_\#\gam=\gam$, $h=b\circ T$ (law $\mu_b$) and $u$ a unit vector. Then $G=u^\top z\sim\N(0,1)$, so $(h,G)$ is a coupling of $\mu_b$ and $\N(0,1)$. By the Hardy--Littlewood rearrangement inequality (the comonotone coupling maximises $\E[hG]$ for given marginals), $\E[hG]\le\int_0^1F_b^{-1}(t)\Phi^{-1}(t)\,dt$, which equals $\E[b\,\Phi^{-1}(F_b(b))]$ for continuous $F_b$. Since $\norm{\gT}=\sup_{\norm u=1}\E[h\,u^\top z]$ and $\norm{\Ut\gT}\le\norm\gT$, we get $\norm{\Ut\gT}^2\le\E[b\Phi^{-1}(F_b(b))]^2$, hence $\rho\le\rhoNS$ when $\varepsilon=0$.
+% UNJUSTIFIED STEP (flagged): attainability. That some measurable bijection T with T_# gamma = gamma realises the comonotone coupling (h = F_b^{-1}(Phi(u.z))) needs an isomorphism of the conditional (fibre) measures of b and of u.z and a measurable selection; DD calls it a sketch. Only the upper bound is stated and proved here, and rho_NS = 0.906 for b = w v1 (EA) is a bound, not an achieved value.
+% Also unjustified: the claim that rho_NS = 1 iff b is Gaussian-distributed (only the "if" direction is immediate from the coupling being exact).
+
+\subsection{Stationarity of the identity initialisation}
+Let $g(\phi)=\gT$ for the map with parameters $\phi$, $\rho(\phi)=\norm{\Ut g(\phi)}^2/(\E b^2+\varepsilon)$ and $J=\partial g/\partial\phi$. Then $\nabla_\phi\rho=2J^\top UU^\top g/(\E b^2+\varepsilon)$, which is $0$ at $\phi_0$ whenever $\Ut g(\phi_0)=0$. For $T_{\phi_0}=\mathrm{id}$, $g(\phi_0)=g_I$, so the identity is stationary for every advantage with $\Ut g_I=0$ (no linear Gaussian projection in $U$), in particular all even $b$ with zero mean. There $\rho=0$ is the least possible value, i.e.\ a maximum of the loss $-\rho$, and the Hessian of $\rho$ is $2J^\top UU^\top J/(\E b^2+\varepsilon)\succeq0$ (since $\Ut g=0$), nonzero iff some perturbation of the map creates signal. If $J$ vanishes too (radial rewards; any even reward in $D=2$), nothing can be learned, consistently with the limits above. The cross-fitted gradient is unbiased for $\nabla_\phi\rho$ ($A\perp B$ and each factor linear in its own batch), so at the identity the minibatch gradient has mean zero and scale $\norm J\sigma/\sqrt N$.
+% EA: gradient norm at identity decays as N^{-0.51}; Adam leaves the identity within 40-50 steps (lr 3e-4) for b = w v1 (D=3, single layer). Empirical statement for that example only.
+% D-019 records the same stationarity as the reason for the pre-registered small-random-last-layer variant.
+
+\subsection{Shared maps (D-030) and baselines (D-034)}
+\paragraph{Shared map.} For a map $T$ common to all states, the objective in eq.~(8) is $\E_{s,q}[\rho_{T,U}(s,q)]=\E_{s,q}[\norm{\Ut g_T(s,q)}^2]/(\cdot)$, an average of per-state \emph{squared} norms, not the squared norm of $\E_{s,q}g_T(s,q)$. If $g_T(s)=c(s)\,v$ with a fixed $v$ and $c(s)$ of either sign, the per-state energy is $c(s)^2\norm{\Ut v}^2$ while the mean gradient $\E c(s)\,v$ may vanish; the actor's $\mu(s)=\pm\sqrt{2\delta}\,\Ut v/\norm{\Ut v}$ takes the sign of $c(s)$ in each state. A shared map therefore needs the exposed features to carry energy in each state; it does not need their sign to agree.
+% PDF/DECISIONS DIFF: D-024 item 4 said the energy of the cross-state mean of second-order coefficients must be nonzero for a common map to help; D-030 corrects it. This subsection follows D-030. The statement above is a sufficient-structure argument and not a theorem about which features trained maps find.
+\paragraph{Baseline.} Let $\hat b=b+c_s$ with $c_s$ independent of the sampled noise (baseline error in state $s$) and $\E b=0$. Then $\E[z\hat b]=\gT+c_s\E z=\gT$, $\E\hat b^2=\E b^2+c_s^2$, and $\tr\operatorname{Cov}(\Ut z\,\hat b)=\tr\operatorname{Cov}(\Ut zb)+c_s^2\E\norm{\Ut z}^2+2c_s\E[\norm{\Ut z}^2b]=\tr\operatorname{Cov}(\Ut zb)+c_s^2k+2c_s\E[\norm{\Ut z}^2b]$ where $\E\norm{\Ut z}^2=k$ under $\gam$ (here $z$ is the steering coordinate, distributed as $\gam$). The denominator of $\rho$ is inflated by $c_s^2$, so $\rho$ computed with $\hat b$ equals $\rho\cdot\E b^2/(\E b^2+c_s^2)$ at $\varepsilon=0$, and the numerator estimate is noisier.
+% Source: D-034 (offset of 49-55% of E b^2 in six of seven objectives on real validation states; synthetic data 0.5%); those numbers are in DECISIONS.md D-034 and are not repeated in the main text.

@@ -1,0 +1,26 @@
+% Draft skeleton: plain article class. No ICML 2027 style file is present in the repository or in
+% /ICONAS/users/rishabh/reframe/external (only the venue web pages are stored there); switch to icml2027.sty
+% once it is downloaded and verified (docs/literature/VENUE.md lists the URL). Anonymous: no author names.
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\input{macros}
+\title{REFRAME: draft of the theory section and proof appendix}
+\author{Anonymous}
+\date{}
+\begin{document}
+\maketitle
+\input{sections/theory}
+\bibliographystyle{plain}
+\bibliography{references}
+\appendix
+\input{appendix/proofs}
+\end{document}
