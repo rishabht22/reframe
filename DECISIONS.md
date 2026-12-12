@@ -44,6 +44,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-023 | 2026-12-12 | The one validation extension: more draws per state, design fixed in advance | no | active |
 | D-024 | 2026-12-12 | Amendment to D-023: a failed fit is not a no-go; tune map training before real data | no | active |
 | D-025 | 2026-12-12 | Angle networks must be shared across pairs, as the PDF specifies | corrects one | active |
+| D-026 | 2026-12-12 | Disclosure: progress check read metadata of nine sealed test states | no | active |
 
 ## Entries
 
@@ -291,3 +292,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: the random-nonlinear control and the residual control must match the new capacity.
 - Deviation from the PDF: this entry removes one
 - Status: active; fix assigned, not yet verified
+
+### D-026: Disclosure: progress check read metadata of nine sealed test states
+- Date: 2026-12-12, 06:27, during the extension simulation
+- What happened: While checking the speed of the run, the lead opened the state files directly, outside `load_source`, and printed the chunk index and the total number of simulated steps of the 22 states finished so far. Nine of them were test states (test_0000 to test_0007 and test_0009). This broke the rule in D-023 that nothing reads the test split before the freeze.
+- What it revealed: no noise, rewards, advantages or comparison between methods. The step total does carry some outcome information, because episodes end at success. For example, the total of test_0009 equals the maximum, so none of its branches succeeded.
+- Effect: no design choice, setting, threshold or objective was changed because of it, and none will be. The states stay in the test set, because dropping them now would itself be a choice based on what was seen. The final report states this, and also gives the primary result without these nine states as a sensitivity check.
+- Prevention: progress is checked only through file counts and the run log.
+- PDF reference: p.13 (isolation)
+- Deviation from the PDF: no; a lapse in our own sealing rule
+- Status: active
