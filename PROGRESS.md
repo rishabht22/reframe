@@ -19,6 +19,9 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - GPU 3 approved for project runs, one job at a time (D-014). Launcher tested: 96% utilization alone, about 25% with the sharing cap forced on, oversized job stopped when shared.
 - Released checkpoints downloaded for Lift, Can and Square from both the DPPO and DSRL folders; not yet verified.
 - Early review of the transform and energy code found no violation of the exact-preservation rules; tests and the formal audit are pending.
+- Literature check: no equivalent method found; novelty is limited to the combination (D-016). Open items: one unreadable NeurIPS 2026 paper, partial reads listed in docs/literature/REVIEW.md, and blocked sources in SEARCH_LOG.md. LIT-01 to LIT-03 are therefore still in progress.
+- Generator adapter audited: 22 tests pass, parity with the DPPO and DSRL code below 1e-5 for six checkpoints, initial noise never clipped. One always-true assertion was found and fixed.
+- ICML 2027: main body limit 8 pages, mandatory AI disclosure, author list frozen on January 14. Re-read the rules after the update announced for December 15.
 
 ## Gate status
 
