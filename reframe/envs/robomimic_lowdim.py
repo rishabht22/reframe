@@ -33,7 +33,8 @@ class StepResult:
 
 
 class RobomimicLowdimEnv:
-    def __init__(self, task: str, max_episode_steps: int | None = None, terminate_on_success: bool = True):
+    def __init__(self, task: str, max_episode_steps: int | None = None, terminate_on_success: bool = True,
+                 model_seed: int = 0):
         import robosuite
 
         meta_file, default_max = TASKS[task]
@@ -44,6 +45,9 @@ class RobomimicLowdimEnv:
         kw = dict(self.meta["env_kwargs"])
         kw.update(has_renderer=False, has_offscreen_renderer=False, use_camera_obs=False,
                   ignore_done=True, use_object_obs=True)
+        # robosuite draws some model parameters at construction from the global numpy RNG (e.g. the Lift cube
+        # size); fix them with ``model_seed`` so two instances are identical (released code leaves them random).
+        np.random.seed(model_seed)
         self.env = robosuite.make(self.meta["env_name"], **kw)
         self.env.hard_reset = False  # as in released DSRL env_utils
         self.action_dim = int(self.env.action_spec[0].shape[0])
@@ -51,6 +55,7 @@ class RobomimicLowdimEnv:
         self.done = True      # no episode running until reset()
         self.success_seen = False
         self.episode_seed = None
+        self.last_obs = None  # flat observation returned by the latest reset/step (kept for snapshots)
 
     # ------------------------------------------------------------------ helpers
     @staticmethod
@@ -79,7 +84,8 @@ class RobomimicLowdimEnv:
         self.t = 0
         self.done = False
         self.success_seen = False
-        return self._flat(ob)
+        self.last_obs = self._flat(ob)
+        return self.last_obs.copy()
 
     def step(self, action) -> StepResult:
         if self.done:
@@ -91,7 +97,8 @@ class RobomimicLowdimEnv:
         terminated = bool(success and self.terminate_on_success)
         truncated = bool((not terminated) and self.t >= self.max_episode_steps)
         self.done = terminated or truncated
-        return StepResult(self._flat(ob), float(r), terminated, truncated, success)
+        self.last_obs = self._flat(ob)
+        return StepResult(self.last_obs.copy(), float(r), terminated, truncated, success)
 
     def close(self):
         self.env.close()
