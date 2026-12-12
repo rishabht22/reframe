@@ -22,6 +22,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-001 | 2026-12-12 | Large artifacts under /ICONAS | no | active |
 | D-002 | 2026-12-12 | GPU usage policy | no | active |
 | D-003 | 2026-12-12 | Initial checkpoint candidates | no | proposed, pending verification |
+| D-004 | 2026-12-12 | Which methods share the basis U | no | active |
 
 ## Entries
 
@@ -51,3 +52,12 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: Before use, verify checkpoint SHA-256, H, da, D, executed prefix he, sampler (DDIM steps), normalizers, observation horizon and deterministic sampling; reload test TST-01 must pass. If any value differs, the checkpoint values take precedence over this entry and a new decision supersedes it. If compatibility fails see RSK-08 and BEN-04.
 - Deviation from the PDF: no.
 - Status: proposed, pending verification
+
+### D-004: Which methods share the basis U
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: U_R denotes the reward-linear top-k basis estimated on the fit split. Reward-linear-k, REFRAME-k and the random-nonlinear ablation all use the same frozen U_R. Full mean uses U = I (k = D), random-k a seeded random orthonormal basis, PSS-style its own response basis. The random-nonlinear map has the trained map's architecture with random weights, scaled so its RMS angle on N(0, I) matches the trained map.
+- PDF reference: p.7, p.10; A-01, A-09
+- Reason: The p.7 rule exists to separate map effects from basis selection, which concerns the REFRAME versus reward-linear contrast. The p.10 baselines are defined by their own bases.
+- Consequences: REFRAME minus reward-linear measures only the map. Random-nonlinear matches the amount of distortion, so it tests learning and not magnitude.
+- Deviation from the PDF: no
+- Status: active
