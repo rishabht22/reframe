@@ -6,8 +6,10 @@ CPU generator keeps only the low 32 bits; for structured keys those collide far 
 tensors are drawn from them and converted to torch.  Same named streams, same entropy rule (seed and target, NOT the
 method), so streams stay shared across methods.
 
-Integer seeds that must be 32-bit (simulator resets: robosuite reseeds numpy with one) come from ``generate_state`` with
-dtype uint32, which mixes the whole sequence; ``torch_seed`` (network initialisation, one per run) is a single such value.
+Integer seeds that must be 32-bit (simulator resets: robosuite reseeds numpy with one) are the first 32-bit word of
+``generate_state``.  This does NOT make them collision-free: the first word is exactly the number that collided for the
+probe streams of D-029.  No repeats were found for the indices used so far (4,000 environment indices, seeds 0 to 2), but
+that is an observation, not a guarantee, so every run must call ``check_reset_seeds`` at its start.
 """
 from __future__ import annotations
 
@@ -54,3 +56,18 @@ def get_state(gen: np.random.Generator) -> dict:
 
 def set_state(gen: np.random.Generator, state: dict):
     gen.bit_generator.state = state
+
+
+def check_reset_seeds(streams, n_slots: int, episodes_per_slot: int, n_eval_episodes: int) -> dict:
+    """Run-start check: all simulator reset seeds planned for the run are distinct, and no evaluation reset seed equals a
+    training reset seed.  Raises ValueError on any coincidence (change the base seed rather than ignoring it)."""
+    train = [streams.int_seed("environment", s, n) for s in range(n_slots) for n in range(episodes_per_slot)]
+    ev = [streams.int_seed("evaluation", e, 0) for e in range(n_eval_episodes)]
+    if len(set(train)) != len(train):
+        raise ValueError(f"{len(train) - len(set(train))} repeated training reset seeds")
+    if len(set(ev)) != len(ev):
+        raise ValueError(f"{len(ev) - len(set(ev))} repeated evaluation reset seeds")
+    both = set(train) & set(ev)
+    if both:
+        raise ValueError(f"{len(both)} evaluation reset seeds coincide with training reset seeds")
+    return dict(n_train_seeds=len(train), n_eval_seeds=len(ev))

@@ -1,7 +1,8 @@
 import numpy as np
 import torch
 
-from reframe.experiments.seeding import SeedStreamsV2, get_state, randn, set_state
+import pytest
+from reframe.experiments.seeding import SeedStreamsV2, check_reset_seeds, get_state, randn, set_state
 
 
 def test_no_repeated_noise_vectors_at_the_size_of_the_extension():
@@ -24,3 +25,24 @@ def test_streams_shared_across_methods_distinct_across_names_and_state_roundtrip
     assert torch.equal(x1, randn(g, 4, 28)) and x1.dtype == torch.float32
     m = randn(a.np_gen("policy_noise"), 200000, 28)
     assert abs(m.mean()) < 0.01 and abs(m.std() - 1) < 0.01
+
+
+def test_reset_seed_check():
+    for seed in range(3):
+        r = check_reset_seeds(SeedStreamsV2(seed, "can_dppo_e5000|success_original"), 8, 500, 100)
+        assert r == dict(n_train_seeds=4000, n_eval_seeds=100)
+
+    class Bad(SeedStreamsV2):
+        def int_seed(self, name, *index):
+            return 7 if name == "evaluation" and index[0] == 3 else super().int_seed(name, *index)
+
+    class Dup(SeedStreamsV2):
+        def int_seed(self, name, *index):
+            return 5 if name == "environment" and index[1] in (1, 2) else super().int_seed(name, *index)
+
+    class Cross(SeedStreamsV2):
+        def int_seed(self, name, *index):
+            return 9 if (name, index[0]) in (("evaluation", 0), ("environment", 0)) and index[-1] == 0 else super().int_seed(name, *index)
+
+    with pytest.raises(ValueError, match="train"): check_reset_seeds(Dup(0, "t"), 2, 5, 10)
+    with pytest.raises(ValueError, match="coincide|repeated"): check_reset_seeds(Cross(0, "t"), 2, 5, 10)
