@@ -42,6 +42,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-021 | 2026-12-12 | CPU quota of 6 cores and scheduling | no | active |
 | D-022 | 2026-12-12 | Success criteria must reach the labels; offline and online rewards must agree | no | active |
 | D-023 | 2026-12-12 | The one validation extension: more draws per state, design fixed in advance | no | active |
+| D-024 | 2026-12-12 | Amendment to D-023: a failed fit is not a no-go; tune map training before real data | no | active |
 
 ## Entries
 
@@ -263,5 +264,19 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Cost: about 92,000 branches, about 166,000 CPU-seconds, about 8 hours on the 6-core quota.
 - PDF reference: p.8 (eq. 7 and 8), p.9 (64 x 16 is a start), p.14 (go criteria, one extension)
 - Consequences: supersedes the 256 x 64 size in D-008. Only one policy is covered; Square and the second Can policy follow only after a go.
+- Deviation from the PDF: no
+- Status: active
+
+### D-024: Amendment to D-023: a failed fit is not a no-go; tune map training before real data
+- Date: 2026-12-12, before any extension data exists
+- Finding: On synthetic data of the D-023 size with a planted useful map, training with the starting values of p.8 overfits. Validation energy peaks at about 2% above the start at update 400 and falls to half by update 2,000. The selected map is then close to the identity, its gain is close to zero, and D-023 would say no-go although a useful map exists. The information is in the data: without any training, the cross-state mean of the second-order Hermite coefficients finds the planted coordinate pair in 12 of 12 datasets (`docs/design/checks/shared_quadratic_energy.py`).
+- Decision:
+  1. Tune the training procedure on synthetic data only, over learning rate, angle penalty, hidden width, group batch size and weight decay, with several kinds of planted structure, so the settings do not fit a single example. The map family, the objective (eq. 7 and 8), the A/B split and the frozen basis stay as they are.
+  2. On real data at most two settings are fitted, the p.8 starting values and the tuned one, each with the two initializations of D-019. Validation states choose among them. All of them are reported.
+  3. A no-go as defined in D-023 counts as one only if the tuned procedure reaches a go in at least 80% of synthetic datasets whose ideal map gives a 30% gain. Otherwise the outcome is inconclusive.
+  4. A diagnostic that needs no training is reported beside the verdict, for fit and validation states, and for test states after the freeze: second-order Hermite energy of the advantages, per state and shared across states, with a permutation null. Shared energy close to zero means that a map common to all states has no quadratic structure to expose. Clear shared energy together with a failed map means that the training failed. The diagnostic does not change the verdict and covers second order only.
+- Unchanged: data, states, primary quantity, threshold, blocks, single extension, sealed test states.
+- PDF reference: p.8 (values are starting points, tuned only on source validation), p.14 (go criteria)
+- Consequences: the pilot's map fit, which used the starting values, is not evidence against nonlinear maps.
 - Deviation from the PDF: no
 - Status: active
