@@ -41,6 +41,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-020 | 2026-12-12 | Reward registry: span problem and added objectives | no | active |
 | D-021 | 2026-12-12 | CPU quota of 6 cores and scheduling | no | active |
 | D-022 | 2026-12-12 | Success criteria must reach the labels; offline and online rewards must agree | no | active |
+| D-023 | 2026-12-12 | The one validation extension: more draws per state, design fixed in advance | no | active |
 
 ## Entries
 
@@ -246,3 +247,21 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: No result on a registry objective is valid unless it was produced after this fix. The pilot simulation is unaffected, because it stores raw features.
 - Deviation from the PDF: no
 - Status: active; fixes verified 2026-12-12. Commits f402064 (offline labels) and 382b67e (online reward). The agreement test covers every registered objective on real Lift, Can and Square rollouts and passed in an independent rerun (19 passed). In the Can pilot's fit split the deadline criterion now changes the label of 372 of 786 successful branches, across 44 of 64 states.
+
+### D-023: The one validation extension: more draws per state, design fixed in advance
+- Date: 2026-12-12, before any extension data exists
+- Finding: The 64 x 16 pilot on can_dppo_e5000 detects no linear accessible energy on held-out states for any basis. An independent estimate from all 128 fit and validation states gives 0.043 of Var(G) over all 28 directions, 95% interval [-0.020, 0.106]. Randomness after the first chunk accounts for most of Var(G). The go criterion of p.14 needs a stable denominator, so the pilot is inconclusive: neither go nor no-go.
+- Why more draws: the noise of the energy estimate falls roughly as 1/draws but only as 1/sqrt(states). In simulation (`docs/design/checks/power_draws_vs_states.py`), power for a true 15% gain is 0.31, 0.74 and 0.99 for 256 x 64 and 0.91, 1.00 and 1.00 for 128 x 256, at linear energies 0.02, 0.04 and 0.08. The simulation is optimistic: the map is known, the states are identical in strength and the noise is Gaussian. It replaces the pilot report's statement that the sample size is unattainable.
+- Decision: This is the single extension that p.14 permits. There will be no second one for this go/no-go.
+  1. Policy can_dppo_e5000, new run directory, new episodes disjoint from the pilot. States: 128 fit, 64 validation, 128 test. Draws per state: 256 for estimation plus 32 for the normalizer, one continuation each, in three disjoint blocks with independent continuation seeds.
+  2. Map training keeps eq. 7 and eq. 8 with the A/B split. Evaluation uses the all-pairs version of the same cross-product, which has the same expectation and lower variance. Estimates are never clipped.
+  3. Validation states select the map checkpoint, the initialization variant (D-019) and the stronger linear basis (D-017). Test states are read once, after the maps, the bases and the registry are frozen by hash.
+  4. Primary quantity: relative gain in mean normalized energy on test states over the selected linear basis, averaged over the validation objectives. Also reported: each objective separately, in-span and out-of-span, and all controls.
+  5. Go: the linear energy's 95% interval lies above zero, the gain is at least 15%, its paired interval clustered by episode lies above zero, and the gain is positive in at least two of the three blocks. No-go: the interval for the gain lies below 15%. Anything else is inconclusive and is reported as such, and under p.14 the project then narrows rather than searching further.
+- Discount: stays at 0.99 per low-level step (p.17). Changing it did not reveal a stronger signal in the pilot.
+- Known limitation: an episode ends at the first success, so finishing early improves every reward term together. The training and validation advantages correlate at 0.75 to 1.00. Transfer between them is therefore a weak test, and the held-out placement criterion carries the claim (D-020).
+- Cost: about 92,000 branches, about 166,000 CPU-seconds, about 8 hours on the 6-core quota.
+- PDF reference: p.8 (eq. 7 and 8), p.9 (64 x 16 is a start), p.14 (go criteria, one extension)
+- Consequences: supersedes the 256 x 64 size in D-008. Only one policy is covered; Square and the second Can policy follow only after a go.
+- Deviation from the PDF: no
+- Status: active
