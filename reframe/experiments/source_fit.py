@@ -55,6 +55,7 @@ class FitConfig:
     hidden: int = 64
     shared: bool = True          # D-025: one angle network per layer shared by its pairs (p.7); False = separate-network capacity ablation
     patience: int = 0            # >0: stop after this many validation checks without a new best; the selected checkpoint is unchanged unless a later new best would have occurred after that many non-improving checks
+    kinds: tuple | None = None   # map kinds fitted under this setting (None: the caller's default list); lets one selection mix e.g. standard and basis-adapted maps
     stop_frac: float = 0.0       # >0: stop when validation energy falls this fraction below its best (and best_update >= 1 eval ago)
 
 

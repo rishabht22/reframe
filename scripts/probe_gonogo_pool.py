@@ -20,6 +20,7 @@ def work(a):
         return
     t = time.time(); cal = json.load(open(a.calib)) if a.calib else {}
     variants = tuple(a.variants)
+    # a setting may carry its own list of map kinds (`kinds`); JSON lists become tuples in FitConfig
     if a.kind == "calib":
         row = dict(rq=pg.calibrate(a.struct, a.gain))
     else:
@@ -40,7 +41,7 @@ def work(a):
                        log=(lambda name_, r_: curves.setdefault(name_, []).append({k: r_[k] for k in ("update", "val_rho", "train_loss") if k in r_})))
             row = dict(verdict=o["verdict"], reported_verdict=o.get("reported_verdict"), gain=o["gain"], lin=o["linear_energy"], pooled=o.get("pooled"),
                        blocks_positive=o["blocks_positive"], selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],
-                       linear_basis=o.get("linear_basis"), no_map_selected=o.get("no_map_selected"), step0_val=o["map_step0"].get("val_rho"), curves=curves)
+                       linear_basis=o.get("linear_basis"), map_val_rho=o.get("map_val_rho"), lin_val_rho=o.get("linear_candidates_val_rho", {}).get(o.get("linear_basis")), no_map_selected=o.get("no_map_selected"), step0_val=o["map_step0"].get("val_rho"), curves=curves)
     row.update(kind=a.kind, struct=a.struct, gain_target=a.gain, setting=a.setting, rep=a.rep, seed=a.seed0 + 1000 * a.rep + 17, wall=time.time() - t)
     tmp = f.with_suffix(".tmp"); tmp.write_text(json.dumps(row, indent=1, default=float)); tmp.rename(f)
     print("done", name, row.get("verdict", ""), "%.0fs" % row["wall"], flush=True)

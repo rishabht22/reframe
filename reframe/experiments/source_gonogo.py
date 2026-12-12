@@ -112,7 +112,7 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
     else:
         for sname, scfg in settings.items():
             scfg = FitConfig(**{**scfg.__dict__, "eps": eps, "val_estimator": "allpairs"})
-            for kind in variants:
+            for kind in (tuple(scfg.kinds) if scfg.kinds else variants):
                 T, r = fit_map(tr, va, U, scfg, kind=kind, T=copy.deepcopy(init_maps[kind]) if init_maps and kind in init_maps else None, device=device, log=(lambda row, _n=f"{sname}/{kind}": log(_n, row)) if log else None)
                 fits[f"{sname}/{kind}"] = (T, r)
     sel = max(fits, key=lambda kd: fits[kd][1].best_val)

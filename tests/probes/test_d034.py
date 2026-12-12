@@ -63,3 +63,11 @@ def test_cache_key_contains_the_estimator_version(tmp_path, monkeypatch):
         except RuntimeError:
             pass
     assert len(seen) == 2                                         # a file written under one version is not picked up by the other
+
+
+def test_setting_can_carry_its_own_map_kinds():
+    """FitConfig.kinds lets one selection mix map kinds: candidates are setting x kind, each setting with its own list."""
+    base = dict(lam=1e-3, lr=3e-4, hidden=16, group_batch=16, updates=20, eval_every=10, patience=0)
+    o = pg.one("flip", 0.01, 5, {"a": dict(base, kinds=["identity"]), "b": dict(base, kinds=["adapted_parallel", "adapted_parallel_rand"])},
+               layout="random", n_boot=20, variants=("small_random",))
+    assert set(o["variant_val_rho"]) == {"a/identity", "b/adapted_parallel", "b/adapted_parallel_rand"}
