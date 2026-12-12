@@ -31,6 +31,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-010 | 2026-12-12 | Evidence required for RQ4 | no (stricter) | active |
 | D-011 | 2026-12-12 | Seeds and random streams | no | active |
 | D-012 | 2026-12-12 | Order of external baselines and PPO stability test | no | active |
+| D-013 | 2026-12-12 | Dates | no | active |
 
 ## Entries
 
@@ -139,5 +140,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.8, p.10, p.17; A-15
 - Reason: The PDF calls them priority external baselines but gates SAC on a stable primary pipeline.
 - Consequences: Failures to reproduce are disclosed, and modified versions are never given the published name.
+- Deviation from the PDF: no
+- Status: active
+
+### D-013: Dates
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Stage 0 is the literature check. The kill-test map uses the full architecture. No new research direction starts after January 13; later runs are limited to missing seeds and independent reruns.
+- PDF reference: p.1, p.4, p.14; A-03, A-04
+- Reason: The narrowest reading consistent with every passage.
+- Consequences: None.
 - Deviation from the PDF: no
 - Status: active
