@@ -57,7 +57,7 @@ for tag, sel in (("A", selA), ("B", selB)):
     expect_refusal(f"{tag}: second run, new result file", lambda: real.main(["test", "--selection", str(d), "--out", str(work / f"res{tag}_again.json")] + common))
     results[tag] = res
 need = ["verdict", "reported_verdict", "gain", "linear_energy", "pooled", "blocks_positive", "block_differences", "sensitivity_without_states",
-        "sensitivity_first_occurrence", "hermite2_test", "gate_passed", "freeze_commit", "eps", "linear_basis", "linear_candidates_val_rho"]
+        "sensitivity_first_occurrence", "old_analysis_fitted_baseline", "estimator_version", "hermite2_test", "gate_passed", "freeze_commit", "eps", "linear_basis", "linear_candidates_val_rho"]
 def walk(o, path=""):
     if isinstance(o, dict):
         for k, v in o.items():
