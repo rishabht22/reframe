@@ -29,6 +29,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Simulator stage audited. Snapshot restore is bit-exact: 56 points in the agent's sweep, plus my own check of 100 steps on Can and Square in a second environment instance, error 0.0. Can and Square have no construction-time random model parameters, so their base results stand. Reported by the agent: 49 generator and environment tests pass.
 - Decode benchmark on GPU 3 (81 s): 8 to 200 times the CPU rate at batch 64 and above, 88 MiB peak, CPU/GPU difference at most 7e-5. At small batches simulation time dominates.
 - Generator settings locked (D-018). Started: source probes and reward registry; mean-shift PPO learner.
+- Maths core: my own run of tests/transforms and tests/geometry gives 76 passed in 137 s. Results confirmed by derivation and Monte Carlo: strict separation (linear energy 0, single-layer map up to 2/pi), the parity limitation in two dimensions, and stationarity of the identity start for advantages without a linear part (D-019). Full Experiment A runs are still in progress.
 
 ## Gate status
 
