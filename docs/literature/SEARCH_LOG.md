@@ -1,0 +1,113 @@
+# Stage 0 search log
+
+All searches were run on 2026-12-12 (the date of the proposal). Nothing was sent to any external service other than ordinary search terms and public paper identifiers.
+
+Reading depth labels used throughout these documents:
+
+- FULL = I read the whole extracted text (main body, and appendices where the paper has them).
+- PARTIAL = I read the abstract, introduction, method and the parts named in REVIEW.md, and grepped the rest.
+- ABSTRACT = I saw only the abstract or a search-engine summary.
+- TITLE = title and metadata only.
+
+PDFs were downloaded with curl into `/ICONAS/users/rishabh/reframe/external/papers/<arxiv-id>/` and converted with `pdftotext -layout`. They were treated as untrusted data (no code from them was run).
+
+## 0. Sources I could not use, or could only use partially
+
+These are gaps in coverage. Do not read the rest of this log as covering them.
+
+| Source | What happened | Consequence |
+|---|---|---|
+| Google Scholar | `scholar.google.com/scholar?q=...` answered HTTP 302 to `google.com/sgsync` (consent / bot gate). I did not try to get around it. | **No Google Scholar coverage at all**, including Scholar "cited by" chains. |
+| Semantic Scholar API | HTTP 429 (rate limited) on the DSRL citation query; not retried with a key. | No Semantic Scholar citation chains. OpenAlex was used instead (see section 4). |
+| OpenReview forum pages and `/notes?forum=` | After the first 8 searches, the API returned `ChallengeRequiredError` (HTTP 403) and the HTML pages served a browser-verification screen. Not bypassed. | Only title-level OpenReview coverage (section 3). ICLR 2027 / NeurIPS 2026 submissions found there (DS-GRPO, "Typicality Constrained Latent RL", MCFS) could not be read from OpenReview. |
+| DBLP search API | Bot challenge page (HTTP 202 with an anti-bot interstitial). | BibTeX venue facts were verified through PMLR / NeurIPS proceedings pages and arXiv metadata instead (see `paper/references.bib`). |
+| Full-text search of arXiv | The arXiv API only searches titles, abstracts, comments and metadata, not full text. | A paper that uses the relevant idea only in its body text would not be found by section 2 queries. |
+| The "WebSearch" tool | A general web search engine run through the agent harness. Its result summaries are machine-written and sometimes wrong (for example it mislabelled arXiv 2603.05296; I checked that against arXiv metadata). I used it for discovery only, then opened the primary source. | Each hit below that matters was re-checked on arXiv, PMLR or the official site. |
+| Citation chains | PSS has 3 citing works in OpenAlex, LARBRID 0, LoRN 1, LP-DS 10, DSRL 308. OpenAlex indexing lags and misses some preprints. The DSRL list (308) was triaged by title keywords only, then the roughly 25 plausible titles were opened. | Papers whose titles do not mention noise / latent / steering / prior / flow could have been missed. |
+
+## 1. Web search (general engine), exact checklist terms from PDF p.18
+
+| # | Query | Where | Result |
+|---|---|---|---|
+| 1 | `"Gaussian-preserving latent steering"` | WebSearch | No paper with this term. Nearest: MidSteer (arXiv 2605.05220, affine concept steering, ICML 2026), OT view of steering (2603.02237). Neither is about noise of a frozen policy. |
+| 2 | `"measure-preserving" policy reparameterization diffusion policy noise steering reinforcement learning` | WebSearch | Only DSRL (2506.15799) and LP-DS (2606.01151). Nothing measure-preserving. |
+| 3 | `"nonlinear steering subspace" diffusion policy` | WebSearch | Curveball Steering (2603.09313, kernel PCA on LLM activations), DynaGuide (2506.13922), DSRL, LP-DS. No nonlinear subspace for policy noise. |
+| 4 | `"latent reward geometry" generative policy` | WebSearch | 2601.22350 (policy-representation latent space shaped by value functions, unrelated mechanism), GoRL (2512.02581). No exact phrase. |
+| 5 | `"restricted policy family" diffusion latent noise reinforcement learning` | WebSearch | DSRL, LP-DS only. Phrase not found. |
+| 6 | `"meta-learned policy adaptation" frozen generative policy noise` | WebSearch | CANDO (2611.04543), LoRN, LP-DS, FlowDAgger (2607.08877), DLSRL, MAESN (1802.07245, meta-learned latent exploration space, not a frozen generator). No meta-learned noise interface. |
+
+## 2. arXiv API (export.arxiv.org, titles/abstracts/metadata only)
+
+| Query | Total hits | Relevant hits |
+|---|---|---|
+| `all:"Gaussian-preserving"` | 18 | Geodesic Gaussian Preserving Flows (2209.10873, normalizing flows, no steering); Gaussianity-preserving latent angular watermarking (2607.22386, pair rotations of diffusion noise). Rest quantum-physics noise. |
+| `all:"measure-preserving" AND (all:policy OR all:steering OR all:noise)` | 14 | None relevant. |
+| `all:"nonlinear steering subspace"` | 0 | none |
+| `all:"latent reward geometry"` | 0 | none |
+| `all:"restricted policy family"` | 0 | none |
+| `all:"meta-learned policy adaptation"` | 0 | none |
+| `all:"Gaussian-preserving latent steering"` | 0 | none |
+| `all:"Gaussian preserving" AND all:flow` | 1 | 2209.10873 |
+| `all:"measure preserving" AND all:diffusion AND all:noise` | 1 | irrelevant (finance) |
+| `all:"noise space" AND all:"diffusion policy" AND (nonlinear OR invertible OR reparameterization)` | 0 | none |
+| `all:"latent noise" AND all:"frozen" AND all:policy AND all:invertible` | 0 | none |
+| `all:"initial noise" AND all:"normalizing flow" AND all:reward` | 0 | none |
+| `all:"norm-preserving" AND all:noise AND all:steering` | 0 | none |
+| `all:"orthogonal" AND all:"initial noise" AND all:"diffusion policy" AND all:subspace` | 0 | none |
+| `all:"noise subspace" AND all:"reinforcement learning" AND all:diffusion` | 0 | none |
+| `all:"reparameterization" AND all:"latent-space reinforcement learning" AND all:diffusion` | 0 | none |
+| `abs:"initial noise" AND abs:policy AND abs:invertible` | 0 | none |
+| `abs:"noise space" AND abs:policy AND abs:"normalizing flow"` | 0 | none |
+| `abs:"latent steering" AND abs:subspace` | 1 | irrelevant (VAE colour) |
+| `abs:"steering" AND abs:"frozen" AND abs:"Gaussian prior" AND abs:"preserv"` | 0 | none |
+| `abs:"diffusion steering" AND abs:"nonlinear"` | 0 | none |
+| `abs:"noise" AND abs:"frozen generator" AND abs:"reparameterization" AND abs:"reward"` | 0 | none |
+| `abs:"latent space reinforcement learning" AND abs:"diffusion policy"` | 1 | SteerGenPO (2606.16572) |
+| `ti:"Rotations on Latent Hyperspheres"` | 0 | not on arXiv under this title (NeurIPS 2026 poster only) |
+
+Many zero-hit exact-phrase queries mostly show that the phrases themselves are not in use, which is weak evidence about the idea. The abstract-level queries are the more informative ones, and they also returned nothing.
+
+## 3. Other web searches (related framings)
+
+| Query | Where | Relevant hits |
+|---|---|---|
+| `learned invertible noise reparameterization frozen diffusion policy reinforcement learning normalizing flow noise prior` | WebSearch | DiNof (2309.01274, NF prior for diffusion training), NF-for-RL (2505.23527), LoRN. Nothing that reparameterizes a frozen policy's noise. |
+| `volume-preserving flow Gaussian-preserving map initial noise optimization text-to-image diffusion reward` | WebSearch | Noise Hypernetworks (2508.09968), Gaussianity regularisation (2509.07027), Noise PPO (2506.12036), CARINOX (2509.17458), InitNO (2404.04650). All soft or no preservation, single reward or prompt-conditioned. |
+| `noise hypernetwork initial noise optimization diffusion amortized reward alignment` | WebSearch | Noise Hypernetworks (NeurIPS 2025). Downloaded and grepped (PARTIAL). |
+| `CANDO Conservative Action-Noise Directional Optimization ...` | WebSearch | CANDO 2611.04543 (downloaded, PARTIAL). |
+| `Noise space learning for VLA adaptation arXiv 2610.13943` | WebSearch | NSL 2610.13943, UniSteer 2605.10821, VLA-ZO, others. |
+| `Learning where to steer: Noise-space geometry active subspace ...` | WebSearch | ASNS 2609.38920 (downloaded, PARTIAL). Important for the linear baseline. |
+| `arxiv 2026 steering frozen diffusion flow policy noise space learned nonlinear transformation preserves Gaussian prior` (arxiv.org only) | WebSearch | LP-DS, PSS, UniSteer, Flow-Reversed Action Anchors (2610.22852), Noise Policy Optimization (2610.21125). None is a prior-preserving nonlinear map. |
+| `noise space reparameterization frozen generative policy exact prior preserving reinforcement learning held-out reward` (openreview.net only) | WebSearch | DSRL, USR, Value-Guided Denoising, Parrot lineage. No exact-prior paper. |
+| `radial angle twist rotation depends on radius preserves standard Gaussian measure invertible map learned` | WebSearch | Nothing on learned maps. Pure maths / unrelated. |
+| `latent action space for steering frozen diffusion policy meta-learned across tasks noise subspace transfer held-out rewards` | WebSearch | Golden Ticket (2603.15757), PDP (2606.00336), OGPO (2605.03065), 2611.39249. |
+| `DSRL diffusion steering latent space reinforcement learning follow-up 2026 noise geometry sensitivity anisotropy critic` (extended mode) | WebSearch | LP-DS, OGPO, DLSRL, 2609.24317. |
+| `Posterior Behavioral Cloning: Pretraining BC Policies ...` | WebSearch | arXiv 2512.16911, ICML 2026 spotlight. |
+| `"Moment-Constrained Latent Steering for Flow Policy"` | WebSearch | NeurIPS 2026 poster page (abstract only): moment constraint on latent distribution. ABSTRACT only. |
+| `"Typicality Constrained Latent Reinforcement Learning for Generative Policies"` | WebSearch | Title not found anywhere except the OpenReview search hit (ICLR 2027 submission cIlGZca87F). TITLE only. |
+| `"Beyond Linear Activation Steering: Invertible Latent Transformations ..."` | WebSearch + arXiv API | INNSteer 2606.08454 (LLM activations). ABSTRACT only. |
+| `"Rotations on Latent Hyperspheres" ...` | WebSearch | NeurIPS 2026 poster page; no arXiv version found. ABSTRACT (poster summary) only. |
+| `ICML 2027 call for papers deadlines ...` | WebSearch | icml.cc pages (see VENUE.md). |
+
+OpenReview search endpoint (`api2.openreview.net/notes/search?term=...`), title-level results, 8 queries:
+`Gaussian-preserving latent steering`, `measure-preserving policy reparameterization`, `nonlinear steering subspace`, `latent reward geometry`, `restricted policy family`, `meta-learned policy adaptation`, `noise space steering diffusion policy reparameterization`, `diffusion steering latent space reinforcement learning noise geometry`. The first six exact-phrase queries return keyword-matched noise (DBLP records unrelated to the idea). New relevant titles from the last two: DS-GRPO (ICLR 2027 submission fYjpvbs2cX), Typicality Constrained Latent RL (ICLR 2027 submission cIlGZca87F), Moment-Constrained Latent Steering (NeurIPS 2026 submission BdvmNiLvIV), INNSteer (NeurIPS 2026 uyN7V3sdbW), Rotations on Latent Hyperspheres (NeurIPS 2026 mY8ppH3y0N). The forum pages were then blocked (see section 0).
+
+GitHub (`gh search`, 2026-12-12): `gh search repos "principal steering subspaces"`, `gh search repos "PSS frozen generative robot policy steering"`, `gh search repos "steering subspace diffusion policy frozen"`, `gh search code "Principal Steering Subspaces"`. Result: only paper-list / blog repositories mention PSS. **No PSS code repository found.** The arXiv abstract page for 2609.33765 contains no code link, and the paper text contains no code statement.
+
+## 4. Citation chains (OpenAlex, titles only)
+
+- DSRL (W4415164172): 308 citing works. 295 dated 2026. Triage by title keywords, then opened (PDF downloaded and grepped for invertible / measure-preserving / subspace / normalizing flow, plus abstract read): Spectral Steering 2611.19572, LeaP 2606.17408, Reward-Tilted Noise 2612.03730, Expert-Inversion Priors 2612.14764, The Gaussian Is Enough 2609.27070, On the Collapse of Generative Paths 2512.10339, Active Noise Maps 2612.08215, AWLS 2610.27736 (text extraction failed, TITLE only), WarmPrior 2605.13959, TACT 2612.14276, Safe Real-Time Steering 2609.21220, Unlocking Hidden Skills 2611.39249, Flow-Reversed Action Anchors 2610.22852, OGPO 2605.03065, Golden Ticket 2603.15757, Flow Reversal Steering 2606.13675, UniSteer 2605.10821, FlowDAgger 2607.08877, Latent Policy Steering 2603.05296, Bottleneck Latent RL 2605.19919 (TITLE/ABSTRACT only), WAVE 2611.30765 (irrelevant).
+  Title-only, not opened: Optimal Transport Q-Learning for Flow Policy Steering (2607.06262), Proxy Policy Steering (2609.09148), ReFORM (2602.05051), Start Right Arrive Right (2606.19774), RL^2-VLA, RLMM-Flow, and about 250 others.
+- PSS (W7214734687): 3 citing works: LoRN, RiDEx 2611.22052 (diffusion image post-training, opened, PARTIAL), TACT. None contains a prior-preserving nonlinear map.
+- LARBRID (W7225395024): 0 citing works in OpenAlex.
+- LoRN: 1 citing work (Kinodynamic Motion Diffusion via TD Learning 2612.12040, title only).
+- LP-DS (W7163167532): 10 citing works. All title-level; the relevant ones (PSS, NSL, CANDO, LoRN, Flow-Reversed Anchors, EIP) were opened.
+
+Chain files: `/ICONAS/users/rishabh/reframe/external/citations/`.
+
+## 5. Findings of the search
+
+- No source found uses the exact phrases of the checklist.
+- No paper found learns a nonlinear map of the noise of a frozen generator with exact Gaussian preservation by construction, trains it on source rewards, freezes it, and then evaluates low-dimensional mean-shift adaptation on held-out rewards.
+- Several papers contain pieces. They are discussed in `REVIEW.md`. The pieces that most affect the claims are: LP-DS and CANDO (noise-conditioned residual maps equal to the prior at initialization), Noise Hypernetworks and NPO (learned reward-trained noise maps), Parrot (learned invertible noise-to-action map, then RL on new tasks), INNSteer (invertible map then linear steering, LLM activations), ASNS (reward-aware linear noise subspace by gradient outer product), LAW watermarking and Geodesic Gaussian Preserving Flows (the pair-rotation primitive).
+- The absence of a hit is not a proof of absence: no Google Scholar, no OpenReview forum text, no Semantic Scholar, and the arXiv API does not search full text.
