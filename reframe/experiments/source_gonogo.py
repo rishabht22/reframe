@@ -65,7 +65,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None) -> dict:
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -128,9 +128,16 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
     out.update(linear_energy=dict(est=float(l_est), lo=float(l_lo), hi=float(l_hi)), gain=dict(est=g_est, lo=g_lo, hi=g_hi),
                block_differences=pos, blocks_positive=int(sum(p > 0 for p in pos)),
                per_objective=[dict(lin=float(lin[:, q].mean()), map=float(mp[:, q].mean())) for q in range(lin.shape[1])])
-    go = (l_lo > 0) and (g_est >= GAIN_THRESHOLD) and (g_lo > 0) and out["blocks_positive"] >= 2
-    nogo = np.isfinite(g_hi) and g_hi < GAIN_THRESHOLD
-    out["verdict"] = "go" if go else ("no-go" if nogo else "inconclusive")
+    if exclude_test is not None and len(exclude_test):      # D-026 sensitivity line: same frozen U and map, without the listed test states
+        keep = ~np.isin(np.asarray(test["state_idx"]), np.asarray(exclude_test))
+        sel_ = lambda a: a[keep]
+        le2 = cluster_boot(ls[keep], ep[keep], np.mean, n_boot, seed)
+        ge2 = ratio_ci(np.stack([ms, ls], 1)[keep], ep[keep], n_boot, seed)
+        out["sensitivity_without_states"] = dict(excluded=[int(i) for i in exclude_test], n_kept=int(keep.sum()),
+                                                 linear_energy=dict(est=float(le2[0]), lo=float(le2[1]), hi=float(le2[2])),
+                                                 gain=dict(est=ge2[0], lo=ge2[1], hi=ge2[2]),
+                                                 verdict_rule_applied=_verdict(le2[1], ge2, out["blocks_positive"]))
+    out["verdict"] = _verdict(l_lo, (g_est, g_lo, g_hi), out["blocks_positive"])
     return out
 
 
@@ -181,6 +188,13 @@ def hermite2_energy(x, b, n_perm: int = 200, seed: int = 0) -> dict:
     return dict(per_state=per, shared=sh, null_per_state=(float(null[:, 0].mean()), float(null[:, 0].std())),
                 null_shared=(float(null[:, 1].mean()), float(null[:, 1].std())),
                 p_per_state=p(per, null[:, 0]), p_shared=p(sh, null[:, 1]))
+
+
+def _verdict(l_lo, g, blocks_positive):
+    g_est, g_lo, g_hi = g
+    if (l_lo > 0) and (g_est >= GAIN_THRESHOLD) and (g_lo > 0) and blocks_positive >= 2:
+        return "go"
+    return "no-go" if (np.isfinite(g_hi) and g_hi < GAIN_THRESHOLD) else "inconclusive"
 
 
 def map_hash_array(U) -> str:

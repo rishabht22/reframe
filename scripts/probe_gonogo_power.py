@@ -89,10 +89,11 @@ def datasets(structure, rl, rq, seed):
             gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=2000))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random")):
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None):
     fit, val, te = datasets(structure, rl, rq, seed)
+    te["state_idx"] = np.arange(len(te["ep"]))
     st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
-    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, device=device, log=log,
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, device=device, log=log,
                   oracle_map=OracleMap(structure) if oracle else None)
 
 

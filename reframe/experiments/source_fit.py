@@ -53,6 +53,8 @@ class FitConfig:
     fd_weight: float = 0.0
     weight_decay: float = 0.0    # D-024 tuning knobs (starting values: 0 / 64 / no early stop)
     hidden: int = 64
+    shared: bool = True          # D-025: one angle network per layer shared by its pairs (p.7); False = separate-network capacity ablation
+    patience: int = 0            # >0: stop after this many validation checks without a new best; the selected checkpoint is unchanged unless a later new best would have occurred after that many non-improving checks
     stop_frac: float = 0.0       # >0: stop when validation energy falls this fraction below its best (and best_update >= 1 eval ago)
 
 
@@ -115,13 +117,14 @@ class ResidualAffineMap(nn.Module):
         return (z, params) if return_angles else z
 
 
-def make_map(kind: str, D: int, seed: int = 0, hidden: int = 64, n_layers: int = 4, last_scale: float = 0.1):
+def make_map(kind: str, D: int, seed: int = 0, hidden: int = 64, n_layers: int = 4, last_scale: float = 0.1, shared: bool = True):
     if kind == "identity":                    # primary (PDF p.7): zero-initialised last layer
-        return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=True)
+        return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=True, shared=shared)
     if kind == "small_random":                # D-019 pre-registered variant: one fixed scale, fixed seed
-        return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=0.1)
+        return GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=0.1, shared=shared)
     if kind == "residual":                    # D-017 a (identity start, non-preserving)
-        return ResidualAffineMap(D, n_layers=n_layers, hidden=hidden, seed=seed)
+        # capacity matched to the shared-network pair map (D = 28, hidden 64: 22,788 vs 22,512 parameters at hidden 56); separate ablation keeps hidden
+        return ResidualAffineMap(D, n_layers=n_layers, hidden=int(round(hidden * 0.875)) if shared else hidden, seed=seed)
     raise ValueError(kind)
 
 
@@ -132,20 +135,20 @@ def rms_angle(T, D: int, n: int = 20000, seed: int = 0) -> float:
     return float(torch.sqrt(torch.cat([a.reshape(-1) for a in ang]).pow(2).mean()))
 
 
-def random_matched_map(D: int, target_rms: float, seed: int = 1, n_layers: int = 4, hidden: int = 64) -> GaussianPairMap:
+def random_matched_map(D: int, target_rms: float, seed: int = 1, n_layers: int = 4, hidden: int = 64, shared: bool = True) -> GaussianPairMap:
     """D-004 control: same architecture, random weights, last-layer scale bisected so that the RMS angle on N(0, I)
     equals ``target_rms`` (that of the trained map)."""
     lo, hi = 1e-4, 8.0
-    mk = lambda sc: GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=sc)
+    mk = lambda sc: GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=sc, shared=shared)
     if not (rms_angle(mk(lo), D) <= target_rms <= rms_angle(mk(hi), D)):
         raise ValueError(f"target RMS angle {target_rms:.4f} outside the achievable bracket "
                          f"[{rms_angle(mk(lo), D):.4f}, {rms_angle(mk(hi), D):.4f}]")
     for _ in range(40):
         mid = math.sqrt(lo * hi)
-        m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=mid)
+        m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=mid, shared=shared)
         r = rms_angle(m, D)
         lo, hi = (mid, hi) if r < target_rms else (lo, mid)
-    m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=math.sqrt(lo * hi))
+    m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=math.sqrt(lo * hi), shared=shared)
     m.matched_rms = rms_angle(m, D)
     if abs(m.matched_rms - target_rms) > 0.01 * target_rms:
         raise RuntimeError(f"matched RMS angle {m.matched_rms:.4f} differs from target {target_rms:.4f} by more than 1%")
@@ -212,7 +215,7 @@ def evaluate(T, data: GroupData, U, cfg: FitConfig, seed: int = 123, per_group: 
 
 
 def map_hash(T, extra: str = "") -> str:
-    h = hashlib.sha256(extra.encode())
+    h = hashlib.sha256((extra + f"|shared={getattr(T, 'shared', None)}").encode())
     for k, v in sorted(T.state_dict().items()):
         h.update(k.encode()); h.update(v.detach().cpu().to(torch.float32).numpy().tobytes())
     return h.hexdigest()
@@ -236,7 +239,7 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
     """Returns (T_selected, FitResult).  ``train`` and ``val`` are different groups (different episodes) by construction."""
     D = train.x.shape[-1]
     torch.manual_seed(cfg.seed)
-    T = make_map(kind, D, seed=cfg.seed, hidden=cfg.hidden) if T is None else T
+    T = make_map(kind, D, seed=cfg.seed, hidden=cfg.hidden, shared=cfg.shared) if T is None else T
     T = T.to(device)
     train, val = train.to(device), val.to(device)
     U = None if U is None else torch.as_tensor(U, dtype=F32, device=device)
@@ -258,6 +261,7 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
     v0 = evaluate(T, val, U, cfg)
     step0 = dict(grad_norm=gn0, train_loss=loss0, val_rho=v0, train_rho=evaluate(T, train, U, cfg))
     best, best_sd, best_u = v0, copy.deepcopy(T.state_dict()), 0
+    stale = 0
     hist = [dict(update=0, val_rho=v0, grad_norm=gn0, train_loss=loss0)]
     for u in range(1, cfg.updates + 1):
         gi = torch.randperm(G, generator=gen)[: min(cfg.group_batch, G)].to(device)
@@ -271,8 +275,12 @@ def fit_map(train: GroupData, val: GroupData, U, cfg: FitConfig, T=None, kind: s
             if log:
                 log(row)
             if vr > best:
-                best, best_sd, best_u = vr, copy.deepcopy(T.state_dict()), u
-            elif cfg.stop_frac > 0 and vr < best - cfg.stop_frac * abs(best) and u > best_u:
+                best, best_sd, best_u, stale = vr, copy.deepcopy(T.state_dict()), u, 0
+            else:
+                stale += 1
+            if cfg.patience > 0 and stale >= cfg.patience:
+                break
+            if cfg.stop_frac > 0 and vr < best - cfg.stop_frac * abs(best) and u > best_u:
                 break
     T.load_state_dict(best_sd)
     T = T.cpu()
