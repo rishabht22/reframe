@@ -153,7 +153,7 @@ Ordered by how much they threaten the claims.
 ## C1. Noise Hypernetworks: Amortizing Test-Time Compute in Diffusion Models (Eyring et al.), arXiv 2508.09968, NeurIPS 2025
 URL: https://arxiv.org/abs/2508.09968 . Depth: PARTIAL (grepped; Appendix lemma on invertibility read; search-engine summary for the rest).
 
-**Overlap.** A **learned invertible nonlinear map of the initial noise of a frozen generator**, `T_phi(x0) = x0 + f_phi(x0)`, made a global diffeomorphism by an `L < 1` Lipschitz condition (Lemma 5), trained to maximise a reward with a KL-to-Gaussian penalty computed by change of variables (with a Jacobian log-determinant approximation, Thm. 1). It is trained on a set of prompts and **generalizes to unseen prompts** (Tab. 8, Appendix), i.e. an amortised, source-trained noise map used on held-out inputs for the same reward family.
+**Overlap.** A **learned invertible nonlinear map of the initial noise of a frozen generator**, `T_phi(x0) = x0 + f_phi(x0)`, made a global diffeomorphism by an `L < 1` Lipschitz condition (Lemma 5), trained to maximise a reward with a KL-to-Gaussian penalty computed by change of variables (with a Jacobian log-determinant approximation, Thm. 1). It is trained on a set of prompts and **generalizes to unseen prompts** (Tab. 8), i.e. an amortised, source-trained noise map used on held-out inputs for the same reward family.
 
 **What differs.** Text-to-image, distilled one-step generators, a single reward model at a time, soft KL regularisation (the pushforward is not equal to the prior), no mean-shift controller, no linear-subspace comparison.
 
@@ -177,7 +177,7 @@ Learns an observation-conditioned **Gaussian** noise actor for a frozen policy w
 ## C5. Expert-Inversion Priors, EIP (Jia et al.), arXiv 2612.14764, 9 Dec 2026
 URL: https://arxiv.org/abs/2612.14764 . Depth: ABSTRACT plus grep.
 
-Learned observation-conditioned **conditional Flow priors** over starting points inverted from expert actions, for frozen flow-matching policies (EIP-Flow, +25.8 points on FM-UNet). A learned nonlinear starting-point distribution, not preserving. It cites PSS in the OpenAlex chain. **Decision:** cite. **Effect:** another learned nonlinear noise distribution for frozen policies; none is prior-preserving or reward-transfer trained.
+Learned observation-conditioned **conditional Flow priors** over starting points inverted from expert actions, for frozen flow-matching policies (EIP-Flow, +25.8 points on FM-UNet). A learned nonlinear starting-point distribution, not preserving. **Decision:** cite. **Effect:** another learned nonlinear noise distribution for frozen policies; none is prior-preserving or reward-transfer trained.
 
 ## C6. Noise Space Learning for VLA Adaptation, NSL (Lu et al.), arXiv 2610.13943, 9 Oct 2026
 URL: https://arxiv.org/abs/2610.13943 . Depth: ABSTRACT plus grep (no invertible / subspace hits).
@@ -191,7 +191,7 @@ Offline multi-objective optimisation with flow models. Finds that objective func
 
 **Decision.** KEEP: cite as the source of the reward-aware linear subspace baseline and implement `M` with both the score-function estimator (PDF) and an AGOP estimator. **Effect:** C5's comparator is established; C5 is not novel, but the PDF never claimed it was. It also means "the best linear subspace" must be taken seriously (ASNS shows it is already effective).
 
-## C8. Parrot: Data-Driven Behavioral Priors for RL (Singh et al.), arXiv 2011.10024, ICLR 2021
+## C8. Parrot: Data-Driven Behavioral Priors for RL (Singh et al.), arXiv 2011.10024 (2020; published venue not verified by me)
 URL: https://arxiv.org/abs/2011.10024 . Depth: abstract plus grep and the invertibility passages (lines 116-180, 305-345).
 
 Learns a **real NVP invertible mapping `f_phi(z; s)` from Gaussian noise to actions** from successful demonstrations of a range of tasks, then runs RL **in the noise space of the mapping on new tasks** (the RL agent keeps full control because the map is invertible). This is the nearest structural precursor to "learn an invertible nonlinear noise map from source data; run low-dimensional RL in its Gaussian base on new tasks".
@@ -217,8 +217,8 @@ LAW rotates disjoint pairs of initial diffusion-noise elements by a bit-dependen
 | Golden Ticket, 2603.15757 (single fixed noise vector found by derivative-free search; cross-task evidence in 46 of 51 tasks) | ABSTRACT plus grep | constant, reward-trained, non-learned-map noise; cross-task | cite |
 | UniSteer 2605.10821, Flow Reversal Steering 2606.13675, Unlocking Hidden Skills 2611.39249, FlowDAgger 2607.08877 | ABSTRACT plus grep | steering by inversion of the decoder or by human data; change the noise distribution; none prior-preserving by construction | cite selectively |
 | Flow-Reversed Action Anchors 2610.22852 | ABSTRACT plus grep | policy improvement through anchor noise | cite |
-| OGPO 2605.03065 | grep only | full fine-tuning variant with DSRL+ | cite |
-| LeaP 2606.17408 (learnable diagonal Gaussian source prior, trained with the generator), WarmPrior 2605.13959, The Gaussian Is Enough 2609.27070 (non-Gaussian priors do not help fine-tuning of LBMs) | ABSTRACT | change the source distribution **at pretraining**, not on a frozen checkpoint; 2609.27070 is cautionary evidence that source-distribution changes may give no downstream benefit | cite; 2609.27070 is a useful warning |
+| OGPO 2605.03065 | grep only | full fine-tuning method that also uses a DSRL+ variant (per search summary) | cite |
+| LeaP 2606.17408 (learnable state-conditioned diagonal Gaussian source prior used in policy training, per abstract), WarmPrior 2605.13959, The Gaussian Is Enough 2609.27070 (non-Gaussian priors do not help fine-tuning of LBMs) | ABSTRACT | change the source distribution **at pretraining**, not on a frozen checkpoint; 2609.27070 is cautionary evidence that source-distribution changes may give no downstream benefit | cite; 2609.27070 is a useful warning |
 | Spectral Steering 2611.19572 | ABSTRACT plus grep | inverse-Jacobian-corrected guidance for output requests; geometry argument | cite optionally |
 | RiDEx 2611.22052 (cites PSS; images) | ABSTRACT plus grep | reward-informed exploration subspaces of the denoising velocity field, a second example of reward-aware linear subspaces | cite |
 | TACT 2612.14276, Active Noise Maps 2612.08215, AWLS 2610.27736 (text extraction failed), Safe Real-Time Steering 2609.21220, Bottleneck Latent RL 2605.19919, Latent Policy Steering 2603.05296 | ABSTRACT or TITLE | task-specific noise axes, LPS hypersphere projection, learned bottlenecks | cite where space allows; none constructs a prior-preserving nonlinear map |
@@ -229,3 +229,56 @@ LAW rotates disjoint pairs of initial diffusion-noise elements by a bit-dependen
 - **Moment-Constrained Latent Steering for Flow Policy (MCFS)**, NeurIPS 2026 poster 154706: a statistical-budget (moment) constraint on the steering distribution instead of hard support. Abstract only.
 - **Typicality Constrained Latent RL for Generative Policies** (ICLR 2027 submission cIlGZca87F) and **DS-GRPO** (ICLR 2027 submission fYjpvbs2cX): titles only (OpenReview blocked). Typicality constraints are in the same family as LoRN / LP-DS.
 - Unread citations of DSRL (about 250) as listed in `SEARCH_LOG.md`.
+
+---
+
+# D. Statements in the proposal to correct or soften
+
+1. PDF p.4, PSS row: "orthogonal Gaussian reconstruction preserves the prior under Gaussian coordinates". True only for the uncontrolled complement. PSS Sec. III-B (a) states that the learned actor is bounded and non-Gaussian, so exact preservation does not hold for the deployed method. PSS is not a prior-preserving baseline.
+2. PDF p.4, LARBRID row: "guarantees under a structured MDP". The guarantee assumes a known linear-MDP feature map and does not cover the learned-feature plus SAC pipeline (LARBRID App. G.2).
+3. PDF p.18, DPPO "2024 preprint": PSS's reference list gives ICLR 2025; I could not confirm this first-hand.
+4. PDF p.10: "Original DSRL/PSS [1,2]: Published SAC steering, if reproducible". PSS code does not exist publicly as far as I could find, and PSS's flow-matching checkpoints are author-trained and not released, so "original PSS" is a re-implementation by anyone but its authors.
+5. PDF p.6 twist example: it is an elementary calculation. It is not in Locatello Theorem 1, whose Gaussian construction is a fixed orthogonal matrix.
+6. PDF p.2 contribution 2, "a practical architecture for source-trained nonlinear Gaussian-preserving maps": the pair-rotation building block has direct precedent (LAW watermarking, Geodesic Gaussian Preserving Flows; Sec. C10). The contribution is the reward-sensitive training objective plus the held-out evaluation, not the architecture.
+
+---
+
+# E. Novelty verdict
+
+**I found no work that does what REFRAME proposes, so the claim is not killed. It is thin, and every ingredient is already published.**
+
+Nothing found combines all of: (i) a nonlinear map of a frozen generator's noise that preserves `N(0, I)` exactly by construction, (ii) trained on source rewards with a first-order mean-shift objective then frozen, (iii) used with a small low-dimensional mean-shift controller on held-out rewards, (iv) compared with the best reward-aware linear subspace. None of the six checklist phrases is used by any paper I could reach. Coverage limits (no Google Scholar, no OpenReview forum text, no Semantic Scholar, arXiv search not full-text, about 250 DSRL citers triaged only by title) are in `SEARCH_LOG.md`; I cannot rule out a paper I could not see.
+
+What is **already known** and must not be claimed as new:
+
+| Ingredient | Where it exists |
+|---|---|
+| RL on the noise of a frozen policy | DSRL 2506.15799 |
+| Low-dimensional controlled subspace with Gaussian complement | PSS, LoRN |
+| Reward-aware linear noise subspace from a gradient outer product | ASNS 2609.38920 (RiDEx for images) |
+| Learned, invertible, reward-trained noise map of a frozen generator that transfers to unseen inputs | Noise Hypernetworks 2508.09968 |
+| Learned nonlinear noise-conditioned map equal to the prior at initialization | LP-DS (ICML 2026), CNDO |
+| Learned noise transports / flow priors for frozen generators | NPO 2610.21125, EIP-Flow 2612.14764 |
+| Source-trained invertible noise-to-action map, then low-dimensional RL in its Gaussian base on new tasks | Parrot 2011.10024 |
+| Invertible nonlinear map followed by linear steering beats linear steering | INNSteer 2606.08454 (LLM activations) |
+| Gaussian-preserving pair rotations of initial noise | LAW 2607.22386, Geodesic Gaussian Preserving Flows 2209.10873 |
+| Preservation and latent non-identifiability | Locatello 2019 and the PDF's own remarks |
+| Score-function identity behind Props. 1-2 | standard, as the PDF says |
+
+What is **plausibly new**, and therefore the only thing the paper can claim: the combination of exact prior preservation by construction **and** training on a first-order accessible-energy objective over source rewards **and** held-out-reward evaluation against the best reward-aware linear subspace at matched controller capacity. The paper's value is an empirical answer (RQ2) plus an honest account of when it fails (RQ4), not a new method class. It supports the **General** contribution type only if RQ2 is answered positively with several seeds; the theory (Props. 1-2, Sec. 5) is a standard identity plus a toy counterexample and does not justify the **Theory** type. If the answer is negative and the evidence is strong, **Negative Results** is the honest type (see `VENUE.md`).
+
+## Strongest objection a reviewer will raise
+
+> "Learned nonlinear noise maps that equal the prior at initialization already exist (LP-DS, CNDO, Noise Hypernetworks), reward-trained invertible noise maps transfer to unseen inputs (Noise Hypernetworks), and invertible-map-then-linear-steering is known (Parrot, INNSteer). Exact preservation is not shown to matter: a zero-initialised residual map is equal to the base distribution at step zero too. The paper constrains the map to preserve the Gaussian and the controller to a k-dimensional mean shift, and then shows a gain only inside that restriction. A state-and-noise-conditioned controller (LP-DS) or a richer actor (the PDF's own invariance paragraph, p.6) already contains `T` followed by mean shift. If the gain comes from nonlinearity and amortised source training rather than from preservation, the preservation constraint is an unneeded restriction. If the gain comes only from the restriction, it is an artefact of the weak controller. Show it against LP-DS-style controllers and a non-preserving nonlinear map with identical training, at matched capacity, on several seeds and held-out rewards."
+
+This objection is partly answered by the PDF's own risk table (p.15, "Natural gradient / rich actor wins", "Artificially created effect"), but the plan does not yet include the baselines that would answer it.
+
+## Changes to the experiment plan that follow from this review
+
+1. Add an ablation: the **same** `T` architecture and source training but without exact preservation (e.g. a residual map with the same capacity and a KL / norm penalty), to separate "nonlinear amortised source training" from "preserving".
+2. Add an **LP-DS-style** (and optionally Noise-Hypernetwork-style) learned noise map as a controller baseline at matched parameter count. A matched mean-shift-only controller alone leaves the objection above open.
+3. Implement the linear comparator `M` with both the score-function estimator and an **AGOP** estimator (ASNS), and cite ASNS.
+4. Give every method the same critic input; run at least one condition with a LARBRID-style representation to test "critic is the bottleneck" (PDF p.15).
+5. Use at least 3 seeds for every claim. PSS has 1 seed per condition in simulation, LARBRID 4 and DSRL 5, so the published baselines are themselves under-powered.
+6. Read before submission: **Rotations on Latent Hyperspheres** (NeurIPS 2026) and the title-only items in Sec. C12.
+7. Disclose AI assistance used for this literature work in the ICML AI Disclosure Statement (`VENUE.md`).
