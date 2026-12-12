@@ -19,15 +19,15 @@ tasks:
       - {id: lift_test_highlift, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: high_lift, height: 0.08}}
   can:
     progress: {kind: goal_dist_xy, dist_scale: 0.6}
-    extras: {h0: 0.10}      # PLACEHOLDER pending source-training statistics (clearance height h0, metres above the bin floor)
+    extras: {h0: 0.176}     # median carrying height of successful fit-split episodes (pilot_can_e5000_v1, scripts/probe_calibrate_rewards.py)
     rewards:
       - {id: can_train_a, split: train, weights: [1, 1, 0, 0]}
       - {id: can_train_b, split: train, weights: [1, 1, 0.1, 0]}
       - {id: can_train_c, split: train, weights: [1, 1, 0, 0.01]}
-      - {id: can_train_clear, split: train, weights: [1, 1, 0, 0, 1.0, 0, 0]}   # weight PLACEHOLDER
-      - {id: can_train_path, split: train, weights: [1, 1, 0, 0, 0, 1.0, 0]}    # weight PLACEHOLDER
+      - {id: can_train_clear, split: train, weights: [1, 1, 0, 0, 2.0, 0, 0]}   # weight: term changes mean discounted return by ~ the discounted success bonus (0.066)
+      - {id: can_train_path, split: train, weights: [1, 1, 0, 0, 0, 0.094, 0]}    # same rule
       - {id: can_val_a, split: validation, weights: [1, 1, 0.05, 0.005]}
-      - {id: can_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 150}}  # steps PLACEHOLDER (median success time of source training episodes)
+      - {id: can_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 186}}  # median success time of fit-split episodes (pilot_can_e5000_v1)
       - {id: can_test_w, split: test, weights: [1, 1, 0.15, 0.02]}
       - {id: can_test_tightplace, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: tight_region, shrink: 0.5}}
   square:
