@@ -28,6 +28,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-007 | 2026-12-12 | Checkpoints and target objectives | no | active |
 | D-008 | 2026-12-12 | Probe size and state splits | no | active |
 | D-009 | 2026-12-12 | Operational go/no-go definitions | no | active |
+| D-010 | 2026-12-12 | Evidence required for RQ4 | no (stricter) | active |
 
 ## Entries
 
@@ -110,4 +111,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: The PDF leaves these terms undefined; fixing them before data prevents post hoc choices.
 - Consequences: If the interval includes zero and the minimum detectable effect exceeds 15%, the outcome is called inconclusive, not negative.
 - Deviation from the PDF: no
+- Status: active
+
+### D-010: Evidence required for RQ4
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Natural-gradient / exact local-KL steps are mandatory in the toy study and are also computed in the Experiment B local-gain test. A larger actor and learned covariance for both reward-linear and REFRAME are run on at least one Can target, although the PDF lists them as a stretch test.
+- PDF reference: p.2, p.10, p.11; A-05, A-10
+- Reason: RQ4 asks whether a stronger controller removes the advantage and cannot be answered otherwise.
+- Consequences: Extra runs, scheduled after the primary suite and before optional ablations.
+- Deviation from the PDF: no (stricter)
 - Status: active
