@@ -99,12 +99,12 @@ def datasets(structure, rl, rq, seed, layout=ALIGNED, scale=1):
             gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=200000, layout=layout))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1):
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1, init_maps=None):
     L = random_layout(seed) if layout == "random" else (layout if isinstance(layout, tuple) else ALIGNED)
     fit, val, te = datasets(structure, rl, rq, seed, L, data_scale)
     te["state_idx"] = np.arange(len(te["ep"]))
     st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
-    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=np.eye(28)[:, list(L[:3])] if true_U else None, device=device, log=log,
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=np.eye(28)[:, list(L[:3])] if true_U else None, init_maps=init_maps, device=device, log=log,
                   oracle_map=OracleMap(structure, L) if oracle else None)
 
 
@@ -121,6 +121,25 @@ def calibrate(structure, target, reps=12, rl=0.04):
     return x1
 
 
+def distill_to_oracle(structure, layout, steps=1500, lr=3e-3, seed=0, hidden=64, shared=True, device="cpu"):
+    """A map of the fitted family trained to reproduce the ideal map's inverse (regression of T^-1(x) on the oracle's z).  Returns
+    (map, relative residual).  A residual far from 0 means the family cannot represent the ideal map at this layout."""
+    from reframe.experiments.source_fit import make_map
+    T = make_map("small_random", 28, seed=seed, hidden=hidden, shared=shared).to(device)
+    orc, opt = OracleMap(structure, layout), torch.optim.Adam(T.parameters(), lr=lr)
+    g = torch.Generator().manual_seed(seed + 5)
+    for _ in range(steps):
+        x = torch.randn(4096, 28, generator=g).to(device)
+        with torch.no_grad():
+            tgt = orc.inverse(x.cpu()).to(device)
+        loss = ((T.inverse(x) - tgt) ** 2).sum(-1).mean()
+        opt.zero_grad(); loss.backward(); opt.step()
+    with torch.no_grad():
+        x = torch.randn(20000, 28, generator=g).to(device)
+        res = float(((T.inverse(x) - orc.inverse(x.cpu()).to(device)) ** 2).sum(-1).mean() / ((x - orc.inverse(x.cpu()).to(device)) ** 2).sum(-1).mean())
+    return T.cpu(), res
+
+
 def classify(v):
     return {"go": "go", "no-go": "no-go", "inconclusive": "inconclusive", "no map selected": "no map"}[v]
 
@@ -132,7 +151,7 @@ if __name__ == "__main__":
     ap.add_argument("--structs", nargs="+", default=list(STRUCTS)); ap.add_argument("--gains", nargs="+", type=float, default=[0.0, 0.15, 0.30])
     ap.add_argument("--reps", type=int, default=20); ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--settings", default=None, help="json dict name -> FitConfig overrides (tune: one or more; power: start and tuned)")
-    ap.add_argument("--device", default="cpu"); ap.add_argument("--layout", default="random", choices=["random", "aligned"]); ap.add_argument("--per-setting", action="store_true", help="analyse every setting alone (own selection, own key)"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
+    ap.add_argument("--device", default="cpu"); ap.add_argument("--data-scale", type=int, default=1); ap.add_argument("--layout", default="random", choices=["random", "aligned"]); ap.add_argument("--per-setting", action="store_true", help="analyse every setting alone (own selection, own key)"); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
     a = ap.parse_args()
     res = json.load(open(a.out)) if os.path.exists(a.out) else {}
     cal = json.load(open(a.calib)) if a.calib and os.path.exists(a.calib) else {}
@@ -156,7 +175,7 @@ if __name__ == "__main__":
                     rows = res.setdefault(key, [])
                     for r in range(len(rows), a.reps):
                         t = time.time(); curves = {}
-                        o = one(s, rq, a.seed0 + 1000 * r + 17, st_, device=a.device, variants=tuple(a.variants), layout=a.layout,
+                        o = one(s, rq, a.seed0 + 1000 * r + 17, st_, device=a.device, variants=tuple(a.variants), layout=a.layout, data_scale=a.data_scale,
                                 log=(lambda name, row: curves.setdefault(name, []).append({k: row[k] for k in ("update", "val_rho", "train_loss") if k in row})))
                         rows.append(dict(verdict=o["verdict"], gain=o["gain"], lin=o["linear_energy"], blocks_positive=o["blocks_positive"],
                                          selected=o["map_variant"], best_update=o["map_best_update"], cand_val=o["variant_val_rho"],

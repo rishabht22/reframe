@@ -15,6 +15,8 @@ Inputs are arrays only; the caller decides which labels it passes (real data: th
 """
 from __future__ import annotations
 
+import copy
+
 import numpy as np
 import torch
 
@@ -65,7 +67,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None) -> dict:
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None, init_maps: dict | None = None) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -100,7 +102,7 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
         for sname, scfg in settings.items():
             scfg = FitConfig(**{**scfg.__dict__, "eps": eps, "val_estimator": "allpairs"})
             for kind in variants:
-                T, r = fit_map(tr, va, U, scfg, kind=kind, device=device, log=(lambda row, _n=f"{sname}/{kind}": log(_n, row)) if log else None)
+                T, r = fit_map(tr, va, U, scfg, kind=kind, T=copy.deepcopy(init_maps[kind]) if init_maps and kind in init_maps else None, device=device, log=(lambda row, _n=f"{sname}/{kind}": log(_n, row)) if log else None)
                 fits[f"{sname}/{kind}"] = (T, r)
     sel = max(fits, key=lambda kd: fits[kd][1].best_val)
     T, res = fits[sel]
