@@ -42,6 +42,11 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Two estimates of the reward-linear basis disagreed on validation states (0.054 against 0.026). Causes: different normalizations and the noise of a single A/B split. The comparator rule is fixed in D-033. The PSS-style basis is about as strong as the reward-linear one.
 - The final-analysis code was reviewed and corrected: PSS-style basis added as a candidate comparator, sensitivity analyses recomputed, and a no-go is reported as inconclusive if the synthetic gate failed.
 - The test states of the extension are sealed. No verdict exists.
+- Linear-baseline pilot finished (9 runs): random bases learned more slowly than reward-linear and PSS-style in all three seeds; the two informed bases are not separated. Full mean spent more KL per update, so it is not comparable yet (D-035).
+- The fitted advantage baseline left a large per-state offset. It is replaced by the mean over independent draws (D-034). With it, validation energy on the validation objectives is 0.037 [0.015, 0.066] for U_R and 0.043 [0.018, 0.079] for PSS-style.
+- The sequential map form stays below a 15% gain in U_R even without noise and is dropped. The parallel form is still to be tested.
+- The chain of select, freeze and test was rehearsed on fit states only. It must be rehearsed again after D-034.
+- 13:08: GPU 2 and GPU 3 are both in use by others. The synthetic gate study moves to the CPU and has priority there. The KL-matched RL check waits.
 
 ## Gate status
 
@@ -60,6 +65,6 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 1. Implement the comparator rule of D-033 in the final analysis.
 2. Review the synthetic results of the two adapted map forms, then decide whether the gate passed.
 3. Run the selection on fit and validation states, review it, write the freeze file, and open the test states once. The verdict is due on December 14.
-4. Finish the RL pilot of the linear baselines and compare it with the committed predictions.
+4. Match the KL spent per update and check it on the source objective (D-035); switch new runs to seeding version 2.
 5. Rerun the D=28 part of Experiment A with shared networks.
 6. After a go: second Can checkpoint and Square, protocol freeze, main suite. Otherwise: narrow the project as p.14 and p.15 require, and write the report.
