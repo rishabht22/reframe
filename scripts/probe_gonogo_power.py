@@ -35,7 +35,7 @@ def theta0(xk, structure):
     return (np.pi / 2) * (1 - np.tanh(2 * xk))
 
 
-def gen_split(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0):
+def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0):
     a = rng.uniform(0.5, 1.5, (S, 1)); a = a / np.sqrt((a ** 2).mean())
     sg = np.where(rng.random((S, 1)) < 0.5, 1.0, -1.0) if structure == "varying" else np.ones((S, 1))
     u = rng.uniform(0.5, 1.5, (S, 1)) if structure == "varying" else np.ones((S, 1))
@@ -55,6 +55,22 @@ def gen_split(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0)
     return dict(x=x, b=b, v=(bn ** 2).mean(1), ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
 
 
+def gen_split(S, n_est, n_norm, rl, gain, rng, D=28, Q=2, ep0=0):
+    """LEGACY generator of the first synthetic study (kept because docs/design/checks/shared_quadratic_energy.py imports it):
+    b = sqrt(rl) a_s (sqrt .98 x_0 + sqrt .02 x_1) + sqrt(qn) x_20 x_1 + noise."""
+    qn = (gain * 0.98 + 0.02) * rl / (2 / np.pi) if gain >= 0 else 0.0
+    a = rng.uniform(0.5, 1.5, (S, 1, 1)); a = a / np.sqrt((a ** 2).mean())
+
+    def draw(n):
+        x = rng.standard_normal((S, n, D))
+        res = np.clip(1 - rl * a ** 2 - qn, 0.05, None)
+        b = np.sqrt(rl) * a * (np.sqrt(0.98) * x[..., :1] + np.sqrt(0.02) * x[..., 1:2]) + np.sqrt(qn) * (x[..., 20] * x[..., 1])[..., None] \
+            + np.sqrt(res) * rng.standard_normal((S, n, Q))
+        return x, b
+    x, b = draw(n_est)
+    return dict(x=x, b=b, v=(draw(n_norm)[1] ** 2).mean(1), ep=np.arange(ep0, ep0 + S), block=(np.arange(n_est) * 3) // n_est)
+
+
 class OracleMap:
     """Ideal global map: inverse(x) = pair rotation of (I, J) by th0(x_K) (Gaussian preserving)."""
     def __init__(self, structure):
@@ -69,8 +85,8 @@ class OracleMap:
 
 def datasets(structure, rl, rq, seed):
     rng = np.random.default_rng(seed)
-    return (gen_split(128, 256, 32, rl, rq, rng, structure), gen_split(64, 256, 32, rl, rq, rng, structure, ep0=1000),
-            gen_split(128, 256, 32, rl, rq, rng, structure, ep0=2000))
+    return (gen_structured(128, 256, 32, rl, rq, rng, structure), gen_structured(64, 256, 32, rl, rq, rng, structure, ep0=1000),
+            gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=2000))
 
 
 def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random")):
