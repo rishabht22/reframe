@@ -51,6 +51,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-030 | 2026-12-12 | Frozen basis limits the map; signal check on fit and validation data; correction to D-024 | no | active |
 | D-031 | 2026-12-12 | Signal check result; one last bounded change to the map, then the verdict | no | active |
 | D-032 | 2026-12-12 | Pilot of the linear baselines in RL on the source objective | no | active |
+| D-033 | 2026-12-12 | Linear comparator and normalization of the energy | no | active |
 
 ## Entries
 
@@ -388,3 +389,31 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.10 (baselines, endpoints), p.14 (controlled pilot)
 - Deviation from the PDF: no
 - Status: active
+
+### D-033: Linear comparator and normalization of the energy
+- Date: 2026-12-12, 12:10. Based on fit and validation states only. Test states are sealed.
+- Question: The D-030 check gave the reward-linear basis a validation energy of 0.054 for can_train_a. The predictions of the RL pilot gave 0.026, below the PSS-style basis (0.044).
+- Finding (`docs/design/checks/linear_basis_comparison.py`, can_train_a, 64 validation states, 95% intervals by episode):
+
+| Basis | Pooled: mean energy / mean variance | Eq. 8: mean of energy / (variance + eps) |
+|---|---|---|
+| reward-linear, all pairs, eq. 8 weights | 0.058 [0.032, 0.083] | 0.035 [0.019, 0.054] |
+| reward-linear, all pairs, pooled weights | 0.055 [0.033, 0.077] | 0.048 [0.020, 0.094] |
+| reward-linear, one A/B split, three seeds | 0.050 to 0.053 | 0.028 to 0.041 |
+| reward-linear as saved for the pilot (one A/B split) | 0.046 [0.024, 0.068] | 0.026 [0.014, 0.040] |
+| PSS-style as saved for the pilot | 0.060 [0.034, 0.087] | 0.044 [0.022, 0.071] |
+| random, three bases | 0.008 to 0.015 | -0.002 to 0.040 |
+| all 28 directions | 0.066 [0.039, 0.096] | 0.079 [0.026, 0.177] |
+
+  1. The normalizations differ. With the per-state normalization of eq. 8, the 6 heaviest of 64 states hold 32% of the weight, and for all 28 directions one state supplies 48% of the summed absolute energy.
+  2. The saved basis uses a single random A/B split, which adds noise to the basis.
+  3. The PSS-style basis, which uses no reward, has the higher point estimate than the saved reward-linear basis in both normalizations. Against the all-pairs estimates the differences are small compared with the intervals. No ranking of the two is established.
+- Decision:
+  1. The registered primary quantity (per-state normalization, D-023) does not change. The pooled ratio is reported beside it. A go also requires a pooled gain with a point estimate above zero.
+  2. U_R is estimated from all pairs of draws with the eq. 8 weights. This has the same expectation as the A/B estimate and no split noise. The choice was made after seeing the validation scores above, and it is not the variant with the highest score.
+  3. The comparator is the stronger of U_R and the PSS-style basis on validation states, by the primary quantity on the validation objectives. The gain over the other basis is reported too.
+  4. The synthetic gate uses the same estimator for U_R. The synthetic problem has no decoder, so it has no PSS-style candidate. That is a limitation of the gate.
+- RL pilot (D-032): it continues with the saved bases and the committed predictions. A secondary prediction is added now: by the pooled energy, the random bases (0.008 to 0.015) learn more slowly than the PSS-style and reward-linear bases (0.060 and 0.046). When this was written, only the reward-linear run of seed 0 had produced evaluations after the start. PPO normalizes advantages over the whole batch and not per state, so the pooled energy may be the better predictor. The pilot can test that.
+- PDF reference: p.8 (eq. 8), p.10 (strongest matched linear baseline), p.14 (gain where the denominator is stable)
+- Deviation from the PDF: no
+- Status: active; code change assigned

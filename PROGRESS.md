@@ -39,7 +39,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Map training fails on synthetic data with a random layout: no setting reached a go at a 30% ideal gain (D-030). The frozen basis misses the planted nonlinear directions. Two basis-adapted forms are the last change that will be tried (D-031).
 - Signal check on real fit and validation states: linear energy clearly above zero, second-order energy not established (D-031).
 - Running: capacity fits for the two adapted forms on GPU 2; RL pilot of the linear baselines on CPU (D-032), with predictions committed before training.
-- Open question: two estimates of the reward-linear basis disagree on validation states (0.054 against 0.026, with different normalizations). It must be resolved before the freeze, because the comparator has to be the strongest linear basis.
+- Two estimates of the reward-linear basis disagreed on validation states (0.054 against 0.026). Causes: different normalizations and the noise of a single A/B split. The comparator rule is fixed in D-033. The PSS-style basis is about as strong as the reward-linear one.
 - The final-analysis code was reviewed and corrected: PSS-style basis added as a candidate comparator, sensitivity analyses recomputed, and a no-go is reported as inconclusive if the synthetic gate failed.
 - The test states of the extension are sealed. No verdict exists.
 
@@ -57,7 +57,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Resolve the disagreement about the reward-linear basis and fix the comparator rule.
+1. Implement the comparator rule of D-033 in the final analysis.
 2. Review the synthetic results of the two adapted map forms, then decide whether the gate passed.
 3. Run the selection on fit and validation states, review it, write the freeze file, and open the test states once. The verdict is due on December 14.
 4. Finish the RL pilot of the linear baselines and compare it with the committed predictions.
