@@ -133,7 +133,12 @@ def setup(run, need_baseline=False):
     return root, reg, tcfg, ids, cols_tr, cols_va, bl
 
 
-def verify_freeze(root, reg, d):
+def lenient_code_check(run):
+    """Only a marked REHEARSAL_* run may skip the code-state checks (other agents edit reframe/ concurrently); never the real run."""
+    return os.environ.get("REFRAME_REHEARSAL_ALLOW_DIRTY") == "1" and is_rehearsal(run)
+
+
+def verify_freeze(root, reg, d, lenient=False):
     """Everything the test stage depends on must match freeze.json; nothing of the test split is read here."""
     check_freeze(root, reg)                                               # raises unless freeze.json exists with this registry hash
     fz = json.loads((root / "freeze.json").read_text())
@@ -145,9 +150,9 @@ def verify_freeze(root, reg, d):
         if not Path(f).exists() or fz.get(key) != sha_file(f):
             sys.exit(f"freeze.json {key} does not match {f}")
     commit, dirty = git_state()
-    if dirty:
+    if dirty and not lenient:
         sys.exit(f"refusing: uncommitted changes in guarded code: {dirty}")
-    ch = changed_since(fz["git_commit"])
+    ch = [] if lenient else changed_since(fz["git_commit"])
     if ch:
         sys.exit(f"refusing: guarded code changed since the freeze commit {fz['git_commit'][:10]}: {ch}")
     return fz
@@ -189,7 +194,7 @@ def main(argv=None):
     res_path = Path(a.out)
     if res_path.exists():
         sys.exit(f"refusing: result {res_path} already exists (the test states are opened once)")
-    fz = verify_freeze(root, reg, d)
+    fz = verify_freeze(root, reg, d, lenient=lenient_code_check(a.run))
     sel = json.loads((d / "selection.json").read_text())
     if sel.get("run") != a.run or bool(sel.get("rehearsal")) != bool(a.rehearsal):
         sys.exit("selection.json belongs to another run or to a rehearsal/real mismatch")

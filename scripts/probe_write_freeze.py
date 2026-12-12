@@ -19,7 +19,7 @@ def write_freeze(run, selection, confirmed=False):
         sys.exit(f"{f} exists; refusing to overwrite")
     sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
     commit, dirty = real.git_state()
-    if dirty:
+    if dirty and not real.lenient_code_check(run):
         sys.exit(f"refusing: uncommitted changes in guarded code: {dirty}")
     sel = json.loads((d / "selection.json").read_text())
     reg = Registry.load(REPO / "configs/rewards/registry.yaml")

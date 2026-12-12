@@ -112,3 +112,12 @@ def test_test_stage_refuses_second_run_before_loading_anything(world, tmp_path, 
     with pytest.raises(SystemExit):
         real.main(args)
     assert loaded == [("fit", "validation")]
+
+
+def test_lenient_code_check_only_for_marked_rehearsal(world, monkeypatch):
+    run, sel = world
+    monkeypatch.setenv("REFRAME_REHEARSAL_ALLOW_DIRTY", "1")
+    assert real.lenient_code_check("REHEARSAL_t")
+    assert not real.lenient_code_check("ext_can_e5000_v1")
+    monkeypatch.delenv("REFRAME_REHEARSAL_ALLOW_DIRTY")
+    assert not real.lenient_code_check("REHEARSAL_t")
