@@ -31,11 +31,23 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Generator settings locked (D-018). Started: source probes and reward registry; mean-shift PPO learner.
 - Maths core: my own run of tests/transforms and tests/geometry gives 76 passed in 137 s. Results confirmed by derivation and Monte Carlo: strict separation (linear energy 0, single-layer map up to 2/pi), the parity limitation in two dimensions, and stationarity of the identity start for advantages without a linear part (D-019). Full Experiment A runs are still in progress.
 
+- Experiment A finished with separate angle networks. The D=28 part will be rerun with shared networks (D-025). The theory results were rechecked numerically.
+- PPO learning checks on Can, plain success: three seeds of 100,000 steps went from 21/50, 19/50 and 23/50 to 59/100, 60/100 and 70/100. One 500,000-step run reached 80/100.
+- Source-probe pilot (64 fit states, 16 draws): inconclusive. One extension was registered (D-023) and its simulation finished at 11:01: 320 states without errors.
+- The labels ignored the success criterion and the learner used 4 of 7 reward weights. Both were found before the extension and fixed (D-022).
+- Repeated noise draws from 32-bit seeding: effect negligible, seeding version 2 written for new runs (D-029).
+- Map training fails on synthetic data with a random layout: no setting reached a go at a 30% ideal gain (D-030). The frozen basis misses the planted nonlinear directions. Two basis-adapted forms are the last change that will be tried (D-031).
+- Signal check on real fit and validation states: linear energy clearly above zero, second-order energy not established (D-031).
+- Running: capacity fits for the two adapted forms on GPU 2; RL pilot of the linear baselines on CPU (D-032), with predictions committed before training.
+- Open question: two estimates of the reward-linear basis disagree on validation states (0.054 against 0.026, with different normalizations). It must be resolved before the freeze, because the comparator has to be the strongest linear basis.
+- The final-analysis code was reviewed and corrected: PSS-style basis added as a candidate comparator, sensitivity analyses recomputed, and a no-go is reported as inconclusive if the synthetic gate failed.
+- The test states of the extension are sealed. No verdict exists.
+
 ## Gate status
 
 | Gate (RESEARCH_PLAN.md) | Date window | Status |
 |---|---|---|
-| SCH-01 / 72-hour kill test | Dec 12-14 | not started |
+| SCH-01 / 72-hour kill test | Dec 12-14 | in progress; test states sealed, no verdict |
 | SCH-02 | Dec 15-20 | not started |
 | SCH-03 | Dec 21-27 | not started |
 | SCH-04 | Dec 28-Jan 3 | not started |
@@ -45,10 +57,9 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Stage S0 (CPU, no GPU): start the literature check (LIT-01..03) and record date, URL, overlap and keep/drop per source. Verify the PSS and LARBRID facts quoted in the PDF (Ambiguity A-16).
-2. (Done: D-004 to D-013) Record decisions for the open ambiguities that block early work, at least A-01 (shared U), A-02 (state input to the primary angle MLP), A-06 (evaluation steps in budget), A-07/A-08 (checkpoint and target counts), A-11 (state counts per split) in DECISIONS.md.
-3. Stage S1 (CPU): scaffold the repository layout from p.12, the run-manifest schema, the reward registry with the test-ID access guard (ISO-01), and a pinned environment after the first reproducible run.
-4. Stage S2 (CPU): implement Experiment A, the 2D contextual bandit with the closed-form twist gradient for kappa in {0, 0.5, 1, 2, 4} (KILL-D1).
-5. Inspect the DSRL and DPPO Robomimic checkpoints in `external/` and under `/ICONAS/users/rishabh/reframe/checkpoints`; verify H, da, D, sampler steps and normalizers against D-003 before any GPU use.
-6. Before any GPU job: re-check that at least one GPU is completely idle and set `CUDA_VISIBLE_DEVICES` explicitly (D-002).
-7. Deadline reminder: the 72-hour kill-test decision is due by Dec 14 ("Kill or narrow by day 3").
+1. Resolve the disagreement about the reward-linear basis and fix the comparator rule.
+2. Review the synthetic results of the two adapted map forms, then decide whether the gate passed.
+3. Run the selection on fit and validation states, review it, write the freeze file, and open the test states once. The verdict is due on December 14.
+4. Finish the RL pilot of the linear baselines and compare it with the committed predictions.
+5. Rerun the D=28 part of Experiment A with shared networks.
+6. After a go: second Can checkpoint and Square, protocol freeze, main suite. Otherwise: narrow the project as p.14 and p.15 require, and write the report.
