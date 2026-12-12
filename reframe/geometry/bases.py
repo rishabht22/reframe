@@ -204,3 +204,22 @@ def cluster_boot(values: np.ndarray, clusters, fn=np.mean, n_boot: int = 2000, s
         bs.append(fn(values[np.concatenate([groups[i] for i in pick])]))
     bs = np.asarray(bs)
     return est, np.quantile(bs, 0.025, 0), np.quantile(bs, 0.975, 0)
+
+
+# ----------------------------------------------------------------------------- all-pairs estimator (D-023 item 2)
+def allpairs_energy(z, b, U=None):
+    """All-pairs (U-statistic) version of the cross-product of eq. 7:
+
+        e = 1 / (n (n - 1)) sum_{i != j} (U^T z_i b_i)^T (U^T z_j b_j)  =  ( |sum_i h_i|^2 - sum_i |h_i|^2 ) / (n (n - 1)),
+
+    h_i = U^T z_i b_i.  Same expectation as the A/B estimator ||U^T g||^2 (it is the average of the A/B estimate over all
+    splits), lower variance; never clipped, can be negative.  z [S, n, D] (= T^-1 x), b [S, n, Q], U [D, k] or None;
+    returns [S, Q].  Differentiable in z when given tensors."""
+    z = torch.as_tensor(z) if not torch.is_tensor(z) else z
+    b = torch.as_tensor(b, dtype=z.dtype) if not torch.is_tensor(b) else b.to(z.dtype)
+    if U is not None:
+        z = z @ (torch.as_tensor(U, dtype=z.dtype) if not torch.is_tensor(U) else U.to(z.dtype))
+    n = z.shape[1]
+    h = torch.einsum("snk,snq->snqk", z, b)
+    s = h.sum(1)
+    return ((s ** 2).sum(-1) - (h ** 2).sum((1, -1))) / (n * (n - 1))
