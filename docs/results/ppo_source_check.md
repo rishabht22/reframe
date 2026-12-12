@@ -129,7 +129,7 @@ Normalised AUC (bounds [0,1]): 0.51 over the first 100k, 0.67 over 500k (one see
   success over the last 25 updates is 0.76 to 0.83 and still creeping up. The base policy's released best-case
   success (can e8000) is 0.76 to 0.91, so about 0.8 to 0.9 is the plausible ceiling, not reached.
 * KL: update KL pins at 0.015 (the 1.5 x target stop threshold) from update 10 on; the actor early-stopped in 49 of 62
-  updates (13 of the first 13 seeds were 2 to 5 of 13). The speed is set by the KL stop rule, not by the data.
+  updates (it did so in 2 to 5 of the first 13 updates of the three 100k runs). The speed is set by the KL stop rule, not by the data.
   Distance from the prior ||mu||^2/2 grows from 0.28 (100k) to 1.66 (500k), mean ||mu|| 0.74 to 1.74. Critic explained
   variance rises from 0.63 (first 10 updates) to 0.87.
 * Budget for comparing methods: 100,000 steps (13 updates) covers only the first, approximately linear part of the
