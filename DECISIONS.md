@@ -245,4 +245,4 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.9 (task table), p.13 (splits and isolation), p.17 (registry)
 - Consequences: No result on a registry objective is valid unless it was produced after this fix. The pilot simulation is unaffected, because it stores raw features.
 - Deviation from the PDF: no
-- Status: active; fixes assigned, not yet verified
+- Status: active; fixes verified 2026-12-12. Commits f402064 (offline labels) and 382b67e (online reward). The agreement test covers every registered objective on real Lift, Can and Square rollouts and passed in an independent rerun (19 passed). In the Can pilot's fit split the deadline criterion now changes the label of 372 of 786 successful branches, across 44 of 64 states.
