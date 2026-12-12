@@ -43,6 +43,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-022 | 2026-12-12 | Success criteria must reach the labels; offline and online rewards must agree | no | active |
 | D-023 | 2026-12-12 | The one validation extension: more draws per state, design fixed in advance | no | active |
 | D-024 | 2026-12-12 | Amendment to D-023: a failed fit is not a no-go; tune map training before real data | no | active |
+| D-025 | 2026-12-12 | Angle networks must be shared across pairs, as the PDF specifies | corrects one | active |
 
 ## Entries
 
@@ -280,3 +281,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: the pilot's map fit, which used the starting values, is not evidence against nonlinear maps.
 - Deviation from the PDF: no
 - Status: active
+
+### D-025: Angle networks must be shared across pairs, as the PDF specifies
+- Date: 2026-12-12, while the extension is being simulated and before any map is fitted to it
+- Finding: The proposal's practical configuration (p.7) asks for shared two-layer 64-unit angle MLPs. The code had this option but defaulted to a separate network for each rotated pair, and no test covered the shared form. At D = 28 the map had 146,972 parameters. This departure from the PDF was not recorded, and the stage audit missed it. It probably contributes to the overfitting in D-024; that is to be measured, not assumed.
+- Decision: The default becomes one network per layer, shared by its pairs, with a one-hot pair label as an extra input so that pairs can still rotate differently. The label is a constant, not a coordinate, so the Gaussian-preservation proof is unchanged. The separate-network form stays available only as a labelled capacity ablation.
+- Affected results: the D = 28 part of Experiment A (`hd-shared`, `hd-disjoint`), all other default four-layer map results there, the map fit in the Can pilot, and the first tuning runs. They remain on record as separate-network results. The D = 28 part and the default four-layer fits are to be rerun with shared networks. The closed-form checks, the single-layer results with one pair, the source probes and the PPO runs are not affected.
+- PDF reference: p.7 (practical configuration), p.17 (map settings)
+- Consequences: the random-nonlinear control and the residual control must match the new capacity.
+- Deviation from the PDF: this entry removes one
+- Status: active; fix assigned, not yet verified
