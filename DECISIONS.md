@@ -47,6 +47,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-026 | 2026-12-12 | Disclosure: progress check read metadata of nine sealed test states | no | active |
 | D-027 | 2026-12-12 | GPU 2 allowed as well as GPU 3 | no | active |
 | D-028 | 2026-12-12 | Power study: planted structure must not be aligned with the fitted map | no | active |
+| D-029 | 2026-12-12 | Repeated noise draws caused by 32-bit seeding | no | active |
 
 ## Entries
 
@@ -326,3 +327,17 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.14 (go criteria)
 - Deviation from the PDF: no
 - Status: active
+
+### D-029: Repeated noise draws caused by 32-bit seeding
+- Date: 2026-12-12, 11:05, after the extension simulation and before any analysis of its returns
+- Finding: In the 192 fit and validation states, 354 noise vectors occur more than once among 55,296 draws. In the pilot it is 1 vector among 3,072. The seed of each draw is a 64-bit number from numpy's SeedSequence, but PyTorch's CPU generator uses only its lowest 32 bits, and for our structured keys those bits collide about a thousand times more often than chance. The noise distribution itself is correct (largest mean 0.012, largest covariance error 0.013).
+- Effect: 181 of the 354 repeats link a fit state with a validation state, and 2 occur inside one state. A repeat between states shares the noise but not the state, the continuation or the advantage. A repeat inside a state adds to the energy estimate. In the worst case one such repeat changes the mean energy over 128 states by about 7e-6 of Var(b), against a linear energy of about 4e-2 in the pilot estimate. The data remain usable.
+- Decision:
+  1. The primary analysis uses all draws, as registered in D-023.
+  2. A sensitivity analysis keeps only the first occurrence of each repeated vector, in the order fit, validation, test, with the correct number of draws per state. If the verdict differs, the result is reported as inconclusive.
+  3. New probe runs seed PyTorch from a hash over the full SeedSequence state, and a test checks that the streams have no repeats at the size of the extension.
+  4. The PPO code derives its PyTorch seeds in the same way. Its policy noise comes from one generator per run, so it is not affected. Its evaluation streams use few indices. The new seeding applies to runs started after the learning checks, and the version is recorded in each manifest.
+- Extension data: 320 state files, combined sha256 6b94db34909435458c1ca01c489bed1d83fc5cf1f9c91a2467db5dd9c66e7304. All 192 fit and validation files passed the checks on shapes, blocks, missing values and distinct episodes. Test files were only hashed.
+- PDF reference: p.16 (independent noise draws), p.12 (seeds in the manifest)
+- Deviation from the PDF: no
+- Status: active; new seeding assigned, not yet implemented
