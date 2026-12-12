@@ -71,8 +71,9 @@ for tag, res in results.items():
     miss = [k for k in need if k not in res]
     nonfinite = [p for p, v in walk(res) if not math.isfinite(v)]
     print(tag, "verdict", res["verdict"], "reported", res["reported_verdict"], "missing", miss, "non-finite fields", nonfinite)
-    if tag == "A":
-        assert not miss and not nonfinite, (miss, nonfinite)
+    if tag == "A":                      # an unbounded gain interval (+-inf, never NaN) is the designed outcome when the denominator energy is not stably positive
+        bad = [p for p in nonfinite if not (p.endswith("/lo") or p.endswith("/hi")) or "gain" not in p or any(v != v for pp, v in walk(res) if pp == p)]
+        assert not miss and not bad, (miss, bad)
     else:                                                                  # no map selected: only the gain fields may be NaN
         assert not miss and all("/gain/" in p or p.endswith("/gain") or "/pooled/gain/" in p for p in nonfinite), (miss, nonfinite)
         assert res["verdict"] == "no map selected" and res["reported_verdict"] == "inconclusive"
