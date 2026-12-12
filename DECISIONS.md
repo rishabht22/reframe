@@ -26,6 +26,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
 | D-006 | 2026-12-12 | Interaction accounting | no | active |
 | D-007 | 2026-12-12 | Checkpoints and target objectives | no | active |
+| D-008 | 2026-12-12 | Probe size and state splits | no | active |
 
 ## Entries
 
@@ -89,5 +90,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.9, p.14; A-07, A-08
 - Reason: Takes the stronger reading of the PDF where affordable and its stated minimum otherwise.
 - Consequences: Any reduction follows the p.14 resource rule and is recorded here.
+- Deviation from the PDF: no
+- Status: active
+
+### D-008: Probe size and state splits
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Fit, validation and test states come from disjoint episodes. 64 states x 16 draws per split is for pipeline checks only. Confirmatory evaluation aims for about 256 states x 64 draws, set by measured throughput. Every go/no-go statement reports the minimum detectable effect.
+- PDF reference: p.9, p.14; A-11; docs/design/PROBE_POWER.md
+- Reason: Simulation shows 64 x 16 has 11-65% power for a 15% relative gain even when the map is known.
+- Consequences: Higher source cost, fully counted and identical for all reward-informed methods. The PDF conditions larger probes on runtime, so an unaffordable size is reported as a limitation.
 - Deviation from the PDF: no
 - Status: active
