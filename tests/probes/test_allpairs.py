@@ -48,3 +48,13 @@ def test_exact_unbiasedness_for_any_n_small_enumeration():
     e = allpairs_energy(z, b)
     h1, h2 = z[0, 0] * 2.0, z[0, 1] * 0.5
     torch.testing.assert_close(e[0, 0], (h1 * h2).sum())
+
+
+def test_mask_equals_dropping_draws():
+    x, b = synth(30, 16)
+    mask = np.ones((30, 16), dtype=bool); mask[:, 3] = False; mask[::2, 5] = False
+    e = allpairs_energy(torch.as_tensor(x), torch.as_tensor(b), mask=mask).numpy()
+    for s in (0, 1):
+        keep = mask[s]
+        ref = allpairs_energy(torch.as_tensor(x[s:s + 1, keep]), torch.as_tensor(b[s:s + 1, keep])).numpy()
+        np.testing.assert_allclose(e[s], ref[0], rtol=1e-9, atol=1e-12)

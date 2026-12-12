@@ -207,19 +207,24 @@ def cluster_boot(values: np.ndarray, clusters, fn=np.mean, n_boot: int = 2000, s
 
 
 # ----------------------------------------------------------------------------- all-pairs estimator (D-023 item 2)
-def allpairs_energy(z, b, U=None):
+def allpairs_energy(z, b, U=None, mask=None):
     """All-pairs (U-statistic) version of the cross-product of eq. 7:
 
         e = 1 / (n (n - 1)) sum_{i != j} (U^T z_i b_i)^T (U^T z_j b_j)  =  ( |sum_i h_i|^2 - sum_i |h_i|^2 ) / (n (n - 1)),
 
     h_i = U^T z_i b_i.  Same expectation as the A/B estimator ||U^T g||^2 (it is the average of the A/B estimate over all
     splits), lower variance; never clipped, can be negative.  z [S, n, D] (= T^-1 x), b [S, n, Q], U [D, k] or None;
-    returns [S, Q].  Differentiable in z when given tensors."""
+    returns [S, Q].  ``mask`` [S, n] (bool) keeps a subset of the draws per state.  Differentiable in z when given tensors."""
     z = torch.as_tensor(z) if not torch.is_tensor(z) else z
     b = torch.as_tensor(b, dtype=z.dtype) if not torch.is_tensor(b) else b.to(z.dtype)
     if U is not None:
         z = z @ (torch.as_tensor(U, dtype=z.dtype) if not torch.is_tensor(U) else U.to(z.dtype))
-    n = z.shape[1]
     h = torch.einsum("snk,snq->snqk", z, b)
+    if mask is None:
+        n = z.shape[1]
+    else:       # D-029 sensitivity: dropped draws are removed and each state uses its own number of draws n_s
+        m = torch.as_tensor(mask, dtype=h.dtype, device=h.device)
+        h = h * m[:, :, None, None]
+        n = m.sum(1)[:, None]
     s = h.sum(1)
     return ((s ** 2).sum(-1) - (h ** 2).sum((1, -1))) / (n * (n - 1))

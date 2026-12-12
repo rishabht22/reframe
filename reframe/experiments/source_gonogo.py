@@ -37,14 +37,14 @@ def _grads(x, b, ia, ib):
     return g(ia), g(ib)
 
 
-def _rho(T, x, b, v, U, eps, sl=None):
+def _rho(T, x, b, v, U, eps, sl=None, mask=None):
     """[S, Q] all-pairs normalised energy of the map T (None = identity) on draws ``sl`` (index array or None)."""
     xt = torch.as_tensor(x if sl is None else x[:, sl], dtype=torch.float32)
     bt = torch.as_tensor(b if sl is None else b[:, sl], dtype=torch.float32)
     S, n, D = xt.shape
     with torch.no_grad():
         z = xt if T is None else T.inverse(xt.reshape(S * n, D)).reshape(S, n, D)
-        e = allpairs_energy(z, bt, None if U is None else torch.as_tensor(U, dtype=torch.float32))
+        e = allpairs_energy(z, bt, None if U is None else torch.as_tensor(U, dtype=torch.float32), mask=mask)
     return (e / (torch.as_tensor(v, dtype=torch.float32) + eps)).numpy()
 
 
@@ -67,7 +67,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None, init_maps: dict | None = None) -> dict:
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None, test_mask=None, init_maps: dict | None = None) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -141,7 +141,21 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
                                                  linear_energy=dict(est=float(le2[0]), lo=float(le2[1]), hi=float(le2[2])),
                                                  gain=dict(est=ge2[0], lo=ge2[1], hi=ge2[2]),
                                                  verdict_rule_applied=_verdict(le2[1], ge2, out["blocks_positive"]))
+    if test_mask is not None:       # D-029 item 2: first occurrence of each repeated noise vector kept, n_s draws per state, frozen U and map
+        mk = np.asarray(test_mask, dtype=bool)
+        v_s = test.get("v_dedup", test["v"])
+        ls2 = _rho(None, test["x"], test["b"], v_s, U, eps, mask=mk).mean(1); ms2 = _rho(T, test["x"], test["b"], v_s, U, eps, mask=mk).mean(1)
+        le2 = cluster_boot(ls2, ep, np.mean, n_boot, seed); ge2 = ratio_ci(np.stack([ms2, ls2], 1), ep, n_boot, seed)
+        out["sensitivity_first_occurrence"] = dict(n_dropped=int((~mk).sum()), linear_energy=dict(est=float(le2[0]), lo=float(le2[1]), hi=float(le2[2])),
+                                                   gain=dict(est=ge2[0], lo=ge2[1], hi=ge2[2]),
+                                                   verdict_rule_applied=_verdict(le2[1], ge2, out["blocks_positive"]))
     out["verdict"] = _verdict(l_lo, (g_est, g_lo, g_hi), out["blocks_positive"])
+    if "sensitivity_first_occurrence" in out:      # D-029: a verdict that differs under the sensitivity analysis is reported as inconclusive
+        sv = out["sensitivity_first_occurrence"]["verdict_rule_applied"]
+        out["sensitivity_first_occurrence"]["same_verdict"] = sv == out["verdict"]
+        out["reported_verdict"] = out["verdict"] if sv == out["verdict"] else "inconclusive"
+    else:
+        out["reported_verdict"] = out["verdict"]
     return out
 
 
@@ -192,6 +206,24 @@ def hermite2_energy(x, b, n_perm: int = 200, seed: int = 0) -> dict:
     return dict(per_state=per, shared=sh, null_per_state=(float(null[:, 0].mean()), float(null[:, 0].std())),
                 null_shared=(float(null[:, 1].mean()), float(null[:, 1].std())),
                 p_per_state=p(per, null[:, 0]), p_shared=p(sh, null[:, 1]))
+
+
+def first_occurrence_masks(arrays: dict) -> dict:
+    """arrays: name -> x [S, n, D] in the order of precedence (fit, validation, test).  Returns name -> bool [S, n], True for the first
+    occurrence of every noise vector (exact float32 repeats), over all arrays together."""
+    seen, out = set(), {}
+    for name, x in arrays.items():
+        x = np.ascontiguousarray(x, dtype=np.float32)
+        m = np.ones(x.shape[:2], dtype=bool)
+        for s_ in range(x.shape[0]):
+            for i in range(x.shape[1]):
+                k = x[s_, i].tobytes()
+                if k in seen:
+                    m[s_, i] = False
+                else:
+                    seen.add(k)
+        out[name] = m
+    return out
 
 
 def _verdict(l_lo, g, blocks_positive):

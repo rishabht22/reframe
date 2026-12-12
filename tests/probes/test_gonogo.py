@@ -30,3 +30,17 @@ def test_random_layouts_vary_and_oracle_reaches_the_target_gain():
     for structure, rq in (("flip", 0.0138), ("smooth", 0.0169), ("varying", 0.0235)):
         g = [one(structure, rq, 900 + s, oracle=True, true_U=True, layout="random", n_boot=2)["gain"]["est"] for s in range(6)]
         assert abs(np.mean(g) - 0.30) < 0.06 and min(g) > 0.15, (structure, g)
+
+
+def test_repeat_sensitivity_drops_first_occurrence_repeats_and_keeps_primary_verdict():
+    a = one("flip", 0.04, 3, oracle=True, plant_repeats=20, use_mask=False)      # same planted data, no sensitivity option
+    b = one("flip", 0.04, 3, oracle=True, plant_repeats=20)
+    assert a["verdict"] == b["verdict"] and a["gain"] == b["gain"]            # the primary analysis uses all draws
+    s = b["sensitivity_first_occurrence"]
+    assert s["n_dropped"] == 20 and "same_verdict" in s and b["reported_verdict"] in ("go", "no-go", "inconclusive")
+    assert "sensitivity_first_occurrence" not in a
+    from reframe.experiments.source_gonogo import first_occurrence_masks
+    import numpy as np
+    x = np.random.default_rng(0).standard_normal((3, 4, 5)); y = np.random.default_rng(1).standard_normal((3, 4, 5)); y[1, 2] = x[0, 1]; y[2, 3] = y[2, 0]
+    m = first_occurrence_masks({"a": x, "b": y})
+    assert m["a"].all() and (~m["b"]).sum() == 2 and not m["b"][1, 2] and not m["b"][2, 3] and m["b"][2, 0]

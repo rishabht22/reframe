@@ -99,12 +99,18 @@ def datasets(structure, rl, rq, seed, layout=ALIGNED, scale=1):
             gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=200000, layout=layout))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1, init_maps=None):
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1, init_maps=None, plant_repeats=0, use_mask=True):
     L = random_layout(seed) if layout == "random" else (layout if isinstance(layout, tuple) else ALIGNED)
     fit, val, te = datasets(structure, rl, rq, seed, L, data_scale)
     te["state_idx"] = np.arange(len(te["ep"]))
+    masks = None
+    if plant_repeats:      # D-029 test: copy the noise vectors of the first fit draws into test draws (value of b kept) and report the masks
+        from reframe.experiments.source_gonogo import first_occurrence_masks
+        for r_ in range(plant_repeats):
+            te["x"][r_, 0] = fit["x"][r_, 0]
+        masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": te["x"]})["test"]
     st = {n: FitConfig(**c) for n, c in (settings or {"start": SETTINGS["start"]}).items()}
-    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=np.eye(28)[:, list(L[:3])] if true_U else None, init_maps=init_maps, device=device, log=log,
+    return decide(fit, val, te, k=k, use_agop=False, seed=seed, n_boot=n_boot, settings=st, variants=variants, exclude_test=exclude_test, U_fixed=np.eye(28)[:, list(L[:3])] if true_U else None, init_maps=init_maps, test_mask=masks if use_mask else None, device=device, log=log,
                   oracle_map=OracleMap(structure, L) if oracle else None)
 
 
