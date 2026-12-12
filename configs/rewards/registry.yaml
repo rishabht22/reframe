@@ -3,6 +3,8 @@
 # r_t = w1*dp_t + w2*1[first success] - w3*e_t - w4 ; discount gamma per low-level step; episodes end at first benchmark success
 # or the time limit.  Splits: train (map fitting), validation (checkpoint/hyperparameter selection), test (never read by
 # fitting code; see reframe/envs/rewards.py Registry.get and tests/rewards).
+# weights may list 7 entries (+ clearance, path, align penalties; see reframe/envs/rewards.py extra_channels); missing = 0.
+# span: computed (not declared) by rewards.span_tag: 'in' iff same criterion and weight vector in the span of the train weights.
 # 'success' kinds other than benchmark are evaluated from the raw pose at the first benchmark-success step.
 gamma: 0.99
 tasks:
@@ -17,19 +19,26 @@ tasks:
       - {id: lift_test_highlift, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: high_lift, height: 0.08}}
   can:
     progress: {kind: goal_dist_xy, dist_scale: 0.6}
+    extras: {h0: 0.10}      # PLACEHOLDER pending source-training statistics (clearance height h0, metres above the bin floor)
     rewards:
       - {id: can_train_a, split: train, weights: [1, 1, 0, 0]}
       - {id: can_train_b, split: train, weights: [1, 1, 0.1, 0]}
       - {id: can_train_c, split: train, weights: [1, 1, 0, 0.01]}
+      - {id: can_train_clear, split: train, weights: [1, 1, 0, 0, 1.0, 0, 0]}   # weight PLACEHOLDER
+      - {id: can_train_path, split: train, weights: [1, 1, 0, 0, 0, 1.0, 0]}    # weight PLACEHOLDER
       - {id: can_val_a, split: validation, weights: [1, 1, 0.05, 0.005]}
+      - {id: can_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 150}}  # steps PLACEHOLDER (median success time of source training episodes)
       - {id: can_test_w, split: test, weights: [1, 1, 0.15, 0.02]}
       - {id: can_test_tightplace, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: tight_region, shrink: 0.5}}
   square:
     progress: {kind: goal_dist_xy_plus_tilt, dist_scale: 0.35, tilt_weight: 0.5}
+    extras: {near_radius: 0.10}
     rewards:
       - {id: square_train_a, split: train, weights: [1, 1, 0, 0]}
       - {id: square_train_b, split: train, weights: [1, 1, 0.1, 0]}
       - {id: square_train_c, split: train, weights: [1, 1, 0, 0.01]}
+      - {id: square_train_align, split: train, weights: [1, 1, 0, 0, 0, 0, 1.0]}   # weight PLACEHOLDER
       - {id: square_val_a, split: validation, weights: [1, 1, 0.05, 0.005]}
+      - {id: square_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 250}}  # PLACEHOLDER
       - {id: square_test_w, split: test, weights: [1, 1, 0.15, 0.02]}
       - {id: square_test_tightinsert, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: tight_insert, xy_tol: 0.015, z_tol: 0.03}}

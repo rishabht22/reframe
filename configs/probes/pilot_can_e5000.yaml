@@ -1,0 +1,14 @@
+# Pilot (pipeline check, D-008): 64 states x 16 draws per split; 8 extra independent draws per state for the normaliser;
+# two independent continuations per draw for the first half of the states of each split (variance decomposition).
+# The test split is selected (episodes fixed, states chosen) but NOT branched.
+name: pilot_can_e5000_v1
+ckpt: can_dppo_e5000
+registry: configs/rewards/registry.yaml
+seed: 20261213
+he: 4
+ddim_steps: 8
+workers: 12
+n_bins: 4
+episodes: {fit: 80, validation: 80, test: 80, baseline: 128}
+states: {fit: 64, validation: 64, test: 64}
+branch: {splits: [fit, validation], n_draws: 16, n_norm: 8, n_cont: 2, cont2_fraction: 0.5, envs_per_worker: 8}

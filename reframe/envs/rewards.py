@@ -20,6 +20,7 @@ by role as well.  Fitting code receives label arrays only, never the registry.
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -32,7 +33,9 @@ ROLES = ("train", "validation", "test", "feasibility")
 SPLITS = ("train", "validation", "test")
 _VISIBLE = {"train": {"train"}, "validation": {"train", "validation"},
             "test": {"train", "validation", "test"}, "feasibility": {"train", "validation", "test"}}
-CHANNELS = ("dprogress", "success", "effort", "time")   # weights w1..w4 act on these
+CHANNELS = ("dprogress", "success", "effort", "time", "clearance", "path", "align")   # weights w1..w7 act on these
+SIGNS = np.array([1.0, 1.0, -1.0, -1.0, -1.0, -1.0, -1.0])   # success is a bonus, all others are penalties
+N_CH = len(CHANNELS)
 DEFAULT_REGISTRY = Path(__file__).resolve().parents[2] / "configs" / "rewards" / "registry.yaml"
 
 
@@ -157,6 +160,8 @@ class FeatureRecorder:
                ("prog", "success", "effort", "clearance", "obj_pos", "obj_quat", "target_pos", "eef_pos", "gripper")}
         out["actions"] = np.asarray(self.actions, dtype=f).reshape(T, self.da)
         out["prog0"] = np.float32(self.start["prog"])
+        out["obj_pos0"] = np.asarray(self.start["obj_pos"], dtype=f)
+        out["eef_pos0"] = np.asarray(self.start["eef_pos"], dtype=f)
         return out
 
 
@@ -176,6 +181,8 @@ def criterion_success(kind: str, params: dict, trace: dict, consts: dict) -> np.
         return out
     if kind == "benchmark":
         ok = True
+    elif kind == "deadline":          # benchmark success within the first `steps` low-level steps (out-of-span criterion)
+        ok = (i + 1) <= params["steps"]
     else:
         p, tgt = trace["obj_pos"][i].astype(np.float64), trace["target_pos"][i].astype(np.float64)
         if kind == "tight_region":        # Can: placement within a shrunk copy of the target region
@@ -192,6 +199,44 @@ def criterion_success(kind: str, params: dict, trace: dict, consts: dict) -> np.
 
 
 # ----------------------------------------------------------------------------------- registry
+def extra_channels(task: str, trace: dict, tcfg: dict) -> np.ndarray:
+    """[T, 3] per-step penalty features (clearance, path, align), all >= 0, from stored raw geometry.
+
+    clearance: ||delta obj_xy|| * max(0, h0 - clearance_t) / h0 / dist_scale   (horizontal transport at low height)
+    path:      ||delta eef|| / dist_scale                                      (end-effector path length)
+    align:     (tilt_t / (pi/2)) * max(0, 1 - d_xy(obj, peg) / near_radius)    (misalignment near the peg; Square)
+    Each is zero unless its constants are present in the task's ``extras`` config."""
+    T = len(trace["success"])
+    ex, scale = tcfg.get("extras", {}), tcfg["progress"]["dist_scale"]
+    out = np.zeros((T, 3))
+    obj = np.concatenate([np.asarray(trace["obj_pos0"], dtype=np.float64)[None], np.asarray(trace["obj_pos"], dtype=np.float64)])
+    eef = np.concatenate([np.asarray(trace["eef_pos0"], dtype=np.float64)[None], np.asarray(trace["eef_pos"], dtype=np.float64)])
+    if "h0" in ex:
+        h0 = ex["h0"]
+        out[:, 0] = np.linalg.norm(np.diff(obj[:, :2], axis=0), axis=1) * np.maximum(0.0, h0 - np.asarray(trace["clearance"], dtype=np.float64)) / h0 / scale
+    out[:, 1] = np.linalg.norm(np.diff(eef, axis=0), axis=1) / scale
+    if "near_radius" in ex:
+        q = np.asarray(trace["obj_quat"], dtype=np.float64)
+        tilt = np.arccos(np.clip(1.0 - 2.0 * (q[:, 1] ** 2 + q[:, 2] ** 2), -1.0, 1.0))
+        d = np.linalg.norm(np.asarray(trace["obj_pos"], dtype=np.float64)[:, :2] - np.asarray(trace["target_pos"], dtype=np.float64)[:, :2], axis=1)
+        out[:, 2] = tilt / (np.pi / 2) * np.maximum(0.0, 1.0 - d / ex["near_radius"])
+    if task == "can" and "h0" not in ex:
+        out[:, 0] = 0.0
+    return out
+
+
+def source_channels(trace: dict, tcfg: dict, task: str) -> np.ndarray:
+    """[T, 7] benchmark-success channels shared by every source-visible objective."""
+    T = len(trace["success"])
+    prog = np.concatenate([[float(trace["prog0"])], np.asarray(trace["prog"], dtype=np.float64)])
+    s = np.zeros(T)
+    i = first_success_index(trace["success"])
+    if i >= 0:
+        s[i] = 1.0
+    ex = extra_channels(task, trace, tcfg)
+    return np.concatenate([np.stack([np.diff(prog), s, np.asarray(trace["effort"], dtype=np.float64), np.ones(T)], axis=1), ex], axis=1)
+
+
 @dataclass(frozen=True)
 class RewardSpec:
     id: str
@@ -200,22 +245,32 @@ class RewardSpec:
     weights: tuple          # (w_progress, w_success, w_effort, w_time)
     success_kind: str = "benchmark"
     success_params: dict = field(default_factory=dict)
+    task_cfg: dict = field(default_factory=dict)
+    span: str = ""          # "in" / "out": see ``span_tag``
 
     def channels(self, trace: dict, consts: dict | None = None) -> np.ndarray:
-        """[T, 4] per-step feature channels (dprogress, success bonus, effort, time) under this criterion."""
-        T = len(trace["success"])
-        prog = np.concatenate([[float(trace["prog0"])], np.asarray(trace["prog"], dtype=np.float64)])
-        succ = criterion_success(self.success_kind, self.success_params, trace, consts or {})
-        return np.stack([np.diff(prog), succ, np.asarray(trace["effort"], dtype=np.float64), np.ones(T)], axis=1)
+        """[T, 7] per-step feature channels under this objective's success criterion."""
+        c = source_channels(trace, self.task_cfg, self.task)
+        c[:, 1] = criterion_success(self.success_kind, self.success_params, trace, consts or {})
+        return c
 
     def step_rewards(self, trace: dict, consts: dict | None = None) -> np.ndarray:
-        c = self.channels(trace, consts)
-        w = np.asarray(self.weights, dtype=np.float64)
-        return c @ (w * np.array([1.0, 1.0, -1.0, -1.0]))
+        return self.channels(trace, consts) @ (np.asarray(self.weights, dtype=np.float64) * SIGNS)
 
     def discounted_return(self, trace: dict, gamma: float, consts: dict | None = None) -> float:
         r = self.step_rewards(trace, consts)
         return float(r @ gamma ** np.arange(len(r)))
+
+
+def span_tag(spec: RewardSpec, train_specs, tol: float = 1e-9) -> str:
+    """'in' iff the objective uses the benchmark criterion of the training objectives and its weight vector lies in the
+    linear span of theirs (then its advantage is a fixed linear combination of training advantages); else 'out'."""
+    if (spec.success_kind, tuple(sorted(spec.success_params.items()))) != ("benchmark", ()):
+        return "out"
+    A = np.stack([np.asarray(t.weights) for t in train_specs], axis=1)
+    w = np.asarray(spec.weights)
+    coef, *_ = np.linalg.lstsq(A, w, rcond=None)
+    return "in" if np.linalg.norm(A @ coef - w) <= tol * max(1.0, np.linalg.norm(w)) else "out"
 
 
 class Registry:
@@ -226,13 +281,17 @@ class Registry:
             for r in t["rewards"]:
                 if r["split"] not in SPLITS:
                     raise ValueError(f"bad split in {r}")
-                s = RewardSpec(r["id"], task, r["split"], tuple(float(x) for x in r["weights"]),
-                               r.get("success", {}).get("kind", "benchmark"),
-                               {k: v for k, v in r.get("success", {}).items() if k != "kind"})
+                w = [float(x) for x in r["weights"]]
+                w += [0.0] * (N_CH - len(w))
+                s = RewardSpec(r["id"], task, r["split"], tuple(w), r.get("success", {}).get("kind", "benchmark"),
+                               {k: v for k, v in r.get("success", {}).items() if k != "kind"}, t)
                 if s.id in self._specs:
                     raise ValueError(f"duplicate id {s.id}")
                 self._specs[s.id] = s
         self.gamma = float(cfg["gamma"])
+        for k, sp in list(self._specs.items()):       # span tags need only weights and criteria, no data
+            tr = [x for x in self._specs.values() if x.task == sp.task and x.split == "train"]
+            self._specs[k] = dataclasses.replace(sp, span=span_tag(sp, tr))
 
     @classmethod
     def load(cls, path=DEFAULT_REGISTRY) -> "Registry":

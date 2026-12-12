@@ -1,0 +1,11 @@
+name: lift_integration_v2
+ckpt: lift_dppo_e5000
+registry: configs/rewards/registry.yaml
+seed: 20261212
+he: 4
+ddim_steps: 8
+workers: 4
+n_bins: 2
+episodes: {fit: 6, validation: 6, test: 6, baseline: 8}
+states: {fit: 4, validation: 4, test: 4}
+branch: {splits: [fit, validation], n_draws: 4, n_norm: 2, n_cont: 2, cont2_fraction: 0.5, envs_per_worker: 3}
