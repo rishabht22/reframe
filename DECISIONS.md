@@ -29,6 +29,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-008 | 2026-12-12 | Probe size and state splits | no | active |
 | D-009 | 2026-12-12 | Operational go/no-go definitions | no | active |
 | D-010 | 2026-12-12 | Evidence required for RQ4 | no (stricter) | active |
+| D-011 | 2026-12-12 | Seeds and random streams | no | active |
 
 ## Entries
 
@@ -120,4 +121,13 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: RQ4 asks whether a stronger controller removes the advantage and cannot be answered otherwise.
 - Consequences: Extra runs, scheduled after the primary suite and before optional ablations.
 - Deviation from the PDF: no (stricter)
+- Status: active
+
+### D-011: Seeds and random streams
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: RL seeds are 0, 1, 2, then 3 and 4 if affordable. Named independent streams (environment, evaluation, policy noise, network init, minibatch, map init, probe noise, continuation) derive from numpy SeedSequence. Environment and evaluation streams are shared across methods for a given seed and target.
+- PDF reference: p.7, p.10, p.12, p.17; A-12
+- Reason: Gives the paired comparisons p.10 requires.
+- Consequences: Stream definitions are stored in every manifest.
+- Deviation from the PDF: no
 - Status: active
