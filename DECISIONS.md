@@ -199,6 +199,6 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Decision: All experiments use the DSRL release settings: EMA weights, 8-step DDIM with eta = 0, unclipped N(0, I) initial noise, H = he = 4, D = 28. Checkpoints: can_dppo_e5000 (screening), can_dppo_e8000, square_dppo_td20_e8000 and square_dsrl_td100_e3000. Lift e5000 is for integration tests only; Lift e8000 is excluded because its success is at the ceiling (97%).
 - PDF reference: p.9, p.17 (published sampler settings take precedence); D-007
 - Reason: These are the published latent-steering settings for this setup. All four main checkpoints fall inside the D-009 headroom range with them.
-- Consequences: Base success depends strongly on these settings. Can e5000: 48% as locked, 60.5% with 10 DDIM steps, 72.5% with non-EMA weights. Can e8000: 74.5% as locked, 91% with 10 steps. Results therefore describe this deployed policy, not the best sampler for the checkpoint. This is stated in the paper, and the alternative sampler is a robustness check if the primary result is positive.
+- Consequences: Base success depends strongly on these settings. Can e5000: 48% as locked, 60.0% with 10 DDIM steps, 72.5% with non-EMA weights. Can e8000: 74.5% as locked, 91% with 10 steps. Results therefore describe this deployed policy, not the best sampler for the checkpoint. This is stated in the paper, and the alternative sampler is a robustness check if the primary result is positive.
 - Deviation from the PDF: no
 - Status: active
