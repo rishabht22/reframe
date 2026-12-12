@@ -14,7 +14,7 @@ from reframe.geometry.bases import reward_linear_basis
 ap = argparse.ArgumentParser(); ap.add_argument("cmd", choices=["proj", "noiseless"]); ap.add_argument("--calib", required=True)
 ap.add_argument("--out", required=True); ap.add_argument("--reps", type=int, default=20); ap.add_argument("--settings", default=None)
 ap.add_argument("--setting", default="base"); ap.add_argument("--device", default="cpu"); ap.add_argument("--structs", nargs="+", default=list(STRUCTS))
-ap.add_argument("--seed0", type=int, default=700000)
+ap.add_argument("--seed0", type=int, default=700000); ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
 a = ap.parse_args()
 cal = json.load(open(a.calib)); res = json.load(open(a.out)) if os.path.exists(a.out) else {}
 for s in a.structs:
@@ -40,7 +40,7 @@ for s in a.structs:
         else:
             st = {a.setting: json.load(open(a.settings))[a.setting]}
             for n, kw in (("noiseless_estU", dict()), ("noiseless_trueU", dict(true_U=True))):
-                t = time.time(); o = one(s, rq, seed, st, layout="random", n_boot=200, noise_scale=0.0, device=a.device, **kw)
+                t = time.time(); o = one(s, rq, seed, st, layout="random", n_boot=200, noise_scale=0.0, device=a.device, variants=tuple(a.variants), **kw)
                 row[n] = dict(gain=o["gain"]["est"], verdict=o["verdict"], best_update=o["map_best_update"], sel=o["map_variant"], wall=time.time() - t)
             o = one(s, rq, seed, layout="random", n_boot=200, noise_scale=0.0, oracle=True, true_U=True); row["oracle_noiseless_trueU"] = dict(gain=o["gain"]["est"])
         res[key] = row; json.dump(res, open(a.out, "w"), indent=1); print(key, {k: v for k, v in row.items() if k != "layout"}, flush=True)
