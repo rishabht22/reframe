@@ -22,6 +22,10 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Literature check: no equivalent method found; novelty is limited to the combination (D-016). Open items: one unreadable NeurIPS 2026 paper, partial reads listed in docs/literature/REVIEW.md, and blocked sources in SEARCH_LOG.md. LIT-01 to LIT-03 are therefore still in progress.
 - Generator adapter audited: 22 tests pass, parity with the DPPO and DSRL code below 1e-5 for six checkpoints, initial noise never clipped. One always-true assertion was found and fixed.
 - ICML 2027: main body limit 8 pages, mandatory AI disclosure, author list frozen on January 14. Re-read the rules after the update announced for December 15.
+- Base success with native noise (DDIM 8, success_dppo, CPU, Wilson 95%): Can e5000 48.0% [41.2, 54.9] and Can e8000 74.5% [68.0, 80.0], Square td20 e8000 38.0% [31.6, 44.9], Square td100 e3000 48.5% [41.7, 55.4], n = 200 each. All four lie inside the D-009 headroom range. Provisional until the construction-time randomness check is done.
+- Lift e5000: 75/100 in the first run, 79/100 after the simulator model seed was fixed (fe3438e). Lift e8000: 96/100 in the first run, rerun in progress. The raw records of the first Lift runs were overwritten; reruns now get their own directories.
+- CPU throughput: about 750 low-level steps/s with 10 workers on a shared host.
+- GPU 3 is in use by another user. Our decode benchmark is queued and starts when the GPU is free (D-015).
 
 ## Gate status
 
