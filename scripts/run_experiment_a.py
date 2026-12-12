@@ -53,6 +53,7 @@ from reframe.transforms import (Compose, FixedOrthogonalMap, GaussianPairMap, Pa
                                 random_nonlinear_map)
 
 F64 = torch.float64
+PARTIAL_PATH = None   # set by main(): incremental dump of the high-dim runs
 
 
 # ----------------------------------------------------------------------------- utilities
@@ -599,6 +600,8 @@ def run_highdim(cfg, seeds):
                                 "methods_mean_rho_heldout": {m: float(np.mean(v)) for m, v in methods.items()},
                                 "methods_rho_per_reward": methods, "train_curves": train_curves,
                                 "quad_pairs": prob.pairs.tolist()})
+            if PARTIAL_PATH:
+                json.dump({"highdim_partial_runs": out["runs"]}, open(PARTIAL_PATH, "w"), default=float)
     # aggregate over seeds
     agg = {}
     for mode in cfg["modes"]:
@@ -707,11 +710,16 @@ def main():
     ap.add_argument("--parts", default=None)
     ap.add_argument("--out-root", default="/ICONAS/users/rishabh/reframe/runs/experiment_a")
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--override", nargs="*", default=[], help="section.key=JSON, e.g. highdim.modes=[\"shared\"]")
     args = ap.parse_args()
     if args.summarize:
         print(summarize(args.summarize))
         return
     cfg = json.load(open(args.config))
+    for ov in args.override:
+        k, v = ov.split("=", 1)
+        sec, key = k.split(".")
+        cfg[sec][key] = json.loads(v)
     canon = json.dumps(cfg, sort_keys=True)
     chash = hashlib.sha256(canon.encode()).hexdigest()[:16]
     parts = args.parts.split(",") if args.parts else [p for p in SECTIONS if p in cfg]
@@ -727,6 +735,8 @@ def main():
                 "numpy": np.__version__, "scipy": scipy.__version__, "threads": torch.get_num_threads(),
                 "host": platform.node(), "device": "cpu", "start": time.strftime("%Y-%m-%dT%H:%M:%S")}
     json.dump(manifest, open(out / "manifest.json", "w"), indent=1)
+    global PARTIAL_PATH
+    PARTIAL_PATH = str(out / "highdim_partial.json")
     results = {}
     for p in parts:
         t0 = time.time()

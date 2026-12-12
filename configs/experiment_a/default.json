@@ -149,17 +149,13 @@
   ],
   "G_lin": 16,
   "N_lin": 4096,
-  "G": 16,
+  "G": 8,
   "N": 512,
-  "steps": 2000,
-  "eval_every": 250,
+  "steps": 1500,
+  "eval_every": 500,
   "lam": 0.001,
   "eps": 0.001,
   "trainings": [
-   [
-    0.0003,
-    0
-   ],
    [
     0.003,
     0
@@ -170,6 +166,11 @@
    ]
   ],
   "rand_scale": 1.0,
-  "eval_chunks": 4
+  "eval_chunks": 3,
+  "seeds": [
+   0,
+   1,
+   2
+  ]
  }
 }
