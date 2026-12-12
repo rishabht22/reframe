@@ -99,3 +99,18 @@ Notes on ppo_can_full_s0_100k:
 - The run ends at 106,162 steps because updates are made of whole rollouts of 2,048 decisions.
 - Update KL was 0.011 to 0.016. The target is 0.01 and the early-stop threshold is 0.015, so the final step of an update can overshoot slightly.
 - The run used the code before 382b67e. That commit should not change training on plain success; a regression run is pending.
+
+## Experiment A (synthetic diagnostic)
+
+Report: `docs/results/experiment_a.md`. Raw files: `runs/experiment_a/` on the NAS. Runs full-a, full-b, full-c, full-c-fine, hd-shared and hd-disjoint finished. full-main and full-highdim were stopped and are kept as incomplete.
+
+- The twist gradient, the cubic limit, the 2/pi separation and the normal-score bound match an independent calculation (`docs/design/checks/theory_values.py`).
+- Negative or inconclusive: at D = 28 and k = 8 the trained map does not significantly beat the reward-linear basis when source and held-out rewards share features (0.392 against 0.358, 3 seeds), and does not transfer when they do not (0.471 against 0.490).
+
+## Source probe pilot: pilot_can_e5000_v1
+
+Report: `docs/results/probe_pilot.md`. 64 fit and 64 validation states, 16 estimation and 8 normalizer draws, 704,274 low-level steps. The 64 selected test states were never simulated.
+
+- Outcome: inconclusive. No basis has linear energy distinguishable from zero on validation states, and no trained map improved on its starting point.
+- Component check on fit and validation states: the first chunk explains 10% of the variance of the full progress return and 13% for effort. Over its own four steps, the linear part is about 0.6 of the variance for progress, effort and path length.
+- Next step: the single extension in D-023.
