@@ -35,13 +35,20 @@ def sha_file(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
+def _bl_hash(bl):
+    h = hashlib.sha256()
+    for k, v in sorted(bl.net.state_dict().items()):
+        h.update(k.encode()); h.update(v.detach().cpu().numpy().tobytes())
+    return h.hexdigest()
+
+
 def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True):
     """x [S, n_est, D], b [S, n_est, len(cols)] (continuation 0), v [S, len(cols)], ep, obs0, block (estimation draws).
     Fit and validation arrays are cached on disk (keyed by run, split, registry hash, objectives, columns, baseline fit); the TEST split is never
     cached."""
     cf = None
     if cache and role_split[0] != "test":
-        key = hashlib.sha256(json.dumps([str(root), role_split, reg.digest(), list(ids), list(cols), float(bl.holdout_r2), int(bl.n_train)]).encode()).hexdigest()[:16]
+        key = hashlib.sha256(json.dumps([str(root), role_split, reg.digest(), list(ids), list(cols), _bl_hash(bl)]).encode()).hexdigest()[:16]
         cf = PREP_CACHE / f"prep_{Path(root).name}_{role_split[0]}_{key}.npz"
         if cf.exists():
             with np.load(cf) as z:
