@@ -24,7 +24,7 @@ from reframe.envs.rewards import Registry
 from reframe.generators import load_generator, max_episode_steps, task_of
 from reframe.geometry.bases import (agop_basis, basis_energy, cluster_boot, eig_bootstrap_episodes, pss_response_basis,
                                     random_k_basis, reward_linear_basis)
-from reframe.probes.advantage import (ab_indices, advantages, fit_baseline, grads_ab, load_source, normalizer, reward_matrix)
+from reframe.probes.advantage import (ab_indices, advantages, fit_baseline, grads_ab, load_source, normalizer, resolve)
 from reframe.probes.common import PROBE_ROOT
 
 ROLE = "validation"      # train + validation objectives only
@@ -104,13 +104,15 @@ def main():
     tcfg = {"progress": reg.progress_cfg(task), "extras": dict(reg._cfg["tasks"][task].get("extras", {}))}
     ids = reg.ids(task, ROLE)
     spans = {i: reg.get(i, ROLE).span for i in ids}
-    W = reward_matrix(reg, ids, ROLE)
     Q = len(ids)
     out = dict(run=a.run, objectives=ids, span=spans, registry_sha256=reg.digest(), k=a.k)
     splits = json.loads((root / "splits.json").read_text())["splits"]
-    bl = fit_baseline(root, splits["baseline"], gamma, max_episode_steps(cfg["ckpt"]), tcfg)
+    _, crit = resolve(reg, ids, ROLE)
+    bl = fit_baseline(root, splits["baseline"], gamma, max_episode_steps(cfg["ckpt"]), tcfg, crit)
     out["baseline"] = dict(holdout_r2=bl.holdout_r2, n_train=bl.n_train)
-    D = {s: load_source(root, s, ROLE, gamma, tcfg) for s in ("fit", "validation")}
+    LS = {s: load_source(root, s, ROLE, gamma, tcfg, reg, ids) for s in ("fit", "validation")}
+    D = {s: LS[s][0] for s in LS}
+    W = LS["fit"][1]
     n_est, n_norm = D["fit"].n_est, D["fit"].n_norm
     B = {s: advantages(D[s], W, bl) for s in D}                       # [S, n_tot, C, Q]
     Graw = {s: D[s].returns(W) for s in D}
@@ -137,6 +139,16 @@ def main():
                 cs.append(np.corrcoef(bc[i].T))
         corr[s + "_mean_of_state_corr"] = np.mean(cs, 0).tolist() if cs else None
     out["advantage_correlation_within_state"] = corr
+    # evidence that the success criterion is active: how often do labels of objectives with equal weights differ?
+    diff = {}
+    for q1, q2 in (("%s_val_a" % task, "%s_val_deadline" % task),):
+        if q1 in ids and q2 in ids:
+            i1, i2 = ids.index(q1), ids.index(q2)
+            for s_ in D:
+                g = Graw[s_][:, :, 0, :]
+                d_ = np.abs(g[..., i1] - g[..., i2]) > 1e-9
+                diff[f"{q1}_vs_{q2}_{s_}"] = dict(frac_draws_labels_differ=float(d_.mean()), frac_states_any_differ=float(d_.any(1).mean()))
+    out["criterion_active"] = diff
 
     # ---------------- (2) variance decomposition of G within a state
     dec = {}
@@ -177,7 +189,7 @@ def main():
                       prefix_equals_full_horizon=bool(cfg["he"] == gen.spec.horizon),
                       max_abs_gram_diff_prefix_vs_full=float((pss_h.gram - pss_e.gram).abs().max()),
                       eig_top5=pss_h.eigvals[:5].tolist(), response_energy_k=float(pss_h.eigvals[:a.k].sum() / pss_h.eigvals.sum()))
-    ag = agop_basis(D["fit"].obs0, x_est["fit"], est["fit"], v_b2["fit"], eps, a.k, seed=0, device="cpu")
+    ag = agop_basis(D["fit"].obs0, x_est["fit"], est["fit"], v_b2["fit"], eps, a.k, seed=0, device="cpu", clusters=D["fit"].ep)
     out["agop"] = dict(holdout_mse=ag["holdout_mse"], holdout_mse_zero_model=ag["holdout_mse_zero_model"], epochs=ag["epochs_run"])
     Us = {"U_R": res_R.U.numpy(), "full_mean_k=D": None, "random_k": random_k_basis(28, a.k, 11).numpy(),
           "PSS_style": pss_h.U.numpy(), "AGOP": ag["eig"].U.numpy()}
@@ -283,9 +295,11 @@ def main():
     if not a.skip_fit:
         from reframe.experiments.source_fit import FitConfig, GroupData, ResidualAffineMap, fit_map, make_map, random_matched_map, rms_angle
         tr_ids = reg.ids(task, "train")
-        Wt = reward_matrix(reg, tr_ids, "train")
-        bt = advantages(D["fit"], Wt, bl)[:, :n_est, 0, :]
-        vt_ = normalizer(advantages(D["fit"], Wt, bl)[:, n_est:, 0, :])
+        trD, Wt, _ = load_source(root, "fit", "train", gamma, tcfg, reg, tr_ids)
+        blt = fit_baseline(root, splits["baseline"], gamma, max_episode_steps(cfg["ckpt"]), tcfg, ())
+        adv_t = advantages(trD, Wt, blt)
+        bt = adv_t[:, :n_est, 0, :]
+        vt_ = normalizer(adv_t[:, n_est:, 0, :])
         tr = GroupData(torch.as_tensor(x_est["fit"], dtype=torch.float32), torch.as_tensor(bt, dtype=torch.float32),
                        torch.as_tensor(vt_, dtype=torch.float32), D["fit"].ep)
         va = GroupData(torch.as_tensor(x_est["validation"], dtype=torch.float32), torch.as_tensor(est["validation"], dtype=torch.float32),

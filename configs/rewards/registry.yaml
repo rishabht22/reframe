@@ -37,8 +37,8 @@ tasks:
       - {id: square_train_a, split: train, weights: [1, 1, 0, 0]}
       - {id: square_train_b, split: train, weights: [1, 1, 0.1, 0]}
       - {id: square_train_c, split: train, weights: [1, 1, 0, 0.01]}
-      - {id: square_train_align, split: train, weights: [1, 1, 0, 0, 0, 0, 1.0]}   # weight PLACEHOLDER
+      - {id: square_train_align, split: train, placeholder: true, weights: [1, 1, 0, 0, 0, 0, 1.0]}   # weight PLACEHOLDER: calibrate on Square fit-split episodes
       - {id: square_val_a, split: validation, weights: [1, 1, 0.05, 0.005]}
-      - {id: square_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 250}}  # PLACEHOLDER
+      - {id: square_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], placeholder: true, success: {kind: deadline, steps: 250}}  # PLACEHOLDER: median success time of Square fit-split episodes (from episode start)
       - {id: square_test_w, split: test, weights: [1, 1, 0.15, 0.02]}
       - {id: square_test_tightinsert, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: tight_insert, xy_tol: 0.015, z_tol: 0.03}}

@@ -82,14 +82,17 @@ def test_end_reason_matches_success_flag(lift_state):
 
 def test_load_source_refuses_test_split_for_fit_roles(tmp_path):
     from reframe.probes.advantage import load_source
+    reg = Registry.load()
     for role in ("train", "validation"):
         with pytest.raises(PermissionError):
-            load_source(tmp_path, "test", role, 0.99)
+            load_source(tmp_path, "test", role, 0.99, reg.progress_cfg("can"), reg, reg.ids("can", role))
+        with pytest.raises(RewardAccessError):      # a fitting role cannot even resolve a test objective
+            load_source(tmp_path, "fit", role, 0.99, reg.progress_cfg("can"), reg, ["can_test_tightplace"])
 
 
 class _Poison:
     def __init__(self, s):
-        self.task, self.split, self.id = s.task, s.split, s.id     # metadata used for filtering only
+        self.task, self.split, self.id, self.placeholder = s.task, s.split, s.id, s.placeholder     # metadata used for filtering only
 
     def __getattr__(self, k):
         raise AssertionError(f"test reward touched: {k}")
@@ -97,7 +100,7 @@ class _Poison:
 
 def test_fit_path_never_reads_test_rewards(lift_state):
     """Poison every test-split spec; the whole label path (reward matrix, returns, advantages, bases, fit) must still run."""
-    from reframe.probes.advantage import SourceData, reward_matrix, normalizer
+    from reframe.probes.advantage import reward_matrix, resolve
     ep, o, _, _ = lift_state
     reg = Registry.load()
     for k, s in list(reg._specs.items()):
@@ -105,8 +108,9 @@ def test_fit_path_never_reads_test_rewards(lift_state):
             reg._specs[k] = _Poison(s)
     for role in ("train", "validation"):
         ids = reg.ids("lift", role)
-        W = reward_matrix(reg, ids, role)
-        assert W.shape == (len(ids), 7)
+        specs, crit = resolve(reg, ids, role)
+        W = reward_matrix(specs, crit)
+        assert W.shape == (len(ids), 7 + len(crit))
     with pytest.raises(RewardAccessError):
         reg.get("lift_test_w", "train")
 

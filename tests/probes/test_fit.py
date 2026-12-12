@@ -57,3 +57,20 @@ def test_random_matched_rms_angle():
     assert abs(rms_angle(R, 28) - target) / target < 0.02
     x = torch.randn(256, 28)
     torch.testing.assert_close(R(R.inverse(x)), x, atol=1e-4, rtol=1e-4)
+
+
+def test_random_matched_rejects_unreachable_target():
+    import pytest
+    with pytest.raises(ValueError):
+        random_matched_map(8, 50.0, seed=0)
+
+
+def test_agop_holds_out_whole_episodes():
+    import numpy as np
+    from reframe.geometry.bases import agop_basis
+    S, n, D = 20, 8, 4
+    rng = np.random.default_rng(0)
+    cl = np.repeat(np.arange(10), 2)                     # two states per episode
+    r = agop_basis(rng.standard_normal((S, 3)), rng.standard_normal((S, n, D)), rng.standard_normal((S, n, 1)), np.ones((S, 1)),
+                   1e-3, 1, epochs=5, clusters=cl)
+    assert r["holdout_mse"] > 0

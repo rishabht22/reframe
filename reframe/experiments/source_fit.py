@@ -132,6 +132,10 @@ def random_matched_map(D: int, target_rms: float, seed: int = 1, n_layers: int =
     """D-004 control: same architecture, random weights, last-layer scale bisected so that the RMS angle on N(0, I)
     equals ``target_rms`` (that of the trained map)."""
     lo, hi = 1e-4, 8.0
+    mk = lambda sc: GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=sc)
+    if not (rms_angle(mk(lo), D) <= target_rms <= rms_angle(mk(hi), D)):
+        raise ValueError(f"target RMS angle {target_rms:.4f} outside the achievable bracket "
+                         f"[{rms_angle(mk(lo), D):.4f}, {rms_angle(mk(hi), D):.4f}]")
     for _ in range(40):
         mid = math.sqrt(lo * hi)
         m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=mid)
@@ -139,6 +143,8 @@ def random_matched_map(D: int, target_rms: float, seed: int = 1, n_layers: int =
         lo, hi = (mid, hi) if r < target_rms else (lo, mid)
     m = GaussianPairMap(D, n_layers=n_layers, hidden=hidden, seed=seed, zero_init=False, last_scale=math.sqrt(lo * hi))
     m.matched_rms = rms_angle(m, D)
+    if abs(m.matched_rms - target_rms) > 0.01 * target_rms:
+        raise RuntimeError(f"matched RMS angle {m.matched_rms:.4f} differs from target {target_rms:.4f} by more than 1%")
     return m
 
 

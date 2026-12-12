@@ -171,7 +171,7 @@ def first_success_index(success: np.ndarray) -> int:
     return int(np.argmax(s)) if s.any() else -1
 
 
-def criterion_success(kind: str, params: dict, trace: dict, consts: dict) -> np.ndarray:
+def criterion_success(kind: str, params: dict, trace: dict, consts: dict, t0: int = 0) -> np.ndarray:
     """[T] indicator, 1 at the first step where the criterion holds (benchmark success AND the extra
     condition evaluated from the raw pose at that step), else 0.  Rollouts end at the first benchmark success."""
     T = len(trace["success"])
@@ -181,8 +181,8 @@ def criterion_success(kind: str, params: dict, trace: dict, consts: dict) -> np.
         return out
     if kind == "benchmark":
         ok = True
-    elif kind == "deadline":          # benchmark success within the first `steps` low-level steps (out-of-span criterion)
-        ok = (i + 1) <= params["steps"]
+    elif kind == "deadline":          # first success at episode step t0 + i + 1 <= steps; steps counts from the EPISODE START
+        ok = (t0 + i + 1) <= params["steps"]
     else:
         p, tgt = trace["obj_pos"][i].astype(np.float64), trace["target_pos"][i].astype(np.float64)
         if kind == "tight_region":        # Can: placement within a shrunk copy of the target region
@@ -225,8 +225,13 @@ def extra_channels(task: str, trace: dict, tcfg: dict) -> np.ndarray:
     return out
 
 
-def source_channels(trace: dict, tcfg: dict, task: str) -> np.ndarray:
-    """[T, 7] benchmark-success channels shared by every source-visible objective."""
+def crit_key(kind: str, params: dict) -> tuple:
+    return (kind, tuple(sorted(params.items())))
+
+
+def source_channels(trace: dict, tcfg: dict, task: str, criteria=(), consts: dict | None = None, t0: int = 0) -> np.ndarray:
+    """[T, 7 + len(criteria)] channels: the 7 shared ones (success column 1 = benchmark success) followed by one success
+    column per non-benchmark criterion in ``criteria`` (list of (kind, params-tuple)); ``t0`` = episode step of the first row."""
     T = len(trace["success"])
     prog = np.concatenate([[float(trace["prog0"])], np.asarray(trace["prog"], dtype=np.float64)])
     s = np.zeros(T)
@@ -234,7 +239,9 @@ def source_channels(trace: dict, tcfg: dict, task: str) -> np.ndarray:
     if i >= 0:
         s[i] = 1.0
     ex = extra_channels(task, trace, tcfg)
-    return np.concatenate([np.stack([np.diff(prog), s, np.asarray(trace["effort"], dtype=np.float64), np.ones(T)], axis=1), ex], axis=1)
+    cols = [criterion_success(k, dict(p), trace, consts or {}, t0) for k, p in criteria]
+    base = np.concatenate([np.stack([np.diff(prog), s, np.asarray(trace["effort"], dtype=np.float64), np.ones(T)], axis=1), ex], axis=1)
+    return np.concatenate([base] + [c[:, None] for c in cols], axis=1) if cols else base
 
 
 @dataclass(frozen=True)
@@ -247,18 +254,23 @@ class RewardSpec:
     success_params: dict = field(default_factory=dict)
     task_cfg: dict = field(default_factory=dict)
     span: str = ""          # "in" / "out": see ``span_tag``
+    placeholder: bool = False   # uncalibrated constants: Registry.get refuses it for every role
 
-    def channels(self, trace: dict, consts: dict | None = None) -> np.ndarray:
-        """[T, 7] per-step feature channels under this objective's success criterion."""
+    @property
+    def criterion(self) -> tuple:
+        return crit_key(self.success_kind, self.success_params)
+
+    def channels(self, trace: dict, consts: dict | None = None, t0: int = 0) -> np.ndarray:
+        """[T, 7] per-step feature channels under this objective's success criterion (t0 = episode step of row 0)."""
         c = source_channels(trace, self.task_cfg, self.task)
-        c[:, 1] = criterion_success(self.success_kind, self.success_params, trace, consts or {})
+        c[:, 1] = criterion_success(self.success_kind, self.success_params, trace, consts or {}, t0)
         return c
 
-    def step_rewards(self, trace: dict, consts: dict | None = None) -> np.ndarray:
-        return self.channels(trace, consts) @ (np.asarray(self.weights, dtype=np.float64) * SIGNS)
+    def step_rewards(self, trace: dict, consts: dict | None = None, t0: int = 0) -> np.ndarray:
+        return self.channels(trace, consts, t0) @ (np.asarray(self.weights, dtype=np.float64) * SIGNS)
 
-    def discounted_return(self, trace: dict, gamma: float, consts: dict | None = None) -> float:
-        r = self.step_rewards(trace, consts)
+    def discounted_return(self, trace: dict, gamma: float, consts: dict | None = None, t0: int = 0) -> float:
+        r = self.step_rewards(trace, consts, t0)
         return float(r @ gamma ** np.arange(len(r)))
 
 
@@ -284,7 +296,7 @@ class Registry:
                 w = [float(x) for x in r["weights"]]
                 w += [0.0] * (N_CH - len(w))
                 s = RewardSpec(r["id"], task, r["split"], tuple(w), r.get("success", {}).get("kind", "benchmark"),
-                               {k: v for k, v in r.get("success", {}).items() if k != "kind"}, t)
+                               {k: v for k, v in r.get("success", {}).items() if k != "kind"}, t, "", bool(r.get("placeholder", False)))
                 if s.id in self._specs:
                     raise ValueError(f"duplicate id {s.id}")
                 self._specs[s.id] = s
@@ -308,13 +320,15 @@ class Registry:
         if role not in ROLES:
             raise ValueError(f"unknown role {role!r}")
         s = self._specs[reward_id]
+        if s.placeholder:
+            raise RewardAccessError(f"{reward_id!r} has uncalibrated placeholder constants")
         if s.split not in _VISIBLE[role]:
             raise RewardAccessError(f"role {role!r} may not access {s.split} reward {reward_id!r}")
         return s
 
     def ids(self, task: str, role: str, splits=None) -> list:
         vis = _VISIBLE[role] if splits is None else (_VISIBLE[role] & set(splits))
-        return [i for i, s in self._specs.items() if s.task == task and s.split in vis]
+        return [i for i, s in self._specs.items() if s.task == task and s.split in vis and not s.placeholder]
 
     def frozen_json(self, task: str, role: str) -> str:
         return json.dumps([self.get(i, role).__dict__ for i in self.ids(task, role)], sort_keys=True, default=str)

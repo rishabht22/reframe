@@ -124,16 +124,18 @@ class _AdvNet(torch.nn.Module):
 
 
 def agop_basis(obs, x, b, v, eps: float, k: int, seed: int = 0, epochs: int = 300, wd: float = 1e-2, h: int = 128,
-               holdout_frac: float = 0.2, device="cpu") -> dict:
+               holdout_frac: float = 0.2, device="cpu", clusters=None) -> dict:
     """Fit b_hat(s, x) on the given source states (obs [S, ds]; x [S, n, D]; b [S, n, Q]; v [S, Q]) and return the top-k
     eigenvectors of  M = mean_{s,i,q} grad_x b_hat_q grad_x b_hat_q^T / (v_sq + eps).
-    Early stopping uses a held-out 20% of the STATES; the AGOP is then averaged over all given states' draws."""
+    Early stopping uses a held-out 20% of the EPISODES (``clusters``); the AGOP is then averaged over all given states' draws."""
     S, n, D = x.shape
     Q = b.shape[-1]
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    hold = np.zeros(S, dtype=bool)
-    hold[rng.choice(S, max(1, int(round(holdout_frac * S))), replace=False)] = True
+    cl = np.arange(S) if clusters is None else np.asarray(clusters)
+    ue = np.unique(cl)                                     # hold out WHOLE episodes (states of one episode are correlated)
+    hold_eps = rng.choice(ue, max(1, int(round(holdout_frac * len(ue)))), replace=False)
+    hold = np.isin(cl, hold_eps)
     mu, sd = obs.mean(0), obs.std(0) + 1e-6
     sT = torch.as_tensor((obs - mu) / sd, dtype=torch.float32, device=device)[:, None].expand(S, n, -1)
     xT = torch.as_tensor(x, dtype=torch.float32, device=device)

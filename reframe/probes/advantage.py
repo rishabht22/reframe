@@ -41,16 +41,35 @@ def discounted(ch: np.ndarray, gamma: float) -> np.ndarray:
     return (ch * (gamma ** np.arange(len(ch)))[:, None]).sum(0)
 
 
-def reward_matrix(reg: Registry, ids, role: str) -> np.ndarray:
-    """W [Q, 7]: G_q = chan_returns @ W[q] (signs included).  Resolves every ID through the role guard."""
-    return np.stack([np.asarray(reg.get(i, role).weights) * SIGNS for i in ids])
+def resolve(reg: Registry, ids, role: str):
+    """Role-guarded specs and the ordered list of distinct non-benchmark criteria they need."""
+    specs = [reg.get(i, role) for i in ids]          # raises RewardAccessError for IDs above the role's clearance
+    crit = []
+    for sp in specs:
+        if sp.criterion != ("benchmark", ()) and sp.criterion not in crit:
+            crit.append(sp.criterion)
+    return specs, crit
+
+
+def reward_matrix(specs, criteria) -> np.ndarray:
+    """W [Q, 7 + len(criteria)]: G_q = chan_returns @ W[q] (signs included).  The success weight of an objective sits on
+    the column of ITS criterion (column 1 = benchmark).  An objective whose criterion has no column raises."""
+    W = np.zeros((len(specs), N_CH + len(criteria)))
+    for q, sp in enumerate(specs):
+        W[q, :N_CH] = np.asarray(sp.weights) * SIGNS
+        if sp.criterion != ("benchmark", ()):
+            if sp.criterion not in criteria:
+                raise KeyError(f"no success channel for criterion {sp.criterion} of {sp.id}")
+            j = N_CH + list(criteria).index(sp.criterion)
+            W[q, j], W[q, 1] = W[q, 1], 0.0
+    return W
 
 
 @dataclass
 class SourceData:
     split: str
     x: np.ndarray            # [S, n_tot, D] first-chunk noise (n_tot = n_est + n_norm)
-    chan: np.ndarray         # [S, n_tot, C, 7] discounted channel returns (NaN where a continuation was not run)
+    chan: np.ndarray         # [S, n_tot, C, 7 + K] discounted channel returns (NaN where a continuation was not run)
     obs0: np.ndarray         # [S, ds]
     t0: np.ndarray           # [S] low-level step index of the state in its episode
     ep: np.ndarray           # [S] episode id (cluster)
@@ -60,40 +79,45 @@ class SourceData:
     n_norm: int
     steps: np.ndarray        # [S] exact low-level steps spent on the state (all branches)
     decoder_calls: np.ndarray
+    criteria: tuple = ()
     hash: str = ""
 
     def returns(self, W: np.ndarray) -> np.ndarray:
-        """G [S, n_tot, C, Q] for reward matrix W [Q, 7]."""
+        """G [S, n_tot, C, Q] for reward matrix W [Q, 7 + K]."""
         return np.einsum("sncf,qf->sncq", self.chan, W)
 
 
-def load_source(root, split: str, role: str, gamma: float, task_cfg: dict | None = None, he: int = 4) -> SourceData:
+def load_source(root, split: str, role: str, gamma: float, task_cfg: dict, reg: Registry, ids, he: int = 4):
+    """Returns (SourceData, W [Q, F], specs).  Objectives are resolved through ``reg.get(id, role)`` HERE, so a fitting
+    role cannot obtain the success criterion of a test objective; only the criteria of the requested IDs get a column."""
     if role not in _SPLIT_ROLES.get(split, ()):
         raise PermissionError(f"role {role!r} may not load probe split {split!r}")
+    specs, criteria = resolve(reg, ids, role)
     files = sorted((Path(root) / "states").glob(f"{split}_*.npz"))
     if not files:
         raise FileNotFoundError(f"no probe states for split {split} in {root}")
+    F = N_CH + len(criteria)
     xs, chans, obs0, t0, eps, stage, multi, steps, calls = [], [], [], [], [], [], [], [], []
     for f in files:
         with np.load(f) as z:
             meta = json.loads(str(z["meta_json"]))
             n_est, n_norm, n_cont = int(z["n_est"]), int(z["n_norm"]), int(z["n_cont"])
             n_tot = n_est + n_norm
-            ch = np.full((n_tot, n_cont, N_CH), np.nan)
+            ch = np.full((n_tot, n_cont, F), np.nan)
             offs = z["offs"]
+            tt0 = meta["chunk"] * he
             for j in range(len(z["T"])):
-                sl = slice(offs[j], offs[j + 1])
-                c = _source_channels(trace_from_flat(z, j), task_cfg, meta["consts"]["task"])
+                c = _source_channels(trace_from_flat(z, j), task_cfg, meta["consts"]["task"], criteria, meta["consts"], tt0)
                 ch[z["br_draw"][j], z["br_cont"][j]] = discounted(c, gamma)
             xs.append(z["x"]); chans.append(ch); obs0.append(z["obs0"])
-        t0.append(meta["chunk"] * he); eps.append(meta["ep"]); stage.append(meta["stage"])
+        t0.append(tt0); eps.append(meta["ep"]); stage.append(meta["stage"])
         multi.append(meta["multi"]); steps.append(meta["steps"]); calls.append(meta["decoder_calls"])
     C = max(c.shape[1] for c in chans)
-    chans = [np.concatenate([c, np.full((c.shape[0], C - c.shape[1], N_CH), np.nan)], 1) for c in chans]
+    chans = [np.concatenate([c, np.full((c.shape[0], C - c.shape[1], F), np.nan)], 1) for c in chans]
     d = SourceData(split, np.stack(xs), np.stack(chans), np.stack(obs0), np.array(t0), np.array(eps), np.array(stage),
-                   np.array(multi), n_est, n_norm, np.array(steps), np.array(calls))
+                   np.array(multi), n_est, n_norm, np.array(steps), np.array(calls), tuple(criteria))
     d.hash = array_hash(d.x, np.nan_to_num(d.chan))
-    return d
+    return d, reward_matrix(specs, criteria), specs
 
 
 # --------------------------------------------------------------------------- baseline V_q(s)
@@ -149,14 +173,15 @@ class BaselineModel:
             return self.net(self._feat(obs, t)).numpy().astype(np.float64) * self.ysd + self.ymu
 
 
-def baseline_dataset(root, episode_ids, gamma, task_cfg, he=4):
+def baseline_dataset(root, episode_ids, gamma, task_cfg, criteria=(), he=4):
     """(obs [n, ds], t [n], y [n, 4], ep [n]) from whole baseline episodes: every chunk boundary before termination."""
     O, T, Y, E = [], [], [], []
     for e in episode_ids:
         with np.load(Path(root) / "base" / f"ep_{e:05d}.npz") as z:
-            ch = _source_channels({k: z[k] for k in z.files if k not in ("obs_b", "x_b")}, task_cfg, str(json.loads(str(z["consts_json"]))["task"]))
+            consts = json.loads(str(z["consts_json"]))
+            ch = _source_channels({k: z[k] for k in z.files if k not in ("obs_b", "x_b")}, task_cfg, str(consts["task"]), criteria, consts, 0)
             rtg = np.zeros_like(ch)
-            acc = np.zeros(N_CH)
+            acc = np.zeros(ch.shape[1])
             for t in range(len(ch) - 1, -1, -1):
                 acc = ch[t] + gamma * acc
                 rtg[t] = acc
@@ -165,8 +190,8 @@ def baseline_dataset(root, episode_ids, gamma, task_cfg, he=4):
     return np.asarray(O), np.asarray(T), np.asarray(Y), np.asarray(E)
 
 
-def fit_baseline(root, baseline_eps, gamma, tmax, task_cfg, he=4, **kw):
-    o, t, y, e = baseline_dataset(root, baseline_eps, gamma, task_cfg, he)
+def fit_baseline(root, baseline_eps, gamma, tmax, task_cfg, criteria=(), he=4, **kw):
+    o, t, y, e = baseline_dataset(root, baseline_eps, gamma, task_cfg, criteria, he)
     return BaselineModel(**kw).fit(o, t, y, e, tmax)
 
 
