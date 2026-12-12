@@ -1,0 +1,139 @@
+{
+ "seeds": [
+  0,
+  1
+ ],
+ "twist": {
+  "kappas": [
+   0,
+   0.5,
+   1,
+   2,
+   4
+  ],
+  "n": 200000,
+  "fd_h": [
+   0.1,
+   0.05
+  ]
+ },
+ "recovery": {
+  "kappas": [
+   0,
+   2
+  ],
+  "n_layers": 1,
+  "steps": 100,
+  "lr": 0.003,
+  "batch": 4096
+ },
+ "d2": {
+  "n_layers": 1,
+  "steps": 100,
+  "lr": 0.003,
+  "batch": 4096
+ },
+ "separation": {
+  "tanh_slopes": [
+   3,
+   30
+  ],
+  "grad_ns": [
+   1024,
+   16384
+  ],
+  "grad_reps": 3,
+  "init_scales": [
+   0.0,
+   0.1
+  ],
+  "lrs": [
+   0.003
+  ],
+  "train_init_scales": [
+   0,
+   0.1
+  ],
+  "train_batches": [
+   4096
+  ],
+  "train_steps": 100,
+  "eval_every": 50
+ },
+ "parity": {
+  "scale": 1.0
+ },
+ "rotations": {
+  "dims": [
+   2
+  ],
+  "n": 20000,
+  "delta": 0.01
+ },
+ "klsteps": {
+  "n": 50000,
+  "deltas": [
+   0.01,
+   0.05
+  ],
+  "cases": [
+   {
+    "name": "D2 identity, b=x1+0.3(x1^2-1)+0.2x1x2",
+    "D": 2,
+    "k": 2,
+    "map": "identity",
+    "reward": "quad"
+   },
+   {
+    "name": "D2 twist kappa=1, same reward",
+    "D": 2,
+    "k": 2,
+    "map": "twist",
+    "kappa": 1.0,
+    "reward": "quad"
+   },
+   {
+    "name": "D4 k=2 identity",
+    "D": 4,
+    "k": 2,
+    "map": "identity",
+    "reward": "quad"
+   },
+   {
+    "name": "D3 step layer, b=w*v1 (linear map gain is zero)",
+    "D": 3,
+    "k": 3,
+    "map": "step_layer",
+    "reward": "w*v1"
+   }
+  ]
+ },
+ "highdim": {
+  "D": 28,
+  "k": 8,
+  "n_lin": 4,
+  "n_quad": 4,
+  "sigma": 0.5,
+  "n_train_rewards": 4,
+  "n_test_rewards": 3,
+  "modes": [
+   "shared"
+  ],
+  "G_lin": 4,
+  "N_lin": 512,
+  "G": 4,
+  "N": 128,
+  "steps": 20,
+  "eval_every": 10,
+  "lam": 0.001,
+  "eps": 0.001,
+  "trainings": [
+   [
+    0.003,
+    0
+   ]
+  ],
+  "rand_scale": 1.0,
+  "eval_chunks": 1
+ }
+}

@@ -159,6 +159,8 @@ def eig_bootstrap(gA, gB, v, eps, k, n_boot: int = 200, weights=None,
 # ------------------------------------------------------------- map training ---
 def angle_penalty(angles, angle_scale: float = math.pi) -> torch.Tensor:
     """Mean squared normalised angle over layers (alpha / pi)^2."""
+    if isinstance(angles, torch.Tensor):
+        angles = [angles]
     if not angles:
         return torch.zeros(())
     return torch.stack([((a / angle_scale) ** 2).mean() for a in angles]).mean()
