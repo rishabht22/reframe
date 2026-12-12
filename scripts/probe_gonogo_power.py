@@ -43,7 +43,7 @@ def theta0(xk, structure):
     return (np.pi / 2) * (1 - np.tanh(2 * xk))
 
 
-def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0, layout=ALIGNED):
+def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, ep0=0, layout=ALIGNED, noise_scale=1.0):
     A, I, J, K = layout
     a = rng.uniform(0.5, 1.5, (S, 1)); a = a / np.sqrt((a ** 2).mean())
     sg = np.where(rng.random((S, 1)) < 0.5, 1.0, -1.0) if structure == "varying" else np.ones((S, 1))
@@ -57,7 +57,7 @@ def gen_structured(S, n_est, n_norm, rl, rq, rng, structure="flip", D=28, Q=2, e
         z = np.cos(th) * x[..., I] + np.sin(th) * x[..., J]
         sd = np.sqrt(np.clip(1 - rl * a ** 2 - 0.02 * rl - rq * u ** 2, 0.05, None))
         mean = np.sqrt(rl) * a * x[..., A] + np.sqrt(0.01 * rl) * (x[..., I] + x[..., J]) + np.sqrt(rq) * u * z
-        b = mean[..., None] + sd[..., None] * rng.standard_normal((S, n, Q))
+        b = mean[..., None] + noise_scale * sd[..., None] * rng.standard_normal((S, n, Q))
         return x, b
     x, b = draw(n_est)
     _, bn = draw(n_norm)
@@ -93,15 +93,15 @@ class OracleMap:
         return y
 
 
-def datasets(structure, rl, rq, seed, layout=ALIGNED, scale=1):
+def datasets(structure, rl, rq, seed, layout=ALIGNED, scale=1, noise_scale=1.0):
     rng = np.random.default_rng(seed)
-    return (gen_structured(128 * scale, 256, 32, rl, rq, rng, structure, layout=layout), gen_structured(64 * scale, 256, 32, rl, rq, rng, structure, ep0=100000, layout=layout),
-            gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=200000, layout=layout))
+    return (gen_structured(128 * scale, 256, 32, rl, rq, rng, structure, layout=layout, noise_scale=noise_scale), gen_structured(64 * scale, 256, 32, rl, rq, rng, structure, ep0=100000, layout=layout, noise_scale=noise_scale),
+            gen_structured(128, 256, 32, rl, rq, rng, structure, ep0=200000, layout=layout, noise_scale=noise_scale))
 
 
-def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1, init_maps=None, plant_repeats=0, use_mask=True):
+def one(structure, rq, seed, settings=None, oracle=False, rl=0.04, n_boot=500, device="cpu", log=None, k=8, variants=("identity", "small_random"), exclude_test=None, true_U=False, layout="aligned", data_scale=1, init_maps=None, plant_repeats=0, use_mask=True, noise_scale=1.0):
     L = random_layout(seed) if layout == "random" else (layout if isinstance(layout, tuple) else ALIGNED)
-    fit, val, te = datasets(structure, rl, rq, seed, L, data_scale)
+    fit, val, te = datasets(structure, rl, rq, seed, L, data_scale, noise_scale)
     te["state_idx"] = np.arange(len(te["ep"]))
     masks = None
     if plant_repeats:      # D-029 test: copy the noise vectors of the first fit draws into test draws (value of b kept) and report the masks
