@@ -71,3 +71,48 @@ def check_reset_seeds(streams, n_slots: int, episodes_per_slot: int, n_eval_epis
     if both:
         raise ValueError(f"{len(both)} evaluation reset seeds coincide with training reset seeds")
     return dict(n_train_seeds=len(train), n_eval_seeds=len(ev))
+
+
+class TorchStream:
+    """Version-1 stream: a torch.Generator behind the common interface (randn, randperm, get_state, set_state)."""
+
+    def __init__(self, gen: torch.Generator):
+        self.g = gen
+
+    def randn(self, *shape):
+        return torch.randn(*shape, generator=self.g)
+
+    def randperm(self, n):
+        return torch.randperm(n, generator=self.g)
+
+    def get_state(self):
+        return self.g.get_state()
+
+    def set_state(self, st):
+        self.g.set_state(st)
+
+
+class NumpyStream:
+    """Version-2 stream: numpy Generator on the full SeedSequence state behind the same interface."""
+
+    def __init__(self, gen: np.random.Generator):
+        self.g = gen
+
+    def randn(self, *shape):
+        return randn(self.g, *shape)
+
+    def randperm(self, n):
+        return torch.as_tensor(self.g.permutation(n), dtype=torch.long)
+
+    def get_state(self):
+        return get_state(self.g)
+
+    def set_state(self, st):
+        set_state(self.g, st)
+
+
+def _stream(self, name, *index):
+    return NumpyStream(self.np_gen(name, *index))
+
+
+SeedStreamsV2.stream = _stream

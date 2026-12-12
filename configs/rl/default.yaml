@@ -13,6 +13,7 @@ eval_episodes: 50
 final_eval_episodes: 100
 ckpt_every: 1
 torch_threads: 2
+seed_version: 2               # D-029: numpy generators on the full SeedSequence state (1 only to reproduce finished runs)
 backend: proc
 ppo:
   algo: ppo
@@ -29,3 +30,6 @@ ppo:
   actor_hidden: [128, 128]
   critic_hidden: [256, 256]
   learn_std: false
+  kl_mode: target               # D-035: actor steps until the batch latent KL reaches target_kl (cap = old behaviour)
+  max_actor_epochs: 20
+  kl_overshoot: 0.10

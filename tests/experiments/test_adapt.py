@@ -163,3 +163,37 @@ def test_late_evaluation_schedule(tmp_path):
     cfg, gen, d = make(tmp_path, "late", eval_every=1000, eval_late_after=4000, eval_every_late=2500)
     run = AdaptRun(cfg, d, generator=gen, log=lambda m: None)
     assert [run._next_eval(s) for s in (0, 999, 1000, 3999, 4000, 4100, 5000, 7500)] == [1000, 1000, 2000, 4000, 5000, 5000, 7500, 10000]
+
+
+@pytest.mark.parametrize("version,mode", [(2, "cap"), (2, "target"), (1, "target")])
+def test_resume_exact_with_seed_version_and_kl_mode(tmp_path, version, mode):
+    kw = dict(budget=2 * 256 * 5, eval_every=1000, gen_kw=dict(ep_decisions=3, truncate=True), seed_version=version,
+              ppo_kw=dict(kl_mode=mode, target_kl=0.01))
+    cfg, gen, d_full = make(tmp_path, "full", **kw)
+    AdaptRun(cfg, d_full, generator=gen, log=lambda m: None).run()
+    cfg, gen, d_int = make(tmp_path, "int", **kw)
+    AdaptRun(cfg, d_int, generator=gen, log=lambda m: None).run(max_updates=2)
+    cfg, gen, _ = make(tmp_path, "int", **kw)
+    AdaptRun(cfg, d_int, resume=True, generator=gen, log=lambda m: None).run()
+    for name in ("train_log.jsonl", "eval_summary.jsonl", "eval_episodes.jsonl"):
+        assert _strip(_read_jsonl(d_full / name)) == _strip(_read_jsonl(d_int / name)), name
+    a = torch.load(d_full / "ckpt.pt", weights_only=False)["ppo"]
+    b = torch.load(d_int / "ckpt.pt", weights_only=False)["ppo"]
+    assert all(torch.equal(a["actor"][k], b["actor"][k]) for k in a["actor"])
+    man = json.loads((d_full / "run_start.json").read_text())
+    assert man["seeds"]["version"] == version and man["config"]["seed_version"] == version
+    assert man["reset_seed_check"]["n_eval_seeds"] == 24
+    if mode == "target":
+        kls = [r["kl_update"] for r in _read_jsonl(d_full / "train_log.jsonl")]
+        assert all(abs(k - 0.01) / 0.01 < 0.12 for k in kls), kls
+
+
+def test_seed_versions_give_different_but_method_independent_streams(tmp_path):
+    c1, g, d1 = make(tmp_path, "v1", seed_version=1)
+    c2, _, d2 = make(tmp_path, "v2", seed_version=2)
+    r1, r2 = AdaptRun(c1, d1, generator=g, log=lambda m: None), AdaptRun(c2, d2, generator=g, log=lambda m: None)
+    assert r1.streams.manifest()["version"] == 1 and r2.streams.manifest()["version"] == 2
+    assert r1.streams.int_seed("environment", 0, 0) == r2.streams.int_seed("environment", 0, 0)
+    assert not torch.equal(r1.noise_gen.randn(4, 4), r2.noise_gen.randn(4, 4))
+    with pytest.raises(ValueError):
+        AdaptRun(make(tmp_path, "v3", seed_version=3)[0], tmp_path / "v3", generator=g, log=lambda m: None)

@@ -171,7 +171,7 @@ class PPO:
             if ep >= c.epochs and stopped:
                 break
             epochs_used = ep + 1
-            perm = torch.randperm(B, generator=self.gen).to(self.device)
+            perm = (self.gen.randperm(B) if hasattr(self.gen, "randperm") else torch.randperm(B, generator=self.gen)).to(self.device)
             for s in range(0, B - mb + 1, mb):
                 idx = perm[s:s + mb]
                 o, yy, lo, a, r = obs[idx], y[idx], logp_old[idx], adv[idx], ret[idx]

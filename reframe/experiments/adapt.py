@@ -71,12 +71,18 @@ class SeedStreams:
         """Deterministic 32-bit seed (robosuite reseeds numpy with a 32-bit value)."""
         return int(self.seq(name, *index).generate_state(1, dtype=np.uint32)[0])
 
+    version = 1
+
+    def stream(self, name: str, *index: int):
+        from reframe.experiments.seeding import TorchStream
+        return TorchStream(self.torch_gen(name, *index))
+
     def torch_gen(self, name: str, *index: int) -> torch.Generator:
         s = self.seq(name, *index).generate_state(2, dtype=np.uint64)
         return torch.Generator().manual_seed(int(s[0] % np.uint64(2 ** 62)))
 
     def manifest(self) -> dict:
-        return dict(entropy=self.entropy, target_id=self.target_id,
+        return dict(version=1, entropy=self.entropy, target_id=self.target_id,
                     streams={n: dict(spawn_key_prefix=[i]) for i, n in enumerate(STREAM_NAMES)},
                     note="stream i = SeedSequence(entropy, spawn_key=(i, *index)); shared across methods")
 
@@ -381,6 +387,7 @@ class AdaptConfig:
     model_seed: int = 0
     device: str = "cpu"
     torch_threads: int = 2
+    seed_version: int = 1                  # 1: torch generators (finished runs); 2: numpy generators on the full SeedSequence (D-029)
     backend: str = "proc"
     env_factory: str = "reframe.experiments.adapt:make_robomimic_env"
     generator_factory: str = "reframe.experiments.adapt:load_registry_generator"
@@ -556,14 +563,20 @@ class AdaptRun:
         self.T_round = cfg.ppo.decisions_per_update // cfg.n_envs
         self.N = cfg.n_envs
         self.target_id = f"{cfg.ckpt}|{cfg.reward_id}"
-        self.streams = SeedStreams(cfg.seed, self.target_id)
+        if cfg.seed_version == 2:
+            from reframe.experiments.seeding import SeedStreamsV2
+            self.streams = SeedStreamsV2(cfg.seed, self.target_id)
+        elif cfg.seed_version == 1:
+            self.streams = SeedStreams(cfg.seed, self.target_id)
+        else:
+            raise ValueError(f"unknown seed_version {cfg.seed_version}")
         self.actor, self.critic = build_networks(self.ds, self.k, int(self.streams.seq("network_init").generate_state(1)[0]),
                                                  cfg.ppo.actor_hidden, cfg.ppo.critic_hidden, cfg.ppo.learn_std,
                                                  cfg.ppo.init_log_std)
         self.actor.to(self.dev); self.critic.to(self.dev)
-        self.mb_gen = self.streams.torch_gen("minibatch")
+        self.mb_gen = self.streams.stream("minibatch")
         self.ppo = PPO(self.actor, self.critic, cfg.ppo, self.mb_gen, self.dev)
-        self.noise_gen = self.streams.torch_gen("policy_noise")
+        self.noise_gen = self.streams.stream("policy_noise")
         # counters
         self.update_idx = 0
         self.steps = 0
@@ -577,6 +590,7 @@ class AdaptRun:
         self.wall_total = 0.0
         self.vec = None
         self.src = {}
+        self.seed_check = None
 
     # ------------------------------------------------------------------ files
     def p(self, name): return self.run_dir / name
@@ -587,7 +601,7 @@ class AdaptRun:
         start = dict(
             code=dict(self.code0, source_sha256_16=self.src), config=cfg.to_dict(), config_hash=cfg.hash(), argv_started=time.time(),
             generator=self.gen.manifest() if hasattr(self.gen, "manifest") else {},
-            steering=self.steer.manifest(), target_id=self.target_id, seeds=self.streams.manifest(),
+            steering=self.steer.manifest(), target_id=self.target_id, seeds=self.streams.manifest(), reset_seed_check=self.seed_check,
             reward=get_reward(cfg.reward_id, cfg.job_role).manifest(), versions=versions(), hardware=hardware(cfg.device),
             budget_accounting="training low-level steps only, summed from true executed chunk lengths; stop after the "
                               "first update ending at >= budget_steps; evaluation steps are logged separately",
@@ -682,7 +696,7 @@ class AdaptRun:
         t_env = t_pol = 0.0
         for t in range(T):
             t0 = time.perf_counter()
-            eps = torch.randn(N, self.D, generator=self.noise_gen)
+            eps = self.noise_gen.randn(N, self.D)
             obs_n, mu, ls, y, logp, chunks = self._act(self.slot_obs, eps)
             with torch.no_grad():
                 v = self.critic(obs_n)
@@ -745,7 +759,7 @@ class AdaptRun:
         def start(s):
             e = queue.popleft()
             slot_ep[s] = e
-            noise[s] = self.streams.torch_gen("evaluation", e, 1)
+            noise[s] = self.streams.stream("evaluation", e, 1)
             acc[s] = dict(ret=0.0, len=0, nd=0, pk=0.0, succ=False)
             return e, self.streams.int_seed("evaluation", e, 0)
 
@@ -757,7 +771,7 @@ class AdaptRun:
         while slot_ep:
             act = sorted(slot_ep)
             ob = np.stack([obs[s] for s in act])
-            eps = torch.stack([torch.randn(self.D, generator=noise[s]) for s in act])
+            eps = torch.stack([noise[s].randn(self.D) for s in act])
             obs_n, mu, ls, y, logp, chunks = self._act(ob, eps)
             pk = kl_to_prior(mu, ls).cpu().numpy()
             res = self.vec.call("step", {s: chunks[i] for i, s in enumerate(act)})
@@ -811,6 +825,9 @@ class AdaptRun:
         try:
             get_reward(cfg.reward_id, cfg.job_role)   # imports the registry module, if any, before hashing sources
             self.src = source_hashes()
+            from reframe.experiments.seeding import check_reset_seeds
+            self.seed_check = check_reset_seeds(self.streams, self.N, cfg.budget_steps // self.N // self.he + 50,
+                                                max(cfg.eval_episodes, cfg.final_eval_episodes))
             if self.resume:
                 self._check_resume()
                 self._load_ckpt()
