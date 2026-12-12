@@ -142,3 +142,75 @@ Binding specification: `REFRAME_Research_Proposal.pdf` (18 pages, proposal dated
 | ACC-02 | p.10 §9 | "Show target-only adaptation curves and end-to-end curves including source interactions, map fitting and amortization over multiple targets." | M: imperative | Both curve types plotted from logs | not started |
 | ACC-03 | p.10 §9 | "A gain that disappears once source costs are counted may still be useful for repeated adaptation, but not for a one-off task." | M: interpretive rule for reporting | Statement in results discussion | not started |
 
+## 6. Experiments A-D and ablations (p. 11)
+
+| ID | Page / section | Requirement (faithful) | Class and justifying wording | Acceptance evidence | Status |
+|---|---|---|---|---|---|
+| EXA-01 | p.11 §10 | Experiment A: "Implement a two-dimensional contextual bandit with identity decoder and linear reward." | M: Experiment A is part of the plan; 72-hour kill test requires the 2D analytical test | Bandit code + tests | not started |
+| EXA-02 | p.11 §10 | "Verify the closed-form twist gradient over kappa in {0, 0.5, 1, 2, 4}, and recover it using score estimation and finite differences." | M: imperative | Table of closed form vs score estimate vs finite difference for the five kappa values | not started |
+| EXA-03 | p.11 §10 | "Add nonlinear rewards whose first-order Gaussian projection vanishes (e.g., a centered radial or quadratic objective), and test whether allowed maps can expose useful first-order signal." | M: imperative | Results for at least one such reward | not started |
+| EXA-04 | p.11 §10 | "A pure radial reward is unchanged by radius-preserving pair rotations in two dimensions, giving an explicit negative control. All proposed pair rotations preserve the global radius as well, so radial-only reward cannot gain a first-order signal through this architecture. This is an architectural limitation, not a failed implementation." | M: explicit negative control | Negative-control result showing no first-order gain; limitation in paper | not started |
+| EXA-05 | p.11 §10 | "Compare identical mean-shift families under orthogonal rotations and natural-gradient steps." | M: imperative (see also BL-07) | Comparison table | not started |
+| EXA-06 | p.11 §10 | "These tests validate the framework; they cannot serve as the main robot-learning evidence." | M: constraint on use | Paper does not cite Exp A as main evidence | not started |
+| EXB-01 | p.11 §10 | Experiment B: "Probe unmodified Can and Square BC checkpoints using common stored native noise." | M: Experiment B | Probe dataset per checkpoint | not started |
+| EXB-02 | p.11 §10 | "Estimate response spectra, reward-linear accessible energy and nonlinear-map accessible energy on held-out states. Train the map only on source rewards." | M: imperative | Spectra + rho on held-out states | not started |
+| EXB-03 | p.11 §10 | "Measure exact preservation through inverse checks, matched-sample decoding, and distribution tests on independently sampled noise." | M: imperative | Check outputs saved per map | not started |
+| EXB-04 | p.11 §10 | "Compare predicted local gain to actual reward changes from small mean shifts, with KL delta in {0.002, 0.01, 0.05}." | M: imperative | Predicted vs actual table for three delta values | not started |
+| EXB-05 | p.11 §10 | "Report disagreement in contact-rich states where first-order approximations fail." | M: imperative | Section in results | not started |
+| EXB-06 | p.11 §10 | "The goal is to establish headroom in normal policies, rather than artificially twisting a policy and undoing it." | M: constraint (see RSK-02) | No twisted-policy-only evidence in main claim | not started |
+| EXC-01 | p.11 §10 | Experiment C: "Freeze selected maps and bases, initialize steering actors at zero, and run matched PPO on target objectives." | M: Experiment C | Run matrix completed (EXPERIMENTS.md) | not started |
+| EXC-02 | p.11 §10 | "Compare against full mean, random, PSS-style and reward-aware linear-k." | M: imperative | Same | not started |
+| EXC-03 | p.11 §10 | "Plot target success/return versus actual simulator interactions; evaluate at common checkpoints. Record separate map-training overhead." | M: imperative | Figures from saved logs; overhead table | not started |
+| EXC-04 | p.11 §10 | "The most important result is the difference between REFRAME and reward-linear-k, not the difference from an intentionally poor map." | M: stated priority | Primary comparison named and pre-fixed (STAT-10) | not started |
+| EXD-01 | p.11 §10 table | Ablation: k in {4, 8, D}. Question: "Does a benefit remain when steering capacity increases?" | M for primary task: "Run the first four ablations on one primary task only" | Runs in matrix | not started |
+| EXD-02 | p.11 §10 table | Ablation: identity, random nonlinear, learned nonlinear. Question: "Is learning the map necessary, or does arbitrary mixing suffice?" | M (second of first four) | Runs in matrix; random nonlinear map defined in config (Ambiguity A-09) | not started |
+| EXD-03 | p.11 §10 table | Ablation: one vs four rotation layers. Question: "How much nonlinearity is necessary?" | M (third of first four) | Runs in matrix | not started |
+| EXD-04 | p.11 §10 table | Ablation: reward vs response objective. Question: "Does reward-aware training improve on action sensitivity?" "For action-response-only training, use fixed feature weights and decoder calls to estimate the projected first-order action sensitivity or reward-free features; label it a different objective." | M (fourth of first four); labelling rule M | Runs in matrix; label in tables | not started |
+| EXD-05 | p.11 §10 table | Ablation: state-independent vs conditional map. Question: "Does state dependence drive improvements? Match a conditional linear baseline." | O: "the rest are stretch tests" | If run, matched conditional linear baseline (ARCH-05) | not started |
+| EXD-06 | p.11 §10 table | Ablation: source-task shuffle / held-out split. Question: "Is transfer due to shared structure or target leakage?" | O: stretch test | If run, documented | not started |
+| EXD-07 | p.11 §10 table | Ablation: stronger covariance / actor. Question: "Does expanding the steering family eliminate the gap?" | O: stretch test (but RQ4 asks the question; see Ambiguity A-10) | If run, documented | not started |
+| EXD-08 | p.11 §10 | "Report cases where increased accessible energy fails to translate into better RL performance." | M: imperative | Section in results | not started |
+
+## 7. Software layout, module contracts, run manifest (p. 12)
+
+| ID | Page / section | Requirement (faithful) | Class and justifying wording | Acceptance evidence | Status |
+|---|---|---|---|---|---|
+| SW-01 | p.12 §11 | "Use Python, PyTorch, NumPy, the checkpoint's exact robomimic/robosuite and MuJoCo versions, and a minimal PPO implementation or audited library adapter. Pin dependency versions after the first reproducible run rather than guessing compatibility." | M: imperative | Pinned environment file committed after first reproducible run | not started |
+| SW-02 | p.12 §11 | "Use CPU workers for simulation and batch generator inference on the GPU. The released DSRL implementation is a useful starting reference, not a dependency that must be modified in place." | M for CPU/GPU split; the DSRL clause is guidance | Code does not edit external/dsrl in place | not started |
+| SW-03 | p.12 §11 | Layout: configs/ (task, model, map, RL, run manifests); reframe/{envs (chunk wrapper, snapshots, reward registry), generators (frozen diffusion/flow inference adapters), transforms (pair rotations, inverse, composition), probes (common-noise collection, advantage estimates), geometry (reward subspaces, response matrices, diagnostics), steering (Gaussian mean actor, PPO, baseline interfaces), experiments (source fitting, held-out adaptation, evaluation)}; tests/ (algebra, gradients, snapshots, end-to-end); scripts/ (train, eval, reproduce tables, run sweeps); artifacts/ (manifests, metrics, checkpoints, gitignored); paper/ (figures, notes, analysis, manuscript). | M: "Software layout" given as the plan | Directory tree exists with these modules | not started |
+| MOD-01 | p.12 §11 | decode(s,x): [B, ds], [B, D] -> [B, H, da]; invariant "Frozen weights, fixed sampler and normalization". | M: module contract | Contract test | not started |
+| MOD-02 | p.12 §11 | map.forward/inverse: [B, D] -> [B, D]; invariant "Analytic prior preservation and invertibility". | M: module contract | Contract test | not started |
+| MOD-03 | p.12 §11 | actor(s): [B, ds] -> [B, k]; invariant "Zero initialization, fixed initial noise law". | M: module contract | Contract test | not started |
+| MOD-04 | p.12 §11 | step_chunk(a): [B, H, da] -> transition; invariant "True executed steps and discount recorded". | M: module contract | Contract test | not started |
+| MOD-05 | p.12 §11 | probe(state, noise): snapshot, [N, D]; invariant "Restores state and wrapper bookkeeping". | M: module contract | Contract test | not started |
+| MOD-06 | p.12 §11 | fit_map(groups): [G, N, D], rewards [G, N, Q]; invariant "Source-only data, cross-fitted estimates". | M: module contract | Contract test | not started |
+| MAN-01 | p.12 §11 | Run manifest records: git commit, config hash, checkpoint SHA-256, environment version and XML/model identifier, normalization statistics, seed streams, reward definition, split IDs, hardware, step counts, source trajectory hashes, runtime and code path. | M: "Record ..." | Manifest schema + validator rejecting missing fields | not started |
+| MAN-02 | p.12 §11 | "Persist every evaluation episode and aggregate script input." | M: imperative | Per-episode eval logs stored | not started |
+| MAN-03 | p.12 §11 | "Store large replay buffers outside the repository and save reproducible manifests." | M: imperative | Buffers under /ICONAS/users/rishabh/reframe (D-001) | not started |
+| MAN-04 | p.12 §11 | "Run all experiments with explicit GPU IDs and avoid multi-GPU training unless profiling shows a clear need." | M for explicit IDs; C for multi-GPU | CUDA_VISIBLE_DEVICES in every run manifest | not started |
+
+## 8. Acceptance tests and isolation rules (p. 13)
+
+All rows are M: "Each stage must pass a small, deterministic test suite before full experiments. Tests establish software correctness, not statistical proof of scientific hypotheses."
+
+| ID | Page / section | Requirement (faithful) | Class and justifying wording | Acceptance evidence | Status |
+|---|---|---|---|---|---|
+| TST-01 | p.13 §12 | Generator: checkpoint reload, identical inputs/noise, normalization, inference mode. Acceptance: "Same outputs to declared floating-point tolerance; no parameter gradients or updates." | M: "Each stage must pass" | Passing pytest in tests/ | not started |
+| TST-02 | p.13 §12 | Map inverse: identity initialization, random inputs, batched composition, extremes. Acceptance: "Relative inverse reconstruction error < 1e-5 in float32 on ordinary samples; investigate tail cases." | M | Passing test; tail-case notes | not started |
+| TST-03 | p.13 §12 | Prior: norm preservation, empirical moments, marginal tests, two-sample MMD. Acceptance: "Exact architectural proof; distribution diagnostics within Monte Carlo variation, not proof by nonsignificance." | M | Passing test | not started |
+| TST-04 | p.13 §12 | Jacobian: autodiff vs finite differences; small-dimensional determinant. Acceptance: "Correct rotation gradient, determinant magnitude one within numerical tolerance." | M | Passing test | not started |
+| TST-05 | p.13 §12 | Matched outputs: compare f(s,x) to f(s, T(T^{-1}(x))). Acceptance: "Equality up to decoder floating-point tolerance." | M | Passing test | not started |
+| TST-06 | p.13 §12 | RL init: zero mean, independent Gaussian complement, KL at zero. Acceptance: "Exact zero theoretical KL; sampled noise moments correct." | M | Passing test | not started |
+| TST-07 | p.13 §12 | PPO likelihood: ratio at old policy, hand-computed score, gradient check. Acceptance: "Ratio one before update, correct sign/scale, no gradient through frozen model." | M | Passing test | not started |
+| TST-08 | p.13 §12 | (Chunk wrapper is TST-09.) Reserved ID for consistency with row order; no PDF row. | n/a | n/a | n/a |
+| TST-09 | p.13 §12 | Chunk wrapper: termination mid-chunk, truncation, reset, reward accumulation. Acceptance: "Actual step count and discount match manual trace." | M | Passing test | not started |
+| TST-10 | p.13 §12 | Probes: synthetic advantage known, independent split groups. Acceptance: "Unbiased cross-product within sampling error; no state leakage." | M | Passing test | not started |
+| TST-11 | p.13 §12 | Splits: compare episode IDs, reward IDs, hashes. Acceptance: "No held-out target labels in map training or tuning." | M | Passing test | not started |
+| TST-12 | p.13 §12 | Snapshot: restore state, controller internals, episode counters, RNG where supported. Acceptance: "Same scripted actions reproduce trace; otherwise switch to reset/replay probes or document limits." | M (with documented fallback) | Passing test or documented fallback decision | not started |
+| TST-13 | p.13 §12 | Reproduction: resume interrupted run, reproduce summary from raw logs. Acceptance: "Identical deterministic tests, statistical reproducibility for GPU runs." | M | Resume test + reproduce-tables script | not started |
+| NUM-01 | p.13 §12 | "Test mean and covariance, radius, action samples and rollout statistics at a fixed set of states. Do not assert exact equality merely because a statistical test fails to reject a difference. The architectural proof is the reason for the exact idealized property; numerical diagnostics detect implementation bugs." | M: imperative | Distribution-diagnostics script with fixed state set | not started |
+| ISO-01 | p.13 §12 | "Add automated tests that prevent reward registry identifiers marked test from being accessed in training or validation jobs." | M: imperative | Automated test + registry access guard | not started |
+| ISO-02 | p.13 §12 | "Freeze the selected map checkpoint hash before running the target suite." | M: imperative | Hash recorded (dated) before first target run | not started |
+| ISO-03 | p.13 §12 | "Keep target results out of hyperparameter decisions." | M: imperative | Hyperparameter log never cites target results | not started |
+| ISO-04 | p.13 §12 | "If pilot information motivates a revision, declare a new held-out suite and retain a record of the prior one." | C: "If pilot information motivates a revision" | New suite declaration + archived prior suite | not started |
+
