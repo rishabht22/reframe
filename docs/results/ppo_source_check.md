@@ -108,3 +108,35 @@ Device profile: GPU 3 was occupied by another user (`run_gpu3.py` refused: other
 not profiled and nothing waited for it. On CPU the policy part (actor, critic, batched decode) is about 10% of the
 rollout time and the PPO update 1%; the simulator is about 90% of the CPU. A GPU could therefore free at most about
 10% of the quota, and CPU stays the default device (`--device` is accepted by `scripts/train_target.py`).
+
+## Continuation of seed 0 to 500,000 steps
+
+Run `ppo_can_full_s0_500k` (new directory, finished 100k runs untouched), started from step 0 with current code
+(commit 25e5d6d, clean tree for the files used), same config and 8 workers; evaluation every 10,000 steps to 100k and
+then every 50,000 steps; 100 episodes at the end. 62 updates, 505,167 training steps. Its first 13 updates are
+identical to the original 100k seed-0 run (old code), a second regression confirmation.
+
+| steps | 0 | 106k | 155k | 204k | 253k | 302k | 351k | 408k | 456k | 505k (n=100) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| success (n=50) | 0.42 | 0.64 | 0.62 | 0.70 | 0.66 | 0.76 | 0.76 | 0.68 | 0.80 | 0.80 [0.71, 0.87] |
+
+Paired on the 50 shared seeds, first vs final: 22 fail->success, 4 success->fail (0.42 -> 0.78).
+Normalised AUC (bounds [0,1]): 0.51 over the first 100k, 0.67 over 500k (one seed). Linear-interpolated steps to
+0.60 / 0.70 / 0.75 success: see the table above (about 80k, about 205k, about 300k).
+
+* Not saturated: success rises about +0.38 in 500k steps with the second half slower (0.76 at 300k, 0.80 at 505k;
+  evaluation noise at n = 50 is +-0.13, so a plateau between 300k and 500k cannot be told from slow growth). Training
+  success over the last 25 updates is 0.76 to 0.83 and still creeping up. The base policy's released best-case
+  success (can e8000) is 0.76 to 0.91, so about 0.8 to 0.9 is the plausible ceiling, not reached.
+* KL: update KL pins at 0.015 (the 1.5 x target stop threshold) from update 10 on; the actor early-stopped in 49 of 62
+  updates (13 of the first 13 seeds were 2 to 5 of 13). The speed is set by the KL stop rule, not by the data.
+  Distance from the prior ||mu||^2/2 grows from 0.28 (100k) to 1.66 (500k), mean ||mu|| 0.74 to 1.74. Critic explained
+  variance rises from 0.63 (first 10 updates) to 0.87.
+* Budget for comparing methods: 100,000 steps (13 updates) covers only the first, approximately linear part of the
+  curve (about 0.42 -> 0.6, roughly 45% of the gain seen by 500k). It is long enough that learning is visible for the
+  unrestricted full-mean method (all 3 seeds, paired), so it is usable as an AUC budget for detecting differences in
+  early learning speed, which is what the KL-limited theory predicts. It is too short to say anything about final
+  performance or about methods that need more KL units (k = 8 with a poor basis may not move within 13 updates). I
+  recommend keeping 100,000 steps as the primary AUC budget (the PDF's pre-declared one) and, if resources allow,
+  reporting a 250,000-step secondary AUC for the strongest two methods; no hyperparameter change is justified by this
+  source objective (update KL is at its limit, advantage and critic quality are good).
