@@ -7,7 +7,8 @@ is held near MAX_OURS by duty cycling (SIGSTOP/SIGCONT), we pause when the GPU g
 resume when there is room, and we stop if memory gets tight. This limits our impact; it cannot
 guarantee zero impact. Environment overrides can only make the limits stricter.
 
-Usage: scripts/run_gpu3.py <command> [args...]
+Usage: scripts/run_gpu3.py [--wait] <command> [args...]
+  --wait  queue behind our other job, or until the GPU has room, instead of refusing
 Exit codes: the job's own; 75 = refused to start; 76 = stopped by the watchdog.
 """
 import fcntl, os, signal, subprocess, sys, threading, time
@@ -77,26 +78,37 @@ def sample(pgid, n=4):
 
 
 def main():
-    if len(sys.argv) < 2:
+    cmd = sys.argv[1:]
+    wait = cmd[:1] == ["--wait"]
+    cmd = cmd[1:] if wait else cmd
+    if not cmd:
         sys.exit(__doc__)
     log = lambda m: print(f"[gpu3] {time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
     lock = open(f"/tmp/reframe-gpu3-{os.getuid()}.lock", "w")
     try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        fcntl.flock(lock, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
     except BlockingIOError:
         log("refused: another REFRAME GPU job is running")
         return 75
-    _, others, _, _ = sample(None, 10)
-    free = free_mb()
+    told = False
+    while True:
+        _, others, _, _ = sample(None, 10)
+        free = free_mb()
+        if free >= MIN_FREE_MB and others < MAX_OTHERS:
+            break
+        if not wait:
+            log(f"refused: others use {others:.0f}% compute, {free:.0f} MiB free")
+            return 75
+        if not told:
+            log(f"queued: others use {others:.0f}% compute, {free:.0f} MiB free")
+            told = True
+        time.sleep(20)
     log(f"preflight: others use {others:.0f}% compute, {free:.0f} MiB free")
-    if free < MIN_FREE_MB or others >= MAX_OTHERS:
-        log("refused: not enough spare capacity")
-        return 75
 
     e = dict(os.environ, CUDA_DEVICE_ORDER="PCI_BUS_ID", CUDA_VISIBLE_DEVICES=GPU)
     for k in ("OMP_NUM_THREADS", "MKL_NUM_THREADS"):
         e.setdefault(k, "4")
-    job = subprocess.Popen(sys.argv[1:], env=e, start_new_session=True, preexec_fn=lambda: os.nice(10))
+    job = subprocess.Popen(cmd, env=e, start_new_session=True, preexec_fn=lambda: os.nice(10))
 
     def send(sig):
         try:
