@@ -34,6 +34,30 @@ def reward_linear_basis(gA, gB, v, eps: float, k: int, weights=None) -> EigResul
     return top_k_eigh(M, k)
 
 
+def linear_matrix_allpairs(x, b, v, eps: float, weights=None):
+    """U_R estimator from ALL pairs of draws (D-033), eq. 8 weights 1/(v + eps) per state and objective, diagonal-corrected:
+
+        M = (1/(S Q)) sum_{s,q} w_sq / (n (n-1)) * [ m_sq m_sq^T - sum_i x_i x_i^T b_isq^2 ],   m_sq = sum_i x_i b_isq,   w_sq = 1/(v_sq + eps),
+
+    which has the same expectation as the cross-fitted A/B matrix (E g g^T / (v + eps)) without split noise.  x [S, n, D], b [S, n, Q],
+    v [S, Q] (independent normaliser).  Returns the symmetric [D, D] float64 tensor.  ``reward_linear_basis`` (A/B) stays available
+    to reproduce earlier runs."""
+    x = np.asarray(x, dtype=np.float64); b = np.asarray(b, dtype=np.float64); v = np.asarray(v, dtype=np.float64)
+    S, n, D = x.shape
+    Q = b.shape[-1]
+    w = 1.0 / (v + eps) if weights is None else np.asarray(weights, dtype=np.float64) / (v + eps)
+    m = np.einsum("snd,snq->sqd", x, b)
+    A = np.einsum("sqd,sqe,sq->de", m, m, w)
+    h = np.einsum("snq,sq->sn", b ** 2, w)
+    X = x.reshape(S * n, D)
+    A = A - (X * h.reshape(-1, 1)).T @ X
+    return torch.as_tensor(A / (n * (n - 1) * S * Q), dtype=F64)
+
+
+def reward_linear_basis_allpairs(x, b, v, eps: float, k: int, weights=None) -> EigResult:
+    return top_k_eigh(linear_matrix_allpairs(x, b, v, eps, weights), k)
+
+
 def eig_bootstrap_episodes(gA, gB, v, eps: float, episodes, n_boot: int = 500, seed: int = 0, weights=None) -> dict:
     """Resample whole episodes (the independent units) and re-estimate the sorted eigenvalues of M."""
     episodes = np.asarray(episodes)

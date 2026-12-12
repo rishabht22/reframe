@@ -87,13 +87,16 @@ def main():
     root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run)
     if a.stage == "select":
         sj = read_settings(a.settings); settings_json = sj["settings"]
-        fit = prepare(root, ("fit", "train"), reg, ids, bl, tcfg, cols_tr)
+        fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)
         val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
         out, U, T, eps = select_stage(fit, val, k=a.k, use_agop=False, seed=0, variants=tuple(a.variants),
                                       settings={n: FitConfig(**c) for n, c in settings_json.items()}, device=a.device,
                                       extra_bases={"PSS": load_pss(a.run)})
         d = Path(a.out); d.mkdir(parents=True, exist_ok=False)
         np.save(d / "U.npy", np.asarray(U, dtype=np.float64))
+        other = out.pop("other_basis_array")
+        if other is not None:
+            np.save(d / "U_other.npy", np.asarray(other, dtype=np.float64)); out["U_other_file_sha256"] = sha_file(d / "U_other.npy")
         torch.save(dict(state=T.state_dict(), variant=out["map_variant"]), d / "map.pt")
         (d / "settings.json").write_text(json.dumps(sj, indent=1))
         out.update(run=a.run, objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va]), registry_sha256=reg.digest(),
@@ -115,12 +118,17 @@ def main():
     sname, kind = sd["variant"].split("/", 1)
     T = make_map(kind, U.shape[0], seed=settings[sname].seed, hidden=settings[sname].hidden, shared=settings[sname].shared, U=U)
     T.load_state_dict(sd["state"]); T.eval()
-    fit = prepare(root, ("fit", "train"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks and eps check
+    fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks and eps check
     val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
     test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va)
     test["state_idx"] = np.arange(len(test["x"]))
     masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": test["x"]})
-    res = test_stage(sel, U, T, sel["eps"], test, seed=0, n_boot=2000, exclude_test=EXCLUDE_TEST, test_mask=masks["test"], gate_passed=sj["gate_passed"])
+    Uo = None
+    if (d / "U_other.npy").exists():
+        if sel.get("U_other_file_sha256") != sha_file(d / "U_other.npy"):
+            sys.exit("U_other.npy does not match selection.json")
+        Uo = np.load(d / "U_other.npy")
+    res = test_stage(sel, U, T, sel["eps"], test, U_other=Uo, seed=0, n_boot=2000, exclude_test=EXCLUDE_TEST, test_mask=masks["test"], gate_passed=sj["gate_passed"])
     res["hermite2_test"] = [hermite2_energy(test["x"], test["b"][..., q], n_perm=200) for q in range(test["b"].shape[-1])]
     Path(a.out).write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps({k: res[k] for k in ("verdict", "reported_verdict", "gain", "linear_energy", "blocks_positive")}, default=float))

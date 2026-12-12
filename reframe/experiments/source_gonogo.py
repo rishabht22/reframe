@@ -20,7 +20,7 @@ import copy
 import numpy as np
 import torch
 
-from ..geometry.bases import agop_basis, allpairs_energy, cluster_boot, reward_linear_basis
+from ..geometry.bases import agop_basis, allpairs_energy, cluster_boot, reward_linear_basis, reward_linear_basis_allpairs
 from .source_fit import FitConfig, GroupData, evaluate, fit_map, map_hash
 
 GAIN_THRESHOLD = 0.15
@@ -37,7 +37,7 @@ def _grads(x, b, ia, ib):
     return g(ia), g(ib)
 
 
-def _rho(T, x, b, v, U, eps, sl=None, mask=None):
+def _rho(T, x, b, v, U, eps, sl=None, mask=None, raw=False):
     """[S, Q] all-pairs normalised energy of the map T (None = identity) on draws ``sl`` (index array or None)."""
     xt = torch.as_tensor(x if sl is None else x[:, sl], dtype=torch.float32)
     bt = torch.as_tensor(b if sl is None else b[:, sl], dtype=torch.float32)
@@ -45,6 +45,8 @@ def _rho(T, x, b, v, U, eps, sl=None, mask=None):
     with torch.no_grad():
         z = xt if T is None else T.inverse(xt.reshape(S * n, D)).reshape(S, n, D)
         e = allpairs_energy(z, bt, None if U is None else torch.as_tensor(U, dtype=torch.float32), mask=mask)
+    if raw:
+        return e.numpy()
     return (e / (torch.as_tensor(v, dtype=torch.float32) + eps)).numpy()
 
 
@@ -68,7 +70,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
                  variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None,
-                 U_fixed=None, init_maps: dict | None = None, extra_bases: dict | None = None):
+                 U_fixed=None, init_maps: dict | None = None, extra_bases: dict | None = None, ur_estimator: str = "allpairs"):
     """Everything that is chosen on fit and validation states: eps, basis, map candidates, selected map.  Returns (out, U, T, eps);
     nothing here reads test states.  The caller freezes (hashes) U and T before calling ``test_stage``."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -80,7 +82,10 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
     S, n, D = fit["x"].shape
     ia, ib = _ab_halves(S, n, seed + 1)
     gA, gB = _grads(fit["x"], fit["b"], ia, ib)
-    cands = {"U_R": reward_linear_basis(gA, gB, fit["v"], eps, k).U.numpy()}
+    if ur_estimator == "allpairs":          # D-033 (default); "ab" reproduces the earlier runs
+        cands = {"U_R": reward_linear_basis_allpairs(fit["x"], fit["b"], fit["v"], eps, k).U.numpy()}
+    else:
+        cands = {"U_R": reward_linear_basis(gA, gB, fit["v"], eps, k).U.numpy()}
     for name, Ue in (extra_bases or {}).items():      # e.g. the PSS-style basis built from fit states only (matched linear comparator)
         cands[name] = np.asarray(Ue, dtype=np.float64)
     if U_fixed is not None:          # synthetic calibration only: the true planted subspace instead of the estimated basis
@@ -90,7 +95,10 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
     vscore = {name: float(_rho(None, val["x"], val["b"], val["v"], U, eps).mean()) for name, U in cands.items()}
     best_lin = max(vscore, key=vscore.get)
     U = cands[best_lin]
-    out.update(eps=eps, linear_candidates_val_rho=vscore, linear_basis=best_lin)
+    others = [n_ for n_ in cands if n_ != best_lin]
+    out_other = (others[0] if others else None)
+    out.update(eps=eps, linear_candidates_val_rho=vscore, linear_basis=best_lin, other_basis=out_other,
+               other_basis_array=(cands[out_other].tolist() if out_other else None), ur_estimator=ur_estimator)
     tr = GroupData(torch.as_tensor(fit["x"], dtype=torch.float32), torch.as_tensor(fit["b"], dtype=torch.float32),
                    torch.as_tensor(fit["v"], dtype=torch.float32), fit["ep"])
     va = GroupData(torch.as_tensor(val["x"], dtype=torch.float32), torch.as_tensor(val["b"], dtype=torch.float32),
@@ -125,7 +133,21 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index).
     ``select_stage`` then ``test_stage`` (the real-data script runs them separately, with the freeze in between)."""
     out, U, T, eps = select_stage(fit, val, cfg, k, use_agop, seed, variants, oracle_map, settings, device, log, U_fixed, init_maps, extra_bases)
-    return test_stage(out, U, T, eps, test, seed, n_boot, exclude_test, test_mask, oracle=oracle_map is not None, gate_passed=gate_passed)
+    Uo = np.asarray(out["other_basis_array"]) if out.get("other_basis_array") is not None else None
+    return test_stage(out, U, T, eps, test, seed, n_boot, exclude_test, test_mask, oracle=oracle_map is not None, gate_passed=gate_passed, U_other=Uo)
+
+
+def pooled_stats(e_lin, e_map, v, ep, n_boot=2000, seed=0):
+    """Pooled quantity beside the primary one (D-033): mean energy over mean variance (per objective, then averaged over objectives), for the
+    linear energy and for the relative gain of the map, with episode-clustered intervals.  e_*, v: [S, Q] (v = independent E b^2)."""
+    ep = np.asarray(ep); ue = np.unique(ep); groups = [np.flatnonzero(ep == e) for e in ue]
+    def stat(ix):
+        lin = (e_lin[ix].mean(0) / v[ix].mean(0)).mean(); mp = (e_map[ix].mean(0) / v[ix].mean(0)).mean() if e_map is not None else np.nan
+        return lin, (mp / lin - 1.0 if (e_map is not None and lin > 1e-12) else np.nan)
+    est = stat(np.arange(len(ep)))
+    rng = np.random.default_rng(seed); bs = np.array([stat(np.concatenate([groups[i] for i in rng.integers(0, len(ue), len(ue))])) for _ in range(n_boot)])
+    ci = lambda col: (float(np.nanquantile(bs[:, col], 0.025)), float(np.nanquantile(bs[:, col], 0.975))) if not np.isnan(bs[:, col]).all() else (float("nan"), float("nan"))
+    return dict(linear=dict(est=float(est[0]), lo=ci(0)[0], hi=ci(0)[1]), gain=dict(est=float(est[1]), lo=ci(1)[0], hi=ci(1)[1]))
 
 
 def _analyse(T, U, eps, test, n_boot, seed, state_keep=None, draw_mask=None, no_map=False):
@@ -142,6 +164,10 @@ def _analyse(T, U, eps, test, n_boot, seed, state_keep=None, draw_mask=None, no_
     ls = lin.mean(1)
     le = cluster_boot(ls[ok], ep[ok], np.mean, n_boot, seed)
     res = dict(n_states=int(ok.sum()), n_draws=int(dm.sum()), linear_energy=dict(est=float(le[0]), lo=float(le[1]), hi=float(le[2])))
+    e_lin = _rho(None, test["x"], test["b"], v, U, eps, mask=dm, raw=True)
+    vv = np.asarray(v)
+    if no_map:
+        res["pooled"] = pooled_stats(e_lin[ok], None, vv[ok], ep[ok], max(n_boot, 200), seed)
     if no_map:
         res.update(gain=dict(est=float("nan"), lo=float("nan"), hi=float("nan")), blocks_positive=0, block_differences=[], per_objective=[],
                    verdict="no map selected")
@@ -154,14 +180,16 @@ def _analyse(T, U, eps, test, n_boot, seed, state_keep=None, draw_mask=None, no_
         mb = dm & (np.asarray(test["block"]) == bk)[None, :]
         okb = keep & (mb.sum(1) >= 2)
         pos.append(float((_rho(T, test["x"], test["b"], v, U, eps, mask=mb) - _rho(None, test["x"], test["b"], v, U, eps, mask=mb)).mean(1)[okb].mean()))
+    e_map = _rho(T, test["x"], test["b"], v, U, eps, mask=dm, raw=True)
+    res["pooled"] = pooled_stats(e_lin[ok], e_map[ok], vv[ok], ep[ok], max(n_boot, 200), seed)
     res.update(gain=dict(est=float(ge[0]), lo=float(ge[1]), hi=float(ge[2])), block_differences=pos, blocks_positive=int(sum(p > 0 for p in pos)),
                per_objective=[dict(lin=float(lin[ok][:, q].mean()), map=float(mp[ok][:, q].mean())) for q in range(lin.shape[1])])
-    res["verdict"] = _verdict(le[1], ge, res["blocks_positive"])
+    res["verdict"] = _verdict(le[1], ge, res["blocks_positive"], res["pooled"]["gain"]["est"])
     return res
 
 
 def test_stage(out: dict, U, T, eps: float, test: dict, seed: int = 0, n_boot: int = 2000, exclude_test=None, test_mask=None,
-               oracle: bool = False, gate_passed: bool = True) -> dict:
+               oracle: bool = False, gate_passed: bool = True, U_other=None) -> dict:
     """Reads the test states once, with the frozen basis and map.  Fills the result dict ``out`` of ``select_stage``.
     ``gate_passed`` (frozen with the settings, D-028/D-031): when False, "no-go" and "no map selected" are REPORTED as inconclusive."""
     out = dict(out)
@@ -169,6 +197,13 @@ def test_stage(out: dict, U, T, eps: float, test: dict, seed: int = 0, n_boot: i
     prim = _analyse(T, U, eps, test, n_boot, seed, no_map=no_map)
     out.update(prim)
     out["gate_passed"] = bool(gate_passed)
+    if U_other is not None and not no_map:      # D-033 item 2: the gain over the linear basis that was NOT selected (does not change the verdict)
+        lo_ = _rho(None, test["x"], test["b"], test["v"], U_other, eps); mp_ = _rho(T, test["x"], test["b"], test["v"], U, eps)
+        ge = ratio_ci(np.stack([mp_.mean(1), lo_.mean(1)], 1), np.asarray(test["ep"]), n_boot, seed)
+        pl = pooled_stats(_rho(None, test["x"], test["b"], test["v"], U_other, eps, raw=True), _rho(T, test["x"], test["b"], test["v"], U, eps, raw=True),
+                          np.asarray(test["v"]), test["ep"], max(n_boot, 200), seed)
+        out["gain_over_unselected_basis"] = dict(basis=out.get("other_basis"), linear_energy_of_it=float(lo_.mean()),
+                                                 gain=dict(est=float(ge[0]), lo=float(ge[1]), hi=float(ge[2])), pooled=pl)
     if exclude_test is not None and len(exclude_test):          # D-026: same frozen U and map, without the listed test states
         keep = ~np.isin(np.asarray(test["state_idx"]), np.asarray(exclude_test))
         s26 = _analyse(T, U, eps, test, n_boot, seed, state_keep=keep, no_map=no_map)
@@ -255,9 +290,10 @@ def first_occurrence_masks(arrays: dict) -> dict:
     return out
 
 
-def _verdict(l_lo, g, blocks_positive):
+def _verdict(l_lo, g, blocks_positive, pooled_gain_est=None):
+    """D-023 rule plus D-033: a go also needs a pooled gain with a point estimate above zero."""
     g_est, g_lo, g_hi = g
-    if (l_lo > 0) and (g_est >= GAIN_THRESHOLD) and (g_lo > 0) and blocks_positive >= 2:
+    if (l_lo > 0) and (g_est >= GAIN_THRESHOLD) and (g_lo > 0) and blocks_positive >= 2 and (pooled_gain_est is None or pooled_gain_est > 0):
         return "go"
     return "no-go" if (np.isfinite(g_hi) and g_hi < GAIN_THRESHOLD) else "inconclusive"
 
