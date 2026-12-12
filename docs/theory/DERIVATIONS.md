@@ -342,7 +342,7 @@ Moreover, `phi` enters only through the last layer at identity initialisation (a
 because the last layer is zero), the expected minibatch gradient is zero and its noise has scale `|J| sigma_g/sqrt(N)`.
 The cross-fit gradient is unbiased for the population gradient (`grad[e_hat] = (d g_A)^T g_B + (d g_B)^T g_A`, `g_A` indep. of `g_B`), so
 **SGD noise is the only force at the identity**. How quickly it escapes with Adam and what a small non-identity start does
-is measured in Experiment A (`separation`). The default (zero-init, as the PDF specifies) is not changed; a small
+was measured in Experiment A. For `b = w v_1` the gradient norm at identity falls like `N^-0.51` (pure noise), is 0.73 at last-layer scale 0.1, and yet Adam leaves the identity within 40-50 steps at lr 3e-4 and 10 steps at lr 3e-3 (3 seeds), ending at the same `rho` as perturbed starts. So for this reward the stationary point is unstable enough that minibatch noise suffices; this says nothing about rewards with `J ~ 0`. The default (zero-init, as the PDF specifies) is not changed; a small
 random last layer is reported as a *proposed deviation* (it preserves the prior exactly: Section 1 holds for any
 `A`).
 
@@ -396,11 +396,11 @@ coordinator's value is confirmed: `T^{-1}(x)_1 = sign(w) v_1`, `g_{T,1} = E|w| E
 
 *Bounded smooth angle.* `alpha(w) = pi tanh(c relu(-w))` is continuous, in `[0, pi)`, equals 0 for `w >= 0` and increases to `pi` for
 `w < 0` as `c -> inf`. With `phi_c(w) = E[...]`: `rho(c) = |E[w e^{i alpha_c(w)}]|^2 -> (E|w|)^2 = 2/pi` by dominated convergence
-(`|w e^{i alpha}| <= |w|`), and for `w < 0`, `cos alpha_c(w) -> -1`. Numbers (quadrature): see `docs/results/experiment_a.md`. A tanh MLP with
+(`|w e^{i alpha}| <= |w|`), and for `w < 0`, `cos alpha_c(w) -> -1`. Quadrature values: `c = 1, 3, 10, 30, 100` give `rho = 0.457, 0.605, 0.633, 0.636, 0.6366` (`docs/results/experiment_a.md`). A tanh MLP with
 a ReLU-like kink realises this arbitrarily well; the final-layer parameterisation `alpha = pi tanh(o)` needs `o(w) = c relu(-w)`.
 
 *Beyond one layer.* For every `gamma`-preserving map `T` (bijection or not): `rho_T <= rho_NS(b)`, the normal-score bound (Section 11.3). For
-`b = w v_1` Monte Carlo gives `rho_NS ~` (see results) `> 2/pi`: the single-layer sup `2/pi` is not the global supremum, and
+`b = w v_1` Monte Carlo (4e6 samples) gives `rho_NS ~ 0.906 > 2/pi`; the default 4-layer D=3 map trained from identity reaches `0.856 +- 0.035`: the single-layer sup `2/pi` is not the global supremum, and
 multi-layer maps (or non-pair-rotation maps) may exceed it.
 
 ### 11.3 When can a nonlinear map beat the best linear subspace in first-order energy at `k = D`?
