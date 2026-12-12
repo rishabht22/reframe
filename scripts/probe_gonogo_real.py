@@ -12,7 +12,7 @@
   python scripts/probe_write_freeze.py --run ext_can_e5000_v1 --selection DIR
   python scripts/probe_gonogo_real.py test   --run ext_can_e5000_v1 --selection DIR --out DIR/result.json
 """
-import argparse, hashlib, json, os, sys
+import argparse, hashlib, json, os, sys, time
 from pathlib import Path
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 REPO = Path(__file__).resolve().parents[1]
@@ -26,6 +26,7 @@ from reframe.experiments.source_fit import FitConfig, make_map
 from reframe.experiments.source_gonogo import select_stage, test_stage, first_occurrence_masks, hermite2_energy
 
 TASK = "can"
+PREP_CACHE = Path("/ICONAS/users/rishabh/reframe/cache/gonogo_prep")      # fit / validation arrays only
 PSS_DIR = Path("/ICONAS/users/rishabh/reframe/runs/adapt/bases/can_e5000_v1")      # bases built from FIT states only (matched linear comparators)
 EXCLUDE_TEST = [0, 1, 2, 3, 4, 5, 6, 7, 9]          # D-026
 
@@ -34,20 +35,65 @@ def sha_file(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def prepare(root, role_split, reg, ids, bl, tcfg, cols):
-    """x [S, n_est, D], b [S, n_est, len(cols)] (continuation 0), v [S, len(cols)], ep, obs0, block (estimation draws)."""
+def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True):
+    """x [S, n_est, D], b [S, n_est, len(cols)] (continuation 0), v [S, len(cols)], ep, obs0, block (estimation draws).
+    Fit and validation arrays are cached on disk (keyed by run, split, registry hash, objectives, columns, baseline fit); the TEST split is never
+    cached."""
+    cf = None
+    if cache and role_split[0] != "test":
+        key = hashlib.sha256(json.dumps([str(root), role_split, reg.digest(), list(ids), list(cols), float(bl.holdout_r2), int(bl.n_train)]).encode()).hexdigest()[:16]
+        cf = PREP_CACHE / f"prep_{Path(root).name}_{role_split[0]}_{key}.npz"
+        if cf.exists():
+            with np.load(cf) as z:
+                return {k: z[k] for k in z.files}
     d, W, _ = load_source(root, role_split[0], role_split[1], reg.gamma, tcfg, reg, ids)
     B = advantages(d, W, bl)
     n = d.n_est
     out = dict(x=d.x[:, :n].astype(np.float32), b=B[:, :n, 0, :][..., cols], v=normalizer(B[:, n:, 0, :])[:, cols], ep=d.ep, obs0=d.obs0,
                block=(d.block[:n] if d.block is not None else np.arange(n) * 3 // n))
+    if cf is not None:
+        cf.parent.mkdir(parents=True, exist_ok=True); tmp = cf.with_suffix(".tmp.npz"); np.savez(tmp, **out); tmp.rename(cf)
     return out
 
 
-def load_pss(run):
+GUARDED = ["reframe", "scripts/probe_gonogo_real.py", "scripts/probe_write_freeze.py"]      # code that must be committed (and unchanged since the freeze)
+
+
+def git(*args):
+    import subprocess
+    return subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def git_state():
+    """(HEAD commit, list of uncommitted paths under the guarded code)."""
+    dirty = [l for l in git("status", "--porcelain", "--", *GUARDED).splitlines() if l.strip()]
+    return git("rev-parse", "HEAD"), dirty
+
+
+def changed_since(commit):
+    return [l for l in git("diff", "--name-only", commit, "HEAD", "--", *GUARDED).splitlines() if l.strip()]
+
+
+def is_rehearsal(run):
+    f = PROBE_ROOT / run / "run_start.json"
+    return run.startswith("REHEARSAL_") and f.exists() and bool(json.loads(f.read_text()).get("rehearsal"))
+
+
+def pss_dir_for(run, rehearsal):
+    if rehearsal:
+        if not is_rehearsal(run):
+            sys.exit("--rehearsal is only allowed for a run directory named REHEARSAL_* that is marked as a rehearsal")
+        return PROBE_ROOT / run / "pss"
+    if run.startswith("REHEARSAL_"):
+        sys.exit("a rehearsal run needs --rehearsal")
+    return PSS_DIR
+
+
+def load_pss(run, pss_dir=None):
     """The saved PSS-style basis, verified against its manifest hash and against the run it was built from."""
-    man = json.loads((PSS_DIR / "manifest.json").read_text())
-    f = PSS_DIR / "U_pss.npy"
+    pss_dir = Path(pss_dir or PSS_DIR)
+    man = json.loads((pss_dir / "manifest.json").read_text())
+    f = pss_dir / "U_pss.npy"
     if man["run"] != run:
         sys.exit(f"{f} was built on run {man['run']}, not {run}")
     if sha_file(f) != man["bases"]["U_pss"]["sha256"]:
@@ -78,12 +124,35 @@ def setup(run):
     return root, reg, tcfg, ids, cols_tr, cols_va, bl
 
 
-def main():
+def verify_freeze(root, reg, d):
+    """Everything the test stage depends on must match freeze.json; nothing of the test split is read here."""
+    check_freeze(root, reg)                                               # raises unless freeze.json exists with this registry hash
+    fz = json.loads((root / "freeze.json").read_text())
+    pairs = [("bases_sha256", d / "U.npy"), ("maps_sha256", d / "map.pt"), ("settings_sha256", d / "settings.json"),
+             ("selection_sha256", d / "selection.json")]
+    if fz.get("other_basis_sha256") is not None or (d / "U_other.npy").exists():
+        pairs.append(("other_basis_sha256", d / "U_other.npy"))
+    for key, f in pairs:
+        if not Path(f).exists() or fz.get(key) != sha_file(f):
+            sys.exit(f"freeze.json {key} does not match {f}")
+    commit, dirty = git_state()
+    if dirty:
+        sys.exit(f"refusing: uncommitted changes in guarded code: {dirty}")
+    ch = changed_since(fz["git_commit"])
+    if ch:
+        sys.exit(f"refusing: guarded code changed since the freeze commit {fz['git_commit'][:10]}: {ch}")
+    return fz
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=["select", "test"]); ap.add_argument("--run", required=True)
     ap.add_argument("--settings"); ap.add_argument("--selection", help="directory written by `select` (test stage)"); ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cpu"); ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
-    a = ap.parse_args()
+    ap.add_argument("--rehearsal", action="store_true", help="only for a run directory REHEARSAL_* marked as a rehearsal; uses its own PSS directory")
+    ap.add_argument("--n-boot", type=int, default=2000); ap.add_argument("--n-perm", type=int, default=200)
+    a = ap.parse_args(argv)
+    pss_dir = pss_dir_for(a.run, a.rehearsal)
     root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run)
     if a.stage == "select":
         sj = read_settings(a.settings); settings_json = sj["settings"]
@@ -91,7 +160,7 @@ def main():
         val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
         out, U, T, eps = select_stage(fit, val, k=a.k, use_agop=False, seed=0, variants=tuple(a.variants),
                                       settings={n: FitConfig(**c) for n, c in settings_json.items()}, device=a.device,
-                                      extra_bases={"PSS": load_pss(a.run)})
+                                      extra_bases={"PSS": load_pss(a.run, pss_dir)})
         d = Path(a.out); d.mkdir(parents=True, exist_ok=False)
         np.save(d / "U.npy", np.asarray(U, dtype=np.float64))
         other = out.pop("other_basis_array")
@@ -100,38 +169,46 @@ def main():
         torch.save(dict(state=T.state_dict(), variant=out["map_variant"]), d / "map.pt")
         (d / "settings.json").write_text(json.dumps(sj, indent=1))
         out.update(run=a.run, objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va]), registry_sha256=reg.digest(),
-                   gate_passed=sj["gate_passed"], linear_basis_scores=out["linear_candidates_val_rho"], settings_file_sha256=sha_file(d / "settings.json"), U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "map.pt"), n_states=dict(fit=len(fit["x"]), validation=len(val["x"])))
+                   gate_passed=sj["gate_passed"], linear_basis_scores=out["linear_candidates_val_rho"], settings_file_sha256=sha_file(d / "settings.json"),
+                   U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "map.pt"), n_states=dict(fit=len(fit["x"]), validation=len(val["x"])),
+                   rehearsal=bool(a.rehearsal))
         (d / "selection.json").write_text(json.dumps(out, indent=1, default=float))
         print(json.dumps({k: out[k] for k in ("map_variant", "map_best_update", "map_val_rho", "variant_val_rho", "linear_basis", "linear_candidates_val_rho", "no_map_selected")}, default=float))
-        return
-    # ---- test stage: the freeze must exist and match the files
+        return out
+    # ---- test stage.  Order matters: freeze and file checks, code state, "opened once" guard, and only then any test state.
     d = Path(a.selection)
-    check_freeze(root, reg)                                               # raises unless freeze.json exists with this registry hash
-    fz = json.loads((root / "freeze.json").read_text())
-    for key, f in (("bases_sha256", d / "U.npy"), ("maps_sha256", d / "map.pt"), ("settings_sha256", d / "settings.json")):
-        if fz[key] != sha_file(f):
-            sys.exit(f"freeze.json {key} does not match {f}")
+    res_path = Path(a.out)
+    if res_path.exists():
+        sys.exit(f"refusing: result {res_path} already exists (the test states are opened once)")
+    fz = verify_freeze(root, reg, d)
     sel = json.loads((d / "selection.json").read_text())
+    if sel.get("run") != a.run or bool(sel.get("rehearsal")) != bool(a.rehearsal):
+        sys.exit("selection.json belongs to another run or to a rehearsal/real mismatch")
+    marker = root / "test_opened.json"
+    try:
+        with open(marker, "x") as f:                                      # exclusive create: a second run finds it and refuses
+            json.dump(dict(opened=time.strftime("%Y-%m-%d %H:%M:%S"), freeze_commit=fz["git_commit"], result=str(res_path)), f)
+    except FileExistsError:
+        sys.exit(f"refusing: {marker} exists; the test states of this run were opened already")
     U = np.load(d / "U.npy"); sd = torch.load(d / "map.pt")
     sj = json.loads((d / "settings.json").read_text())
     settings = {n: FitConfig(**c) for n, c in sj["settings"].items()}
     sname, kind = sd["variant"].split("/", 1)
     T = make_map(kind, U.shape[0], seed=settings[sname].seed, hidden=settings[sname].hidden, shared=settings[sname].shared, U=U)
     T.load_state_dict(sd["state"]); T.eval()
-    fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks and eps check
+    fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks
     val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
     test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va)
     test["state_idx"] = np.arange(len(test["x"]))
     masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": test["x"]})
-    Uo = None
-    if (d / "U_other.npy").exists():
-        if sel.get("U_other_file_sha256") != sha_file(d / "U_other.npy"):
-            sys.exit("U_other.npy does not match selection.json")
-        Uo = np.load(d / "U_other.npy")
-    res = test_stage(sel, U, T, sel["eps"], test, U_other=Uo, seed=0, n_boot=2000, exclude_test=EXCLUDE_TEST, test_mask=masks["test"], gate_passed=sj["gate_passed"])
-    res["hermite2_test"] = [hermite2_energy(test["x"], test["b"][..., q], n_perm=200) for q in range(test["b"].shape[-1])]
-    Path(a.out).write_text(json.dumps(res, indent=1, default=float))
+    Uo = np.load(d / "U_other.npy") if (d / "U_other.npy").exists() else None
+    excl = [i for i in EXCLUDE_TEST if i < len(test["x"])]
+    res = test_stage(sel, U, T, sel["eps"], test, U_other=Uo, seed=0, n_boot=a.n_boot, exclude_test=excl, test_mask=masks["test"], gate_passed=sj["gate_passed"])
+    res["hermite2_test"] = [hermite2_energy(test["x"], test["b"][..., q], n_perm=a.n_perm) for q in range(test["b"].shape[-1])]
+    res["freeze_commit"] = fz["git_commit"]; res["rehearsal"] = bool(a.rehearsal)
+    res_path.write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps({k: res[k] for k in ("verdict", "reported_verdict", "gain", "linear_energy", "blocks_positive")}, default=float))
+    return res
 
 
 if __name__ == "__main__":
