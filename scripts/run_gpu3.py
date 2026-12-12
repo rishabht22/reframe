@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The only permitted way to start a GPU job in this project (DECISIONS.md D-014).
+"""The only permitted way to start a GPU job in this project (DECISIONS.md D-014, D-027).
 
-GPU 3 only, one job at a time, light jobs only. The GPU is shared with another user whose work
-has priority. Alone on the GPU we run uncapped. When anyone else is on it, our compute share
+GPU 3 by default, or GPU 2 with REFRAME_GPU=2; no other GPU, and one job at a time over both.
+The GPUs are shared with other users whose work has priority. Alone on the GPU we run uncapped. When anyone else is on it, our compute share
 is held near MAX_OURS by duty cycling (SIGSTOP/SIGCONT), we pause when the GPU gets busy and
 resume when there is room, and we stop if memory gets tight. This limits our impact; it cannot
 guarantee zero impact. By default we do not START while anyone else is on the GPU, even if their
@@ -14,7 +14,9 @@ Exit codes: the job's own; 75 = refused to start; 76 = stopped by the watchdog.
 """
 import fcntl, os, signal, subprocess, sys, threading, time
 
-GPU = "3"
+GPU = os.environ.get("REFRAME_GPU", "3")
+if GPU not in ("2", "3"):
+    sys.exit("REFRAME_GPU must be 2 or 3 (DECISIONS.md D-027)")
 env = lambda name, limit: min(float(os.environ.get(name, limit)), limit)
 MAX_MB = env("REFRAME_GPU_MAX_MB", 4096)        # stop our job above this when the GPU is shared
 MAX_TOTAL = env("REFRAME_GPU_MAX_UTIL", 85)     # pause when ours + others reaches this (%)
@@ -84,7 +86,7 @@ def main():
     cmd = cmd[1:] if wait else cmd
     if not cmd:
         sys.exit(__doc__)
-    log = lambda m: print(f"[gpu3] {time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
+    log = lambda m: print(f"[gpu{GPU}] {time.strftime('%F %T')} {m}", file=sys.stderr, flush=True)
     lock = open(f"/tmp/reframe-gpu3-{os.getuid()}.lock", "w")
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | (0 if wait else fcntl.LOCK_NB))
