@@ -23,6 +23,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-002 | 2026-12-12 | GPU usage policy | no | active |
 | D-003 | 2026-12-12 | Initial checkpoint candidates | no | proposed, pending verification |
 | D-004 | 2026-12-12 | Which methods share the basis U | no | active |
+| D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
 
 ## Entries
 
@@ -59,5 +60,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.7, p.10; A-01, A-09
 - Reason: The p.7 rule exists to separate map effects from basis selection, which concerns the REFRAME versus reward-linear contrast. The p.10 baselines are defined by their own bases.
 - Consequences: REFRAME minus reward-linear measures only the map. Random-nonlinear matches the amount of distortion, so it tests learning and not magnitude.
+- Deviation from the PDF: no
+- Status: active
+
+### D-005: Primary map takes no observation input
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The primary T_phi receives only z. The observation-conditioned map is an ablation, always paired with an observation-conditioned linear comparator.
+- PDF reference: p.3, p.7; A-02
+- Reason: p.7 states a global (state-independent) map for the primary method.
+- Consequences: None beyond the ablation plan.
 - Deviation from the PDF: no
 - Status: active
