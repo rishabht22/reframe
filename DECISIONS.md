@@ -38,6 +38,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-017 | 2026-12-12 | Controls added by the novelty review | no (additional controls) | active |
 | D-018 | 2026-12-12 | Frozen generator settings locked | no | active (verifies and replaces D-003) |
 | D-019 | 2026-12-12 | Map initialization and the headroom bound | no (one added variant) | active |
+| D-020 | 2026-12-12 | Reward registry: span problem and added objectives | no | active |
 
 ## Entries
 
@@ -212,4 +213,15 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Consequences: One extra map fit per checkpoint, counted in source cost. Selecting between two variants adds a little validation optimism, so the final estimate uses test states only.
 - Caveat: the bound applies per state and objective. A single map shared across states and objectives can reach much less, and noisy returns inflate or deflate the estimate, so it is a diagnostic and not a target.
 - Deviation from the PDF: no for the primary map; the variant is an addition
+- Status: active
+
+### D-020: Reward registry: span problem and added objectives
+- Date: 2026-12-12 (before any map is fitted and before any test-objective statistic is computed)
+- Finding: The example weights of proposal p.17 make the held-out combination (1, 1, 0.15, 0.02) an exact linear combination of the three training weights, with coefficients (-2.5, 1.5, 2). The same holds for the validation weights (0, 0.5, 0.5). For a fixed base policy the advantage is linear in the reward, so these held-out advantages are the same combinations of training advantages. First-order transfer to them is close to automatic and is not evidence of generalization.
+- Decision: (1) Every result is reported separately for in-span and out-of-span objectives, and the out-of-span held-out criteria carry the transfer claim. (2) The training set gains the clearance and path-efficiency preferences that the p.9 table lists for Can, and an alignment preference for Square. (3) Validation gains one out-of-span criterion of a different type from the test criteria: success before a deadline. (4) The test criteria (tighter placement for Can, tighter insertion for Square) stay as registered, subject to the pre-declared feasibility rule D-009. (5) The p.17 example weights stay in the registry.
+- PDF reference: p.3, p.9 (task table), p.17 (registry values are "starting examples, not validated")
+- Reason: RQ2 asks about unseen objectives. An in-span target would answer it trivially.
+- Consequences: More training objectives for every reward-informed method, the same for all. No new simulation is needed, because the raw features are stored per step. The registry is frozen by hash after the pilot and before the confirmatory fit.
+- Note: an episode ends at the first benchmark success, so a tight criterion is judged at that moment, without a chance to correct. This is part of the objective's definition and is stated in the paper.
+- Deviation from the PDF: no
 - Status: active
