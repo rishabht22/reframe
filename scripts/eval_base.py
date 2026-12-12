@@ -90,6 +90,21 @@ def git_commit():
         return None
 
 
+def code_state():
+    """Commit + dirty flag + hashes of the code actually imported, captured at process start."""
+    import hashlib
+    root = Path(__file__).resolve().parent.parent
+    def git(*a):
+        return subprocess.check_output(["git", "-C", str(root), *a], text=True)
+    try:
+        dirty = [l for l in git("status", "--porcelain", "--", "reframe", "scripts/eval_base.py", "pyproject.toml").splitlines()]
+    except Exception:
+        dirty = None
+    files = sorted(list((root / "reframe").rglob("*.py")) + [root / "scripts" / "eval_base.py"])
+    h = {str(f.relative_to(root)): hashlib.sha256(f.read_bytes()).hexdigest()[:16] for f in files}
+    return dict(commit=git_commit(), dirty=bool(dirty), dirty_files=dirty, source_sha256_16=h)
+
+
 def versions():
     import numpy, torch, robosuite, mujoco, scipy
     return dict(python=platform.python_version(), numpy=numpy.__version__, torch=torch.__version__, robosuite=robosuite.__version__,
@@ -97,6 +112,7 @@ def versions():
 
 
 def cmd_run(a):
+    code0 = code_state()  # at process start, before any work
     import multiprocessing as mp
     from reframe.generators import load_generator, task_of, max_episode_steps
     out = RUNS / f"{a.ckpt}_ddim{a.ddim}{'' if a.weights == 'ema' else '_' + a.weights}{a.tag}"
@@ -133,7 +149,7 @@ def cmd_run(a):
         summ[key] = dict(k=k, n=n, rate=k / n, wilson95=[lo, hi])
     gen = load_generator(a.ckpt, ddim_steps=a.ddim, weights=a.weights)
     steps = sum(r["steps"] for r in recs)
-    man = dict(commit=git_commit(), ckpt=a.ckpt, task=task_of(a.ckpt), config=dict(vars(a), max_episode_steps=max_episode_steps(a.ckpt),
+    man = dict(commit=code0['commit'], code=code0, commit_note='commit/dirty/source hashes captured at process start', ckpt=a.ckpt, task=task_of(a.ckpt), config=dict(vars(a), max_episode_steps=max_episode_steps(a.ckpt),
                protocol="DPPO-eval: H=4 all executed, no success termination, native noise N(0,I) unclipped, eta=0"),
                seeds=dict(base=a.seed_base, env_seed="seed_base+ep", noise_seed="seed_base+ep (torch.Generator)"),
                generator=gen.manifest(), versions=versions(), summary=summ, n_episodes=n, wall_s_this_invocation=wall,
