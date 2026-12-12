@@ -1,0 +1,2 @@
+# D-010: learned state-independent diagonal covariance on the steered coordinates
+ppo: {learn_std: true}

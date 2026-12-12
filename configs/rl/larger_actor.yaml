@@ -1,0 +1,2 @@
+# D-010: larger actor (width/depth to be fixed on validation objectives before use; same for all methods)
+ppo: {actor_hidden: [256, 256, 256]}

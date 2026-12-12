@@ -1,0 +1,2 @@
+# D-010: exact local-KL (natural-gradient) step; everything else as default.yaml
+ppo: {algo: natgrad}
