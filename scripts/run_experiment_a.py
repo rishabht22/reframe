@@ -608,6 +608,89 @@ def run_highdim(cfg, seeds):
     return out
 
 
+
+# ----------------------------------------------------------------------------- summary tables
+def _f(c, d=4):
+    return f"{c['mean']:.{d}f} +- {c['half']:.{d}f}" if isinstance(c, dict) and c.get("half") == c.get("half") else (
+        f"{c['mean']:.{d}f}" if isinstance(c, dict) else f"{c:.{d}f}")
+
+
+def summarize(run_dirs):
+    res = {}
+    for rd in run_dirs:
+        res.update(json.load(open(Path(rd) / "results.json")))
+    L = []
+    if "twist" in res:
+        L += ["### Twist gradient, D=2, b=x1 (95% t-intervals over seeds; n samples each)", "",
+              "| kappa | exact (g1, g2) | score estimate g1 | score g2 | inverse-form g1 | inverse-form g2 | FD (Richardson) g1 | FD g2 | score covers | FD covers |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
+        for k, v in res["twist"].items():
+            if not isinstance(v, dict):
+                continue
+            L.append(f"| {k} | ({v['exact'][0]:.5f}, {v['exact'][1]:.5f}) | {_f(v['score']['g1'], 5)} | {_f(v['score']['g2'], 5)} | "
+                     f"{_f(v['inverse_form']['g1'], 5)} | {_f(v['inverse_form']['g2'], 5)} | {_f(v['fd_richardson']['g1'], 5)} | "
+                     f"{_f(v['fd_richardson']['g2'], 5)} | {v['score']['covers_exact']} | {v['fd_richardson']['covers_exact']} |")
+        L.append("")
+    if "recovery" in res:
+        L += ["### Trained map vs twisted decoder (rho of reward a1; 1 = fully recovered)", "",
+              "| kappa | rho identity map (closed form) | rho identity map (MC) | rho trained (mean over seeds) |", "|---|---|---|---|"]
+        for k, v in res["recovery"].items():
+            if isinstance(v, dict):
+                L.append(f"| {k} | {v['rho_closed_form_identity']:.4f} | {_f(v['rho_identity_map'])} | {_f(v['rho_trained'])} |")
+        L.append("")
+    if "d2" in res:
+        L += [f"### D=2 rewards with zero Gaussian-linear projection (rho, held-out cross-fitted; cubic oracle sup = {res['d2']['cubic_oracle_rho']:.4f})", "",
+              "| reward | identity | random nonlinear | trained (mean over seeds) | antithetic |g_hat| |", "|---|---|---|---|---|"]
+        for k, v in res["d2"]["rewards"].items():
+            L.append(f"| {k} | {_f(v['identity'], 5)} | {_f(v['random_nonlinear'], 5)} | {_f(v['trained'], 5)} | {v['antithetic_abs_gradient']:.1e} |")
+        L.append("")
+    if "separation" in res:
+        s = res["separation"]
+        L += ["### Strict separation, D=3, b = w*v1", "", f"* 2/pi = {s['two_over_pi']:.5f}; normal-score bound (all measure-preserving maps) = {s['normal_score_upper_bound_all_bijections']:.4f}",
+              f"* MC identity rho = {_f(s['mc_identity_rho'], 5)}; random orthogonal = {_f(s['mc_random_orthogonal_rho'], 5)}; MC step layer rho = {_f(s['mc_step_layer_rho'], 5)}",
+              "* quadrature rho for hand angles: " + ", ".join(f"{k}: {v:.5f}" for k, v in s["hand_rho"].items()),
+              f"* best of 200 random tanh angles: {s['best_of_200_random_tanh_alphas']:.4f}", "",
+              "Stationarity (gradient norm of -rho_hat wrt layer parameters):", "", "| setting | mean +- 95% |", "|---|---|"]
+        for k, v in s["stationarity"].items():
+            L.append(f"| {k} | " + (_f(v, 4) if isinstance(v, dict) else f"{v:.3f}") + " |")
+        L += ["", "Training the single (v1,v2 | w) layer on b = w*v1, per (lr, init scale of last layer, batch): final held-out rho, first step with rho > 0.1 (None = never)", "",
+              "| lr | init last-layer scale | batch | final rho | first step rho>0.1 (per seed) |", "|---|---|---|---|---|"]
+        for t in s["training_single_layer"]:
+            L.append(f"| {t['lr']} | {t['init_last_scale']} | {t['batch']} | {_f(t['final_rho'], 3)} | {t['first_step_rho_gt_0.1']} |")
+        L += ["", "Default 4-layer parallel map, D=3, from identity: " + "; ".join(f"lr {r['lr']}: rho {_f(r['final_rho'], 3)}" for r in s["training_default_4layer_D3"]), ""]
+    if "parity" in res:
+        p = res["parity"]
+        L += ["### Parity", "", f"* max |T(-z)+T(z)|: D=2 random map {p['D2_odd_max_violation']:.1e}; D=2 twist {p['D2_twist_odd_max_violation']:.1e}; "
+              f"D=4 conditioned {p['D4_conditioned_odd_violation']:.2f}; D=4 even-angle {p['D4_even_angle_odd_violation']:.1e}", "",
+              "| even reward x_i x_j (D=4) | rho identity | rho random map (conditioned) | rho evenised map |", "|---|---|---|---|"]
+        for r in p["x_i*x_j_D4"]:
+            L.append(f"| x{r['pair'][0]} x{r['pair'][1]} | {r['rho_identity']:.2e} | {r['rho_conditioned_map']:.4f} | {r['rho_evenised_map']:.2e} |")
+        L.append("")
+    if "rotations" in res:
+        L += ["### Orthogonal rotations (k = D)", "", "| D | max rel diff of |g| (coupled) | max rel diff g_Q vs Q^T g_I | best-j gap, independent noise | best-j gap, coupled |", "|---|---|---|---|---|"]
+        for k, v in res["rotations"].items():
+            if isinstance(v, dict):
+                L.append(f"| {k} | {v['max_norm_rel_diff']:.1e} | {v['max_vec_rel_diff']:.1e} | {_f(v['indep_gap'], 4)} | {v['coupled_gap_max']:.1e} |")
+        L.append("")
+    if "klsteps" in res:
+        L += ["### Natural-gradient / exact local-KL steps", "", "| case | delta | predicted sqrt(2d)|U^T g| | realized gain (CRN) | gap | gap/delta | KL exact | KL MC |", "|---|---|---|---|---|---|---|---|"]
+        for k, v in res["klsteps"].items():
+            if isinstance(v, dict):
+                for r in v["rows"]:
+                    L.append(f"| {k} (|U^T g|={v['g_norm']:.3f}, Fisher dev {v['fisher_max_dev_from_I']:.1e}) | {r['delta']} | {r['predicted_first_order']:.4f} | {_f(r['realized'], 4)} | {r['gap']:+.4f} | {r['gap_over_delta']:+.3f} | {r['kl_exact']:.4f} | {r['kl_mc']:.4f} |")
+        L.append("")
+    if "highdim" in res:
+        h = res["highdim"]
+        L += ["### D=28, k=8, mixed linear+quadratic advantage (DIAGNOSTIC), held-out mean rho over test rewards, 95% t-interval over seeds", ""]
+        for mode, agg in h["aggregate"].items():
+            L += [f"**quadratic features: {mode} between source and held-out rewards**", "", "| method | held-out rho |", "|---|---|"]
+            for m, c in agg.items():
+                L.append(f"| {m} | {_f(c, 4)} |")
+            rs = [r for r in h["runs"] if r["mode"] == mode]
+            L += ["", f"U_lin captures {np.mean([r['U_captures_linear_span'] for r in rs]):.3f} of the linear-feature span; indefinite M_hat in {sum(r['indefinite'] for r in rs)}/{len(rs)} seeds "
+                  f"(min eigenvalue {np.mean([r['eig_min'] for r in rs]):.2e}).", ""]
+    return "\n".join(L)
+
 # ----------------------------------------------------------------------------- driver
 SECTIONS = {"twist": run_twist, "recovery": run_recovery, "d2": run_d2, "separation": run_separation,
             "parity": run_parity, "rotations": run_rotations, "klsteps": run_klsteps, "highdim": run_highdim}
@@ -619,11 +702,15 @@ def git(*args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", required=True)
+    ap.add_argument("--config")
+    ap.add_argument("--summarize", nargs="+", default=None, help="run dirs: print markdown tables and exit")
     ap.add_argument("--parts", default=None)
     ap.add_argument("--out-root", default="/ICONAS/users/rishabh/reframe/runs/experiment_a")
     ap.add_argument("--tag", default=None)
     args = ap.parse_args()
+    if args.summarize:
+        print(summarize(args.summarize))
+        return
     cfg = json.load(open(args.config))
     canon = json.dumps(cfg, sort_keys=True)
     chash = hashlib.sha256(canon.encode()).hexdigest()[:16]
