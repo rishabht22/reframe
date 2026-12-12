@@ -94,7 +94,7 @@ class BasisAdaptedMap(Compose):
         if form == "adapted_parallel":
             sched = adapted_parallel_schedule(D, k, n_layers or 4, seed)
         elif form == "adapted_sequential":
-            sched = adapted_sequential_schedule(D, k, n_layers or 20)
+            sched = adapted_sequential_schedule(D, k, n_layers or max(20, D - k))
         else:
             raise ValueError(form)
         layers = [PairRotationLayer(D, s["pairs"], s["cond"], hidden=hidden, shared=shared, zero_init=zero_init,

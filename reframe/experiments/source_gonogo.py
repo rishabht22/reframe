@@ -66,10 +66,11 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
     return float(est), float(np.nanquantile(vals, 0.025)), float(np.nanquantile(vals, 0.975))
 
 
-def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None, exclude_test=None, U_fixed=None, test_mask=None, init_maps: dict | None = None) -> dict:
-    """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
-    val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index)."""
+def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
+                 variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None,
+                 U_fixed=None, init_maps: dict | None = None):
+    """Everything that is chosen on fit and validation states: eps, basis, map candidates, selected map.  Returns (out, U, T, eps);
+    nothing here reads test states.  The caller freezes (hashes) U and T before calling ``test_stage``."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
     settings = settings or {"cfg": cfg or FitConfig()}
     cfg = next(iter(settings.values()))
@@ -111,6 +112,23 @@ def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: in
                map_identity_selected=bool(res.best_update == 0 and sel == "identity"))
     out["U_hash"] = map_hash_array(U)
     out["no_map_selected"] = bool(oracle_map is None and res.best_update == 0)
+    return out, U, T, eps
+
+
+def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
+           n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu",
+           log=None, exclude_test=None, U_fixed=None, test_mask=None, init_maps: dict | None = None) -> dict:
+    """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
+    val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index).
+    ``select_stage`` then ``test_stage`` (the real-data script runs them separately, with the freeze in between)."""
+    out, U, T, eps = select_stage(fit, val, cfg, k, use_agop, seed, variants, oracle_map, settings, device, log, U_fixed, init_maps)
+    return test_stage(out, U, T, eps, test, seed, n_boot, exclude_test, test_mask, oracle=oracle_map is not None)
+
+
+def test_stage(out: dict, U, T, eps: float, test: dict, seed: int = 0, n_boot: int = 2000, exclude_test=None, test_mask=None,
+               oracle: bool = False) -> dict:
+    """Reads the test states once, with the frozen basis and map.  Fills the result dict ``out`` of ``select_stage``."""
+    out = dict(out)
     if out["no_map_selected"]:      # training never beat its own start on validation: no map, no gain interval (D-024)
         le, ll, lh = cluster_boot(_rho(None, test["x"], test["b"], test["v"], U, eps).mean(1), test["ep"], np.mean, n_boot, seed)
         out.update(verdict="no map selected", gain=dict(est=float("nan"), lo=float("nan"), hi=float("nan")), blocks_positive=0,
