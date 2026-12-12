@@ -52,6 +52,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-031 | 2026-12-12 | Signal check result; one last bounded change to the map, then the verdict | no | active |
 | D-032 | 2026-12-12 | Pilot of the linear baselines in RL on the source objective | no | active |
 | D-033 | 2026-12-12 | Linear comparator and normalization of the energy | no | active |
+| D-034 | 2026-12-12 | Per-state correction of the advantage baseline | yes, small | active |
 
 ## Entries
 
@@ -416,4 +417,21 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - RL pilot (D-032): it continues with the saved bases and the committed predictions. A secondary prediction is added now: by the pooled energy, the random bases (0.008 to 0.015) learn more slowly than the PSS-style and reward-linear bases (0.060 and 0.046). When this was written, the reward-linear run of seed 0 had finished (57/100) and the PSS-style run of seed 0 had reached 81,630 steps (31/50). No random-basis run had trained yet. PPO normalizes advantages over the whole batch and not per state, so the pooled energy may be the better predictor. The pilot can test that.
 - PDF reference: p.8 (eq. 8), p.10 (strongest matched linear baseline), p.14 (gain where the denominator is stable)
 - Deviation from the PDF: no
+- Status: active; code change assigned
+
+### D-034: Per-state correction of the advantage baseline
+- Date: 2026-12-12. Based on fit and validation states only. Test states are sealed.
+- Finding: The final analysis subtracted a baseline fitted on separate episodes, as p.16 step 3 says. On the real validation states this leaves an offset in each state. The squared per-state mean of b is 49% to 55% of the mean of b^2 for six of seven objectives, and 18% for can_train_clear. In the synthetic data it is 0.5%, so the synthetic tests could not show the problem.
+- Why it matters: Eq. 3 defines b with mean zero in every state. The offset does not bias the energy in the numerator (p.16 says the same). It does enter the denominator E b^2, which then measures baseline error as well as the advantage, and it adds noise to the numerator. Simulation with 28 dimensions and 32 draws: an offset of 1.5 nearly doubles the standard deviation of the energy estimate (1.25 against 0.67) without bias.
+- Effect on validation states (validation objectives, eq. 8 normalization, centred on the state's own draws): U_R 0.024 to 0.033, PSS-style 0.020 to 0.042. The order of the two bases flips.
+- Decision:
+  1. Keep the fitted baseline. Then subtract, for each state and objective, the mean of the residual over the 32 independent normalizer draws. These draws are not used in the numerator, so the estimate stays exactly unbiased. The simulation confirms this: 0.2473 +- 0.0033 for a true value of 0.25.
+  2. The normalizer v is the sample variance over the same 32 draws.
+  3. Centring on the state's own estimation draws is not used. It shrinks the energy by a factor of about 1 - 2/n, and it reuses the draws of the numerator.
+  4. The same code is used for U_R, map training, selection, the test stage and the synthetic gate. The synthetic data get a per-state offset of realistic size.
+  5. The analysis with the fitted baseline alone is reported beside the result. It does not change the verdict.
+- What was known when this was decided: the table above, including the flip in the order. The scores of the chosen variant had not been computed. The reason for the choice is eq. 3, not the scores. The correction raises the energy of both linear bases, so it does not make the comparison easier for the map.
+- Consequence for the basis: D-033 uses the basis with the higher validation energy for the comparator and for the map, so that only T differs between the two. If that is the PSS-style basis, the map is not built on the reward-linear basis that p.16 step 4 names. This is recorded with the result, and the gain over U_R is reported too.
+- PDF reference: p.5 (eq. 3), p.8 (baseline on disjoint episodes, eq. 7 and 8), p.16 (steps 3 and 4, reward estimation details)
+- Deviation from the PDF: yes, small. The residual correction uses disjoint draws from the same state, not separate episodes.
 - Status: active; code change assigned
