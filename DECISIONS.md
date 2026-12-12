@@ -335,7 +335,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Decision:
   1. The primary analysis uses all draws, as registered in D-023.
   2. A sensitivity analysis keeps only the first occurrence of each repeated vector, in the order fit, validation, test, with the correct number of draws per state. If the verdict differs, the result is reported as inconclusive.
-  3. New probe runs seed PyTorch from a hash over the full SeedSequence state, and a test checks that the streams have no repeats at the size of the extension.
+  3. New probe runs draw their noise with numpy generators that use the full SeedSequence state. Hashing into a 32-bit PyTorch seed was tried and still gave 2 repeats in 55,296 draws. A test checks that the streams have no repeats at the size of the extension.
   4. The PPO code derives its PyTorch seeds in the same way. Its policy noise comes from one generator per run, so it is not affected. Its evaluation streams use few indices. The new seeding applies to runs started after the learning checks, and the version is recorded in each manifest.
 - Extension data: 320 state files, combined sha256 6b94db34909435458c1ca01c489bed1d83fc5cf1f9c91a2467db5dd9c66e7304. All 192 fit and validation files passed the checks on shapes, blocks, missing values and distinct episodes. Test files were only hashed.
 - PDF reference: p.16 (independent noise draws), p.12 (seeds in the manifest)
