@@ -26,6 +26,7 @@ from reframe.experiments.source_fit import FitConfig, make_map
 from reframe.experiments.source_gonogo import select_stage, test_stage, first_occurrence_masks, hermite2_energy
 
 TASK = "can"
+PSS_DIR = Path("/ICONAS/users/rishabh/reframe/runs/adapt/bases/can_e5000_v1")      # bases built from FIT states only (matched linear comparators)
 EXCLUDE_TEST = [0, 1, 2, 3, 4, 5, 6, 7, 9]          # D-026
 
 
@@ -41,6 +42,26 @@ def prepare(root, role_split, reg, ids, bl, tcfg, cols):
     out = dict(x=d.x[:, :n].astype(np.float32), b=B[:, :n, 0, :][..., cols], v=normalizer(B[:, n:, 0, :])[:, cols], ep=d.ep, obs0=d.obs0,
                block=(d.block[:n] if d.block is not None else np.arange(n) * 3 // n))
     return out
+
+
+def load_pss(run):
+    """The saved PSS-style basis, verified against its manifest hash and against the run it was built from."""
+    man = json.loads((PSS_DIR / "manifest.json").read_text())
+    f = PSS_DIR / "U_pss.npy"
+    if man["run"] != run:
+        sys.exit(f"{f} was built on run {man['run']}, not {run}")
+    if sha_file(f) != man["bases"]["U_pss"]["sha256"]:
+        sys.exit(f"{f} does not match the hash in its manifest")
+    return np.load(f)
+
+
+def read_settings(path):
+    """settings file: {"gate_passed": bool, "settings": {name: FitConfig fields, at most two}}; gate_passed is REQUIRED (D-028, D-031)."""
+    j = json.loads(Path(path).read_text())
+    if not isinstance(j.get("gate_passed"), bool) or "settings" not in j:
+        sys.exit("settings file needs a boolean `gate_passed` (result of the synthetic gate) and a `settings` dict")
+    assert len(j["settings"]) <= 2, "D-024: at most two settings (starting values and the tuned one)"
+    return j
 
 
 def setup(run):
@@ -65,31 +86,32 @@ def main():
     a = ap.parse_args()
     root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run)
     if a.stage == "select":
-        settings_json = json.loads(Path(a.settings).read_text())
-        assert len(settings_json) <= 2, "D-024: at most two settings (starting values and the tuned one)"
+        sj = read_settings(a.settings); settings_json = sj["settings"]
         fit = prepare(root, ("fit", "train"), reg, ids, bl, tcfg, cols_tr)
         val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
         out, U, T, eps = select_stage(fit, val, k=a.k, use_agop=False, seed=0, variants=tuple(a.variants),
-                                      settings={n: FitConfig(**c) for n, c in settings_json.items()}, device=a.device)
+                                      settings={n: FitConfig(**c) for n, c in settings_json.items()}, device=a.device,
+                                      extra_bases={"PSS": load_pss(a.run)})
         d = Path(a.out); d.mkdir(parents=True, exist_ok=False)
         np.save(d / "U.npy", np.asarray(U, dtype=np.float64))
         torch.save(dict(state=T.state_dict(), variant=out["map_variant"]), d / "map.pt")
-        (d / "settings.json").write_text(json.dumps(settings_json, indent=1))
+        (d / "settings.json").write_text(json.dumps(sj, indent=1))
         out.update(run=a.run, objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va]), registry_sha256=reg.digest(),
-                   U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "map.pt"), n_states=dict(fit=len(fit["x"]), validation=len(val["x"])))
+                   gate_passed=sj["gate_passed"], linear_basis_scores=out["linear_candidates_val_rho"], settings_file_sha256=sha_file(d / "settings.json"), U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "map.pt"), n_states=dict(fit=len(fit["x"]), validation=len(val["x"])))
         (d / "selection.json").write_text(json.dumps(out, indent=1, default=float))
-        print(json.dumps({k: out[k] for k in ("map_variant", "map_best_update", "map_val_rho", "variant_val_rho", "linear_basis", "no_map_selected")}, default=float))
+        print(json.dumps({k: out[k] for k in ("map_variant", "map_best_update", "map_val_rho", "variant_val_rho", "linear_basis", "linear_candidates_val_rho", "no_map_selected")}, default=float))
         return
     # ---- test stage: the freeze must exist and match the files
     d = Path(a.selection)
     check_freeze(root, reg)                                               # raises unless freeze.json exists with this registry hash
     fz = json.loads((root / "freeze.json").read_text())
-    for key, f in (("bases_sha256", d / "U.npy"), ("maps_sha256", d / "map.pt")):
+    for key, f in (("bases_sha256", d / "U.npy"), ("maps_sha256", d / "map.pt"), ("settings_sha256", d / "settings.json")):
         if fz[key] != sha_file(f):
             sys.exit(f"freeze.json {key} does not match {f}")
     sel = json.loads((d / "selection.json").read_text())
     U = np.load(d / "U.npy"); sd = torch.load(d / "map.pt")
-    settings = {n: FitConfig(**c) for n, c in json.loads((d / "settings.json").read_text()).items()}
+    sj = json.loads((d / "settings.json").read_text())
+    settings = {n: FitConfig(**c) for n, c in sj["settings"].items()}
     sname, kind = sd["variant"].split("/", 1)
     T = make_map(kind, U.shape[0], seed=settings[sname].seed, hidden=settings[sname].hidden, shared=settings[sname].shared, U=U)
     T.load_state_dict(sd["state"]); T.eval()
@@ -98,7 +120,7 @@ def main():
     test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va)
     test["state_idx"] = np.arange(len(test["x"]))
     masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": test["x"]})
-    res = test_stage(sel, U, T, sel["eps"], test, seed=0, n_boot=2000, exclude_test=EXCLUDE_TEST, test_mask=masks["test"])
+    res = test_stage(sel, U, T, sel["eps"], test, seed=0, n_boot=2000, exclude_test=EXCLUDE_TEST, test_mask=masks["test"], gate_passed=sj["gate_passed"])
     res["hermite2_test"] = [hermite2_energy(test["x"], test["b"][..., q], n_perm=200) for q in range(test["b"].shape[-1])]
     Path(a.out).write_text(json.dumps(res, indent=1, default=float))
     print(json.dumps({k: res[k] for k in ("verdict", "reported_verdict", "gain", "linear_energy", "blocks_positive")}, default=float))

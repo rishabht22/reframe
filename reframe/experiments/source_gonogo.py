@@ -68,7 +68,7 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
 
 def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
                  variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None,
-                 U_fixed=None, init_maps: dict | None = None):
+                 U_fixed=None, init_maps: dict | None = None, extra_bases: dict | None = None):
     """Everything that is chosen on fit and validation states: eps, basis, map candidates, selected map.  Returns (out, U, T, eps);
     nothing here reads test states.  The caller freezes (hashes) U and T before calling ``test_stage``."""
     # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
@@ -81,6 +81,8 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
     ia, ib = _ab_halves(S, n, seed + 1)
     gA, gB = _grads(fit["x"], fit["b"], ia, ib)
     cands = {"U_R": reward_linear_basis(gA, gB, fit["v"], eps, k).U.numpy()}
+    for name, Ue in (extra_bases or {}).items():      # e.g. the PSS-style basis built from fit states only (matched linear comparator)
+        cands[name] = np.asarray(Ue, dtype=np.float64)
     if U_fixed is not None:          # synthetic calibration only: the true planted subspace instead of the estimated basis
         cands = {"U_true": np.asarray(U_fixed, dtype=np.float64)}
     if use_agop and U_fixed is None:
@@ -117,63 +119,72 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
 
 def decide(fit: dict, val: dict, test: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
            n_boot: int = 2000, variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu",
-           log=None, exclude_test=None, U_fixed=None, test_mask=None, init_maps: dict | None = None) -> dict:
+           log=None, exclude_test=None, U_fixed=None, test_mask=None, init_maps: dict | None = None, extra_bases: dict | None = None,
+           gate_passed: bool = True) -> dict:
     """fit: x [S, n, D], b [S, n, Qtr] (training objectives), v [S, Qtr], ep, obs0 (optional, for AGOP).
     val / test: x, b [S, n, Qe] (evaluation objectives), v [S, Qe], ep; test also block [n] (draw block index).
     ``select_stage`` then ``test_stage`` (the real-data script runs them separately, with the freeze in between)."""
-    out, U, T, eps = select_stage(fit, val, cfg, k, use_agop, seed, variants, oracle_map, settings, device, log, U_fixed, init_maps)
-    return test_stage(out, U, T, eps, test, seed, n_boot, exclude_test, test_mask, oracle=oracle_map is not None)
+    out, U, T, eps = select_stage(fit, val, cfg, k, use_agop, seed, variants, oracle_map, settings, device, log, U_fixed, init_maps, extra_bases)
+    return test_stage(out, U, T, eps, test, seed, n_boot, exclude_test, test_mask, oracle=oracle_map is not None, gate_passed=gate_passed)
+
+
+def _analyse(T, U, eps, test, n_boot, seed, state_keep=None, draw_mask=None, no_map=False):
+    """Primary-style summary on a subset of the test states and/or draws (frozen U and map).  Everything, including the per-block
+    differences, is recomputed on the kept states and draws."""
+    S = len(test["x"])
+    keep = np.ones(S, dtype=bool) if state_keep is None else np.asarray(state_keep, dtype=bool)
+    dm = np.ones(test["x"].shape[:2], dtype=bool) if draw_mask is None else np.asarray(draw_mask, dtype=bool)
+    dm = dm & keep[:, None]
+    v = test.get("v_dedup", test["v"]) if draw_mask is not None else test["v"]
+    lin = _rho(None, test["x"], test["b"], v, U, eps, mask=dm)
+    ep = np.asarray(test["ep"])
+    ok = keep & (dm.sum(1) >= 2)
+    ls = lin.mean(1)
+    le = cluster_boot(ls[ok], ep[ok], np.mean, n_boot, seed)
+    res = dict(n_states=int(ok.sum()), n_draws=int(dm.sum()), linear_energy=dict(est=float(le[0]), lo=float(le[1]), hi=float(le[2])))
+    if no_map:
+        res.update(gain=dict(est=float("nan"), lo=float("nan"), hi=float("nan")), blocks_positive=0, block_differences=[], per_objective=[],
+                   verdict="no map selected")
+        return res
+    mp = _rho(T, test["x"], test["b"], v, U, eps, mask=dm)
+    ms = mp.mean(1)
+    ge = ratio_ci(np.stack([ms, ls], 1)[ok], ep[ok], n_boot, seed)
+    pos = []
+    for bk in np.unique(test["block"]):
+        mb = dm & (np.asarray(test["block"]) == bk)[None, :]
+        okb = keep & (mb.sum(1) >= 2)
+        pos.append(float((_rho(T, test["x"], test["b"], v, U, eps, mask=mb) - _rho(None, test["x"], test["b"], v, U, eps, mask=mb)).mean(1)[okb].mean()))
+    res.update(gain=dict(est=float(ge[0]), lo=float(ge[1]), hi=float(ge[2])), block_differences=pos, blocks_positive=int(sum(p > 0 for p in pos)),
+               per_objective=[dict(lin=float(lin[ok][:, q].mean()), map=float(mp[ok][:, q].mean())) for q in range(lin.shape[1])])
+    res["verdict"] = _verdict(le[1], ge, res["blocks_positive"])
+    return res
 
 
 def test_stage(out: dict, U, T, eps: float, test: dict, seed: int = 0, n_boot: int = 2000, exclude_test=None, test_mask=None,
-               oracle: bool = False) -> dict:
-    """Reads the test states once, with the frozen basis and map.  Fills the result dict ``out`` of ``select_stage``."""
+               oracle: bool = False, gate_passed: bool = True) -> dict:
+    """Reads the test states once, with the frozen basis and map.  Fills the result dict ``out`` of ``select_stage``.
+    ``gate_passed`` (frozen with the settings, D-028/D-031): when False, "no-go" and "no map selected" are REPORTED as inconclusive."""
     out = dict(out)
-    if out["no_map_selected"]:      # training never beat its own start on validation: no map, no gain interval (D-024)
-        le, ll, lh = cluster_boot(_rho(None, test["x"], test["b"], test["v"], U, eps).mean(1), test["ep"], np.mean, n_boot, seed)
-        out.update(verdict="no map selected", gain=dict(est=float("nan"), lo=float("nan"), hi=float("nan")), blocks_positive=0,
-                   block_differences=[], linear_energy=dict(est=float(le), lo=float(ll), hi=float(lh)), per_objective=[])
-        return out
-    # ---- frozen; read the test states once
-    lin = _rho(None, test["x"], test["b"], test["v"], U, eps)               # [S, Q]
-    mp = _rho(T, test["x"], test["b"], test["v"], U, eps)
-    ep = test["ep"]
-    ls, ms = lin.mean(1), mp.mean(1)
-    l_est, l_lo, l_hi = cluster_boot(ls, ep, np.mean, n_boot, seed)
-    g_est, g_lo, g_hi = ratio_ci(np.stack([ms, ls], 1), ep, n_boot, seed)
-    blocks = np.unique(test["block"])
-    pos = []
-    for bk in blocks:
-        sl = np.flatnonzero(test["block"] == bk)
-        d = (_rho(T, test["x"], test["b"], test["v"], U, eps, sl) - _rho(None, test["x"], test["b"], test["v"], U, eps, sl)).mean()
-        pos.append(float(d))
-    out.update(linear_energy=dict(est=float(l_est), lo=float(l_lo), hi=float(l_hi)), gain=dict(est=g_est, lo=g_lo, hi=g_hi),
-               block_differences=pos, blocks_positive=int(sum(p > 0 for p in pos)),
-               per_objective=[dict(lin=float(lin[:, q].mean()), map=float(mp[:, q].mean())) for q in range(lin.shape[1])])
-    if exclude_test is not None and len(exclude_test):      # D-026 sensitivity line: same frozen U and map, without the listed test states
+    no_map = bool(out["no_map_selected"]) and not oracle         # training never beat its own start on validation (D-024)
+    prim = _analyse(T, U, eps, test, n_boot, seed, no_map=no_map)
+    out.update(prim)
+    out["gate_passed"] = bool(gate_passed)
+    if exclude_test is not None and len(exclude_test):          # D-026: same frozen U and map, without the listed test states
         keep = ~np.isin(np.asarray(test["state_idx"]), np.asarray(exclude_test))
-        sel_ = lambda a: a[keep]
-        le2 = cluster_boot(ls[keep], ep[keep], np.mean, n_boot, seed)
-        ge2 = ratio_ci(np.stack([ms, ls], 1)[keep], ep[keep], n_boot, seed)
-        out["sensitivity_without_states"] = dict(excluded=[int(i) for i in exclude_test], n_kept=int(keep.sum()),
-                                                 linear_energy=dict(est=float(le2[0]), lo=float(le2[1]), hi=float(le2[2])),
-                                                 gain=dict(est=ge2[0], lo=ge2[1], hi=ge2[2]),
-                                                 verdict_rule_applied=_verdict(le2[1], ge2, out["blocks_positive"]))
-    if test_mask is not None:       # D-029 item 2: first occurrence of each repeated noise vector kept, n_s draws per state, frozen U and map
+        s26 = _analyse(T, U, eps, test, n_boot, seed, state_keep=keep, no_map=no_map)
+        out["sensitivity_without_states"] = dict(excluded=[int(i) for i in exclude_test], n_kept=int(keep.sum()), **s26,
+                                                 verdict_rule_applied=s26["verdict"])
+    reported = prim["verdict"]
+    if test_mask is not None:       # D-029: first occurrence of each repeated noise vector, n_s draws per state, frozen U and map
         mk = np.asarray(test_mask, dtype=bool)
-        v_s = test.get("v_dedup", test["v"])
-        ls2 = _rho(None, test["x"], test["b"], v_s, U, eps, mask=mk).mean(1); ms2 = _rho(T, test["x"], test["b"], v_s, U, eps, mask=mk).mean(1)
-        le2 = cluster_boot(ls2, ep, np.mean, n_boot, seed); ge2 = ratio_ci(np.stack([ms2, ls2], 1), ep, n_boot, seed)
-        out["sensitivity_first_occurrence"] = dict(n_dropped=int((~mk).sum()), linear_energy=dict(est=float(le2[0]), lo=float(le2[1]), hi=float(le2[2])),
-                                                   gain=dict(est=ge2[0], lo=ge2[1], hi=ge2[2]),
-                                                   verdict_rule_applied=_verdict(le2[1], ge2, out["blocks_positive"]))
-    out["verdict"] = _verdict(l_lo, (g_est, g_lo, g_hi), out["blocks_positive"])
-    if "sensitivity_first_occurrence" in out:      # D-029: a verdict that differs under the sensitivity analysis is reported as inconclusive
-        sv = out["sensitivity_first_occurrence"]["verdict_rule_applied"]
-        out["sensitivity_first_occurrence"]["same_verdict"] = sv == out["verdict"]
-        out["reported_verdict"] = out["verdict"] if sv == out["verdict"] else "inconclusive"
-    else:
-        out["reported_verdict"] = out["verdict"]
+        s29 = _analyse(T, U, eps, test, n_boot, seed, draw_mask=mk, no_map=no_map)
+        out["sensitivity_first_occurrence"] = dict(n_dropped=int((~mk).sum()), **s29, verdict_rule_applied=s29["verdict"],
+                                                   same_verdict=s29["verdict"] == prim["verdict"])
+        if s29["verdict"] != prim["verdict"]:
+            reported = "inconclusive"                           # a verdict that differs under the sensitivity analysis
+    if reported in ("no-go", "no map selected") and not gate_passed:
+        reported = "inconclusive"                               # D-028 / D-031: a no-go counts only if the synthetic gate passed
+    out["reported_verdict"] = reported
     return out
 
 
