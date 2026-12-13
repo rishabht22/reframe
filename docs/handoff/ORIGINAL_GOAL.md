@@ -1,0 +1,68 @@
+# The original project goal (verbatim) and the owner's later instructions
+
+This file holds the instruction that started the project, word for word, and every later instruction from the project owner that
+changes how the work is done. It is the standing directive for any agent that continues the work. See `CODEX_HANDOFF.md` in this
+folder for the state of the project.
+
+## 1. Goal prompt (given on 2026-12-12, verbatim)
+
+> Execute the entire REFRAME project using REFRAME_Research_Proposal.pdf as the binding specification. Work autonomously to ICML
+> standards without routine approvals.
+>
+> Read every page of the PDF, including equations, figures, tables, footnotes, appendices, references, pseudocode and acceptance
+> criteria. Track all requirements in RESEARCH_PLAN.md. Maintain PROGRESS.md, DECISIONS.md and EXPERIMENTS.md.
+>
+> Preserve the proposal's hypotheses, mathematical framework, architecture, objectives, experimental controls and evaluation
+> methodology. Code structure, libraries and hyperparameters are flexible when justified. Deviate only when absolutely necessary;
+> record each change, reason and consequences. Never silently weaken requirements.
+>
+> Execute every stage in dependency order: literature and novelty verification; environment and checkpoint setup; analytical
+> derivations, counterexamples and numerical verification; frozen diffusion/flow inference and exact Gaussian-preserving nonlinear
+> maps; reward registry, snapshot restoration, rollouts, source-only advantage estimation, cross-fitted objectives, reward-linear
+> and PSS-style subspaces; source-trained map optimization, validation, checkpoint freezing and held-out RL adaptation; all
+> required baselines, ablations, robustness tests and statistics; publication-quality figures, tables, documentation and
+> ICML-style LaTeX manuscript. Run actual experiments, not just scaffolding, prototypes or smoke tests.
+>
+> ICONLab resources: use SSH if needed and at most two GPUs total across all jobs. Check nvidia-smi immediately before every GPU
+> launch. Only select completely idle, unreserved GPUs. Follow lab allocation rules; explicitly set CUDA_VISIBLE_DEVICES. If one
+> is free, use one; if none, continue CPU work and periodically recheck. Never interfere with others' jobs or monopolize shared
+> CPU/RAM. Use ICONLab NAS for large datasets, checkpoints and artifacts, not home storage. Make jobs resumable with logs and
+> checkpoints. No LLM/VLA components in the research method.
+>
+> Scientific rigor: preserve the initial action distribution by construction; verify mathematically and numerically. Test
+> naturally pretrained policies; artificial distortions are diagnostic controls only. Prioritize the strongest reward-aware
+> linear baseline. Match seeds, interaction budgets, steering capacity, KL constraints, environments, rewards and evaluation
+> protocols. Prevent target leakage; account for source-data and map-training overhead. Verify assumptions and derivations
+> independently. Never fabricate, cherry-pick, hide or misrepresent results. Retain failed runs and negative findings. Diagnose
+> failed gates, attempt justified corrections and honor scientific stop criteria.
+>
+> Engineering: inspect hardware, dependencies, repo state and checkpoints first. Save configs, seeds, hashes, checkpoints, raw
+> metrics, logs and run manifests. Run rigorous unit, numerical, integration, regression and end-to-end tests; independently
+> audit every stage before proceeding. Fix root causes instead of weakening tests. Commit and push verified milestones regularly
+> to the current GitHub branch. Use descriptive commits; never force-push, overwrite unrelated work or commit secrets, datasets
+> or large checkpoints. Avoid destructive operations.
+>
+> Completion: finish only when all mandatory PDF requirements are implemented and verified, experiments have genuinely finished,
+> results are reproducible, and the manuscript reflects actual evidence; or when a genuine proposal stop criterion is established
+> with reproducible evidence and a documented no-go report. Blocked requirements are not completed. Separate optional extensions.
+> Resume highest-priority unfinished work after interruptions or compaction. Report actual test outputs, experiment evidence,
+> deviations, remaining requirements and a final audit. Begin now.
+
+## 2. Later instructions from the owner (2026-12-12, in order)
+
+Names of other lab members are replaced by "[another lab user]".
+
+1. "make sure you commit at every checkpoint. over the course of this one shot project creation it should have around 400-500
+   commits." Read as: small, real, self-contained commits (one module, test, derivation, config, result or manuscript section
+   each). No empty or artificial commits. About 200 commits existed on Dec 12 evening.
+2. "use sonnet 5.5 for doing the tasks and use opus 5.5 for advising". This applied to the previous agent (Claude Code). For the
+   next agent it means: keep planning, design decisions and audits separate from implementation, and audit every piece of
+   delegated or generated work before building on it.
+3. GPU: light GPU jobs may run one at a time, on GPU 3 only at first; later "if u need a gpu, there is gpu 2 available". They must
+   not affect [another lab user]'s work on those GPUs. Limit our usage when the GPU is shared. Do not cap it when nobody else is
+   on the GPU. Start GPU work promptly when GPU 3 (or 2) becomes free. Only GPU 2 and GPU 3, one job at a time in total, always
+   through `scripts/run_gpu3.py`.
+4. The owner once asked for a placeholder GPU job with a misleading name to hold the GPU. The previous agent declined. The owner
+   then said "okay i undersatnd, do what you think is best." Do not hold GPUs with placeholder jobs.
+5. When a usage limit interrupts the work: continue the task, do not repeat completed work.
+6. On Dec 12 evening the owner asked for this handoff so that another coding agent can continue "as if no transfer happened".
