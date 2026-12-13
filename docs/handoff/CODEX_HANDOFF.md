@@ -271,12 +271,9 @@ directory).
    (`freeze.json` records it). Record the old and new digests in a new `docs/results/linear_generality_probe.md`, and check that
    `docs/design/checks/freeze_audit.py` still passes on a temporary worktree of commit 67c1f99
    (`git worktree add /tmp/.../wt 67c1f99`, run, `git worktree remove`).
-3. Start the Square probe. **The committed config `configs/probes/linear_square_td100_e3000.yaml` still has `interleave: true`**,
-   so fit and validation states would only finish with the test states. Before starting, copy it to
-   `configs/probes/linear_square_td100_e3000_v2.yaml` with `interleave: false` and run name `ext_square_td100_e3000_v2`, as was
-   done for Can (compare `linear_can_e8000.yaml` with `linear_can_e8000_v2.yaml`), commit it, then run
-   `bash scripts/run_probe_supervised.sh configs/probes/linear_square_td100_e3000_v2.yaml 4` (seed 20261217; no v1 Square run
-   was ever started). Expected 10-12 h.
+3. Start the Square probe: `bash scripts/run_probe_supervised.sh configs/probes/linear_square_td100_e3000.yaml 4` (run name
+   `ext_square_td100_e3000_v1`, seed 20261217). The config was changed on Dec 12 at 23:50, before any Square run existed, to
+   `interleave: false` (fit, validation, test order). Expected 10-12 h.
 4. Then steps A1 to A4 for Square, with `--rand-seeds 30 31 32` and `--policy square_e3000` (RL seeds 30, 31, 32; about 2.5 h).
    The Square RL cost was measured: about 2,700 CPU-s per 100k run, which fits the budget, so it stays at 100,000.
 

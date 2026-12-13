@@ -1,5 +1,6 @@
 # D-038 item 3b: generality of the linear finding, Square policy (square_dsrl_td100_e3000, base success 48.5%).  Same format as ext_can_e5000_v1 (D-023):
-# 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws, one continuation, three draw blocks, interleaved over splits,
+# 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws, one continuation, three draw blocks, states simulated in the order fit, validation, test
+# (interleave false, as in ext_can_e8000_v2, so bases and RL can start before the test states exist),
 # seeding version 2 (set by the driver for new runs), episodes disjoint from the earlier runs.  No map is trained: bases and linear energies only.
 # The test split is sealed: load_source refuses it without freeze.json.
 # Order: base episodes first (--stage base), then the two registry placeholders are calibrated from FIT-split episodes only, then the branching probe.
@@ -7,11 +8,11 @@ name: ext_square_td100_e3000_v1
 ckpt: square_dsrl_td100_e3000
 registry: configs/rewards/registry.yaml
 seed: 20261217
-disjoint_from: [pilot_can_e5000_v1, ext_can_e5000_v1, ext_can_e8000_v1]
+disjoint_from: [pilot_can_e5000_v1, ext_can_e5000_v1, ext_can_e8000_v2]
 he: 4
 ddim_steps: 8
 workers: 4
 n_bins: 4
 episodes: {fit: 160, validation: 80, test: 160, baseline: 160}
 states: {fit: 128, validation: 64, test: 128}
-branch: {splits: [fit, validation, test], n_draws: 256, n_norm: 32, n_cont: 1, cont2_fraction: 0.0, n_blocks: 3, interleave: true, envs_per_worker: 8}
+branch: {splits: [fit, validation, test], n_draws: 256, n_norm: 32, n_cont: 1, cont2_fraction: 0.0, n_blocks: 3, interleave: false, envs_per_worker: 8}
