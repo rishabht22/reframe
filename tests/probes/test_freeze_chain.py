@@ -121,3 +121,19 @@ def test_lenient_code_check_only_for_marked_rehearsal(world, monkeypatch):
     assert not real.lenient_code_check("ext_can_e5000_v1")
     monkeypatch.delenv("REFRAME_REHEARSAL_ALLOW_DIRTY")
     assert not real.lenient_code_check("REHEARSAL_t")
+
+
+def test_linear_only_freeze_covers_every_basis_file(world):
+    run, sel = world
+    (sel / "no_map.txt").write_text("no map\n"); (sel / "U_R.npy").write_bytes(b"1"); (sel / "U_pss.npy").write_bytes(b"2")
+    sj = json.loads((sel / "selection.json").read_text())
+    sj.update(mode="linear-only", map_file_name="no_map.txt", map_file_sha256=sha(sel / "no_map.txt"),
+              basis_files_sha256={"U_R.npy": sha(sel / "U_R.npy"), "U_pss.npy": sha(sel / "U_pss.npy")})
+    (sel / "selection.json").write_text(json.dumps(sj))
+    pwf.write_freeze("REHEARSAL_t", sel, confirmed=True)
+    fz = json.loads((run / "freeze.json").read_text())
+    assert set(fz["basis_files_sha256"]) == {"U_R.npy", "U_pss.npy"} and fz["maps_sha256"] == sha(sel / "no_map.txt")
+    real.verify_freeze(run, FakeReg(), sel)
+    (sel / "U_pss.npy").write_bytes(b"3")                          # a basis file that is not the comparator changes
+    with pytest.raises(SystemExit):
+        real.verify_freeze(run, FakeReg(), sel)

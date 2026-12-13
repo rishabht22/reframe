@@ -19,13 +19,12 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 import numpy as np, torch
 from reframe.envs.rewards import Registry
-from reframe.generators import max_episode_steps
+from reframe.generators import max_episode_steps, task_of, load_generator
 from reframe.probes.advantage import advantages, fit_baseline, load_source, normalizer, normalizer_baseline, resolve, check_freeze, ESTIMATOR_VERSION
 from reframe.probes.common import PROBE_ROOT
 from reframe.experiments.source_fit import FitConfig, make_map
 from reframe.experiments.source_gonogo import select_stage, test_stage, first_occurrence_masks, hermite2_energy
 
-TASK = "can"
 PREP_CACHE = Path("/ICONAS/users/rishabh/reframe/cache/gonogo_prep")      # fit / validation arrays only
 PSS_DIR = Path("/ICONAS/users/rishabh/reframe/runs/adapt/bases/can_e5000_v1")      # bases built from FIT states only (matched linear comparators)
 EXCLUDE_TEST = [0, 1, 2, 3, 4, 5, 6, 7, 9]          # D-026
@@ -122,6 +121,7 @@ def read_settings(path):
 def setup(run, need_baseline=False):
     root = PROBE_ROOT / run
     cfgrun = json.loads((root / "run_start.json").read_text())["config"]
+    TASK = task_of(cfgrun["ckpt"])                                       # the task of the run's checkpoint (can, square)
     reg = Registry.load(REPO / "configs/rewards/registry.yaml")
     tcfg = {"progress": reg.progress_cfg(TASK), "extras": dict(reg._cfg["tasks"][TASK].get("extras", {}))}
     ids = reg.ids(TASK, "validation")                                    # train + validation objectives
@@ -142,10 +142,18 @@ def verify_freeze(root, reg, d, lenient=False):
     """Everything the test stage depends on must match freeze.json; nothing of the test split is read here."""
     check_freeze(root, reg)                                               # raises unless freeze.json exists with this registry hash
     fz = json.loads((root / "freeze.json").read_text())
-    pairs = [("bases_sha256", d / "U.npy"), ("maps_sha256", d / "map.pt"), ("settings_sha256", d / "settings.json"),
+    sel_ = json.loads((d / "selection.json").read_text()) if (d / "selection.json").exists() and fz.get("selection_sha256") == sha_file(d / "selection.json") else {}
+    pairs = [("bases_sha256", d / "U.npy"), ("maps_sha256", d / sel_.get("map_file_name", "map.pt")), ("settings_sha256", d / "settings.json"),
              ("selection_sha256", d / "selection.json")]
     if fz.get("other_basis_sha256") is not None or (d / "U_other.npy").exists():
         pairs.append(("other_basis_sha256", d / "U_other.npy"))
+    if sel_.get("mode") == "linear-only":                               # every basis file of the selection is covered, not only the comparator
+        bf = fz.get("basis_files_sha256") or {}
+        if sorted(bf) != sorted(sel_["basis_files_sha256"]):
+            sys.exit("freeze.json does not cover the basis files of the selection")
+        for n_, h_ in bf.items():
+            if not (d / n_).exists() or sha_file(d / n_) != h_ or sel_["basis_files_sha256"][n_] != h_:
+                sys.exit(f"freeze.json: basis file {n_} does not match")
     for key, f in pairs:
         if not Path(f).exists() or fz.get(key) != sha_file(f):
             sys.exit(f"freeze.json {key} does not match {f}")
@@ -158,6 +166,88 @@ def verify_freeze(root, reg, d, lenient=False):
     return fz
 
 
+def orth(U):
+    q, r = np.linalg.qr(np.asarray(U, dtype=np.float64))
+    return q * np.sign(np.diag(r))
+
+
+def energy_table(x, b, v, ep, U, eps, groups, n_boot, seed=0):
+    """Primary (mean over states of e / (v + eps), episode-clustered 95% interval) and pooled (mean e / mean v) energies of the basis U
+    (U=None: all 28 directions), per objective group; the all-pairs estimator of D-033, no map."""
+    from reframe.experiments.source_gonogo import _rho, pooled_stats
+    from reframe.geometry.bases import cluster_boot
+    rho = _rho(None, x, b, v, U, eps); e = _rho(None, x, b, v, U, eps, raw=True)
+    out = {}
+    for g, cols in groups.items():
+        m, lo, hi = cluster_boot(rho[:, cols].mean(1), ep, np.mean, n_boot, seed)
+        pl = pooled_stats(e[:, cols], None, v[:, cols], ep, max(n_boot // 4, 200), seed)["linear"]
+        out[g] = dict(primary=dict(est=float(m), lo=float(lo), hi=float(hi)), pooled=pl)
+    return out
+
+
+def all_energies(data, bases, eps, groups, n_boot):
+    D = data["x"].shape[-1]
+    res = {n: energy_table(data["x"], data["b"], data["v"], data["ep"], U, eps, groups, n_boot) for n, U in bases.items()}
+    res["all_28"] = energy_table(data["x"], data["b"], data["v"], data["ep"], None, eps, groups, n_boot)
+    for i in range(D):
+        res[f"dir_{i}"] = energy_table(data["x"], data["b"], data["v"], data["ep"], np.eye(D)[:, [i]], eps, groups, n_boot)
+    return res
+
+
+def linear_columns(ids, cols_va, task):
+    """validation objectives first, then the source objective <task>_train_a; groups index into that column list."""
+    src = ids.index(f"{task}_train_a"); cols = list(cols_va) + [src]
+    return cols, {"validation_objectives": list(range(len(cols_va))), "source_objective": [len(cols_va)]}
+
+
+def select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task):
+    """LINEAR ONLY (D-038): fit and validation states only.  Builds U_R (all pairs, D-033/D-034), the PSS-style basis, seeded random frames; chooses the
+    comparator on the validation objectives; writes the basis files and selection.json.  No map is trained or loaded."""
+    from reframe.experiments.source_gonogo import select_linear
+    from reframe.geometry.bases import pss_response_basis, random_k_basis
+    cfgrun = json.loads((root / "run_start.json").read_text())["config"]
+    cols, groups = linear_columns(ids, cols_va, task)
+    fit = prepare(root, ("fit", "validation"), reg, ids, None, tcfg, cols_tr)
+    val_all = prepare(root, ("validation", "validation"), reg, ids, None, tcfg, cols)
+    val = dict(val_all, b=val_all["b"][..., :len(cols_va)], v=val_all["v"][:, :len(cols_va)])
+    gen = load_generator(cfgrun["ckpt"])
+    pss = pss_response_basis(gen, np.repeat(fit["obs0"], a.pss_reps, 0), a.k, seed=0)
+    cands, vscore, best, eps = select_linear(fit, val, k=a.k, use_agop=False, seed=0, extra_bases={"PSS": orth(pss.U.numpy())})
+    D = fit["x"].shape[-1]
+    bases = {"U_R": orth(cands["U_R"]), "U_pss": orth(cands["PSS"])}
+    for s_ in a.rand_seeds:
+        bases[f"U_rand_s{s_}"] = orth(random_k_basis(D, a.k, 1000 + s_).numpy())
+    d = Path(a.out); d.mkdir(parents=True, exist_ok=False)
+    files = {}
+    for n, U in bases.items():
+        np.save(d / f"{n}.npy", U); files[f"{n}.npy"] = sha_file(d / f"{n}.npy")
+    comp = {"U_R": "U_R", "PSS": "U_pss"}[best]
+    np.save(d / "U.npy", bases[comp])                                   # comparator (the linear basis chosen on validation states)
+    (d / "no_map.txt").write_text("linear only: no map is trained or loaded in this analysis (D-038)\n")
+    (d / "settings.json").write_text(json.dumps(dict(mode="linear-only", k=a.k, rand_seeds=list(a.rand_seeds), pss_reps=a.pss_reps, estimator=ESTIMATOR_VERSION), indent=1))
+    val_en = all_energies(val_all, bases, eps, groups, a.n_boot)
+    out = dict(mode="linear-only", run=a.run, rehearsal=bool(a.rehearsal), map_file_name="no_map.txt", task=task, k=a.k, eps=eps, comparator=comp,
+               linear_candidates_val_rho=vscore, linear_basis=best, no_map_selected=True,
+               objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va], source=ids[cols[-1]]), registry_sha256=reg.digest(),
+               estimator_version=ESTIMATOR_VERSION, n_states=dict(fit=len(fit["x"]), validation=len(val["x"])), basis_files_sha256=files,
+               pss_decoder_calls=int(pss.decoder_calls), validation_energies=val_en, gate_passed=False,
+               U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "no_map.txt"), settings_file_sha256=sha_file(d / "settings.json"))
+    (d / "selection.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(dict(comparator=comp, validation_scores=vscore, eps=eps, pss_decoder_calls=out["pss_decoder_calls"]), default=float))
+    return out
+
+
+def test_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task, d, fz, sel):
+    """ONE read of the test states: energies of every basis and of all 28 directions, per group, primary and pooled.  No map."""
+    cols, groups = linear_columns(ids, cols_va, task)
+    test = prepare(root, ("test", "test"), reg, ids, None, tcfg, cols)
+    bases = {n[:-4]: np.load(d / n) for n in sel["basis_files_sha256"]}
+    res = dict(mode="linear-only", run=a.run, rehearsal=bool(a.rehearsal), comparator=sel["comparator"], eps=sel["eps"], estimator_version=ESTIMATOR_VERSION,
+               freeze_commit=fz["git_commit"], n_test_states=len(test["x"]), n_episodes=int(len(np.unique(test["ep"]))), objectives=sel["objectives"],
+               energies=all_energies(test, bases, sel["eps"], groups, a.n_boot))
+    return res
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=["select", "test"]); ap.add_argument("--run", required=True)
     ap.add_argument("--settings"); ap.add_argument("--selection", help="directory written by `select` (test stage)"); ap.add_argument("--out", required=True)
@@ -165,9 +255,14 @@ def main(argv=None):
     ap.add_argument("--variants", nargs="+", default=["identity", "small_random"])
     ap.add_argument("--rehearsal", action="store_true", help="only for a run directory REHEARSAL_* marked as a rehearsal; uses its own PSS directory")
     ap.add_argument("--n-boot", type=int, default=2000); ap.add_argument("--n-perm", type=int, default=200)
+    ap.add_argument("--linear-only", action="store_true", help="D-038: bases and linear energies only; no map is trained or loaded")
+    ap.add_argument("--rand-seeds", type=int, nargs="+", default=[30, 31, 32]); ap.add_argument("--pss-reps", type=int, default=16)
     a = ap.parse_args(argv)
     pss_dir = pss_dir_for(a.run, a.rehearsal)
-    root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run, need_baseline=(a.stage == "test"))   # the fitted baseline is only for the side-by-side old analysis
+    root, reg, tcfg, ids, cols_tr, cols_va, bl = setup(a.run, need_baseline=(a.stage == "test" and not a.linear_only))   # the fitted baseline is only for the side-by-side old analysis
+    task = task_of(json.loads((root / "run_start.json").read_text())["config"]["ckpt"]) if a.linear_only else None
+    if a.linear_only and a.stage == "select":
+        return select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task)
     if a.stage == "select":
         sj = read_settings(a.settings); settings_json = sj["settings"]
         fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)
@@ -198,12 +293,19 @@ def main(argv=None):
     sel = json.loads((d / "selection.json").read_text())
     if sel.get("run") != a.run or bool(sel.get("rehearsal")) != bool(a.rehearsal):
         sys.exit("selection.json belongs to another run or to a rehearsal/real mismatch")
+    if a.linear_only != (sel.get("mode") == "linear-only"):
+        sys.exit("--linear-only does not match the selection")
     marker = root / "test_opened.json"
     try:
         with open(marker, "x") as f:                                      # exclusive create: a second run finds it and refuses
             json.dump(dict(opened=time.strftime("%Y-%m-%d %H:%M:%S"), freeze_commit=fz["git_commit"], result=str(res_path)), f)
     except FileExistsError:
         sys.exit(f"refusing: {marker} exists; the test states of this run were opened already")
+    if a.linear_only:
+        res = test_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task, d, fz, sel)
+        res_path.write_text(json.dumps(res, indent=1, default=float))
+        print(json.dumps({"comparator": res["comparator"], "n_test_states": res["n_test_states"], "all_28": res["energies"]["all_28"]["validation_objectives"]}, default=float))
+        return res
     U = np.load(d / "U.npy"); sd = torch.load(d / "map.pt")
     sj = json.loads((d / "settings.json").read_text())
     settings = {n: FitConfig(**c) for n, c in sj["settings"].items()}

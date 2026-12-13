@@ -23,13 +23,20 @@ def write_freeze(run, selection, confirmed=False):
         sys.exit(f"refusing: uncommitted changes in guarded code: {dirty}")
     sel = json.loads((d / "selection.json").read_text())
     reg = Registry.load(REPO / "configs/rewards/registry.yaml")
-    if (sel["U_file_sha256"] != sha(d / "U.npy") or sel["map_file_sha256"] != sha(d / "map.pt") or sel["settings_file_sha256"] != sha(d / "settings.json")
+    mapf = d / sel.get("map_file_name", "map.pt")
+    if (sel["U_file_sha256"] != sha(d / "U.npy") or sel["map_file_sha256"] != sha(mapf) or sel["settings_file_sha256"] != sha(d / "settings.json")
             or sel["registry_sha256"] != reg.digest() or sel.get("run") != run):
         sys.exit("selection files or registry changed since `select`, or the selection belongs to another run")
     other = d / "U_other.npy"
     if other.exists() and sel.get("U_other_file_sha256") != sha(other):
         sys.exit("U_other.npy changed since `select`")
-    f.write_text(json.dumps(dict(registry_sha256=reg.digest(), bases_sha256=sha(d / "U.npy"), maps_sha256=sha(d / "map.pt"), settings_sha256=sha(d / "settings.json"),
+    extra = {}
+    if sel.get("mode") == "linear-only":                       # every basis file is covered, with the same hashes as selection.json
+        for n_, h_ in sel["basis_files_sha256"].items():
+            if sha(d / n_) != h_:
+                sys.exit(f"{n_} changed since `select`")
+        extra["basis_files_sha256"] = sel["basis_files_sha256"]
+    f.write_text(json.dumps(dict(**extra, registry_sha256=reg.digest(), bases_sha256=sha(d / "U.npy"), maps_sha256=sha(mapf), settings_sha256=sha(d / "settings.json"),
                                  selection_sha256=sha(d / "selection.json"), other_basis_sha256=(sha(other) if other.exists() else None), git_commit=commit,
                                  selection_dir=str(d), written=time.strftime("%Y-%m-%d %H:%M:%S")), indent=1))
     print("wrote", f)

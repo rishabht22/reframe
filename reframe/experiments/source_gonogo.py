@@ -68,17 +68,11 @@ def ratio_ci(num_den, clusters, n_boot=2000, seed=0):
     return float(est), float(np.nanquantile(vals, 0.025)), float(np.nanquantile(vals, 0.975))
 
 
-def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
-                 variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None,
-                 U_fixed=None, init_maps: dict | None = None, extra_bases: dict | None = None, ur_estimator: str = "allpairs"):
-    """Everything that is chosen on fit and validation states: eps, basis, map candidates, selected map.  Returns (out, U, T, eps);
-    nothing here reads test states.  The caller freezes (hashes) U and T before calling ``test_stage``."""
-    # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
-    settings = settings or {"cfg": cfg or FitConfig()}
-    cfg = next(iter(settings.values()))
-    out = {}
+def select_linear(fit: dict, val: dict, k: int = 8, use_agop: bool = False, seed: int = 0, U_fixed=None, extra_bases: dict | None = None,
+                  ur_estimator: str = "allpairs"):
+    """The linear part of the selection (fit and validation states only): eps, the candidate bases (U_R from the fit states, extra bases such as
+    the PSS-style one), their validation energy, and the comparator.  Returns (cands, vscore, best_lin, eps)."""
     eps = float(0.1 * np.median(fit["v"]))
-    cfg = FitConfig(**{**cfg.__dict__, "eps": eps, "val_estimator": "allpairs"})   # cfg.seed is the MAP seed (fixed); `seed` seeds the splits and bootstraps
     S, n, D = fit["x"].shape
     ia, ib = _ab_halves(S, n, seed + 1)
     gA, gB = _grads(fit["x"], fit["b"], ia, ib)
@@ -93,7 +87,20 @@ def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8,
     if use_agop and U_fixed is None:
         cands["AGOP"] = agop_basis(fit["obs0"], fit["x"], fit["b"], fit["v"], eps, k, seed=seed, clusters=fit["ep"])["eig"].U.numpy()
     vscore = {name: float(_rho(None, val["x"], val["b"], val["v"], U, eps).mean()) for name, U in cands.items()}
-    best_lin = max(vscore, key=vscore.get)
+    return cands, vscore, max(vscore, key=vscore.get), eps
+
+
+def select_stage(fit: dict, val: dict, cfg: FitConfig | None = None, k: int = 8, use_agop: bool = True, seed: int = 0,
+                 variants=("identity", "small_random"), oracle_map=None, settings: dict | None = None, device="cpu", log=None,
+                 U_fixed=None, init_maps: dict | None = None, extra_bases: dict | None = None, ur_estimator: str = "allpairs"):
+    """Everything that is chosen on fit and validation states: eps, basis, map candidates, selected map.  Returns (out, U, T, eps);
+    nothing here reads test states.  The caller freezes (hashes) U and T before calling ``test_stage``."""
+    # D-024 item 2: at most two training settings (p.8 starting values and the tuned one) x the two D-019 initialisations
+    settings = settings or {"cfg": cfg or FitConfig()}
+    cfg = next(iter(settings.values()))
+    out = {}
+    cands, vscore, best_lin, eps = select_linear(fit, val, k, use_agop, seed, U_fixed, extra_bases, ur_estimator)
+    cfg = FitConfig(**{**cfg.__dict__, "eps": eps, "val_estimator": "allpairs"})   # cfg.seed is the MAP seed (fixed); `seed` seeds the splits and bootstraps
     U = cands[best_lin]
     others = [n_ for n_ in cands if n_ != best_lin]
     out_other = (others[0] if others else None)
