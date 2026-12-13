@@ -473,7 +473,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Status: active
 
 ### D-037: Go criteria not met: the project narrows; question and plan
-- Date: 2026-12-12, 17:50, after the go/no-go test (docs/results/gonogo_result.md)
+- Date: 2026-12-12, 17:43, after the go/no-go test (docs/results/gonogo_result.md)
 - Result: The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. The go criteria of p.14 are not met. The one permitted extension is used. The reported verdict is inconclusive about nonlinear maps, because the training procedure misses good maps on synthetic data.
 - Decision: The claim that a source-trained nonlinear map improves adaptation is dropped for this project, unless the RL runs below contradict the energy result. No further map forms, tuning rounds or probe data are used to rescue it. The project narrows to what p.15 allows: a bounded negative result, only if it is robust and informative.
 - Narrowed question: For naturally trained policies, is linear steering in a few directions already sufficient, does accessible energy predict learning speed, and what makes a nonlinear interface hard to learn from realistic source data?
