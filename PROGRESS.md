@@ -47,12 +47,15 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - The sequential map form stays below a 15% gain in U_R even without noise and is dropped. The parallel form is still to be tested.
 - The chain of select, freeze and test was rehearsed on fit states only. It must be rehearsed again after D-034.
 - 13:08: GPU 2 and GPU 3 are both in use by others. The synthetic gate study moves to the CPU and has priority there. The KL-matched RL check waits.
+- 15:01 to 17:06: tuning evaluated and power study run. The synthetic gate failed: 2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 false go.
+- 17:36: methods frozen and the test states opened once. The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. No-go for this map, reported as inconclusive about nonlinear maps (docs/results/gonogo_result.md).
+- The project narrows to the sufficiency of linear steering (D-037).
 
 ## Gate status
 
 | Gate (RESEARCH_PLAN.md) | Date window | Status |
 |---|---|---|
-| SCH-01 / 72-hour kill test | Dec 12-14 | in progress; test states sealed, no verdict |
+| SCH-01 / 72-hour kill test | Dec 12-14 | decided on Dec 12: go criteria not met, project narrowed (D-037) |
 | SCH-02 | Dec 15-20 | not started |
 | SCH-03 | Dec 21-27 | not started |
 | SCH-04 | Dec 28-Jan 3 | not started |
@@ -62,9 +65,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Implement the comparator rule of D-033 in the final analysis.
-2. Review the synthetic results of the two adapted map forms, then decide whether the gate passed.
-3. Run the selection on fit and validation states, review it, write the freeze file, and open the test states once. The verdict is due on December 14.
-4. Match the KL spent per update and check it on the source objective (D-035); switch new runs to seeding version 2.
-5. Rerun the D=28 part of Experiment A with shared networks.
-6. After a go: second Can checkpoint and Square, protocol freeze, main suite. Otherwise: narrow the project as p.14 and p.15 require, and write the report.
+1. RL at matched KL on Can with five methods and three seeds, including the frozen trained map (D-037 item 1).
+2. Synthetic study of why map fitting fails, and the rerun of the D = 28 part of Experiment A.
+3. Linear energy and RL with linear bases on the second Can policy and on Square.
+4. Decide from items 1 to 3 whether a bounded negative result is robust and informative. Otherwise write the no-go report.
+5. Tighten the theory section.

@@ -55,6 +55,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-034 | 2026-12-12 | Per-state correction of the advantage baseline | yes, small | active |
 | D-035 | 2026-12-12 | Result of the linear pilot; match the KL spent per update, not only its cap | no | active |
 | D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
+| D-037 | 2026-12-12 | Go criteria not met: the project narrows; question and plan | no | active |
 
 ## Entries
 
@@ -454,7 +455,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Status: active; code change and check assigned
 
 ### D-036: Freeze for the go/no-go test, and how each outcome is read
-- Date: 2026-12-12, 17:30, before the test states are opened
+- Date: 2026-12-12, 17:26, before the test states are opened
 - Synthetic gate: failed (2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 at zero gain; docs/results/gonogo_gate_results.md).
 - Selected on fit and validation states:
   1. Linear basis and comparator: PSS-style (0.0429, against 0.0365 for U_R). The map therefore uses the PSS-style basis and not the reward-linear one of p.16 step 4 (D-034).
@@ -469,4 +470,21 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   4. After 2 or 3 there is no further extension, tuning round or new data for this question (D-023, D-031). The project narrows as p.14 and p.15 require.
 - PDF reference: p.8, p.14, p.15
 - Deviation from the PDF: no new one
+- Status: active
+
+### D-037: Go criteria not met: the project narrows; question and plan
+- Date: 2026-12-12, 17:50, after the go/no-go test (docs/results/gonogo_result.md)
+- Result: The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. The go criteria of p.14 are not met. The one permitted extension is used. The reported verdict is inconclusive about nonlinear maps, because the training procedure misses good maps on synthetic data.
+- Decision: The claim that a source-trained nonlinear map improves adaptation is dropped for this project, unless the RL runs below contradict the energy result. No further map forms, tuning rounds or probe data are used to rescue it. The project narrows to what p.15 allows: a bounded negative result, only if it is robust and informative.
+- Narrowed question: For naturally trained policies, is linear steering in a few directions already sufficient, does accessible energy predict learning speed, and what makes a nonlinear interface hard to learn from realistic source data?
+- Work needed before that can be claimed:
+  1. RL at matched KL on Can: full mean, PSS-style, reward-linear, random and the frozen trained map, three seeds each, source objective first. p.15 asks for a match in energy and in RL learning curves, so the energy result alone is not enough.
+  2. The link between energy and learning speed, over bases that cover a wide range of energies.
+  3. Generality for the linear question: the second Can policy and Square. These runs measure linear energy and RL with linear bases. They do not reopen the map test.
+  4. Synthetic study of why fitting fails although a good map exists (sample size, optimization, choice of basis), and the rerun of the D = 28 part of Experiment A.
+  5. The theory section with its limits.
+- Stop rule: If items 1 to 3 do not give a consistent picture, the outcome is a documented no-go report and no paper is forced (p.15).
+- Predictions for item 1, fixed before the runs: pooled energies on the test states are 0.037 for PSS-style, 0.032 for the trained map and 0.029 for reward-linear. Random bases had 0.008 to 0.015 on validation for can_train_a. Learning speed should scale with the square root of the energy. Expected: the trained map does not learn faster than the PSS-style basis (paired AUC difference within 0.05), and random bases are slowest. Full mean against PSS-style is predicted in docs/results/kl_matched_check.md.
+- PDF reference: p.14 (kill or narrow, go criteria), p.15 (linear steering already sufficient; do not force a paper)
+- Deviation from the PDF: no
 - Status: active
