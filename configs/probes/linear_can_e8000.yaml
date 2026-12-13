@@ -1,0 +1,16 @@
+# D-038 item 3a: generality of the linear finding, second Can policy (can_dppo_e8000, base success 74.5%).  Same format as ext_can_e5000_v1 (D-023):
+# 128 fit / 64 validation / 128 test states, 256 estimation + 32 normaliser draws, one continuation, three draw blocks, interleaved over splits,
+# seeding version 2 (set by the driver for new runs), episodes disjoint from the two earlier Can runs.  No map is trained: bases and linear energies only.
+# The test split is sealed: load_source refuses it without freeze.json.
+name: ext_can_e8000_v1
+ckpt: can_dppo_e8000
+registry: configs/rewards/registry.yaml
+seed: 20261216
+disjoint_from: [pilot_can_e5000_v1, ext_can_e5000_v1]
+he: 4
+ddim_steps: 8
+workers: 4
+n_bins: 4
+episodes: {fit: 160, validation: 80, test: 160, baseline: 160}
+states: {fit: 128, validation: 64, test: 128}
+branch: {splits: [fit, validation, test], n_draws: 256, n_norm: 32, n_cont: 1, cont2_fraction: 0.0, n_blocks: 3, interleave: true, envs_per_worker: 8}
