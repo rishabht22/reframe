@@ -18,10 +18,10 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 import numpy as np, torch
-from reframe.envs.rewards import Registry
+from reframe.envs.rewards import CHANNELS, Registry
 from reframe.generators import max_episode_steps, task_of, load_generator
 from reframe.probes.advantage import advantages, fit_baseline, load_source, normalizer, normalizer_baseline, resolve, check_freeze, ESTIMATOR_VERSION
-from reframe.probes.common import PROBE_ROOT
+from reframe.probes.common import PROBE_ROOT, atomic_savez
 from reframe.experiments.source_fit import FitConfig, make_map
 from reframe.experiments.source_gonogo import select_stage, test_stage, first_occurrence_masks, hermite2_energy
 
@@ -34,7 +34,7 @@ def sha_file(p):
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True, old=False, with_old=False):
+def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True, old=False, with_old=False, plain_success=False):
     """x [S, n_est, D], b [S, n_est, len(cols)] (continuation 0), v [S, len(cols)], ep, obs0, block (estimation draws).
     Main path (D-034): b = G - mean of the state's independent normaliser draws, v = their sample variance (ddof 1), no fitted baseline
     (`bl` is not used and may be None).  old=True returns instead (and with_old=True returns in addition, as b_old and v_old, from the SAME single read of the states) the previous analysis (fitted baseline V(s) from `bl`, v = mean b^2) for the
@@ -42,17 +42,26 @@ def prepare(root, role_split, reg, ids, bl, tcfg, cols, cache=True, old=False, w
     registry hash, objectives and columns; the TEST split is never cached."""
     cf = None
     if cache and not old and role_split[0] != "test":
-        key = hashlib.sha256(json.dumps([ESTIMATOR_VERSION, str(root), role_split, reg.digest(), list(ids), list(cols)]).encode()).hexdigest()[:16]
+        inputs = [ESTIMATOR_VERSION, str(root), role_split, reg.digest(), list(ids), list(cols)]
+        if plain_success:
+            inputs.append("success_original")
+        key = hashlib.sha256(json.dumps(inputs).encode()).hexdigest()[:16]
         cf = PREP_CACHE / f"prep_{ESTIMATOR_VERSION}_{Path(root).name}_{role_split[0]}_{key}.npz"
         if cf.exists():
+            print(f"[{root.name}] reading {role_split[0]} analysis cache: {cf}", flush=True)
             with np.load(cf) as z:
                 return {k: z[k] for k in z.files}
+    print(f"[{root.name}] loading {role_split[0]} states as {role_split[1]}", flush=True)
     d, W, _ = load_source(root, role_split[0], role_split[1], reg.gamma, tcfg, reg, ids)
     n = d.n_est
     if old:
         B = advantages(d, W, bl); b, v = B[:, :n, 0, :][..., cols], normalizer(B[:, n:, 0, :])[:, cols]
     else:
-        b, v = normalizer_baseline(d.returns(W)[:, :, 0, :][..., cols], n)
+        returns = d.returns(W)[:, :, 0, :][..., cols]
+        if plain_success:
+            success = d.chan[:, :, 0, CHANNELS.index("success")]
+            returns = np.concatenate((returns, success[..., None]), axis=-1)
+        b, v = normalizer_baseline(returns, n)
     if with_old:
         B = advantages(d, W, bl); b_old, v_old = B[:, :n, 0, :][..., cols], normalizer(B[:, n:, 0, :])[:, cols]
     out = dict(x=d.x[:, :n].astype(np.float32), b=b, v=v, ep=d.ep, obs0=d.obs0,
@@ -195,9 +204,18 @@ def all_energies(data, bases, eps, groups, n_boot):
 
 
 def linear_columns(ids, cols_va, task):
-    """validation objectives first, then the source objective <task>_train_a; groups index into that column list."""
+    """Registry columns first. The last group uses the appended plain-success channel."""
     src = ids.index(f"{task}_train_a"); cols = list(cols_va) + [src]
-    return cols, {"validation_objectives": list(range(len(cols_va))), "source_objective": [len(cols_va)]}
+    return cols, {"validation_objectives": list(range(len(cols_va))), "source_objective": [len(cols_va)],
+                  "success_original": [len(cols)]}
+
+
+def require_linear_states(root, cfg, splits):
+    for split in splits:
+        expected = {f"{split}_{i:04d}.npz" for i in range(cfg["states"][split])}
+        actual = {p.name for p in (root / "states").glob(f"{split}_*.npz") if not p.name.endswith(".tmp.npz")}
+        if actual != expected:
+            sys.exit(f"{root.name}: incomplete or unexpected {split} files ({len(actual)} found, {len(expected)} expected)")
 
 
 def select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task):
@@ -206,17 +224,19 @@ def select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task):
     from reframe.experiments.source_gonogo import select_linear
     from reframe.geometry.bases import pss_response_basis, random_k_basis
     cfgrun = json.loads((root / "run_start.json").read_text())["config"]
+    if not a.rehearsal:
+        require_linear_states(root, cfgrun, ("fit", "validation"))
     cols, groups = linear_columns(ids, cols_va, task)
     fit = prepare(root, ("fit", "validation"), reg, ids, None, tcfg, cols_tr)
-    val_all = prepare(root, ("validation", "validation"), reg, ids, None, tcfg, cols)
+    val_all = prepare(root, ("validation", "validation"), reg, ids, None, tcfg, cols, plain_success=True)
     val = dict(val_all, b=val_all["b"][..., :len(cols_va)], v=val_all["v"][:, :len(cols_va)])
-    gen = load_generator(cfgrun["ckpt"])
+    gen = load_generator(cfgrun["ckpt"], ddim_steps=cfgrun.get("ddim_steps", 8))
     pss = pss_response_basis(gen, np.repeat(fit["obs0"], a.pss_reps, 0), a.k, seed=0)
     cands, vscore, best, eps = select_linear(fit, val, k=a.k, use_agop=False, seed=0, extra_bases={"PSS": orth(pss.U.numpy())})
     D = fit["x"].shape[-1]
     bases = {"U_R": orth(cands["U_R"]), "U_pss": orth(cands["PSS"])}
     for s_ in a.rand_seeds:
-        bases[f"U_rand_s{s_}"] = orth(random_k_basis(D, a.k, 1000 + s_).numpy())
+        bases[f"U_rand_s{s_}"] = random_k_basis(D, a.k, 3000 + s_).numpy()
     d = Path(a.out); d.mkdir(parents=True, exist_ok=False)
     files = {}
     for n, U in bases.items():
@@ -226,9 +246,12 @@ def select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task):
     (d / "no_map.txt").write_text("linear only: no map is trained or loaded in this analysis (D-038)\n")
     (d / "settings.json").write_text(json.dumps(dict(mode="linear-only", k=a.k, rand_seeds=list(a.rand_seeds), pss_reps=a.pss_reps, estimator=ESTIMATOR_VERSION), indent=1))
     val_en = all_energies(val_all, bases, eps, groups, a.n_boot)
+    atomic_savez(d / "validation_arrays.npz", **val_all)
     out = dict(mode="linear-only", run=a.run, rehearsal=bool(a.rehearsal), map_file_name="no_map.txt", task=task, k=a.k, eps=eps, comparator=comp,
+               n_boot=a.n_boot,
                linear_candidates_val_rho=vscore, linear_basis=best, no_map_selected=True,
-               objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va], source=ids[cols[-1]]), registry_sha256=reg.digest(),
+               objectives=dict(train=[ids[i] for i in cols_tr], validation=[ids[i] for i in cols_va], source=ids[cols[-1]],
+                               rl="success_original"), registry_sha256=reg.digest(),
                estimator_version=ESTIMATOR_VERSION, n_states=dict(fit=len(fit["x"]), validation=len(val["x"])), basis_files_sha256=files,
                pss_decoder_calls=int(pss.decoder_calls), validation_energies=val_en, gate_passed=False,
                U_file_sha256=sha_file(d / "U.npy"), map_file_sha256=sha_file(d / "no_map.txt"), settings_file_sha256=sha_file(d / "settings.json"))
@@ -237,12 +260,14 @@ def select_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task):
     return out
 
 
-def test_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task, d, fz, sel):
+def test_linear_only(a, root, reg, tcfg, ids, cols_va, task, d, fz, sel, res_path):
     """ONE read of the test states: energies of every basis and of all 28 directions, per group, primary and pooled.  No map."""
     cols, groups = linear_columns(ids, cols_va, task)
-    test = prepare(root, ("test", "test"), reg, ids, None, tcfg, cols)
+    test = prepare(root, ("test", "test"), reg, ids, None, tcfg, cols, plain_success=True)
+    atomic_savez(res_path.with_suffix(".test_arrays.npz"), **test)
     bases = {n[:-4]: np.load(d / n) for n in sel["basis_files_sha256"]}
     res = dict(mode="linear-only", run=a.run, rehearsal=bool(a.rehearsal), comparator=sel["comparator"], eps=sel["eps"], estimator_version=ESTIMATOR_VERSION,
+               n_boot=a.n_boot,
                freeze_commit=fz["git_commit"], n_test_states=len(test["x"]), n_episodes=int(len(np.unique(test["ep"]))), objectives=sel["objectives"],
                energies=all_energies(test, bases, sel["eps"], groups, a.n_boot))
     return res
@@ -295,6 +320,8 @@ def main(argv=None):
         sys.exit("selection.json belongs to another run or to a rehearsal/real mismatch")
     if a.linear_only != (sel.get("mode") == "linear-only"):
         sys.exit("--linear-only does not match the selection")
+    if a.linear_only and not a.rehearsal:
+        require_linear_states(root, json.loads((root / "run_start.json").read_text())["config"], ("test",))
     marker = root / "test_opened.json"
     try:
         with open(marker, "x") as f:                                      # exclusive create: a second run finds it and refuses
@@ -302,7 +329,7 @@ def main(argv=None):
     except FileExistsError:
         sys.exit(f"refusing: {marker} exists; the test states of this run were opened already")
     if a.linear_only:
-        res = test_linear_only(a, root, reg, tcfg, ids, cols_tr, cols_va, task, d, fz, sel)
+        res = test_linear_only(a, root, reg, tcfg, ids, cols_va, task, d, fz, sel, res_path)
         res_path.write_text(json.dumps(res, indent=1, default=float))
         print(json.dumps({"comparator": res["comparator"], "n_test_states": res["n_test_states"], "all_28": res["energies"]["all_28"]["validation_objectives"]}, default=float))
         return res

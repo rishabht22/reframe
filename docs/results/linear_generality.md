@@ -73,3 +73,14 @@ of the identity phase (about 150 CPU-s each, 0.5 CPU-hour in addition). On the 6
 min wall at 8 workers against a 5.5 min ideal, a factor 1.5 on this host, so I expect about 2.5 h wall for the 12 Square runs. The 12 Can
 e8000 runs should cost somewhat less (shorter episodes at 74.5% success), about 2 h. 100,000 steps fits for both policies; the budget
 is unchanged. Starting the bases-dependent runs needs the probe agent's bases only.
+
+## Implementation audit before selection and RL
+
+The registered random frame uses NumPy seed `3000 + seed`. The initial selector used `1000 + seed`. The selector and driver now
+reuse the same frame construction, and the driver verifies supplied random files against the registered seed. The real selections
+had not run when this was corrected. The identity gate requires all 50 initial episodes for each method and seed.
+
+The sealed read saves the arrays used in the linear energy calculation for independent audit. It reports the benchmark-success
+channel, using the probe discount, alongside the validation objectives and the registry training objective with progress shaping.
+This lets the energy-to-AUC analysis use the reward given to PPO. The validation comparator still uses only the validation
+objectives. There is no change to the predictions above. Each PPO process uses one Torch thread under the shared-host CPU rule.

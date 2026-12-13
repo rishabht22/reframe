@@ -13,12 +13,15 @@ episode, that the three linear methods equal full mean (zero shift => identical 
 code 3) before training.  Phase 2 trains seed by seed, all methods of a seed in turn.  Finished runs are skipped.  --init-only stops
 after phase 1.
 """
-import argparse, json, subprocess, sys, time
+import argparse, json, os, subprocess, sys, time
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO))
+from reframe.geometry.bases import random_k_basis
+
 RUNS = Path("/ICONAS/users/rishabh/reframe/runs/adapt")
 LOGS = Path("/ICONAS/users/rishabh/reframe/logs/adapt")
 PY = "/home/rishabh/.conda/envs/reframe/bin/python"
@@ -32,7 +35,10 @@ def initial(d):
 
 
 def same(a, b):
-    return len(a) == len(b) and all(all(x[k] == y[k] for k in KEYS) and x["prior_kl_mean"] == y["prior_kl_mean"] == 0.0 for x, y in zip(a, b))
+    return len(a) == len(b) == 50 and all(
+        all(x[k] == y[k] for k in KEYS) and x["prior_kl_mean"] == y["prior_kl_mean"] == 0.0
+        for x, y in zip(a, b)
+    )
 
 
 def main():
@@ -48,19 +54,22 @@ def main():
     k = np.load(a.u_pss).shape[1]
     assert np.load(a.u_reward_linear).shape == np.load(a.u_pss).shape, "the two informed bases must have the same shape"
     rdir = Path(a.u_random_dir) if a.u_random_dir else RUNS / "bases" / f"generality_{a.policy}"
-    rdir.mkdir(parents=True, exist_ok=True)
+    if not a.u_random_dir:
+        rdir.mkdir(parents=True, exist_ok=True)
     for s in seeds:
         p = rdir / f"U_rand_s{s}.npy"
-        if not p.exists():
-            q, r = np.linalg.qr(np.random.default_rng(3000 + s).standard_normal((28, 28)))
-            q = q * np.sign(np.diag(r))
-            np.save(p, q[:, :k])
+        expected = random_k_basis(28, k, 3000 + s).numpy()
+        if not p.exists() and not a.u_random_dir:
+            np.save(p, expected)
+        if not p.is_file() or not np.array_equal(np.load(p), expected):
+            sys.exit(f"{p} must contain the registered random frame for seed {s}")
     U = {"pss": a.u_pss, "reward_linear": a.u_reward_linear}
     path = lambda m, s: {} if m == "full_mean" else dict(U_path=(U[m] if m in U else rdir / f"U_rand_s{s}.npy"))
 
     def run(m, s, extra):
         cmd = [PY, str(REPO / "scripts/train_target.py"), "run", "--ckpt", ckpt, "--seed", str(s), "--name", name(m, s), "--workers", str(a.workers),
-               "--nice", "10", "--set", f"budget_steps={a.budget}", "--set", f"method={m}"]
+               "--nice", str(max(0, 10 - os.nice(0))), "--set", "torch_threads=1",
+               "--set", f"budget_steps={a.budget}", "--set", f"method={m}"]
         for kk, v in path(m, s).items():
             cmd += ["--set", f"{kk}={v}"]
         with open(LOGS / f"{name(m, s)}.log", "a") as f:
@@ -78,7 +87,7 @@ def main():
         for m in METHODS[1:]:
             ok = same(initial(RUNS / name(m, s)), ref)
             print(f"initial evaluation {m} s{s} vs full mean: {'IDENTICAL' if ok else 'DIFFERENT'} (start success {sum(r['success'] for r in ref)}/{len(ref)})", flush=True)
-            if not ok and not (RUNS / name(m, s) / "done.json").exists():
+            if not ok:
                 bad.append((m, s))
     if bad:
         print("STOP: identity checks failed:", bad, flush=True)

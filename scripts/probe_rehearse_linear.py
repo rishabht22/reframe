@@ -42,7 +42,8 @@ def walk(o, p=""):
         yield p, o
 bad = [p for p, v in walk(res["energies"]) if not math.isfinite(v)]
 need = ["U_R", "U_pss", "U_rand_s30", "U_rand_s31", "all_28"] + [f"dir_{i}" for i in range(28)]
-miss = [n for n in need if n not in res["energies"]] + [n for n in need if n in res["energies"] and set(res["energies"][n]) != {"validation_objectives", "source_objective"}]
+miss = [n for n in need if n not in res["energies"]] + [n for n in need if n in res["energies"] and set(res["energies"][n]) != {"validation_objectives", "source_objective", "success_original"}]
+assert (d / "validation_arrays.npz").is_file() and (work / "res.test_arrays.npz").is_file()
 print("comparator", res["comparator"], "missing", miss, "non-finite", bad)
 assert not miss and not bad
 print("LINEAR REHEARSAL OK")

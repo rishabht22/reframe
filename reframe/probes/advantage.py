@@ -27,12 +27,13 @@ from ..envs.rewards import N_CH, SIGNS, source_channels as _source_channels
 
 _SPLIT_ROLES = {"fit": ("train", "validation", "test", "feasibility"), "validation": ("train", "validation", "test", "feasibility"),
                 "test": ("test", "feasibility"), "baseline": ("train", "validation", "test", "feasibility")}
+_TRACE_STEP_KEYS = ("prog", "success", "effort", "clearance", "obj_pos", "obj_quat", "target_pos", "eef_pos")
+_TRACE_KEYS = (*_TRACE_STEP_KEYS, "offs", "prog0", "obj_pos0", "eef_pos0")
 
 
 def trace_from_flat(z, j) -> dict:
     sl = slice(z["offs"][j], z["offs"][j + 1])
-    keys = ("prog", "success", "effort", "clearance", "obj_pos", "obj_quat", "target_pos", "eef_pos")
-    t = {k: z[k][sl] for k in keys}
+    t = {k: z[k][sl] for k in _TRACE_STEP_KEYS}
     t.update(prog0=z["prog0"][j], obj_pos0=z["obj_pos0"][j], eef_pos0=z["eef_pos0"][j])
     return t
 
@@ -122,11 +123,12 @@ def load_source(root, split: str, role: str, gamma: float, task_cfg: dict, reg: 
             n_est, n_norm, n_cont = int(z["n_est"]), int(z["n_norm"]), int(z["n_cont"])
             n_tot = n_est + n_norm
             ch = np.full((n_tot, n_cont, F), np.nan)
-            offs = z["offs"]
             tt0 = meta["chunk"] * he
-            for j in range(len(z["T"])):
-                c = _source_channels(trace_from_flat(z, j), task_cfg, meta["consts"]["task"], criteria, meta["consts"], tt0)
-                ch[z["br_draw"][j], z["br_cont"][j]] = discounted(c, gamma)
+            # NPZ arrays are decompressed on every access. All branches share these arrays.
+            trace = {key: z[key] for key in _TRACE_KEYS}
+            for j, (draw, cont) in enumerate(zip(z["br_draw"], z["br_cont"], strict=True)):
+                c = _source_channels(trace_from_flat(trace, j), task_cfg, meta["consts"]["task"], criteria, meta["consts"], tt0)
+                ch[draw, cont] = discounted(c, gamma)
             xs.append(z["x"]); chans.append(ch); obs0.append(z["obs0"])
             blocks = z["block"].copy() if "block" in z.files else None
         t0.append(tt0); eps.append(meta["ep"]); stage.append(meta["stage"])
