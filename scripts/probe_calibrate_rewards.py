@@ -45,7 +45,7 @@ def main():
             sp = np.linalg.norm(np.diff(obj[:, :2], axis=0), axis=1)
             carry.append(d["clearance"][sp > 1e-3])
     carry = np.concatenate(carry) if carry else np.array([np.nan])
-    out = dict(task=a.task, n_fit_episodes=len(data), n_success=len(tsucc), success_rate=len(tsucc) / len(data),
+    out = dict(task=a.task, fit_episode_ids=eps, n_fit_episodes=len(data), n_success=len(tsucc), success_rate=len(tsucc) / len(data),
                median_success_steps=float(np.median(tsucc)) if tsucc else None,
                carry_clearance_quantiles={q: float(np.quantile(carry, q)) for q in (0.1, 0.25, 0.5, 0.75, 0.9)})
     if a.task == "can":

@@ -4,7 +4,7 @@
 # seeding version 2 (set by the driver for new runs), episodes disjoint from the earlier runs.  No map is trained: bases and linear energies only.
 # The test split is sealed: load_source refuses it without freeze.json.
 # Order: base episodes first (--stage base), then the two registry placeholders are calibrated from FIT-split episodes only, then the branching probe.
-name: ext_square_td100_e3000_v1
+name: ext_square_td100_e3000_v2
 ckpt: square_dsrl_td100_e3000
 registry: configs/rewards/registry.yaml
 seed: 20261217
