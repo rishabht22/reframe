@@ -54,6 +54,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-033 | 2026-12-12 | Linear comparator and normalization of the energy | no | active |
 | D-034 | 2026-12-12 | Per-state correction of the advantage baseline | yes, small | active |
 | D-035 | 2026-12-12 | Result of the linear pilot; match the KL spent per update, not only its cap | no | active |
+| D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
 
 ## Entries
 
@@ -451,3 +452,21 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.8 (latent KL target, initially 0.01 per update; matched update count), p.10 (matched protocol)
 - Deviation from the PDF: no. The PDF asks for a KL target; the earlier implementation used it only as a cap.
 - Status: active; code change and check assigned
+
+### D-036: Freeze for the go/no-go test, and how each outcome is read
+- Date: 2026-12-12, 17:30, before the test states are opened
+- Synthetic gate: failed (2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 at zero gain; docs/results/gonogo_gate_results.md).
+- Selected on fit and validation states:
+  1. Linear basis and comparator: PSS-style (0.0429, against 0.0365 for U_R). The map therefore uses the PSS-style basis and not the reward-linear one of p.16 step 4 (D-034).
+  2. Map: basis-adapted sequential form with the p.8 values, 100 updates, validation energy 0.0488.
+- Audit before the freeze (`docs/design/checks/freeze_audit.py`, separate numpy code): both energies reproduced. Inverse error 8e-15 in double precision, largest covariance error 0.005 at a sampling level of 0.006.
+- State of the evidence before the test: the validation gain is 14% with a 95% interval of [-29%, 42%], on the same states that selected the checkpoint. The pooled gain is -6% [-15%, 9%]. No gain is established on validation.
+- Frozen: registry, basis, other basis, map, settings and selection file, by hash, with the git commit, in freeze.json of the run. The test states are read once. The arrays of that read are saved for audit.
+- Reading, fixed now:
+  1. Go (all conditions of D-023 and D-033): continue with the second Can policy and Square.
+  2. No-go or no map selected: reported as inconclusive about nonlinear maps, because the gate failed. The statement that this trained map does not reach a 15% gain is still reported.
+  3. Inconclusive: reported as such.
+  4. After 2 or 3 there is no further extension, tuning round or new data for this question (D-023, D-031). The project narrows as p.14 and p.15 require.
+- PDF reference: p.8, p.14, p.15
+- Deviation from the PDF: no new one
+- Status: active
