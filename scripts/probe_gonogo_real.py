@@ -213,6 +213,7 @@ def main(argv=None):
     fit = prepare(root, ("fit", "validation"), reg, ids, bl, tcfg, cols_tr)       # only for the repeat masks
     val = prepare(root, ("validation", "validation"), reg, ids, bl, tcfg, cols_va)
     test = prepare(root, ("test", "test"), reg, ids, bl, tcfg, cols_va, with_old=True)       # ONE read of the test states
+    np.savez(res_path.with_suffix(".test_arrays.npz"), **test)               # arrays of the single read, so that the result can be audited later
     test["state_idx"] = np.arange(len(test["x"]))
     masks = first_occurrence_masks({"fit": fit["x"], "val": val["x"], "test": test["x"]})
     Uo = np.load(d / "U_other.npy") if (d / "U_other.npy").exists() else None
