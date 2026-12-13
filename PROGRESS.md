@@ -50,6 +50,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 15:01 to 17:06: tuning evaluated and power study run. The synthetic gate failed: 2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 false go.
 - 17:36: methods frozen and the test states opened once. The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. No-go for this map, reported as inconclusive about nonlinear maps (docs/results/gonogo_result.md).
 - The project narrows to the sufficiency of linear steering (D-037).
+- 20:05: matched-KL RL on Can, 15 runs. The trained map was no faster than PSS-style in any seed, and random bases were slowest (D-038). Linear steering is sufficient on this policy, by energy and by RL.
+- Next: the same linear question on can_dppo_e8000 and on Square (D-038). The fit-failure study runs overnight.
 
 ## Gate status
 

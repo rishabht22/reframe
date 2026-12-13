@@ -142,3 +142,11 @@ can_dppo_e5000, plain success (source objective), k = 8, 106,000 steps and 13 up
 - Outcome: random bases were slower than both informed bases in all three seeds. Reward-linear and PSS-style are not separated. No significance claim.
 - Limitation: full mean spent almost twice the KL per update, so it is not comparable with the k = 8 methods here (D-035).
 - Details and predictions: docs/results/linear_pilot.md
+
+## Matched-KL RL on Can (D-035, D-037): kl_can_{full_mean,pss,reward_linear,random,trained_map}_s{10,11,12}_100k
+
+can_dppo_e5000, plain success, 100,000 steps and 13 updates per run, KL target 0.01 per update (0.0100 to 0.0110 reached), seeding version 2. All 15 runs finished. The linear methods equal full mean in the initial evaluation, episode by episode. The trained map does so too when its noise is passed through the inverse map. Recomputed from the raw records.
+
+- AUC means: reward-linear 0.585, PSS-style 0.558, full mean 0.546, trained map 0.516, random 0.468. Per seed in D-038.
+- Outcome: the trained map did not beat PSS-style in any seed (+0.001, -0.038, -0.087), and random was slower than PSS-style in every seed. No significance claim from three seeds.
+- Details: docs/results/kl_matched_check.md

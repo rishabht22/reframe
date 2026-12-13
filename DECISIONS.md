@@ -56,6 +56,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-035 | 2026-12-12 | Result of the linear pilot; match the KL spent per update, not only its cap | no | active |
 | D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
 | D-037 | 2026-12-12 | Go criteria not met: the project narrows; question and plan | no | active |
+| D-038 | 2026-12-12 | Matched-KL RL result on Can, and the generality check on two more policies | no | active |
 
 ## Entries
 
@@ -486,5 +487,32 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Stop rule: If items 1 to 3 do not give a consistent picture, the outcome is a documented no-go report and no paper is forced (p.15).
 - Predictions for item 1, fixed before the runs: pooled energies on the test states are 0.037 for PSS-style, 0.032 for the trained map and 0.029 for reward-linear. Random bases had 0.008 to 0.015 on validation for can_train_a. Learning speed should scale with the square root of the energy. Expected: the trained map does not learn faster than the PSS-style basis (paired AUC difference within 0.05), and random bases are slowest. Full mean against PSS-style is predicted in docs/results/kl_matched_check.md.
 - PDF reference: p.14 (kill or narrow, go criteria), p.15 (linear steering already sufficient; do not force a paper)
+- Deviation from the PDF: no
+- Status: active
+
+### D-038: Matched-KL RL result on Can, and the generality check on two more policies
+- Date: 2026-12-12, 20:10, after the 15 runs of D-037 item 1. Recomputed from the raw records.
+- Result (normalized AUC to 100,000 steps, seeds 10, 11 and 12, KL 0.0100 to 0.0110 in every update):
+
+| Method | AUC per seed | Mean | Minus PSS-style, per seed |
+|---|---|---|---|
+| reward-linear | 0.586, 0.540, 0.628 | 0.585 | +0.056, -0.013, +0.039 |
+| PSS-style | 0.530, 0.554, 0.590 | 0.558 | 0 |
+| full mean | 0.481, 0.560, 0.597 | 0.546 | -0.049, +0.007, +0.007 |
+| trained map | 0.531, 0.515, 0.503 | 0.516 | +0.001, -0.038, -0.087 |
+| random | 0.422, 0.479, 0.504 | 0.468 | -0.108, -0.075, -0.086 |
+
+- Reading:
+  1. The trained map did not learn faster than the PSS-style basis in any seed. With the energy result this meets both detection criteria of p.15 for this policy: linear steering matched or beat the nonlinear map in accessible energy and in RL learning speed.
+  2. Informed linear bases with 8 directions learned as fast as full steering in 28 directions at equal KL, and random bases were slower in every seed. Accessible energy predicted the informed-versus-random difference again, as in the pilot. It did not order the informed bases: reward-linear had the lowest pooled test energy and the highest AUC.
+  3. Three seeds and one policy support no significance claim. Evaluation noise per point is about 0.07.
+- Predictions missed: the ratio of actor steps (3.0 to 3.7 against 1.3 to 2), the clip fraction, and the order of the informed bases. Random was not slowest in seed 12. These are listed in docs/results/kl_matched_check.md.
+- Next, D-037 item 3, generality of the linear finding:
+  1. Policies: the second Can checkpoint (can_dppo_e8000, base success 74.5%) and one Square checkpoint (td100 e3000, base success 48.5%). Both meet the headroom rule of D-009.
+  2. For each policy: a probe run in the D-023 format (128 fit, 64 validation and 128 test states, 256 plus 32 draws), the D-034 baseline, U_R and PSS-style bases from fit states, the comparator chosen on validation states, linear energies of all bases on test states read once after the bases are frozen. Then matched-KL RL with full mean, PSS-style, reward-linear and random, three new seeds each, plain success.
+  3. Square first needs the calibrated weight for square_train_align and the deadline of square_val_deadline, both from fit-split episodes, as the registry requires.
+  4. No nonlinear map is trained or tested on these policies. The map question is closed for this project (D-037).
+- Predictions, fixed now: on both policies the informed 8-direction bases have test energy and AUC similar to full mean, PSS-style and reward-linear are within 0.05 of each other in AUC, and random bases are slower in at least two of three seeds.
+- PDF reference: p.9 (two checkpoints for confirmation), p.14, p.15
 - Deviation from the PDF: no
 - Status: active
