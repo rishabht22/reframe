@@ -120,6 +120,31 @@ def load_map(path):
     return m, file_sha256(path)
 
 
+def load_selection_map(path, U_path=None):
+    """Load the frozen map of a go/no-go selection directory (map.pt = {'state', 'variant'}), rebuilt as in
+    docs/design/checks/freeze_audit.py from the sibling settings.json and the sibling U.npy (or ``U_path``).
+    Returns (module, sha256 of map.pt).  The hash of map.pt, settings.json and the basis are checked against
+    selection.json of the same directory."""
+    import json
+    from reframe.experiments.source_fit import make_map
+    p = Path(path)
+    d = p.parent
+    sel = json.loads((d / "selection.json").read_text())
+    for key, name in (("map_file_sha256", p.name), ("settings_file_sha256", "settings.json")):
+        if sel[key] != file_sha256(d / name):
+            raise ValueError(f"{name} does not match selection.json ({key})")
+    Up = Path(U_path) if U_path is not None else d / "U.npy"
+    if file_sha256(Up) != sel["U_file_sha256"]:
+        raise ValueError("the basis file is not the selection's U.npy")
+    ck = torch.load(p, map_location="cpu", weights_only=True)
+    s, kind = ck["variant"].split("/", 1)
+    c = json.loads((d / "settings.json").read_text())["settings"][s]
+    T = make_map(kind, 28, seed=c.get("seed", 0), hidden=c["hidden"], shared=c["shared"], U=np.load(Up))
+    T.load_state_dict(ck["state"], strict=True)
+    T.variant = ck["variant"]
+    return T.eval(), file_sha256(p)
+
+
 def load_steering(D: int, U_path=None, T_path=None, device="cpu") -> LatentSteering:
     """U_path None -> U = I (full mean).  T_path None -> T = identity.  Files are hashed (SHA-256) and frozen."""
     if U_path is None:
@@ -131,7 +156,10 @@ def load_steering(D: int, U_path=None, T_path=None, device="cpu") -> LatentSteer
             raise ValueError(f"U has {U.shape[0]} rows, expected D={D}")
     T, th, tn = None, "identity", "identity"
     if T_path is not None:
-        T, th = load_map(T_path)
+        if "variant" in torch.load(T_path, map_location="cpu", weights_only=True):
+            T, th = load_selection_map(T_path, U_path)
+        else:
+            T, th = load_map(T_path)
         tn = str(T_path)
         if T.dim != D:
             raise ValueError(f"T has dim {T.dim}, expected D={D}")
