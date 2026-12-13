@@ -1,0 +1,3593 @@
+[
+{
+"cell": "a1_regress_small_random",
+"struct": "flip",
+"rep": 0,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "flip",
+"rep": 1,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "flip",
+"rep": 2,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "flip",
+"rep": 3,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "flip",
+"rep": 4,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "smooth",
+"rep": 0,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "smooth",
+"rep": 1,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "smooth",
+"rep": 2,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "smooth",
+"rep": 3,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "smooth",
+"rep": 4,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "varying",
+"rep": 0,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "varying",
+"rep": 1,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "varying",
+"rep": 2,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "varying",
+"rep": 3,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_small_random",
+"struct": "varying",
+"rep": 4,
+"type": "regress",
+"kind": "small_random"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "flip",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "flip",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "flip",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "flip",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "flip",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "smooth",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "smooth",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "smooth",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "smooth",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "smooth",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "varying",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "varying",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "varying",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "varying",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_parallel",
+"struct": "varying",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_parallel"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "flip",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "flip",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "flip",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "flip",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "flip",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "smooth",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "smooth",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "smooth",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "smooth",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "smooth",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "varying",
+"rep": 0,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "varying",
+"rep": 1,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "varying",
+"rep": 2,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "varying",
+"rep": 3,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a1_regress_adapted_sequential",
+"struct": "varying",
+"rep": 4,
+"type": "regress",
+"kind": "adapted_sequential"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "flip",
+"rep": 0,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "flip",
+"rep": 1,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "flip",
+"rep": 2,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "flip",
+"rep": 3,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "flip",
+"rep": 4,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "smooth",
+"rep": 0,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "smooth",
+"rep": 1,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "smooth",
+"rep": 2,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "smooth",
+"rep": 3,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "smooth",
+"rep": 4,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "varying",
+"rep": 0,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "varying",
+"rep": 1,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "varying",
+"rep": 2,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "varying",
+"rep": 3,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a3_regress_standard_ALIGNED_pairing",
+"struct": "varying",
+"rep": 4,
+"type": "regress",
+"kind": "small_random",
+"layout": "aligned"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noiseless",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "a2_start_at_good_noisy",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"init_from": "adapted_sequential"
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start0",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 0
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start1",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 1
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b1_noiseless_x8_start2",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"start": 2
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "b2_noiseless_x8_long",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0,
+"scale": 8,
+"long": true
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c1_noiseless_128x256",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 0.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c2_noisy_128x256",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c3_noisy_1024x256",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"scale": 8
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "c4_noisy_128x1024",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"n_est": 1024
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d1_UR8_noisy_128x256",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d2_UR16_noisy_128x256",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 1.0
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d3_UR8_noiseless_x8",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "d4_UR16_noiseless_x8",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 16,
+"noise": 0.0,
+"scale": 8
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.05_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.05
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair0.2_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 0.2
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e1_pair1.0_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"pair_lin": 1.0
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain0.6_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 0.6
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain1.2_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 1.2
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "flip",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "flip",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "smooth",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "smooth",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "varying",
+"rep": 3,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_UR",
+"struct": "varying",
+"rep": 4,
+"type": "fit",
+"basis": "R",
+"k": 8,
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "flip",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "flip",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "flip",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "smooth",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "smooth",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "smooth",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "varying",
+"rep": 0,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "varying",
+"rep": 1,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+},
+{
+"cell": "e2_gain2.4_true",
+"struct": "varying",
+"rep": 2,
+"type": "fit",
+"basis": "true",
+"noise": 1.0,
+"gain": 2.4
+}
+]
