@@ -53,6 +53,10 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 20:05: matched-KL RL on Can, 15 runs. The trained map was no faster than PSS-style in any seed, and random bases were slowest (D-038). Linear steering is sufficient on this policy, by energy and by RL.
 - Next: the same linear question on can_dppo_e8000 and on Square (D-038). The fit-failure study runs overnight.
 
+### 2026-12-12 (agent handoff)
+
+- Codex took over from Claude Code on `main` at `f14271d`. The D-037 narrowing and the D-038 predictions remain the basis for the next runs.
+
 ## Gate status
 
 | Gate (RESEARCH_PLAN.md) | Date window | Status |
@@ -67,8 +71,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. RL at matched KL on Can with five methods and three seeds, including the frozen trained map (D-037 item 1).
-2. Synthetic study of why map fitting fails, and the rerun of the D = 28 part of Experiment A.
-3. Linear energy and RL with linear bases on the second Can policy and on Square.
-4. Decide from items 1 to 3 whether a bounded negative result is robust and informative. Otherwise write the no-go report.
+1. Select and freeze the Can e8000 linear bases once fit and validation finish. Run matched-KL RL and open the sealed probe test once after the freeze.
+2. Calibrate Square on fit episodes, then run its linear probe and matched-KL RL under D-038.
+3. Audit the 24 generality runs and the fit-failure study from raw records. Rerun the D = 28 part of Experiment A with shared networks.
+4. Apply the D-037 stop rule to the audited evidence. If the evidence fails the rule, write the no-go report.
 5. Tighten the theory section.
