@@ -102,7 +102,8 @@ def train_one(reward_name, sigma, seed, cfg, device):
         adapt = run_sampled("learned", adapt_name, U, torch.zeros(1, dtype=torch.float64),
                             lambda z, frozen=frozen: frozen(z), cfg["adapt_updates"], cfg["delta_kl"],
                             cfg["adapt_batch"], seed + 1000, cfg["adapt_eval_batch"])
-        rows.append({"reward": adapt_name, "train_reward": reward_name, "sigma": sigma, "seed": seed,
+        rows.append({"reward": adapt_name, "train_reward": reward_name, "sigma": sigma,
+                     "batch": cfg["batch"], "seed": seed,
                      "rho": rho, "g_norm": gnorm, "direction": [float(x) for x in U[:, 0]],
                      "rho_curve": curve, "J5": adapt["J"][5], "J40": adapt["J"][40], "J": adapt["J"],
                      "kl_from_start": adapt["kl_from_start"]})
@@ -112,22 +113,24 @@ def train_one(reward_name, sigma, seed, cfg, device):
 def score(rows, checks):
     out = []
 
-    def grab(reward, sigma, field):
-        vals = [r[field] for r in rows if r["reward"] == reward and r["sigma"] == sigma]
+    def grab(reward, sigma, field, batch=None):
+        vals = [r[field] for r in rows
+                if r["reward"] == reward and r["sigma"] == sigma
+                and (batch is None or r.get("batch") == batch)]
         if not vals:
-            raise RuntimeError(f"no rows for {reward} sigma={sigma}")
+            raise RuntimeError(f"no rows for {reward} sigma={sigma} batch={batch}")
         return sum(vals) / len(vals), vals
 
     for c in checks:
         item = {"id": c["id"], "pass": False}
         try:
             if c.get("kind") == "below":
-                hi, _ = grab(c["reward"], c["hi_sigma"], c["field"])
-                lo, _ = grab(c["reward"], c["lo_sigma"], c["field"])
+                hi, _ = grab(c["reward"], c["hi_sigma"], c["field"], c.get("batch"))
+                lo, _ = grab(c["reward"], c["lo_sigma"], c["field"], c.get("batch"))
                 item.update(hi=hi, lo=lo)
                 item["pass"] = lo < hi
             else:
-                got, vals = grab(c["reward"], c["sigma"], c["field"])
+                got, vals = grab(c["reward"], c["sigma"], c["field"], c.get("batch"))
                 item.update(got=got, n=len(vals))
                 ok = True
                 if "min" in c:
@@ -158,10 +161,13 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
     rows = []
-    for reward in cfg["rewards"]:
-        for sigma in cfg["sigmas"]:
-            for seed in cfg["seeds"]:
-                rows.extend(train_one(reward, float(sigma), int(seed), cfg, device))
+    for batch in cfg.get("batches", [cfg["batch"]]):
+        local = dict(cfg)
+        local["batch"] = int(batch)
+        for reward in cfg["rewards"]:
+            for sigma in cfg["sigmas"]:
+                for seed in cfg["seeds"]:
+                    rows.extend(train_one(reward, float(sigma), int(seed), local, device))
     checks = score(rows, cfg["checks"])
     payload = {"study": cfg["study"], "git": git_head(),
                "config_sha256": hashlib.sha256(cfg_path.read_bytes()).hexdigest(),

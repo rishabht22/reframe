@@ -29,7 +29,8 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2b-learn-v2 | longer sign-reward fit | configs/phase2/p2b_learn_v2.json | 72855bc | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v2 | 3/3 checks; energy 0.951, J40 5.068 vs linear axis 3.9997; docs/results/p2b_learn_v2.md |
 | p2b-transfer-v1 | sign-trained map on a linear reward | configs/phase2/p2b_transfer_v1.json | 5e3ae26 | 5-9 | none (synthetic) | completed | runs/phase2/p2b_transfer_v1 | 2/2 checks; sign J40 5.129; linear J40 0.368 vs identity 5.657; docs/results/p2b_transfer.md |
 | p2b-sibling-v1 | sign-trained map on the sibling sign reward | configs/phase2/p2b_sibling_v1.json | 3a4fe6c | 10-14 | none (synthetic) | completed | runs/phase2/p2b_sibling_v1 | 3/3 checks; sibling J40 5.169, energy 0.950; docs/results/p2b_sibling.md |
-| p2b-noise-v1 | sign-reward fit under advantage noise | configs/phase2/p2b_noise_v1.json | not run | 15-19 | none (synthetic) | planned | runs/phase2/p2b_noise_v1 | sigmas 0, 4, 8; predictions in docs/phase2/P2B_NOISE_PREDICTIONS.md |
+| p2b-noise-v1 | sign-reward fit under advantage noise | configs/phase2/p2b_noise_v1.json | 421eed3 | 15-19 | none (synthetic) | completed | runs/phase2/p2b_noise_v1 | 3/3 checks; sd 8 J40 4.779, energy 0.902; docs/results/p2b_noise.md |
+| p2b-batch-v1 | sign-reward fit across batch sizes | configs/phase2/p2b_batch_v1.json | not run | 20-24 | none (synthetic) | planned | runs/phase2/p2b_batch_v1 | noise sd 4; predictions in docs/phase2/P2B_BATCH_PREDICTIONS.md |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 

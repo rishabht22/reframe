@@ -4,7 +4,7 @@ Start: 2026-12-14 02:48 PST. Minimum window: 8 hours, through 10:48 PST, and lon
 
 ## Backlog, in order
 
-1. Sibling transfer `p2b_sibling_v1` (positive transfer of a shared sign flip). Registered with this note.
+1. Sibling transfer passed: return 5.169 on the unseen sibling. Noise sd 8 still finishes at 4.779. Batch sweep `p2b_batch_v1` is next.
 2. Figure 1 from the finished bandit artifacts.
 3. A short manuscript section that states the bandit result beside the Can no-go, without rewriting it.
 4. When Square branching finishes: freeze, one test read, matched-KL. Do not open the test split early.
