@@ -70,4 +70,4 @@ Branching of `ext_square_td100_e3000_v2` finished at 11:19 PST on 2026-12-14 wit
 | random seed 32 | 0.0133 [0.0088, 0.0182] | 0.0121 [0.0078, 0.0170] | 0.0067 [0.0037, 0.0103] |
 | all 28 directions | 0.0462 [0.0337, 0.0610] | 0.0400 [0.0285, 0.0537] | 0.0248 [0.0166, 0.0358] |
 
-On the success reward, reward-linear holds 0.81 of the all-28 energy and PSS-style holds 0.79. The validation ranking has the same sign on the test states. The two informed intervals overlap. The random frames are lower. Do not read the test states again. Reanalysis uses the saved arrays.
+On the success reward, reward-linear holds 0.81 of the all-28 energy and PSS-style holds 0.79. The validation ranking has the same sign on the test states. The two informed intervals overlap. The random frames are lower. Do not read the test states again. Reanalysis uses the saved arrays. The matched-KL half of this probe is in `docs/results/linear_generality.md` (D-043): the curves stay at the start rate, and the random-slower prediction is missed.

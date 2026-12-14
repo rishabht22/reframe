@@ -90,8 +90,7 @@ objectives. There is no change to the predictions above. Each PPO process uses o
 Recorded 2026-12-14, 00:43 PST, after the driver printed `all done`. Produced by
 `docs/design/checks/linear_generality_audit.py --policy can_e8000` from the twelve raw run directories. The script checks
 the frozen protocol, the basis hashes, the evaluation schedule, and that the initial episodes match across methods within
-each seed. Square has not been run, so its rows of the predictions above are still open. Three seeds support no significance
-claim. One evaluation point has binomial noise of about 0.07.
+each seed. Three seeds support no significance claim. One evaluation point has binomial noise of about 0.07.
 
 | Method | Seed | AUC | Start | Final [95% Wilson] | Steps (train / eval) | Updates | KL mean [min, max] | Actor steps | Cap hits | Scaled | Prior KL | Explained variance | Clip fraction | Gains / losses |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -128,4 +127,50 @@ Paired AUC differences, seeds 20 / 21 / 22:
 5. Missed on headroom. Start-to-final success for PSS-style is +0.01, −0.02, +0.03, and for reward-linear −0.05, −0.03, +0.07. Only the two seed-22 informed runs sit in the +0.03 to +0.15 band. AUC falls below 0.75 for reward-linear seeds 20 and 21 (0.7474, 0.7432), random seed 20 (0.7401), and full mean seed 22 (0.7116). The curves stay near the start rates of 0.72, 0.76, and 0.80.
 6. Held. Initial evaluations are identical across the four methods within each seed. Start success is 40/50, 38/50, and 36/50, against the 74.5% base rate on 200 episodes.
 
-The D-037 stop rule still needs the Square energy and the Square learning curves. This checkpoint supports “informed 8-direction steering matches full steering in mean AUC at equal KL” and does not support “random 8-frames are slower.”
+At the time of this Can checkpoint the stop rule still needed Square. The Square curves are recorded below, and D-043 closes the rule. This checkpoint supports “informed 8-direction steering matches full steering in mean AUC at equal KL” and does not support “random 8-frames are slower.”
+
+## Square e3000 matched-KL results (after the runs)
+
+Recorded 2026-12-14, 14:06 PST, after the driver printed `all done` at 14:03 PST. Produced by
+`docs/design/checks/linear_generality_audit.py --policy square_e3000` from the twelve raw run directories. The script checks
+the frozen protocol, the basis hashes, the evaluation schedule, and that the initial episodes match across methods within
+each seed. The first launch at 11:50 PST refused seed 30 before creating a run directory; D-042 packed the environment reset
+index, and the recorded runs are the restart at 11:55 PST. Commit at start of those runs: `3ddb0c4`. Three seeds support no
+significance claim. One evaluation of 50 episodes has binomial noise of about 0.07; the final evaluation uses 100 episodes.
+
+| Method | Seed | AUC | Start | Final [95% Wilson] | Steps (train / eval) | Updates | KL mean [min, max] | Actor steps | Cap hits | Scaled | Prior KL | Explained variance | Clip fraction | Gains / losses |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| full_mean | 30 | 0.5132 | 0.56 | 0.55 [0.45, 0.64] | 106298 / 185435 | 13 | 0.010252 [0.010018, 0.010691] | 21.4 | 0 | 0 | 0.1262 | 0.590 | 0.042 | +4 / −5 |
+| full_mean | 31 | 0.4526 | 0.42 | 0.45 [0.36, 0.55] | 106290 / 192884 | 13 | 0.010406 [0.010031, 0.010778] | 20.7 | 0 | 0 | 0.2261 | 0.610 | 0.043 | +7 / −5 |
+| full_mean | 32 | 0.5265 | 0.48 | 0.44 [0.35, 0.54] | 106283 / 184841 | 13 | 0.010287 [0.010042, 0.010708] | 23.2 | 0 | 0 | 0.1435 | 0.564 | 0.044 | +8 / −10 |
+| pss | 30 | 0.5233 | 0.56 | 0.52 [0.42, 0.62] | 106275 / 186658 | 13 | 0.010081 [0.010011, 0.010218] | 48.9 | 0 | 0 | 0.1268 | 0.613 | 0.064 | +8 / −6 |
+| pss | 31 | 0.4148 | 0.42 | 0.44 [0.35, 0.54] | 106295 / 198824 | 13 | 0.010073 [0.010002, 0.010222] | 57.2 | 0 | 0 | 0.1319 | 0.602 | 0.068 | +9 / −11 |
+| pss | 32 | 0.5299 | 0.48 | 0.49 [0.39, 0.59] | 106308 / 183934 | 13 | 0.010060 [0.010004, 0.010164] | 53.8 | 0 | 0 | 0.1511 | 0.571 | 0.067 | +8 / −6 |
+| reward_linear | 30 | 0.5448 | 0.56 | 0.48 [0.38, 0.58] | 106289 / 184269 | 13 | 0.010096 [0.010014, 0.010440] | 50.6 | 0 | 0 | 0.1626 | 0.605 | 0.062 | +5 / −7 |
+| reward_linear | 31 | 0.4375 | 0.42 | 0.42 [0.33, 0.52] | 106307 / 196618 | 13 | 0.010076 [0.010017, 0.010196] | 55.4 | 0 | 0 | 0.1600 | 0.611 | 0.066 | +8 / −9 |
+| reward_linear | 32 | 0.5307 | 0.48 | 0.49 [0.39, 0.59] | 106313 / 186772 | 13 | 0.010057 [0.010001, 0.010180] | 58.1 | 0 | 0 | 0.1018 | 0.618 | 0.072 | +10 / −7 |
+| random | 30 | 0.5549 | 0.56 | 0.58 [0.48, 0.67] | 106289 / 186811 | 13 | 0.010103 [0.010005, 0.010472] | 45.4 | 0 | 0 | 0.1634 | 0.615 | 0.060 | +9 / −7 |
+| random | 31 | 0.4614 | 0.42 | 0.49 [0.39, 0.59] | 106297 / 191947 | 13 | 0.010085 [0.010002, 0.010293] | 57.2 | 0 | 0 | 0.1590 | 0.623 | 0.075 | +8 / −5 |
+| random | 32 | 0.4414 | 0.48 | 0.42 [0.33, 0.52] | 106266 / 193420 | 13 | 0.010074 [0.010004, 0.010224] | 52.8 | 0 | 0 | 0.1039 | 0.612 | 0.061 | +9 / −10 |
+
+Mean AUC: full mean 0.4975, PSS-style 0.4893, reward-linear 0.5043, random 0.4859.
+
+Paired AUC differences, seeds 30 / 31 / 32:
+
+- full mean minus PSS-style: −0.0101 / +0.0378 / −0.0034 (mean +0.0081)
+- full mean minus reward-linear: −0.0315 / +0.0151 / −0.0042 (mean −0.0069)
+- full mean minus random: −0.0417 / −0.0088 / +0.0851 (mean +0.0115)
+- PSS-style minus reward-linear: −0.0215 / −0.0227 / −0.0008 (mean −0.0150)
+- PSS-style minus random: −0.0317 / −0.0466 / +0.0885 (mean +0.0034)
+- reward-linear minus random: −0.0102 / −0.0239 / +0.0893 (mean +0.0184)
+
+### Comparison with the predictions
+
+1. Held on the AUC half. The seed-mean gaps from full steering are −0.0081 (PSS-style) and +0.0069 (reward-linear), both inside ±0.05. Every seed is inside ±0.07. The energy half was already met on the sealed test: reward-linear holds 0.81 of the all-28 success energy and PSS-style holds 0.79 (`docs/results/linear_generality_probe.md`). The validation comparator was reward-linear.
+2. Held. PSS-style and reward-linear are within 0.05 of each other on every seed. Reward-linear is higher on every seed, by 0.0008 to 0.0227.
+3. Missed. Random is below both informed bases only on seed 32. On seeds 30 and 31 random has the highest AUC of the four methods. The success energies of those random frames are 0.0060, 0.0065, and 0.0067, against 0.0201 for reward-linear and 0.0248 for all 28 directions. The energy gap does not appear in the learning curves.
+4. KL stays inside 0.0100 to 0.0110, the epoch cap is never hit, and no step is scaled back. Actor steps match the registered bands: full mean 20.7 to 23.2, and the k = 8 methods 45.4 to 58.1. Explained variance is 0.564 to 0.623, below the Can band of 0.7 to 0.85 and inside a factor of 1.5, which is the shift the prediction said a different generator family might produce. The audit marks random seed 30's clip fraction as just outside 0.06 to 0.09; the table value is 0.060.
+5. Missed on headroom. Start-to-final success for PSS-style is −0.04, +0.02, +0.01, and for reward-linear −0.08, 0.00, +0.01. None of those six gains lies in +0.05 to +0.25. Every run's final Wilson interval contains that run's start rate, including full mean and random. The pre-registered reading applies: 100,000 steps do not move Square success, and that is a finding about the budget. The AUC match in prediction 1 is a match among curves that stay at the start rate.
+6. Held. Initial evaluations are identical across the four methods within each seed. Start success is 28/50, 21/50, and 24/50, against the 48.5% base rate on 200 episodes.
+
+The D-037 stop rule is closed by D-043. Across Can e5000, Can e8000, and Square, informed 8-direction steering stays within 0.05 mean AUC of full steering at equal KL. Random frames are slower on Can e5000 and are slower on one of three seeds on each later policy. Accessible energy separates those random frames from the informed bases on the sealed tests and does not order the later learning curves. On Square that failure has a direct cause: the curves do not move.

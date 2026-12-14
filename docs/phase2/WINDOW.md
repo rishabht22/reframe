@@ -1,25 +1,28 @@
 # Extended research window
 
-Start: 2026-12-14 02:48 PST. Minimum window: 8 hours, through 10:48 PST, and longer if the scientific work is unfinished. This file is the clock. Do not treat a finished run as the end of the window.
+Start: 2026-12-14 02:48 PST. Minimum window: 8 hours, through 10:48 PST. The scientific work was unfinished at 14:06 PST, so the window continues. Elapsed at the Square audit: about 11 hours 18 minutes. This file is the clock. Do not treat a finished run as the end of the window.
+
+## Done since the start
+
+- P2-A through P2-D bandit measurements, including the missed product prediction, the 400-step miss, the 2000-step recovery, sibling transfer, the linear-reward failure, noise, batch size, the tanh readout, D=6 layout, and source-energy selection at batches 4096 and 256.
+- Square probe freeze, one test read, and 12 matched-KL runs. D-043. Predictions 3 and 5 missed. Curves are flat.
 
 ## Backlog, in order
 
-1. Sibling transfer passed: return 5.169 on the unseen sibling. Noise sd 8 still finishes at 4.779. Batch sweep `p2b_batch_v1` is next.
-2. Figure 1 from the finished bandit artifacts.
-3. A short manuscript section that states the bandit result beside the Can no-go, without rewriting it.
-4. When Square branching finishes: freeze, one test read, matched-KL. Do not open the test split early.
-5. A sequential task with a frozen Gaussian policy, source rewards disjoint from the target.
-6. The high-dimensional noisy fit, which the 3D result does not explain.
-7. Reviewer pass after those measurements.
+1. Register P2-C, a closed-loop tracker, then run it. Predictions first.
+2. Put the Square curves in the manuscript and in a figure drawn from the raw evaluations.
+3. A high-dimensional noisy fit aimed at the failure mode in `docs/results/fit_failure_result.md`, on new data.
+4. Experiment A, D = 28, shared angle networks, from its existing registration.
+5. Reviewer pass after those measurements.
 
 ## Reviewer objections still open
 
-- The positive geometry is a 3D bandit. Sequential control and robot policies are open. The Can map remains at −9.7%.
-- Five seeds and one pair-rotation architecture.
-- Accessible energy misses the update-40 product curve.
-- Positive transfer across rewards that share a map is not yet measured. Transfer onto a linear reward failed, which is specificity.
+- The positive geometry is a 3D bandit. Sequential control and robot policies are open. The Can map remains at −9.7%. Square linear steering does not move success in 100,000 steps.
+- Five seeds and one pair-rotation architecture on the bandit.
+- Accessible energy misses the update-40 product curve and does not order Can e8000 or Square learning curves.
+- Positive transfer is the sibling reward, which the same step map linearizes. Transfer onto a linear reward failed.
 - The 2000-step fit was registered after seeing that 400 steps were still climbing. It is a follow-up, not a replacement of the 400-step miss.
 
 ## Compute
 
-GPU 2 has another user's process. Use GPU 3 when it is empty. One GPU until a `#server` notice exists. Square branching (pid 1426010) holds the heavy CPU job.
+At 14:06 PST no REFRAME heavy job was running. GPU 4 had another user's process (about 15 GB, 85%). Recheck `nvidia-smi` before a launch. One GPU until a `#server` notice exists. `scripts/run_gpu3.py` still accepts only GPU 2 or 3.

@@ -1,6 +1,6 @@
 # Persistent goal
 
-Active since 2026-12-13, 23:26 PST. Updated 2026-12-14, 02:20 PST by D-041. This file is the continuation point after context compaction. The standing scientific directive is `docs/handoff/ORIGINAL_GOAL.md`. D-037 remains the historical go/no-go outcome. D-041 is the current phase.
+Active since 2026-12-13, 23:26 PST. Updated 2026-12-14, 14:06 PST by D-043. This file is the continuation point after context compaction. The standing scientific directive is `docs/handoff/ORIGINAL_GOAL.md`. D-037 remains the historical go/no-go outcome. D-043 closes the linear generality stop rule. D-041 is the current phase. The extended window started 2026-12-14 02:48 PST (`docs/phase2/WINDOW.md`).
 
 ## Objective
 
@@ -9,7 +9,7 @@ Finish REFRAME to the standard of an ICML main-conference submission by investig
 ## Completion criteria
 
 - H1–H7 each have a recorded verdict: supported, partially supported, unsupported, or inconclusive, from evidence gathered under D-041. The D-037 go/no-go result stays in that record as a negative historical finding.
-- The D-038 linear generality question is answered on Square as well as on the two Can checkpoints, or the missing piece is stated.
+- The D-038 linear generality question is answered on Square as well as on the two Can checkpoints. D-043 records that answer.
 - Implementations used for that answer are tested. Mathematical claims that the manuscript keeps have been checked against the code and the derivations.
 - Required experiments have finished: Can e5000 matched-KL (done), Can e8000 probe and matched-KL, Square probe and matched-KL, fit-failure study, Experiment A at D = 28 with shared angle networks.
 - Results, uncertainty, and missed predictions are recorded from raw artifacts.
@@ -21,33 +21,28 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Square branching is the active heavy job. Phase 2 is open (D-041). P2-A, the controlled mean-shift example, is registered and not yet run. The historical nonlinear map remains a negative result.
+Square matched-KL finished at 14:03 PST and is audited (D-043). Informed 8-direction AUC matches full steering; the curves stay at the start rate; random is slower on one of three seeds. The linear study's p.15 outcome is `docs/results/NO_GO_REPORT.md`. Phase 2 bandit results stand (H1–H5 partial). The open scientific gap is a closed-loop task, then a high-dimensional noisy fit that matches the failed gate. No robot nonlinear run is registered. Experiment A at D = 28 is still planned.
 
 ## Remaining tasks, in order
 
-1. Leave Square branching running. When it finishes, freeze, read the test split once, and run the 12 Square matched-KL runs under D-038. Do not retarget that probe.
-2. Run P2-A from the committed config. Record every check, including misses. Do not edit the config afterward.
-3. If P2-A's closed forms hold, use the curves as the controlled example and move to a pre-registered test of whether a map can be learned under noise (H4). Robot nonlinear runs wait on that gate.
-4. Keep the fit-failure reading tied to its raw files. It explains the old learner. It is not a license to change the old real-data result.
-5. Rerun Experiment A, D = 28, shared angle networks, after the heavy RL jobs.
-6. Finish the manuscript from artifacts, including the negative historical results, and audit it.
+1. Keep the Square and Can sealed splits closed. Do not add linear runs to chase the missed random-slower prediction.
+2. Register and run a closed-loop sequential task (P2-C) whose predictions are committed before the learning curves. The plant must not be a single open-loop noise draw.
+3. Keep the fit-failure reading tied to its raw files. Use it to design the high-dimensional noisy fit, on new data.
+4. Rerun Experiment A, D = 28, shared angle networks, when it does not collide with a heavy job.
+5. Finish the manuscript from artifacts, including the negative historical results and the flat Square curves, and audit it.
 
 ## Immediate next action
 
-Square branching finished (128/64/128). Select linear bases on fit and validation only, audit, freeze, then read the test split once. Do not open test energies before the freeze.
+Register P2-C, the closed-loop tracker, before any of its learning curves are computed. CPU is free after the Square driver. Recheck `nvidia-smi` before any GPU launch. GPU 4 had another user's process at 14:06 PST.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | Square linear selection `ext_square_td100_e3000_v2` |
-| Process | `scripts/probe_gonogo_real.py select --linear-only`, rand seeds 30 31 32 |
-| Niceness | 10 |
-| GPU | none. GPU 2 is occupied. Selection stays on CPU, matching Can e8000. |
-| Log | `/ICONAS/users/rishabh/reframe/logs/square_e3000_select.log` |
-| Data | `/ICONAS/users/rishabh/reframe/data/probes/ext_square_td100_e3000_v2` |
-| Output | `/ICONAS/users/rishabh/reframe/runs/generality/square_e3000/selection` |
-| Branching | finished 11:19 PST: 128 fit, 64 validation, 128 test. Wall 37289 s. Do not score test states before freeze. |
+| Experiment | none running |
+| Square RL | finished 14:03 PST, 12 runs, audit passed, D-043 |
+| GPU | none held by REFRAME. Another user's process was on GPU 4 at 14:06 PST. Do not start there. GPU 2 was idle at that check; recheck before any launch. |
+| Next | P2-C registration, then the run |
 
 ## Mandatory resource constraints
 

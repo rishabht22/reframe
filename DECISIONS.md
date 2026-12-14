@@ -61,6 +61,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
 | D-041 | 2026-12-14 | New phase: nonlinear questions reopened; D-037 outcome unchanged | yes | active |
 | D-042 | 2026-12-14 | Pack environment reset indices after a SeedSequence collision | yes, small | active |
+| D-043 | 2026-12-14 | Square matched-KL result; linear generality stop rule closes | no | active |
 
 ## Entries
 
@@ -530,7 +531,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   3. Prediction 3 is missed. Random is below both informed bases only on seed 20. On seeds 21 and 22 it has the highest AUC. Its success energy is still about a third of the PSS-style energy, so energy did not order these learning curves.
   4. Start-to-final success for the informed bases is mostly near zero or negative. The policy already succeeds on 36/50 to 40/50 at the start. A 100,000-step budget does not separate the bases here.
   5. PSS-style seed 20 spent one update at KL 0.009789 and hit the 20-epoch cap once. Full-mean seed 21 clip fraction is 0.039. Actor steps stayed in the registered bands. Three seeds support no significance claim.
-- Stop rule: still open. Square energy and Square matched-KL runs are required before deciding between a bounded paper and `docs/results/NO_GO_REPORT.md`. No new nonlinear map is trained.
+- Stop rule: closed by D-043. Square energy and Square matched-KL were still required when this entry was written.
 - PDF reference: p.15 (linear steering already sufficient; do not force a paper)
 - Deviation from the PDF: no
 - Status: active
@@ -567,4 +568,18 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: appending another spawn-key field does not separate this pair, because the two keys already hash equal and stay equal when extended the same way. Packing slot and episode into one integer does separate them.
 - Consequences: new runs draw different simulator reset integers than they would have under the old key. Methods of one run still share streams. The identity gate is unchanged.
 - Deviation from the PDF: no
+- Status: active
+
+### D-043: Square matched-KL result; the linear generality stop rule closes
+- Date: 2026-12-14, 14:06 PST, after the driver printed `all done` at 14:03 PST. Recomputed from the raw records by `docs/design/checks/linear_generality_audit.py --policy square_e3000`.
+- Result: Mean normalized AUC is full mean 0.4975, PSS-style 0.4893, reward-linear 0.5043, random 0.4859. Seeds 30, 31, 32. Every run ended after update 13, past 100,000 steps. The identity gate held. Per-seed numbers and the prediction score are in `docs/results/linear_generality.md`. The sealed Square test states were not read again.
+- Reading:
+  1. The informed 8-direction means are within 0.05 AUC of full steering. No seed is outside ±0.07.
+  2. PSS-style and reward-linear are within 0.05 on every seed.
+  3. Prediction 3 is missed. Random is below both informed bases only on seed 32. On seeds 30 and 31 it has the highest AUC. The same miss is already recorded for Can e8000.
+  4. Prediction 5 is missed. Informed start-to-final gains lie between −0.08 and +0.02. Every final Wilson interval contains that run's start rate. A 100,000-step budget does not move Square success. The AUC match is a match of flat curves.
+  5. Explained variance is 0.564 to 0.623, below the Can band and inside the factor-of-1.5 allowance. KL, actor steps, and the epoch cap match the registration. Random seed 30's clip fraction sits just under 0.06.
+- Stop rule: D-037 items 1 to 3 are measured. The consistent statement is that informed 8-direction steering stays within 0.05 mean AUC of full 28-direction steering on Can e5000, Can e8000, and Square. The statements that random frames are slower, and that accessible energy orders these learning curves, hold on Can e5000 and fail on the two later policies. That is the bounded linear result. It does not by itself make a paper, which is the p.15 outcome recorded in `docs/results/NO_GO_REPORT.md`. D-037's nonlinear no-go is unchanged. No further linear run is added to chase the missed random-slower prediction. Phase 2 continues under D-041 as a separate question.
+- PDF reference: p.15 (do not force a paper when the picture is inconsistent)
+- Deviation from the PDF: no new one. D-041 remains the owner's authorization for the later phase.
 - Status: active
