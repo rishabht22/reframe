@@ -57,6 +57,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
 | D-037 | 2026-12-12 | Go criteria not met: the project narrows; question and plan | no | active |
 | D-038 | 2026-12-12 | Matched-KL RL result on Can, and the generality check on two more policies | no | active |
+| D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
 
 ## Entries
 
@@ -503,8 +504,8 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | random | 0.422, 0.479, 0.504 | 0.468 | -0.108, -0.075, -0.086 |
 
 - Reading:
-  1. The trained map did not learn faster than the PSS-style basis in any seed. With the energy result this meets both detection criteria of p.15 for this policy: linear steering matched or beat the nonlinear map in accessible energy and in RL learning speed.
-  2. Informed linear bases with 8 directions learned as fast as full steering in 28 directions at equal KL, and random bases were slower in every seed. Accessible energy predicted the informed-versus-random difference again, as in the pilot. It did not order the informed bases: reward-linear had the lowest pooled test energy and the highest AUC.
+  1. The trained map was within 0.001 AUC of PSS-style in seed 10 and trailed in seeds 11 and 12. Together with the energy result, this supports the p.15 narrowing on this policy.
+  2. The mean AUCs of the informed 8-direction bases were within 0.05 of full steering at equal KL. Random was below both informed bases in every seed. Accessible energy predicted that difference again, as in the pilot. Reward-linear had the lowest pooled energy among the informed variants and the highest AUC.
   3. Three seeds and one policy support no significance claim. Evaluation noise per point is about 0.07.
 - Predictions missed: the ratio of actor steps (3.0 to 3.7 against 1.3 to 2), the clip fraction, and the order of the informed bases. Random was not slowest in seed 12. These are listed in docs/results/kl_matched_check.md.
 - Next, D-037 item 3, generality of the linear finding:
@@ -514,5 +515,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   4. No nonlinear map is trained or tested on these policies. The map question is closed for this project (D-037).
 - Predictions, fixed now: on both policies the informed 8-direction bases have test energy and AUC similar to full mean, PSS-style and reward-linear are within 0.05 of each other in AUC, and random bases are slower in at least two of three seeds.
 - PDF reference: p.9 (two checkpoints for confirmation), p.14, p.15
+- Deviation from the PDF: no
+- Status: active
+
+### D-040: ICON Lab GPU cap, occupancy, and Slack notice
+- Date: 2026-12-13, 23:40 PST, after the owner's persistent-goal instruction and the statement that every GPU except GPU 2 was available
+- Decision: REFRAME uses at most two physical GPUs in total. A new job starts only on a GPU that `nvidia-smi` shows has no other user's process. GPU 2 stays unused while another lab user is on it. A Slack `#server` notice is required before any two-GPU use; it has not been sent, so the working cap is one GPU until it is. `scripts/run_gpu3.py` remains the only launcher and still accepts only GPU 2 or 3. Extend that launcher before using any other free device. Do not hold a GPU with a dummy process. CPU jobs set `CUDA_VISIBLE_DEVICES=""`. D-014's sharing cap and D-015's refusal to start beside another user stay in force. D-014's "one GPU job at a time" is widened only up to this two-GPU cap, and only after the Slack notice.
+- PDF reference: none: operational
+- Reason: the owner's server rules of 2026-12-13, together with the existing allow-list in D-014 and D-027. The availability statement does not by itself authorize a third GPU or a launch beside another user.
+- Consequences: current Can e8000 RL stays on CPU. No GPU is taken for it. Two-GPU work waits on the Slack notice and on a launcher that can see every permitted device.
 - Deviation from the PDF: no
 - Status: active
