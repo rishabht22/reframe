@@ -79,9 +79,15 @@ def test_criterion_without_channel_raises_and_fit_roles_cannot_resolve_test_crit
             resolve(REG, ["can_test_tightplace"], role)
 
 
-def test_placeholders_are_refused_for_every_role():
-    for role in ("train", "validation", "test", "feasibility"):
-        for i in ("square_train_align", "square_val_deadline"):
-            with pytest.raises(RewardAccessError):
-                REG.get(i, role)
-        assert "square_train_align" not in REG.ids("square", role)
+def test_square_calibrated_constants_follow_role_rules():
+    align = REG.get("square_train_align", "train")
+    assert not align.placeholder
+    assert align.weights[6] == pytest.approx(0.0601444534084896)
+    deadline = REG.get("square_val_deadline", "validation")
+    assert not deadline.placeholder
+    assert deadline.success_kind == "deadline" and deadline.success_params["steps"] == 215
+    with pytest.raises(RewardAccessError):
+        REG.get("square_val_deadline", "train")
+    assert "square_train_align" in REG.ids("square", "train")
+    assert "square_val_deadline" not in REG.ids("square", "train")
+    assert "square_val_deadline" in REG.ids("square", "validation")

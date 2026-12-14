@@ -42,3 +42,17 @@ Registry SHA-256 before calibration is `7c2b6b3217f8b8b81941372f264fc899948816d8
 The registry at frozen commit `67c1f99` has the same digest. At that commit, `freeze_audit.py` reproduced the Can e5000 point
 estimates from `runs/gonogo_real/result.test_arrays.npz`. It reported gain −0.0969, pooled gain −0.1286 and inverse error
 `8.0e-15`. Its independent bootstrap uses a different sampling seed and count. The original test state files were untouched.
+
+## Square calibration result (fit episodes only)
+
+Base stage of `ext_square_td100_e3000_v2` finished at 00:50 PST on 2026-12-14: 560 base episodes, selection 128/64/128, no branched states. `scripts/probe_calibrate_rewards.py --run ext_square_td100_e3000_v2 --task square` read the 160 fit-split episodes and no other split.
+
+- Successes: 76/160 (rate 0.475). Median success time of those successes: 215 steps, so `square_val_deadline` is 215.
+- Mean discounted success bonus: `0.05514666259140959`.
+- Mean discounted align channel: `0.9169035458160044`.
+- Align weight: `0.0601444534084896`, equal to that ratio. Clearance channel mean is 0, so no clearance weight is set.
+- Registry SHA-256 after removing both placeholder flags: `cd93caa05df55873f96ec58ca647daa335e863982422a6bf568069f095a2bcbf`.
+- The probe config hash is unchanged (`d4322127fda002980bca9e130fe4fb399b0085e54236c97791980976b66391c0`), so branching resumes the existing directory.
+- After this edit, a clean worktree of `67c1f99` still has registry digest `7c2b6b3217f8b8b81941372f264fc899948816d8ad540d82eb9881413f47c835`. `freeze_audit.py` there reproduced inverse error `8.0e-15`, gain `-0.0969`, and pooled gain `-0.1286` from `runs/gonogo_real/result.test_arrays.npz`. The saved test states were not opened.
+
+Fit episode IDs: 2, 9, 10, 11, 13, 16, 18, 21, 25, 29, 32, 33, 38, 39, 42, 45, 53, 54, 60, 64, 71, 75, 76, 77, 83, 90, 93, 101, 106, 107, 111, 113, 114, 117, 121, 122, 123, 129, 136, 138, 140, 144, 146, 153, 155, 156, 163, 168, 174, 179, 181, 185, 187, 188, 189, 190, 197, 198, 199, 201, 203, 210, 211, 212, 217, 218, 219, 224, 229, 230, 234, 246, 259, 260, 262, 272, 277, 288, 291, 293, 296, 297, 298, 309, 314, 316, 317, 326, 327, 331, 332, 339, 341, 342, 346, 351, 353, 363, 366, 367, 371, 373, 378, 379, 382, 384, 388, 392, 395, 400, 404, 406, 407, 408, 410, 412, 414, 416, 421, 423, 427, 435, 438, 439, 442, 447, 449, 450, 451, 453, 456, 467, 471, 472, 476, 477, 478, 480, 484, 486, 489, 492, 494, 495, 499, 503, 504, 507, 508, 510, 521, 522, 523, 525, 526, 527, 539, 545, 557, 559.

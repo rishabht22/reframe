@@ -37,8 +37,8 @@ tasks:
       - {id: square_train_a, split: train, weights: [1, 1, 0, 0]}
       - {id: square_train_b, split: train, weights: [1, 1, 0.1, 0]}
       - {id: square_train_c, split: train, weights: [1, 1, 0, 0.01]}
-      - {id: square_train_align, split: train, placeholder: true, weights: [1, 1, 0, 0, 0, 0, 1.0]}   # weight PLACEHOLDER: calibrate on Square fit-split episodes
+      - {id: square_train_align, split: train, weights: [1, 1, 0, 0, 0, 0, 0.0601444534084896]}   # weight: mean discounted success bonus 0.05514666259140959 / mean discounted align channel 0.9169035458160044 (ext_square_td100_e3000_v2 fit episodes)
       - {id: square_val_a, split: validation, weights: [1, 1, 0.05, 0.005]}
-      - {id: square_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], placeholder: true, success: {kind: deadline, steps: 250}}  # PLACEHOLDER: median success time of Square fit-split episodes (from episode start)
+      - {id: square_val_deadline, split: validation, weights: [1, 1, 0.05, 0.005], success: {kind: deadline, steps: 215}}  # median success time of successful fit-split episodes (ext_square_td100_e3000_v2, 76/160, median 215)
       - {id: square_test_w, split: test, weights: [1, 1, 0.15, 0.02]}
       - {id: square_test_tightinsert, split: test, weights: [1, 1, 0.05, 0.005], success: {kind: tight_insert, xy_tol: 0.015, z_tol: 0.03}}

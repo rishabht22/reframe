@@ -18,7 +18,7 @@ def test_roles_and_splits():
             assert REG.get(rid, "test").split == "test"
             assert REG.get(rid, "feasibility").split == "test"
         val = REG.ids(task, "validation", splits=["validation"])
-        assert len(val) == {"lift": 1, "can": 2, "square": 1}[task]   # square deadline is a placeholder (not enumerated)
+        assert len(val) == {"lift": 1, "can": 2, "square": 2}[task]
         with pytest.raises(RewardAccessError):
             REG.get(val[0], "train")
         assert REG.get(val[0], "validation").split == "validation"
