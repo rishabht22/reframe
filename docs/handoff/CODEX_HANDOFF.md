@@ -5,6 +5,11 @@ owner's request. Read it whole before you act. With `docs/handoff/ORIGINAL_GOAL.
 `PROGRESS.md` and `EXPERIMENTS.md` it is everything the previous agent knew. When this file and the tracking documents disagree,
 the tracking documents and the raw data win. This file is a snapshot.
 
+Agent roster (also in `AGENTS.md`): Claude Code started the project; Codex continued from this handoff; Grok (Grok 4.7 in
+Cursor) joined on 2026-12-13, about 23:00 PST, as the third agent. All three work under this handoff.
+
+**State on 2026-12-13, 23:40 PST (this supersedes section 5's process list).** The Can e8000 probe `ext_can_e8000_v2` is complete (128/64/128). Its test split was opened once; use `runs/generality/can_e8000/result.test_arrays.npz` and do not read the test states again. Matched-KL RL is running: driver pid 2413396, log `logs/adapt/lg_can_e8000_driver.log`, identity gate passed for seeds 20–22, training started with `lg_can_e8000_full_mean_s20_100k`. Fit-failure raw counts are 396 and 45; the reading is `docs/results/fit_failure_result.md`. Square has not started. No GPU job is running. GPU 2 was occupied by another lab user. The persistent checklist is `GOAL.md`.
+
 ---------------------------------------------------------------------------------------------------------------------------
 
 ## 0. First 30 minutes: checklist

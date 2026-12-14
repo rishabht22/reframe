@@ -148,5 +148,19 @@ can_dppo_e5000, plain success (source objective), k = 8, 106,000 steps and 13 up
 can_dppo_e5000, plain success, 100,000 steps and 13 updates per run, KL target 0.01 per update (0.0100 to 0.0110 reached), seeding version 2. All 15 runs finished. The linear methods equal full mean in the initial evaluation, episode by episode. The trained map does so too when its noise is passed through the inverse map. Recomputed from the raw records.
 
 - AUC means: reward-linear 0.585, PSS-style 0.558, full mean 0.546, trained map 0.516, random 0.468. Per seed in D-038.
-- Outcome: the trained map did not beat PSS-style in any seed (+0.001, -0.038, -0.087), and random was slower than PSS-style in every seed. No significance claim from three seeds.
+- Outcome: the trained map was within 0.001 AUC of PSS-style in seed 10 and trailed in seeds 11 and 12 (+0.001, −0.038, −0.087). Random was below both informed bases in every seed. Three seeds support no significance claim.
 - Details: docs/results/kl_matched_check.md
+
+## D-038 linear generality and D-037 synthetic diagnostics
+
+| Run or group | Design or config | Status | NAS path | Evidence or next gate |
+|---|---|---|---|---|
+| `ext_can_e8000_v1` | `linear_can_e8000.yaml` | superseded | `data/probes/ext_can_e8000_v1` | Interleaved order; stopped after six states (28b9787). |
+| `ext_can_e8000_v2` | `linear_can_e8000_v2.yaml` | completed | `data/probes/ext_can_e8000_v2` | Test opened once on 2026-12-13. Energies in `docs/results/linear_generality_probe.md`. Do not read the test split again. |
+| `REHEARSAL_can_e8000_linear_v1` | Can e8000 fit-derived rehearsal | completed | `runs/generality/REHEARSAL_can_e8000_linear_v1` | Freeze, single-read refusal path and independent audit passed. |
+| Can e8000 matched-KL RL | seeds 20–22, four methods | running | `runs/adapt/lg_can_e8000_*` | Identity gate passed 2026-12-13 23:35 PST. Driver pid 2413396. |
+| `ext_square_td100_e3000_v2` | `linear_square_td100_e3000_v2.yaml` | planned | `data/probes/ext_square_td100_e3000_v2` | Base stage queued; fit-only registry calibration required before branching. |
+| Square e3000 matched-KL RL | seeds 30–32, four methods | planned | `runs/adapt/lg_square_e3000_*` | Requires Square selection and freeze; identity gate required. |
+| Fit-failure main pool | `fitfail_jobs.json`, 396 datasets | completed | `runs/fit_failure/raw` | Reading in `docs/results/fit_failure_result.md`. |
+| Fit-failure a4 | `fitfail_jobs_a4.json`, 45 datasets | completed | `runs/fit_failure/raw_a4` | Feature correlations high on average; reward gains negative. |
+| Experiment A shared-network rerun | D = 28, both feature splits, five seeds | planned | `runs/experiment_a/hd-{shared,disjoint}-net-v1` | Registered in docs/results/experiment_a.md before launch. |

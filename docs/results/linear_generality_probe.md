@@ -4,6 +4,32 @@ The protocol is registered in D-038 and `docs/results/linear_generality.md`. Bot
 validation, test order. The fit split determines the bases. The validation split chooses the comparator. The sealed test is
 read once after the freeze, and the calculation is audited using the saved arrays.
 
+## Can e8000 selection
+
+Select used 128 fit and 64 validation states and random bases for seeds 20–22. The log lists only fit and validation
+loads. The NumPy audit independently reproduced the validation energies and intervals and verified each basis's shape,
+orthonormality and digest. PSS-style had validation energy 0.04822 and reward-linear 0.04636, so the frozen comparator
+is PSS-style. The freeze was written at 00:13:53 PST on Dec 13 at commit `0693b88`.
+
+## Can e8000 sealed test read
+
+The probe finished with 128 fit, 64 validation, and 128 test states. The test split was opened once at 23:29 PST on Dec 13, after `verify_freeze` matched commit `0693b88` and the basis hashes. `test_opened.json` records that open. The result is `runs/generality/can_e8000/result.json`, and the arrays of that single read are `result.test_arrays.npz` (128 states, 256 draws, advantage dimension 4).
+
+An independent recomputation with `all_energies` at the same bootstrap count matched the saved result to a maximum absolute difference of `2.8e-8` over 108 primary and pooled entries. All five bases are 28 × 8 and orthonormal to `1e-15`. Primary energy is the per-state normalisation. Pooled energy is reported beside it. Intervals are episode-clustered 95% bootstrap intervals.
+
+| Basis | Validation objectives | Source objective | Success (RL reward) |
+|---|---|---|---|
+| PSS-style | 0.0380 [0.0267, 0.0498] | 0.0426 [0.0305, 0.0556] | 0.0291 [0.0183, 0.0419] |
+| reward-linear | 0.0320 [0.0218, 0.0432] | 0.0357 [0.0246, 0.0486] | 0.0250 [0.0148, 0.0374] |
+| random seed 20 | 0.0141 [0.0087, 0.0197] | 0.0152 [0.0094, 0.0215] | 0.0101 [0.0053, 0.0157] |
+| random seed 21 | 0.0165 [0.0104, 0.0230] | 0.0172 [0.0112, 0.0239] | 0.0123 [0.0069, 0.0184] |
+| random seed 22 | 0.0117 [0.0071, 0.0170] | 0.0122 [0.0074, 0.0174] | 0.0086 [0.0048, 0.0129] |
+| all 28 directions | 0.0437 [0.0317, 0.0568] | 0.0482 [0.0354, 0.0625] | 0.0331 [0.0219, 0.0463] |
+
+PSS-style holds 0.87, 0.88, and 0.88 of the all-28 primary energy on the three columns. Reward-linear holds 0.73, 0.74, and 0.76. The validation ranking (PSS-style above reward-linear) has the same sign on the test states. The three random frames sit lower; on the success reward their intervals do not cover the PSS-style point estimate. The PSS-style, reward-linear, and all-28 intervals overlap one another. This is the energy half of the Can e8000 prediction. The AUC half is the matched-KL runs, which are separate and were not used to choose these bases.
+
+Pooled success energies are larger (PSS-style 0.0879, reward-linear 0.0808, all 28 directions 0.0963). The primary column remains the one the protocol uses. The sum of the 28 single-direction primary success energies agrees with the all-28 value to about `5e-5`.
+
 ## Square reward calibration
 
 Square v2 (`ext_square_td100_e3000_v2`) retains the committed seed 20261217 and `interleave: false`. The v1 configuration

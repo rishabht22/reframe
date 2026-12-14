@@ -50,12 +50,35 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 15:01 to 17:06: tuning evaluated and power study run. The synthetic gate failed: 2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 false go.
 - 17:36: methods frozen and the test states opened once. The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. No-go for this map, reported as inconclusive about nonlinear maps (docs/results/gonogo_result.md).
 - The project narrows to the sufficiency of linear steering (D-037).
-- 20:05: matched-KL RL on Can, 15 runs. The trained map was no faster than PSS-style in any seed, and random bases were slowest (D-038). Linear steering is sufficient on this policy, by energy and by RL.
+- 20:05: matched-KL RL on Can, 15 runs. The trained map was within 0.001 AUC of PSS-style in seed 10 and trailed in seeds 11 and 12. Random was below both informed bases in every seed (D-038).
 - Next: the same linear question on can_dppo_e8000 and on Square (D-038). The fit-failure study runs overnight.
 
 ### 2026-12-12 (agent handoff)
 
 - Codex took over from Claude Code on `main` at `f14271d`. The D-037 narrowing and the D-038 predictions remain the basis for the next runs.
+
+### 2026-12-13
+
+- First fast suite under the sandbox had 215 passes and 6 failures or errors due to the Numba cache path. With `NUMBA_CACHE_DIR=/tmp/reframe-numba-cache`, the same suite passed all 221 tests. The simulator, experiment and generator suite passed all 80 tests.
+- Recomputed the 15 D-038 AUCs from raw records. The trained map minus PSS-style was +0.000682, −0.038184 and −0.086628 in seed order. Random trailed both informed bases in every seed and exceeded the trained map by 0.000829 in seed 12.
+- The frozen `67c1f99` worktree reproduced the Can e5000 point estimates from the single read's saved arrays. That run's test split stayed closed.
+- The fit-only `REHEARSAL_can_e8000_linear_v1` passed select, freeze, both NumPy audits, and the refusal checks. The independent RL audit reconciled a 24-run fixture with exact AUCs.
+- Can e8000 selection used 128 fit and 64 validation states. PSS-style won 0.04822 to 0.04636. The selection and all basis files passed audit, and `freeze.json` was written at 00:13:53 PST at `0693b88`. The follow-up job waits for the completed probe, then performs the single test read, the saved-array audit, and the identity gate and matched-KL RL. It logs to `runs/generality/can_e8000/after_probe.log` on the NAS.
+- Square v2 base collection and fit-only calibration are queued after the Can RL driver releases its CPU workers. The calibration requires an independent fit-only audit before the registry update and the full Square probe.
+- The official ICML 2027 style is in use. The anonymous theory draft builds with the proof appendix and AI disclosure. The result sections depend on the D-037 decision.
+
+### 2026-12-13 (third agent)
+
+- Grok (Grok 4.7 in Cursor) joined as the third coding agent, in addition to Claude Code and Codex. Recorded in `AGENTS.md`. The goal, the PDF, and the rules in the handoff are unchanged.
+- Scanned the git repo and `/ICONAS/users/rishabh/reframe` for Vera or a facial-robot project. None is in either tree. Nothing was removed. The other projects on this account stay outside this repo.
+
+### 2026-12-13 (persistent goal, late)
+
+- Can e8000 test split opened once at 23:29 PST. Primary success energies: PSS-style 0.0291 [0.0183, 0.0419], reward-linear 0.0250 [0.0148, 0.0374], all 28 directions 0.0331 [0.0219, 0.0463]. Random frames 0.0086 to 0.0123. Recomputation from the saved arrays matched to `2.8e-8`. Details in `docs/results/linear_generality_probe.md`.
+- Identity gate for seeds 20, 21, and 22 passed (start success 40/50, 38/50, 36/50). Matched-KL training started at 23:35 PST, driver pid 2413396, no GPU.
+- Fit-failure inventory is complete (396 + 45). The registered reading is in `docs/results/fit_failure_result.md`. At the real noisy budget the fitted share of the ideal gain collapses, including from a good start and in the true subspace. Noiseless data with 8× states does not. No setting meets the 80% half-ideal rule.
+- GPU 2 was occupied by another lab user. No REFRAME GPU job was started. D-040 records the two-GPU cap and the missing Slack notice.
+- `GOAL.md` is the continuation checklist.
 
 ## Gate status
 
@@ -71,8 +94,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Select and freeze the Can e8000 linear bases once fit and validation finish. Run matched-KL RL and open the sealed probe test once after the freeze.
+1. Let the Can e8000 matched-KL driver finish. Audit the 12 runs from raw records before interpreting them.
 2. Calibrate Square on fit episodes, then run its linear probe and matched-KL RL under D-038.
-3. Audit the 24 generality runs and the fit-failure study from raw records. Rerun the D = 28 part of Experiment A with shared networks.
+3. Rerun the D = 28 part of Experiment A with shared networks after the heavy RL jobs.
 4. Apply the D-037 stop rule to the audited evidence. If the evidence fails the rule, write the no-go report.
-5. Tighten the theory section.
+5. Finish the ICML manuscript from the artifacts.
