@@ -153,7 +153,21 @@ The product reward \(a_2 a_0\) reverses the comparison by update \(40\). The sam
 \label{fig:bandit}
 \end{figure*}
 
+\subsection{A closed-loop tracker}
+\label{sec:tracker}
+
+The bandit scores one draw. The tracker resamples noise at each of \(16\) steps. The state is a leaky integrator, leak \(0.5\), pulled toward \(1\) by a quadratic cost. The feature plant sets the thrust to \(\mathrm{sign}(a_2)a_0\). The linear plant sets it to \(a_0\). At a zero mean the two maps return \(-2.30\) on both plants, and the two returns differ by at most \(0.009\).
+
+At update \(5\) the geometry predicts the ranking. On the feature plant the step map leads the best one-dimensional axis by \(0.638\) and full identity by \(0.764\). On the linear plant full identity leads the step map by \(0.744\). At update \(40\) the step map still leads that axis by \(0.552\), returns \(-1.338\) against \(-1.890\). The axis chatters between latent KL \(0.49\) and \(0.64\). Full identity on the feature plant finishes at \(-1.356\), so the late gap does not survive an unrestricted linear controller. The reversed claim was pre-registered and missed: on the linear plant the update-\(40\) gap is \(0.019\), not the required \(0.20\). Full-space steps leave the saddle. A map trained only on the one-step sign reward, then steered on the axis of that score, finishes at \(-1.328\) on the feature plant. On the linear plant that axis alternates about the origin and the return stays at \(-2.30\).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/phase2_tracker.pdf}
+\caption{Closed-loop tracker, five seeds per curve. Left: the feature thrust, where the learned map and the step map leave the best linear axis behind. Right: the linear thrust, where full-space identity leads at update 5 and the step map has caught up by update 40.}
+\label{fig:tracker}
+\end{figure*}
+
 \subsection{What is not claimed}
 \label{sec:limits}
 
-Three seeds on each finished policy do not support a significance statement. On Can e8000 the base success is already $0.72$ to $0.80$, and Table~\ref{tab:e8000rl} is what $100{,}000$ matched-KL steps did with that headroom. On Square, Table~\ref{tab:squarerl} and Figure~\ref{fig:square} stay at the start rate. The nonlinear conclusion on Can is limited to the frozen procedure and the planted family used to explain it. Section~\ref{sec:bandit} is a separate constructed example. A linear open-loop plant with one noise draw per episode reduces to that bandit, so it is not counted as sequential evidence. Action-space KL is bounded by the noise-space KL and need not equal it. A shared neural actor can change the ranking that the single-state energy predicts.
+Three seeds on each finished policy do not support a significance statement. On Can e8000 the base success is already $0.72$ to $0.80$, and Table~\ref{tab:e8000rl} is what $100{,}000$ matched-KL steps did with that headroom. On Square, Table~\ref{tab:squarerl} and Figure~\ref{fig:square} stay at the start rate. The nonlinear conclusion on Can is limited to the frozen procedure and the planted family used to explain it. Section~\ref{sec:bandit} is a constructed bandit. Section~\ref{sec:tracker} resamples noise and feeds the state back through a leak; it is not a manipulator. A linear open-loop plant with one noise draw per episode reduces to the bandit, so it is not counted as sequential evidence. Full-space identity catches the step map by update 40 on the feature plant, and the pre-registered linear-plant bar at that horizon failed. Action-space KL is bounded by the noise-space KL and need not equal it. A shared neural actor can change the ranking that the single-state energy predicts.

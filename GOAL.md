@@ -21,28 +21,28 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Square matched-KL finished at 14:03 PST and is audited (D-043). Informed 8-direction AUC matches full steering; the curves stay at the start rate; random is slower on one of three seeds. The linear study's p.15 outcome is `docs/results/NO_GO_REPORT.md`. Phase 2 bandit results stand (H1–H5 partial). The open scientific gap is a closed-loop task, then a high-dimensional noisy fit that matches the failed gate. No robot nonlinear run is registered. Experiment A at D = 28 is still planned.
+Square matched-KL is audited (D-043). The closed-loop tracker finished 10/11 (`docs/results/p2seq_track.md`): the feature plant keeps a 0.55 gap over the best 1D axis at update 40, and full-space identity catches up. L40 missed. No robot nonlinear run is registered. Experiment A at D = 28 is still planned. The high-dimensional noisy fit is the remaining explanation of the Can failure.
 
 ## Remaining tasks, in order
 
 1. Keep the Square and Can sealed splits closed. Do not add linear runs to chase the missed random-slower prediction.
-2. Register and run a closed-loop sequential task (P2-C) whose predictions are committed before the learning curves. The plant must not be a single open-loop noise draw.
+2. The tracker is finished (10/11, L40 missed). Do not retune it.
 3. Keep the fit-failure reading tied to its raw files. Use it to design the high-dimensional noisy fit, on new data.
 4. Rerun Experiment A, D = 28, shared angle networks, when it does not collide with a heavy job.
-5. Finish the manuscript from artifacts, including the negative historical results and the flat Square curves, and audit it.
+5. Finish the manuscript from artifacts, including the negative historical results, the flat Square curves, and the tracker miss, and audit it.
 
 ## Immediate next action
 
-Register P2-C, the closed-loop tracker, before any of its learning curves are computed. CPU is free after the Square driver. Recheck `nvidia-smi` before any GPU launch. GPU 4 had another user's process at 14:06 PST.
+The tracker run is finished and recorded. Next scientific gap: a high-dimensional noisy fit on new data that speaks to the Can gate failure, or Experiment A at D = 28 if that registration is still the right design. Recheck `nvidia-smi` before any GPU launch. GPU 4 had another user's process at 14:06 PST.
 
 ## Active job
 
 | Item | Value |
 |---|---|
 | Experiment | none running |
-| Square RL | finished 14:03 PST, 12 runs, audit passed, D-043 |
-| GPU | none held by REFRAME. Another user's process was on GPU 4 at 14:06 PST. Do not start there. GPU 2 was idle at that check; recheck before any launch. |
-| Next | P2-C registration, then the run |
+| Tracker | finished 14:24 PST, 10/11 checks, L40 missed |
+| Square RL | finished 14:03 PST, audit passed, D-043 |
+| GPU | none held by REFRAME. Recheck before any launch. |
 
 ## Mandatory resource constraints
 

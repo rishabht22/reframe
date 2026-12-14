@@ -93,6 +93,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 02:48 PST: transfer on seeds 5–9 passed 2/2. Sign update-40 mean 5.129. Linear update-40 mean 0.368, against 5.657 for identity. The map is specific to the reward it was trained on.
 - 11:19 PST: Square branching `ext_square_td100_e3000_v2` finished. 128 fit, 64 validation, 128 test states. Branch wall 37289 s, 16,639,806 low-level steps. Test energies are not read. Linear selection on fit and validation is next, then freeze.
 - 14:03 PST: Square matched-KL finished, 12 runs, seeds 30–32. Audit passed. Mean AUC full 0.4975, PSS-style 0.4893, reward-linear 0.5043, random 0.4859. Predictions 1, 2, and 6 held. Predictions 3 and 5 missed. Every final Wilson interval contains the start rate. D-043 and `docs/results/NO_GO_REPORT.md`.
+- 14:24 PST: closed-loop tracker `p2seq_track_v1` finished, 10/11. Feature step J40 −1.338 vs ridge −1.890. L40 missed: linear-plant gap 0.019 against a bar of 0.20. `docs/results/p2seq_track.md`.
 
 ## Gate status
 
@@ -109,7 +110,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 ## Next actions
 
 1. Square matched-KL is audited. Do not read its test split again. Do not add seeds to chase prediction 3.
-2. Register P2-C before computing its learning curves.
+2. The tracker is recorded. Do not edit `configs/phase2/p2seq_track_v1.json`.
 3. Rerun the D = 28 part of Experiment A with shared networks when the CPU quota is free.
 4. Continue the phase-2 hypotheses in `docs/phase2/HYPOTHESES.md`. Keep the historical no-go result in the manuscript.
 5. Finish the ICML manuscript from the artifacts.

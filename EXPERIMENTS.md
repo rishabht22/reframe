@@ -35,7 +35,7 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2d-layout-v1 | aligned pair versus default schedule in D=6 | configs/phase2/p2d_layout_v1.json | 8b5bc73 | 30-34 | none (synthetic) | completed | runs/phase2/p2d_layout_v1 | aligned J40 5.065; schedule J40 4.366, 5.217, 4.918, 0.834, 1.795; docs/results/p2d_layout.md |
 | p2d-select-v1 | keep the schedule with the best source energy | configs/phase2/p2d_select_v1.json | c8bfc51 | 35-39 | none (synthetic) | completed | runs/phase2/p2d_select_v1 | selected seed 38, energy 0.965, J40 5.141; docs/results/p2d_select.md |
 | p2d-select-b256-v1 | schedule selection at batch 256 | configs/phase2/p2d_select_b256_v1.json | 7e8739d | 40-44 | none (synthetic) | completed | runs/phase2/p2d_select_b256_v1 | selected seed 44, J40 4.235; seed 43 energy 0; docs/results/p2d_select_b256.md |
-| p2seq-track-v1 | closed-loop leaky tracker, feature and linear plants | configs/phase2/p2seq_track_v1.json | registration | 50-54 train, 60-64 oracle | none (synthetic) | planned | runs/phase2/p2seq_track_v1 | Predictions in docs/phase2/P2SEQ_TRACK_PREDICTIONS.md. Not run. |
+| p2seq-track-v1 | closed-loop leaky tracker, feature and linear plants | configs/phase2/p2seq_track_v1.json | 7dccd6e | 50-54 train, 60-64 oracle | none (synthetic) | completed | runs/phase2/p2seq_track_v1 | 10/11 checks. L40 missed (gap 0.019 vs bar 0.20). Feature step J40 −1.338 vs ridge −1.890. docs/results/p2seq_track.md |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 

@@ -9,15 +9,14 @@ Start: 2026-12-14 02:48 PST. Minimum window: 8 hours, through 10:48 PST. The sci
 
 ## Backlog, in order
 
-1. Register P2-C, a closed-loop tracker, then run it. Predictions first.
-2. Put the Square curves in the manuscript and in a figure drawn from the raw evaluations.
-3. A high-dimensional noisy fit aimed at the failure mode in `docs/results/fit_failure_result.md`, on new data.
-4. Experiment A, D = 28, shared angle networks, from its existing registration.
-5. Reviewer pass after those measurements.
+1. Tracker `p2seq_track_v1` finished 10/11. L40 missed. Recorded in `docs/results/p2seq_track.md`.
+2. A high-dimensional noisy fit aimed at the failure mode in `docs/results/fit_failure_result.md`, on new data.
+3. Experiment A, D = 28, shared angle networks, from its existing registration.
+4. Reviewer pass after those measurements.
 
 ## Reviewer objections still open
 
-- The positive geometry is a 3D bandit. Sequential control and robot policies are open. The Can map remains at −9.7%. Square linear steering does not move success in 100,000 steps.
+- The positive geometry is a 3D bandit and a 16-step leaky tracker. Robot policies are open. The Can map remains at −9.7%. Square linear steering does not move success in 100,000 steps. On the tracker, full-space identity catches the step map by update 40.
 - Five seeds and one pair-rotation architecture on the bandit.
 - Accessible energy misses the update-40 product curve and does not order Can e8000 or Square learning curves.
 - Positive transfer is the sibling reward, which the same step map linearizes. Transfer onto a linear reward failed.
