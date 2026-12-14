@@ -25,7 +25,8 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | bench-decode-gpu3 | decode benchmark | scripts/bench_decode.py | f24de7b | 0 | all six | completed | runs/bench_decode | CPU and GPU timings; max CPU/GPU difference 6.8e-5 |
 | p2a-controlled-v1 | phase-2 controlled adaptation | configs/phase2/p2a_controlled_v1.json | 8ac662c | 0-4 | none (synthetic) | completed | runs/phase2/p2a_controlled_v1 | 14/15 checks passed; C14 missed (product step stochastic mean 9.619 vs 4.514); docs/results/p2a_controlled.md |
 | p2a-ridge-v1 | best 1D linear axis addendum | configs/phase2/p2a_ridge_v1.json | d2f26d5 | 0-4 | none (synthetic) | completed | runs/phase2/p2a_ridge_v1 | 4/4 checks passed; sign J40 3.9997 vs step 5.6569; product J40 16; docs/results/p2a_ridge.md |
-| p2b-learn-v1 | learn the sign-reward rotation | configs/phase2/p2b_learn_v1.json | not run | 0-4 | none (synthetic) | planned | runs/phase2/p2b_learn_v1 | predictions in docs/phase2/P2B_PREDICTIONS.md; same-objective, not transfer |
+| p2b-learn-v1 | learn the sign-reward rotation | configs/phase2/p2b_learn_v1.json | 8ee7b49 | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v1 | 4/5 checks; S3 missed, J40 mean 3.286 vs bar 4.2; docs/results/p2b_learn.md |
+| p2b-learn-v2 | longer sign-reward fit | configs/phase2/p2b_learn_v2.json | not run | 0-4 | none (synthetic) | planned | runs/phase2/p2b_learn_v2 | 2000 steps; predictions in docs/phase2/P2B_V2_PREDICTIONS.md; does not replace v1 |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 

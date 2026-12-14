@@ -88,6 +88,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 02:20 PST: D-041 registers a new phase. The D-037 gain of −9.7% is unchanged. P2-A is specified in `configs/phase2/p2a_controlled_v1.json` and has not been run. Square branching was at 33/320 states at 02:13 PST.
 - 02:30 PST: P2-A finished. 14/15 checks passed. C14 missed: product-reward stochastic step mean 9.619 against the predicted 4.514. Reading in `docs/results/p2a_controlled.md`. The ridge addendum is registered and not run.
 - 02:40 PST: ridge addendum passed 4/4. Best linear axis on the sign reward finishes at 3.9997 against the step map's 5.6569. On the product reward that axis finishes at 16. P2-B, learning that rotation, is registered and not run.
+- 02:42 PST: P2-B on GPU 3 finished in 154 s. 4/5 checks. Update-5 return 0.606 beats the linear axis; update-40 return 3.286 does not. Noise sd 1 changes energy by 0.009. A 2000-step follow-up is registered and not run.
 
 ## Gate status
 
