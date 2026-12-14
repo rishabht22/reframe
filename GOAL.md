@@ -20,13 +20,13 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Informed 8-direction means match full steering; random was not slower, and success barely moved. The fit-failure study is summarized. Square base-episode collection is running. The D-037 stop rule waits on the Square energy and the Square learning curves.
+Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Informed 8-direction means match full steering; random was not slower, and success barely moved. The fit-failure study is summarized. Square base episodes are done and the fit-only calibration is in the registry. Square branching is running. The D-037 stop rule waits on the Square energy and the Square learning curves.
 
 ## Remaining tasks, in order
 
 1. Can e8000 matched-KL is audited (D-039). Do not reopen those runs.
-2. Finish the Square base stage, calibrate the registry placeholders from fit episodes only, then run `ext_square_td100_e3000_v2`, freeze, read the test split once, and run the 12 Square matched-KL runs.
-3. Apply the pre-registered predictions in `docs/results/linear_generality.md` to all 24 runs. Record D-039 from the raw logs.
+2. Square fit-only calibration is done and branching is running (pid 1426010). When it finishes, freeze, read the test split once, and run the 12 Square matched-KL runs.
+3. Apply the pre-registered predictions in `docs/results/linear_generality.md` to the Square runs as well. D-039 already records Can e8000.
 4. Keep the fit-failure reading in `docs/results/fit_failure_result.md` tied to the raw files. Do not feed any of it back into real-data maps (D-037).
 5. Rerun Experiment A, D = 28, shared angle networks, tags `hd-shared-net-v1` and `hd-disjoint-net-v1`, after the heavy RL jobs.
 6. Apply the D-037 stop rule. Write the bounded paper or `docs/results/NO_GO_REPORT.md`.
@@ -35,21 +35,22 @@ Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-03
 
 ## Immediate next action
 
-Let the Square base stage finish. Then calibrate `square_train_align` and `square_val_deadline` from the fit episodes only, rerun the reward tests, and only then branch the probe. Do not start Experiment A until the heavy Square RL releases the CPU quota.
+Let the Square branching probe finish. Then audit the fit and validation selection, freeze, and read the test split once. Do not start Experiment A until the heavy Square RL releases the CPU quota.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | Square probe `ext_square_td100_e3000_v2`, base stage only |
-| Process | `scripts/run_probe.py`, pid 921071, parent waiter 572743 |
+| Experiment | Square probe `ext_square_td100_e3000_v2`, branching after fit-only calibration |
+| Process | `scripts/run_probe.py --resume`, pid 1426010 |
 | Workers | 4 |
-| Niceness | 10 on the parent |
+| Niceness | 10 |
 | GPU | none (`CUDA_VISIBLE_DEVICES=""`) |
-| Log | `/ICONAS/users/rishabh/reframe/logs/ext_square_td100_e3000_v2_base.log` |
+| Log | `/ICONAS/users/rishabh/reframe/logs/ext_square_td100_e3000_v2_branch.log` |
 | Data | `/ICONAS/users/rishabh/reframe/data/probes/ext_square_td100_e3000_v2` |
-| Started | 2026-12-14 00:43 PST |
-| Status | Collecting 560 base episodes. Stop after selection. Do not branch before fit-only calibration. |
+| Started | 2026-12-14 00:56 PST |
+| Calibration | align weight `0.0601444534084896`, deadline 215, from 160 fit episodes |
+| Status | Branching fit, then validation, then test. Do not read the test split for energies until the freeze. |
 
 ## Mandatory resource constraints
 
