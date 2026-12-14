@@ -25,7 +25,7 @@ def test_closed_forms_match_finite_differences():
     m = torch.tensor([0.3, -0.2, 0.4], dtype=torch.float64)
     origin = torch.zeros(D, dtype=torch.float64)
     for map_name in ("identity", "step"):
-        for reward in ("sign", "product", "linear"):
+        for reward in ("sign", "sign_orth", "product", "linear"):
             _, g = analytic_value_grad(map_name, reward, m)
             assert torch.allclose(g, _fd(map_name, reward, m), atol=1e-6, rtol=1e-5)
     # known values at the origin

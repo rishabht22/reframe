@@ -63,6 +63,11 @@ def reward_sign(a: torch.Tensor) -> torch.Tensor:
     return torch.sign(a[..., 2]) * a[..., 0]
 
 
+def reward_sign_orth(a: torch.Tensor) -> torch.Tensor:
+    """Sibling of the sign reward. The same step map makes this equal to z1."""
+    return torch.sign(a[..., 2]) * a[..., 1]
+
+
 def reward_product(a: torch.Tensor) -> torch.Tensor:
     return a[..., 2] * a[..., 0]
 
@@ -71,7 +76,8 @@ def reward_linear(a: torch.Tensor) -> torch.Tensor:
     return a[..., 0]
 
 
-REWARDS = {"sign": reward_sign, "product": reward_product, "linear": reward_linear}
+REWARDS = {"sign": reward_sign, "sign_orth": reward_sign_orth,
+           "product": reward_product, "linear": reward_linear}
 
 
 def eye_basis() -> torch.Tensor:
@@ -98,7 +104,7 @@ def analytic_value_grad(map_name: str, reward_name: str, m: torch.Tensor):
     Defined for the identity and the step map. Returns (J scalar tensor, g [3]).
     """
     m = m.to(dtype=torch.float64)
-    m0, m2 = m[0], m[2]
+    m0, m1, m2 = m[0], m[1], m[2]
     if map_name == "identity" and reward_name == "sign":
         gap = 2.0 * Phi(m2) - 1.0
         J = m0 * gap
@@ -109,9 +115,16 @@ def analytic_value_grad(map_name: str, reward_name: str, m: torch.Tensor):
     elif map_name == "identity" and reward_name == "linear":
         J = m0
         g = torch.tensor([1.0, 0.0, 0.0], dtype=torch.float64)
+    elif map_name == "identity" and reward_name == "sign_orth":
+        gap = 2.0 * Phi(m2) - 1.0
+        J = m1 * gap
+        g = torch.stack([torch.zeros((), dtype=torch.float64), gap, m1 * 2.0 * phi(m2)])
     elif map_name == "step" and reward_name == "sign":
         J = m0
         g = torch.tensor([1.0, 0.0, 0.0], dtype=torch.float64)
+    elif map_name == "step" and reward_name == "sign_orth":
+        J = m1
+        g = torch.tensor([0.0, 1.0, 0.0], dtype=torch.float64)
     elif map_name == "step" and reward_name == "product":
         J = m0 * folded_mean(m2)
         g = torch.stack([

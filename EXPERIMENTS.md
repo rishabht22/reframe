@@ -28,6 +28,7 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2b-learn-v1 | learn the sign-reward rotation | configs/phase2/p2b_learn_v1.json | 8ee7b49 | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v1 | 4/5 checks; S3 missed, J40 mean 3.286 vs bar 4.2; docs/results/p2b_learn.md |
 | p2b-learn-v2 | longer sign-reward fit | configs/phase2/p2b_learn_v2.json | 72855bc | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v2 | 3/3 checks; energy 0.951, J40 5.068 vs linear axis 3.9997; docs/results/p2b_learn_v2.md |
 | p2b-transfer-v1 | sign-trained map on a linear reward | configs/phase2/p2b_transfer_v1.json | 5e3ae26 | 5-9 | none (synthetic) | completed | runs/phase2/p2b_transfer_v1 | 2/2 checks; sign J40 5.129; linear J40 0.368 vs identity 5.657; docs/results/p2b_transfer.md |
+| p2b-sibling-v1 | sign-trained map on the sibling sign reward | configs/phase2/p2b_sibling_v1.json | not run | 10-14 | none (synthetic) | planned | runs/phase2/p2b_sibling_v1 | predictions in docs/phase2/P2B_SIBLING_PREDICTIONS.md |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 
