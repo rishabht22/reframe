@@ -33,16 +33,19 @@ Square matched-KL is audited (D-043). The closed-loop tracker finished 10/11 (`d
 
 ## Immediate next action
 
-The tracker run is finished and recorded. Next scientific gap: a high-dimensional noisy fit on new data that speaks to the Can gate failure, or Experiment A at D = 28 if that registration is still the right design. Recheck `nvidia-smi` before any GPU launch. GPU 4 had another user's process at 14:06 PST.
+Experiment A, the registered D = 28 shared-network rerun, is the heavy CPU job. When `hd-shared-net-v1` exits 0, `hd-disjoint-net-v1` follows in the same process. Do not start another heavy job. Read `docs/results/experiment_a.md` before interpreting the output. Do not retune the tracker or the Square runs.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | none running |
-| Tracker | finished 14:24 PST, 10/11 checks, L40 missed |
-| Square RL | finished 14:03 PST, audit passed, D-043 |
-| GPU | none held by REFRAME. Recheck before any launch. |
+| Experiment | Experiment A highdim, shared angle networks, seeds 0–4 |
+| Command | `scripts/run_experiment_a.py --parts highdim --tag hd-shared-net-v1` then `hd-disjoint-net-v1` |
+| Niceness | 15 |
+| GPU | none. `CUDA_VISIBLE_DEVICES=""` |
+| Log | `/ICONAS/users/rishabh/reframe/logs/experiment_a_hd_net_v1.log` |
+| Output | `/ICONAS/users/rishabh/reframe/runs/experiment_a/hd-shared-net-v1` then `hd-disjoint-net-v1` |
+| Started | 2026-12-14, about 14:28 PST. Log line at start: `[highdim] start` |
 
 ## Mandatory resource constraints
 
