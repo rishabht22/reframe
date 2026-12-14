@@ -85,8 +85,6 @@ def train_one(reward_name, sigma, seed, cfg, device):
             print(f"train {reward_name} sigma={sigma} seed={seed} step={step} rho={curve[-1]['rho']:.4f}",
                   flush=True)
     layer.eval()
-    rho = heldout_rho(layer, reward, cfg["eval_n"], device)
-    U, gnorm = leading_direction(layer, reward, cfg["direction_n"], device)
     frozen = PairRotationLayer(3, [(0, 1)], [2], hidden=cfg["hidden"], zero_init=True, seed=seed).double()
     cast = {}
     for key, value in layer.state_dict().items():
@@ -96,13 +94,19 @@ def train_one(reward_name, sigma, seed, cfg, device):
     frozen.eval()
     for p in frozen.parameters():
         p.requires_grad_(False)
-    adapt = run_sampled("learned", reward_name, U, torch.zeros(1, dtype=torch.float64),
-                        lambda z, frozen=frozen: frozen(z), cfg["adapt_updates"], cfg["delta_kl"],
-                        cfg["adapt_batch"], seed + 1000, cfg["adapt_eval_batch"])
-    return {"reward": reward_name, "sigma": sigma, "seed": seed, "rho": rho, "g_norm": gnorm,
-            "direction": [float(x) for x in U[:, 0]], "rho_curve": curve,
-            "J5": adapt["J"][5], "J40": adapt["J"][40], "J": adapt["J"],
-            "kl_from_start": adapt["kl_from_start"]}
+    rows = []
+    for adapt_name in cfg.get("adapt_rewards") or [reward_name]:
+        areward = REWARDS[adapt_name]
+        rho = heldout_rho(layer, areward, cfg["eval_n"], device)
+        U, gnorm = leading_direction(layer, areward, cfg["direction_n"], device)
+        adapt = run_sampled("learned", adapt_name, U, torch.zeros(1, dtype=torch.float64),
+                            lambda z, frozen=frozen: frozen(z), cfg["adapt_updates"], cfg["delta_kl"],
+                            cfg["adapt_batch"], seed + 1000, cfg["adapt_eval_batch"])
+        rows.append({"reward": adapt_name, "train_reward": reward_name, "sigma": sigma, "seed": seed,
+                     "rho": rho, "g_norm": gnorm, "direction": [float(x) for x in U[:, 0]],
+                     "rho_curve": curve, "J5": adapt["J"][5], "J40": adapt["J"][40], "J": adapt["J"],
+                     "kl_from_start": adapt["kl_from_start"]})
+    return rows
 
 
 def score(rows, checks):
@@ -125,7 +129,16 @@ def score(rows, checks):
             else:
                 got, vals = grab(c["reward"], c["sigma"], c["field"])
                 item.update(got=got, n=len(vals))
-                item["pass"] = got > c["min"]
+                ok = True
+                if "min" in c:
+                    item["min"] = c["min"]
+                    ok = ok and got > c["min"]
+                if "max" in c:
+                    item["max"] = c["max"]
+                    ok = ok and got < c["max"]
+                if "min" not in c and "max" not in c:
+                    raise RuntimeError("check needs min or max")
+                item["pass"] = ok
         except Exception as exc:
             item["error"] = str(exc)
         out.append(item)
@@ -148,7 +161,7 @@ def main():
     for reward in cfg["rewards"]:
         for sigma in cfg["sigmas"]:
             for seed in cfg["seeds"]:
-                rows.append(train_one(reward, float(sigma), int(seed), cfg, device))
+                rows.extend(train_one(reward, float(sigma), int(seed), cfg, device))
     checks = score(rows, cfg["checks"])
     payload = {"study": cfg["study"], "git": git_head(),
                "config_sha256": hashlib.sha256(cfg_path.read_bytes()).hexdigest(),
