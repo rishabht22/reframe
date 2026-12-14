@@ -2,6 +2,19 @@
 
 Continuation note. If a later session has only this file, it should still read `GOAL.md` and D-041 before acting.
 
+## 2026-12-14, 02:40 PST
+
+- Ridge addendum passed 4/4. Sign reward: best linear axis 3.9997, step map 5.6569. Product reward: that axis reaches 16 and wins at update 40.
+- P2-B is registered and not run. After this commit, launch it on GPU 3 only if `nvidia-smi` shows no other user's process there. GPU 2 had another user's process at 02:28 PST; recheck. Do not start a second GPU.
+
+```
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
+  /home/rishabh/.conda/envs/reframe/bin/python scripts/run_gpu3.py \
+  /home/rishabh/.conda/envs/reframe/bin/python scripts/run_p2b_learn.py \
+  --config configs/phase2/p2b_learn_v1.json \
+  --out /ICONAS/users/rishabh/reframe/runs/phase2/p2b_learn_v1
+```
+
 ## 2026-12-14, 02:30 PST
 
 - P2-A is complete: 14/15 checks, C14 missed. Do not edit `configs/phase2/p2a_controlled_v1.json`.

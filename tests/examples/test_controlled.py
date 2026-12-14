@@ -87,6 +87,17 @@ def test_maps_preserve_standard_normal_and_roundtrip():
     assert torch.allclose(layer.inverse(x), z, atol=1e-8)
 
 
+def test_sign_energy_loss_backpropagates():
+    from reframe.geometry.energy import map_loss
+    layer = PairRotationLayer(3, [(0, 1)], [2], zero_init=True, seed=0)
+    x = torch.randn(1, 64, 3)
+    b = (reward_sign(x) - reward_sign(x).mean()).unsqueeze(-1)
+    loss, _ = map_loss(layer, x, b, eps=0.0, lam=0.0)
+    loss.backward()
+    assert torch.isfinite(loss)
+    assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in layer.parameters())
+
+
 def test_max_check_is_enforced():
     import importlib.util
     path = "/home/rishabh/reframe/scripts/run_controlled_adapt.py"

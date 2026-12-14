@@ -87,6 +87,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Square base stage finished at 00:50 PST (560 episodes, selection 128/64/128, no branched states). Fit-only calibration: align weight 0.0601444534084896, deadline 215. Registry digest `cd93caa05df55873f96ec58ca647daa335e863982422a6bf568069f095a2bcbf`. Reward tests passed. A worktree of `67c1f99` still reproduces the Can e5000 freeze audit. Branching resumed at 00:56 PST, pid 1426010.
 - 02:20 PST: D-041 registers a new phase. The D-037 gain of −9.7% is unchanged. P2-A is specified in `configs/phase2/p2a_controlled_v1.json` and has not been run. Square branching was at 33/320 states at 02:13 PST.
 - 02:30 PST: P2-A finished. 14/15 checks passed. C14 missed: product-reward stochastic step mean 9.619 against the predicted 4.514. Reading in `docs/results/p2a_controlled.md`. The ridge addendum is registered and not run.
+- 02:40 PST: ridge addendum passed 4/4. Best linear axis on the sign reward finishes at 3.9997 against the step map's 5.6569. On the product reward that axis finishes at 16. P2-B, learning that rotation, is registered and not run.
 
 ## Gate status
 
