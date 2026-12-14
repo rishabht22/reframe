@@ -57,6 +57,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
 | D-037 | 2026-12-12 | Go criteria not met: the project narrows; question and plan | no | active |
 | D-038 | 2026-12-12 | Matched-KL RL result on Can, and the generality check on two more policies | no | active |
+| D-039 | 2026-12-14 | Can e8000 matched-KL result; random was not slower | no | active |
 | D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
 
 ## Entries
@@ -515,6 +516,20 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
   4. No nonlinear map is trained or tested on these policies. The map question is closed for this project (D-037).
 - Predictions, fixed now: on both policies the informed 8-direction bases have test energy and AUC similar to full mean, PSS-style and reward-linear are within 0.05 of each other in AUC, and random bases are slower in at least two of three seeds.
 - PDF reference: p.9 (two checkpoints for confirmation), p.14, p.15
+- Deviation from the PDF: no
+- Status: active
+
+### D-039: Can e8000 matched-KL result; random was not slower
+- Date: 2026-12-14, 00:43 PST, after all 12 runs. Recomputed from the raw records by `docs/design/checks/linear_generality_audit.py`.
+- Result: Mean normalized AUC is full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639. Seeds 20, 21, 22. Every run ended after update 13, past 100,000 steps. The identity gate held. Per-seed numbers and the prediction score are in `docs/results/linear_generality.md`.
+- Reading:
+  1. The informed 8-direction means are within 0.05 AUC of full steering. Reward-linear seed 20 is the one comparison outside ±0.07 (−0.0729).
+  2. PSS-style and reward-linear are within 0.05 on every seed.
+  3. Prediction 3 is missed. Random is below both informed bases only on seed 20. On seeds 21 and 22 it has the highest AUC. Its success energy is still about a third of the PSS-style energy, so energy did not order these learning curves.
+  4. Start-to-final success for the informed bases is mostly near zero or negative. The policy already succeeds on 36/50 to 40/50 at the start. A 100,000-step budget does not separate the bases here.
+  5. PSS-style seed 20 spent one update at KL 0.009789 and hit the 20-epoch cap once. Full-mean seed 21 clip fraction is 0.039. Actor steps stayed in the registered bands. Three seeds support no significance claim.
+- Stop rule: still open. Square energy and Square matched-KL runs are required before deciding between a bounded paper and `docs/results/NO_GO_REPORT.md`. No new nonlinear map is trained.
+- PDF reference: p.15 (linear steering already sufficient; do not force a paper)
 - Deviation from the PDF: no
 - Status: active
 

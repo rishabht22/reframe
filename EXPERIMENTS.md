@@ -158,8 +158,8 @@ can_dppo_e5000, plain success, 100,000 steps and 13 updates per run, KL target 0
 | `ext_can_e8000_v1` | `linear_can_e8000.yaml` | superseded | `data/probes/ext_can_e8000_v1` | Interleaved order; stopped after six states (28b9787). |
 | `ext_can_e8000_v2` | `linear_can_e8000_v2.yaml` | completed | `data/probes/ext_can_e8000_v2` | Test opened once on 2026-12-13. Energies in `docs/results/linear_generality_probe.md`. Do not read the test split again. |
 | `REHEARSAL_can_e8000_linear_v1` | Can e8000 fit-derived rehearsal | completed | `runs/generality/REHEARSAL_can_e8000_linear_v1` | Freeze, single-read refusal path and independent audit passed. |
-| Can e8000 matched-KL RL | seeds 20–22, four methods | running | `runs/adapt/lg_can_e8000_*` | Identity gate passed 2026-12-13 23:35 PST. Driver pid 2413396. |
-| `ext_square_td100_e3000_v2` | `linear_square_td100_e3000_v2.yaml` | planned | `data/probes/ext_square_td100_e3000_v2` | Base stage queued; fit-only registry calibration required before branching. |
+| Can e8000 matched-KL RL | seeds 20–22, four methods | completed | `runs/adapt/lg_can_e8000_*` | Finished 2026-12-14 00:43 PST. Audit in `docs/results/linear_generality.md`. D-039. |
+| `ext_square_td100_e3000_v2` | `linear_square_td100_e3000_v2.yaml` | running, base stage | `data/probes/ext_square_td100_e3000_v2` | Started 2026-12-14 00:43 PST, `--stage base`, 4 workers. Calibrate from fit episodes before branching. |
 | Square e3000 matched-KL RL | seeds 30–32, four methods | planned | `runs/adapt/lg_square_e3000_*` | Requires Square selection and freeze; identity gate required. |
 | Fit-failure main pool | `fitfail_jobs.json`, 396 datasets | completed | `runs/fit_failure/raw` | Reading in `docs/results/fit_failure_result.md`. |
 | Fit-failure a4 | `fitfail_jobs_a4.json`, 45 datasets | completed | `runs/fit_failure/raw_a4` | Feature correlations high on average; reward gains negative. |

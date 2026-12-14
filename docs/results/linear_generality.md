@@ -84,3 +84,48 @@ The sealed read saves the arrays used in the linear energy calculation for indep
 channel, using the probe discount, alongside the validation objectives and the registry training objective with progress shaping.
 This lets the energy-to-AUC analysis use the reward given to PPO. The validation comparator still uses only the validation
 objectives. There is no change to the predictions above. Each PPO process uses one Torch thread under the shared-host CPU rule.
+
+## Can e8000 matched-KL results (after the runs)
+
+Recorded 2026-12-14, 00:43 PST, after the driver printed `all done`. Produced by
+`docs/design/checks/linear_generality_audit.py --policy can_e8000` from the twelve raw run directories. The script checks
+the frozen protocol, the basis hashes, the evaluation schedule, and that the initial episodes match across methods within
+each seed. Square has not been run, so its rows of the predictions above are still open. Three seeds support no significance
+claim. One evaluation point has binomial noise of about 0.07.
+
+| Method | Seed | AUC | Start | Final [95% Wilson] | Steps (train / eval) | Updates | KL mean [min, max] | Actor steps | Cap hits | Scaled | Prior KL | Explained variance | Clip fraction | Gains / losses |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| full_mean | 20 | 0.8203 | 0.80 | 0.78 [0.69, 0.85] | 105842 / 124920 | 13 | 0.010374 [0.010001, 0.010800] | 17.8 | 0 | 0 | 0.2377 | 0.831 | 0.044 | +2 / −3 |
+| full_mean | 21 | 0.7725 | 0.76 | 0.73 [0.64, 0.81] | 105846 / 125458 | 13 | 0.010302 [0.010053, 0.010604] | 18.8 | 0 | 0 | 0.2031 | 0.823 | 0.039 | +5 / −6 |
+| full_mean | 22 | 0.7116 | 0.72 | 0.77 [0.68, 0.84] | 105874 / 126991 | 13 | 0.010348 [0.010018, 0.010753] | 17.1 | 0 | 0 | 0.2691 | 0.796 | 0.042 | +9 / −5 |
+| pss | 20 | 0.7785 | 0.80 | 0.81 [0.72, 0.87] | 105827 / 125500 | 13 | 0.010081 [0.009789, 0.010440] | 51.8 | 1 | 0 | 0.2036 | 0.823 | 0.067 | +4 / −5 |
+| pss | 21 | 0.7566 | 0.76 | 0.74 [0.65, 0.82] | 105879 / 125231 | 13 | 0.010082 [0.010008, 0.010231] | 64.7 | 0 | 0 | 0.2131 | 0.788 | 0.076 | +8 / −8 |
+| pss | 22 | 0.7649 | 0.72 | 0.75 [0.66, 0.82] | 105919 / 126437 | 13 | 0.010119 [0.010006, 0.010361] | 53.3 | 0 | 0 | 0.1602 | 0.798 | 0.068 | +10 / −9 |
+| reward_linear | 20 | 0.7474 | 0.80 | 0.75 [0.66, 0.82] | 105897 / 127290 | 13 | 0.010204 [0.010002, 0.010698] | 50.6 | 0 | 0 | 0.2037 | 0.793 | 0.060 | +2 / −6 |
+| reward_linear | 21 | 0.7432 | 0.76 | 0.73 [0.64, 0.81] | 105882 / 126593 | 13 | 0.010188 [0.010007, 0.010751] | 45.9 | 0 | 0 | 0.2542 | 0.797 | 0.063 | +8 / −6 |
+| reward_linear | 22 | 0.7812 | 0.72 | 0.79 [0.70, 0.86] | 105866 / 124397 | 13 | 0.010189 [0.010033, 0.010954] | 52.3 | 0 | 0 | 0.2034 | 0.809 | 0.071 | +9 / −6 |
+| random | 20 | 0.7401 | 0.80 | 0.77 [0.68, 0.84] | 105894 / 131859 | 13 | 0.010082 [0.010010, 0.010247] | 60.0 | 0 | 0 | 0.1614 | 0.807 | 0.070 | +2 / −8 |
+| random | 21 | 0.7662 | 0.76 | 0.81 [0.72, 0.87] | 105917 / 125072 | 13 | 0.010096 [0.010003, 0.010226] | 63.8 | 0 | 0 | 0.1578 | 0.798 | 0.073 | +5 / −3 |
+| random | 22 | 0.7853 | 0.72 | 0.80 [0.71, 0.87] | 105837 / 125350 | 13 | 0.010139 [0.010001, 0.010411] | 57.2 | 0 | 0 | 0.1922 | 0.799 | 0.073 | +10 / −4 |
+
+Mean AUC: full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639.
+
+Paired AUC differences, seeds 20 / 21 / 22:
+
+- full mean minus PSS-style: +0.0418 / +0.0158 / −0.0533 (mean +0.0015)
+- full mean minus reward-linear: +0.0729 / +0.0293 / −0.0696 (mean +0.0109)
+- full mean minus random: +0.0801 / +0.0063 / −0.0737 (mean +0.0043)
+- PSS-style minus reward-linear: +0.0311 / +0.0134 / −0.0163 (mean +0.0094)
+- PSS-style minus random: +0.0383 / −0.0095 / −0.0204 (mean +0.0028)
+- reward-linear minus random: +0.0072 / −0.0229 / −0.0041 (mean −0.0066)
+
+### Comparison with the predictions
+
+1. Informed 8-direction AUC versus full mean: the seed-mean gaps are −0.0015 (PSS-style) and −0.0109 (reward-linear), both inside ±0.05. Reward-linear seed 20 is outside the per-seed ±0.07 band (−0.0729). The other five informed-versus-full comparisons are inside ±0.07. The energy half of this prediction was already met on the sealed test (PSS-style 0.88 of the all-28 success energy, reward-linear 0.76).
+2. PSS-style and reward-linear are within 0.05 of each other on every seed. The sign is not constant.
+3. Missed. Random is below both informed bases only on seed 20 (by 0.007 below reward-linear). On seeds 21 and 22 random has the highest AUC of the four methods. The success energies of those random frames are 0.0101, 0.0123, and 0.0086, against 0.0291 for PSS-style, so the energy gap did not appear in the learning curves.
+4. Actor steps match the registered bands: full mean 17.1 to 18.8, and the k = 8 methods 45.9 to 64.7. Explained variance is 0.788 to 0.831. Two narrow misses: PSS-style seed 20 has one update at KL 0.009789 and one 20-epoch cap hit; full-mean seed 21 has clip fraction 0.039, below the 0.04 to 0.05 band. Nothing is outside those bands by more than a factor 1.5. No update was scaled back.
+5. Missed on headroom. Start-to-final success for PSS-style is +0.01, −0.02, +0.03, and for reward-linear −0.05, −0.03, +0.07. Only the two seed-22 informed runs sit in the +0.03 to +0.15 band. AUC falls below 0.75 for reward-linear seeds 20 and 21 (0.7474, 0.7432), random seed 20 (0.7401), and full mean seed 22 (0.7116). The curves stay near the start rates of 0.72, 0.76, and 0.80.
+6. Held. Initial evaluations are identical across the four methods within each seed. Start success is 40/50, 38/50, and 36/50, against the 74.5% base rate on 200 episodes.
+
+The D-037 stop rule still needs the Square energy and the Square learning curves. This checkpoint supports “informed 8-direction steering matches full steering in mean AUC at equal KL” and does not support “random 8-frames are slower.”

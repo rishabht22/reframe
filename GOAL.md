@@ -20,12 +20,12 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Can e8000 linear probe is frozen and its test split has been read once. Matched-KL RL for that policy is training. The fit-failure study has been summarized from all 441 raw files. Square has not started. The D-037 stop rule is not ready to apply until the Can e8000 and Square RL results exist.
+Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Informed 8-direction means match full steering; random was not slower, and success barely moved. The fit-failure study is summarized. Square base-episode collection is running. The D-037 stop rule waits on the Square energy and the Square learning curves.
 
 ## Remaining tasks, in order
 
-1. Finish and audit the 12 Can e8000 matched-KL runs (`lg_can_e8000_*`).
-2. Calibrate the Square registry placeholders from fit episodes only, then run `ext_square_td100_e3000_v2`, freeze, read the test split once, and run the 12 Square matched-KL runs.
+1. Can e8000 matched-KL is audited (D-039). Do not reopen those runs.
+2. Finish the Square base stage, calibrate the registry placeholders from fit episodes only, then run `ext_square_td100_e3000_v2`, freeze, read the test split once, and run the 12 Square matched-KL runs.
 3. Apply the pre-registered predictions in `docs/results/linear_generality.md` to all 24 runs. Record D-039 from the raw logs.
 4. Keep the fit-failure reading in `docs/results/fit_failure_result.md` tied to the raw files. Do not feed any of it back into real-data maps (D-037).
 5. Rerun Experiment A, D = 28, shared angle networks, tags `hd-shared-net-v1` and `hd-disjoint-net-v1`, after the heavy RL jobs.
@@ -35,20 +35,21 @@ Can e8000 linear probe is frozen and its test split has been read once. Matched-
 
 ## Immediate next action
 
-Let `lg_can_e8000` (driver pid recorded in `/ICONAS/users/rishabh/reframe/logs/adapt/lg_can_e8000_driver.pid`) finish. Do not start the Square probe or Experiment A until that driver releases the CPU quota. When it exits, audit the 12 runs with `docs/design/checks/linear_generality_audit.py` before interpreting them.
+Let the Square base stage finish. Then calibrate `square_train_align` and `square_val_deadline` from the fit episodes only, rerun the reward tests, and only then branch the probe. Do not start Experiment A until the heavy Square RL releases the CPU quota.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | Can e8000 matched-KL RL, seeds 20–22, methods full mean, PSS-style, reward-linear, random |
-| Driver pid | 2413396 |
-| Niceness | 10 |
+| Experiment | Square probe `ext_square_td100_e3000_v2`, base stage only |
+| Process | `scripts/run_probe.py`, pid 921071, parent waiter 572743 |
+| Workers | 4 |
+| Niceness | 10 on the parent |
 | GPU | none (`CUDA_VISIBLE_DEVICES=""`) |
-| Log | `/ICONAS/users/rishabh/reframe/logs/adapt/lg_can_e8000_driver.log` |
-| Runs | `/ICONAS/users/rishabh/reframe/runs/adapt/lg_can_e8000_*_100k` |
-| Started | 2026-12-13 23:30:41 PST |
-| Status at 23:35 PST | Identity gate passed for seeds 20, 21, and 22 (start success 40/50, 38/50, 36/50). Training `lg_can_e8000_full_mean_s20_100k` began at 23:35:45 PST. |
+| Log | `/ICONAS/users/rishabh/reframe/logs/ext_square_td100_e3000_v2_base.log` |
+| Data | `/ICONAS/users/rishabh/reframe/data/probes/ext_square_td100_e3000_v2` |
+| Started | 2026-12-14 00:43 PST |
+| Status | Collecting 560 base episodes. Stop after selection. Do not branch before fit-only calibration. |
 
 ## Mandatory resource constraints
 

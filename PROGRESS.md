@@ -80,6 +80,11 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - GPU 2 was occupied by another lab user. No REFRAME GPU job was started. D-040 records the two-GPU cap and the missing Slack notice.
 - `GOAL.md` is the continuation checklist.
 
+### 2026-12-14
+
+- Can e8000 matched-KL finished at 00:43 PST (`all done`, 12/12 `done.json`). Mean AUC: full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639. Identity held. Prediction 3 missed: random is below both informed bases only on seed 20. Start-to-final gains are mostly near zero. Recorded as D-039 and in `docs/results/linear_generality.md`.
+- Square base stage started at 00:43 PST (`ext_square_td100_e3000_v2`, `--stage base`, 4 workers, nice 10, no GPU). Calibration from fit episodes is next, before any branching.
+
 ## Gate status
 
 | Gate (RESEARCH_PLAN.md) | Date window | Status |
@@ -94,8 +99,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Let the Can e8000 matched-KL driver finish. Audit the 12 runs from raw records before interpreting them.
-2. Calibrate Square on fit episodes, then run its linear probe and matched-KL RL under D-038.
+1. Let the Square base stage finish, calibrate `square_train_align` and `square_val_deadline` from fit episodes only, then branch the probe.
+2. Freeze the Square probe, read its test split once, and run matched-KL RL for seeds 30–32.
 3. Rerun the D = 28 part of Experiment A with shared networks after the heavy RL jobs.
 4. Apply the D-037 stop rule to the audited evidence. If the evidence fails the rule, write the no-go report.
 5. Finish the ICML manuscript from the artifacts.
