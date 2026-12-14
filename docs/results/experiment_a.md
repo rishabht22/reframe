@@ -39,7 +39,32 @@ scripts/run_experiment_a.py --config configs/experiment_a/default.json --parts h
   --override highdim.shared_angle_networks=true 'highdim.modes=["disjoint"]' 'highdim.seeds=[0,1,2,3,4]'
 ```
 
-## Summary of findings
+## Result of the shared-network rerun
+
+Recorded 2026-12-14, 16:55 PST, from `hd-shared-net-v1/results.json` and `hd-disjoint-net-v1/results.json`. Shared finished in 2606.8 s at commit `e134e86`. Disjoint finished in 2611.2 s at commit `642c7f8`. Both ran on CPU, one thread, nice 15, before D-044. Five seeds. Differences are trained minus the named baseline. Intervals are 95% paired Student-t, descriptive.
+
+Shared features, eight-direction readout versus reward-linear identity:
+
+| Start | Seed differences | Mean |
+|---|---|---|
+| identity | +0.0088, −0.0002, +0.0604, +0.0165, −0.0682 | +0.0034 ± 0.0576 |
+| init 0.05 | +0.0072, −0.0003, +0.0596, +0.0164, −0.0676 | +0.0031 ± 0.0569 |
+
+Disjoint features, same comparison:
+
+| Start | Seed differences | Mean |
+|---|---|---|
+| identity | −0.0130, −0.0001, −0.0398, −0.0500, −0.0822 | −0.0370 ± 0.0400 |
+| init 0.05 | −0.0135, −0.0002, −0.0425, −0.0495, −0.0856 | −0.0383 ± 0.0414 |
+
+Shared features, the same trained map read out in all 28 directions minus its eight-direction readout:
+
+| Start | Seed differences | Mean |
+|---|---|---|
+| identity | +0.0991, +0.0003, +0.0795, +0.0683, +0.0917 | +0.0678 ± 0.0491 |
+| init 0.05 | +0.1001, +0.0003, +0.0800, +0.0677, +0.0920 | +0.0680 ± 0.0494 |
+
+The means inside eight directions are positive, which is the sign the prediction named, and both intervals cover zero. Two seeds are negative. That is not a detected gain over reward-linear steering. The disjoint means are negative and smaller than the shared means, which is the second prediction. Expanding the shared-split readout from 8 to 28 directions raises the mean for both starts, and those two intervals stay positive. Seed 1 does not move. The map can place quadratic energy outside the eight steering directions. It does not beat linear steering inside them.
 
 1. **Twist gradient (closed form `(1 + i kappa)^-2`)**: the score estimator, the inverse-map form and Richardson-extrapolated central
    finite differences (common random numbers) agree with the closed form within their 95% intervals for all five kappa

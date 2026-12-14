@@ -176,4 +176,4 @@ can_dppo_e5000, plain success, 100,000 steps and 13 updates per run, KL target 0
 | Square e3000 matched-KL RL | seeds 30–32, four methods | completed | `runs/adapt/lg_square_e3000_*` | Finished 2026-12-14 14:03 PST. Audit in `docs/results/linear_generality.md`. D-043. |
 | Fit-failure main pool | `fitfail_jobs.json`, 396 datasets | completed | `runs/fit_failure/raw` | Reading in `docs/results/fit_failure_result.md`. |
 | Fit-failure a4 | `fitfail_jobs_a4.json`, 45 datasets | completed | `runs/fit_failure/raw_a4` | Feature correlations high on average; reward gains negative. |
-| Experiment A shared-network rerun | D = 28, both feature splits, five seeds | running | `runs/experiment_a/hd-{shared,disjoint}-net-v1` | Started 14:28 PST. Log `logs/experiment_a_hd_net_v1.log`. Registered in docs/results/experiment_a.md. |
+| Experiment A shared-network rerun | D = 28, both feature splits, five seeds | completed | `runs/experiment_a/hd-{shared,disjoint}-net-v1` | Finished 16:55 PST. Eight-direction gain +0.003 ± 0.058 (shared) and −0.037 ± 0.040 (disjoint). docs/results/experiment_a.md. |

@@ -33,19 +33,15 @@ Square matched-KL is audited (D-043). The closed-loop tracker finished 10/11 (`d
 
 ## Immediate next action
 
-Experiment A, the registered D = 28 shared-network rerun, is the heavy CPU job. When `hd-shared-net-v1` exits 0, `hd-disjoint-net-v1` follows in the same process. Do not start another heavy job. Read `docs/results/experiment_a.md` before interpreting the output. Do not retune the tracker or the Square runs.
+Experiment A is recorded. Do not retune it. The next torch job uses an empty GPU under D-044. Recheck `nvidia-smi` before launch. GPU 4 was occupied at 15:55 PST.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | Experiment A highdim, shared angle networks, seeds 0–4 |
-| Command | `scripts/run_experiment_a.py --parts highdim --tag hd-shared-net-v1` then `hd-disjoint-net-v1` |
-| Niceness | 15 |
-| GPU | none. `CUDA_VISIBLE_DEVICES=""` |
-| Log | `/ICONAS/users/rishabh/reframe/logs/experiment_a_hd_net_v1.log` |
-| Output | `/ICONAS/users/rishabh/reframe/runs/experiment_a/hd-shared-net-v1` then `hd-disjoint-net-v1` |
-| Started | 2026-12-14, about 14:28 PST. Log line at start: `[highdim] start` |
+| Experiment | none |
+| Experiment A | finished 16:55 PST. Shared eight-direction gain +0.003 ± 0.058. Disjoint −0.037 ± 0.040. |
+| GPU rule | D-044. Empty GPUs only, at most two. CPU only when none are empty. |
 
 ## Mandatory resource constraints
 
