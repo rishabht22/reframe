@@ -1,88 +1,70 @@
-% Theory section. Sources: REFRAME_Research_Proposal.pdf p.5-8, docs/theory/DERIVATIONS.md (DD), docs/results/experiment_a.md (EA),
-% DECISIONS.md (D-019, D-030, D-034). No claim here concerns robot policies. Full proofs: appendix/proofs.tex.
-\section{Theory: what a Gaussian-preserving interface can and cannot change}
+\section{Local Steering Under Exact Preservation}
 \label{sec:theory}
 
-\paragraph{Setup.}
-Fix a state $s$ and suppress it. A frozen decoder maps native noise $x\sim\gam=\N(0,I_D)$ to an action chunk $a=f(x)$.
-Let $b(x)$ be the advantage of the chunk followed by the base policy (PDF eq.~3); we require $\E b=0$ and $b\in L^2(\gam)$ in \emph{every} state
-(Remark~\ref{rem:baseline}).
-A map $T:\R^D\to\R^D$ is a measurable bijection with $T_\#\gam=\gam$, and the steered noise is $x=T(z)$ with $z\sim\N(U\mu,I_D)$,
-$U\in\R^{D\times k}$ orthonormal.
-Write $h=b\circ T$ and
+Fix a state $s$. A frozen decoder maps $x\sim\gam=\N(0,I_D)$ to an action chunk $f(s,x)$. Let $b(x)$ be the centered
+continuation advantage, with $b\in L^2(\gam)$. A steering policy draws $z\sim\N(U\mu(s),I_D)$, with $U^\top U=I_k$,
+and decodes $x=T(z)$. For a Gaussian-preserving bijection $T$, the zero shift $\mu(s)=0$ gives the original action
+kernel at each state. Equal action kernels give equal trajectory laws under the same initial-state and transition laws.
+
+\begin{proposition}[Pair rotations]\label{prop:pres}
+A layer rotates each disjoint pair $v_p$ by an angle $A_p(w,\norm{v_p}^2)$ given an untouched block $w$.
+It preserves $\gam$ and its inverse negates each angle. Compositions of these layers and orthogonal maps
+preserve $\gam$ and the radius.
+\end{proposition}
+Conditionally on the radii and $w$, the angles are independent and uniform. The layer translates those angles
+by constants under the conditioning. Appendix~\ref{app:pres} gives the inverse and Jacobian.
+Gaussian-preserving maps and the resulting non-identifiability of latent coordinates have precedents in
+\citet{morel2023gpf,locatello2019challenging}.
+
+\begin{proposition}[Local reward and KL]\label{prop:grad}
+Write $j(\mu)=\E_{z\sim\N(U\mu,I_D)}[b(T(z))]$. Then $j$ is analytic and
 \begin{equation}\label{eq:g}
- \gT=\E_{z\sim\gam}[\,z\,h(z)\,]=\E_{x\sim\gam}[\,T^{-1}(x)\,b(x)\,].
+\nabla j(0)=\Ut\gT,\qquad
+\gT=\E_{x\sim\gam}\big[T^{-1}(x)b(x)\big].
 \end{equation}
-
-\paragraph{Exact preservation.}
-A \emph{pair-rotation layer} rotates disjoint pairs $v_p\in\R^2$ by $\alpha_p=A_p(w,r_p^2)$, where $w$ is a fixed untouched block and $r_p=\norm{v_p}$;
-$A_p$ never sees the pair's angle or a coordinate changed in the same layer.
-\begin{proposition}[preservation, invertibility]\label{prop:pres}
-Each layer is a bijection with inverse the rotation by $-\alpha_p$ computed from the output, and $T_\#\gam=\gam$.
-Compositions with coordinate permutations and orthogonal matrices have the same properties and preserve $\norm{z}$.
 \end{proposition}
-The reason is that, given $(w,r)$, the pair angles are i.i.d.\ uniform, and a translation of a uniform angle by a function of $(w,r)$ leaves it uniform
-(a second proof via $|\det J|=1$ is in Appendix~\ref{app:pres}). The statement is exact in real arithmetic; float32 inversion errors depend on the steepness of the angle network and
-are an engineering matter. With a fixed untouched block per layer, coupling every coordinate to every other requires at least three alternating layers; four leave one spare (Appendix~\ref{app:pres}).
-This construction is a closed-form member of the known family of Gaussian-preserving maps \cite{morel2023gpf}; non-identifiability of latents under such bijections is also known \cite{locatello2019challenging}.
-
-\paragraph{First-order accessible advantage.}
-\begin{proposition}[steering gradient]\label{prop:grad}
-If $h\in L^p(\gam)$ for some $p>1$ then $j(\mu)=\E_{z\sim\N(U\mu,I)}[h(z)]$ is real-analytic and $\nabla j(0)=\Ut\gT$. No smoothness of $b$ or $T$ is needed.
+\begin{proposition}[Local gain]\label{prop:kl}
+The KL from the base in noise space is $\norm{\mu}^2/2$. Under this KL constraint at radius $\delta$, the
+best local gain is $\sqrt{2\delta}\norm{\Ut\gT}+O(\delta)$, with remainder bounded by
+$c(k,\delta_0)\norm{b}_{L^2}\delta$ for $\delta\le\delta_0$.
 \end{proposition}
-\begin{proposition}[local KL-constrained gain]\label{prop:kl}
-$\KL(T_\#\N(U\mu,I)\,\|\,\gam)=\norm{\mu}^2/2$ exactly. For $\norm{\mu}^2/2\le\delta$, $\max_\mu \mu^\top\Ut\gT=\sqrt{2\delta}\,\norm{\Ut\gT}$, and
-$\bigl|\max_{\norm\mu\le\sqrt{2\delta}} j(\mu)-\sqrt{2\delta}\norm{\Ut\gT}\bigr|\le C\,\delta$ with $C\le c(k,\delta_0)\norm{b}_{L^2}$ for $\delta\le\delta_0$.
+The score gives the gradient, and the identity Fisher matrix in $\mu$ gives the local natural-gradient step
+\citep{kakade2001natural}. Data processing bounds the action-space KL by the noise-space KL. The gain is a
+single-state diagnostic. A shared neural actor and changes in visited states can change the online ranking.
+
+\begin{proposition}[Accessible energy]\label{prop:rho}
+Define $\rho_{T,U}=\norm{\Ut\gT}^2/(\E b^2+\varepsilon)$. Then $0\le\rho_{T,U}\le 1$ by Bessel's inequality.
+Batch gradients from independent draws have an unbiased cross-product for the numerator when the baseline is
+independent of those draws. The estimate may be negative.
 \end{proposition}
-The Fisher information of $\N(U\mu,I)$ is $I_k$, so this is also the natural-gradient step \cite{kakade2001natural}.
-Define the accessible energy and its normalised form $\rho_{T,U}=\norm{\Ut\gT}^2/(\E b^2+\varepsilon)$.
-\begin{proposition}[range of $\rho$]\label{prop:rho}
-$0\le\rho_{T,U}\le \E b^2/(\E b^2+\varepsilon)\le1$. A cross-fitted estimate $(\Ut\hat g_A)^\top(\Ut\hat g_B)$ from disjoint independent samples is unbiased for $\norm{\Ut\gT}^2$
-if the baseline is independent of the sampled noise, and the estimate may be negative.
+A state-dependent baseline offset leaves $\gT$ unchanged and adds its square to the denominator's second
+moment. It can also alter estimator variance (Appendix~\ref{app:baseline}). In the probe we use all distinct
+draw pairs and estimate the normalizer from independent draws.
+
+For identity steering, the best fixed $k$-dimensional basis spans the top eigenvectors of
+$M=\E_{s,q}[g_I g_I^\top/(v_{s,q}+\varepsilon)]$, with $v_{s,q}=\E[b^2\mid s,q]$.
+An orthogonal map $Q$ yields $\rho_{Q,U}=\rho_{I,QU}$ and the same reachable family as the basis $QU$.
+The basis is shared across states, while $\mu(s)$ can change sign. The criterion therefore averages
+per-state squared gradients.
+
+\paragraph{When nonlinear maps help.}
+For $b(x)=x_1$ in two dimensions, the twist $T_\kappa$ rotates by $\kappa\norm{x}^2/2$ and gives
+$\gT=(1+i\kappa)^{-2}$ in complex notation. The full-mean $\rho$ at $\varepsilon=0$ falls to
+$(1+\kappa^2)^{-2}$ (reverse twist recovers it). For $b(x)=wv_1$ in three dimensions, every linear interface
+has zero gradient. A single pair rotation by $\pi\mathbf 1[w<0]$ gives $\rho=2/\pi$, the supremum over
+one layer in $(v_1,v_2)$ with $w$ untouched. Bounded smooth angles can approach it.
+
+\begin{proposition}[Normal-score bound]\label{prop:ns}
+For any $T$ with $T_\#\gam=\gam$, set $\gT=\E[z b(T(z))]$. For nonzero variance and $\varepsilon=0$,
+\begin{equation}
+ \rho_{T,U}\le \rho_{\mathrm{NS}}(b)
+ =\frac{\big(\int_0^1 F_b^{-1}(t)\Phi^{-1}(t)\,dt\big)^2}{\E b^2},
+\end{equation}
+where $F_b^{-1}$ is the quantile function and $\Phi$ is the standard normal CDF.
 \end{proposition}
-
-\paragraph{Best linear comparator.}
-For $T=\mathrm{id}$ let $M=\E_{s,q}[g_{I,q}g_{I,q}^\top/(v_q+\varepsilon)]$. The top-$k$ eigenvectors maximise $\tr(\Ut M U)$ (Ky Fan), including for an indefinite estimate of $M$.
-An orthogonal $T=Q$ gives $\gT=Q^\top g_I$ and $\rho_{Q,U}=\rho_{I,QU}$: its reachable mean-shift family is that of a linear subspace, and at $k=D$ it is identical to the unrotated family.
-Orthogonal maps therefore cannot beat the best linear subspace in first-order energy.
-
-\paragraph{What nonlinear maps can do: twist and strict separation.}
-\begin{example}[twist, $D=2$]\label{ex:twist}
-Let $f=\mathrm{id}$, $b(x)=x_1$ and $T_\kappa$ rotate $(r,\theta)\mapsto(r,\theta+\kappa r^2/2)$. Then $\gT=(1+i\kappa)^{-2}$ in complex notation, so
-$\rho=(1+\kappa^2)^{-2}$: a distribution-preserving map can make the mean-shift family arbitrarily insensitive to the reward, and no orthogonal $U$ repairs it.
-%  DD Sec. 11.1. The proposal p.6 writes (1 - i kappa)^{-2}; that is the complex conjugate of the gradient for the map as defined there (opposite orientation).
-%  Magnitudes agree. Verified against Monte Carlo in EA (score, inverse form and finite differences within 95% intervals for kappa in {0,0.5,1,2,4}).
-\end{example}
-\begin{example}[strict separation, $D=3$]\label{ex:sep}
-Take $x=(v_1,v_2,w)$ and $b(x)=w\,v_1$. Every linear subspace, even $k=D$, has $g_I=0$. Rotating $(v_1,v_2)$ by $\alpha(w,r)$ gives $\norm{g}\le\E\abs{w}=\sqrt{2/\pi}$,
-attained by $\alpha=\pi\mathbf 1[w<0]$, so $\rho=2/\pi$ is the supremum over a single layer, and the bounded smooth angle $\pi\tanh(c\,\mathrm{relu}(-w))$ approaches it as $c\to\infty$.
-%  DD Sec. 11.2; quadrature and Monte Carlo values in EA ("Strict separation").
-\end{example}
-\begin{proposition}[upper bound for every Gaussian-preserving map]\label{prop:ns}
-For any measurable $T$ with $T_\#\gam=\gam$ (bijection or not), $\rho_{T,U}\le\rhoNS(b):=\bigl(\E[\,b\,\Phi^{-1}(F_b(b))\,]\bigr)^2/\E b^2$ when $\varepsilon=0$ and $F_b$ is continuous.
-\end{proposition}
-% EA reports rhoNS = 0.906 for b = w v1 (normal-score bound, 4e6 samples). Attainability by a bijection is NOT proved (DD calls it a sketch); only the upper bound is claimed.
-Hence the room that a nonlinear map has over full linear steering ($k=D$) is at most $\rhoNS(b)-\rho_I(b)$. It is zero when $b$ is linear in $x$, where both terms equal one.
-It can be large when $b$ is Gaussian-distributed without being linear: then $\rhoNS(b)=1$, and for the twisted coordinate $b=(T_\kappa x)_1$ we have $\rho_I=(1+\kappa^2)^{-2}$ while the map $T_\kappa^{-1}$ attains $\rho=1$.
-% Derivation: b(T_kappa^{-1} z) = z_1 is linear in z, so rho = 1; b has the law of z_1, so rhoNS = 1; rho_I = (1+kappa^2)^{-2} by Example ex:twist (g = E[z (T_kappa z)_1]).
-
-\paragraph{Limits (stated with the same weight).}
-\emph{(i) Radius.} If $b$ depends on $\norm{x}$ only and $T$ preserves the radius (all maps here do), $\gT=0$ in every dimension; in general $\norm{\gT}^2\le\E b^2-\E[(\E[b\mid\norm x])^2]$.
-\emph{(ii) Parity.} If $T$ is odd and $b$ even then $\gT=0$. A pair-rotation layer is odd iff its angle is even in the untouched block; for $D=2$ there is no block, so every $2$-D map of this family is odd and
-cannot expose $x_1x_2$, $x_1^2-x_2^2$ or any other even reward, a wider limit than the radial one. In $D=2$ the exact rule is harmonic: only the angular modes $m=\pm1$ of $b$ matter. A conditioning block ($D\ge3$) can break parity (Example~\ref{ex:sep}).
-\emph{(iii) Stationarity of the identity.} Since $\rho=\norm{\gT}^2$, if $\gT=0$ at the initial map then $\nabla_\phi\rho=0$ there. The identity is therefore a stationary point of the training objective for every advantage with no linear Gaussian part; it is a minimum of the energy,
-% D-019
- not a trap by itself: minibatch noise leaves it in our one-layer synthetic example, which does not show that it happens for other rewards or for a robot policy.
-\emph{(iv) Shared maps.} One map shared by all states and objectives exposes at most $k$ functions of the noise, the same ones in every state. It helps to the extent that these functions carry energy on average over states and objectives; they need not carry it in every state.
-The actor chooses the sign and size of $\mu(s)$ per state, so the sign of a feature's effect may differ across states. The training objective averages per-state energies and is not the energy of an averaged gradient, which may be zero.
-% D-030, correcting D-024.
-\emph{(v) Scope of the bounds.} The latent KL bounds the action KL only from above (data processing); a smaller action KL, or none, is possible and equality is not claimed. The gain $\sqrt{2\delta}\norm{\Ut\gT}$ is first order with an $O(\delta)$ remainder whose constant scales with $\norm{b}_{L^2}$, not with $\norm{\Ut\gT}$, so it is informative only when $\norm{\Ut\gT}\gg C\sqrt\delta$.
-The bound holds per state and objective; for a shared neural controller $\mu_\psi(s)$ the attainable updates are more restricted, so it is a diagnostic and not a guarantee.
-\emph{(vi) Absorption.} If the controller family is unrestricted, any invertible map can be absorbed into it; the benefit of a nonlinear map exists only because of the mean-shift restriction, and depends on the distribution of future tasks.
-
-\begin{remark}[baseline and the denominator] % D-034
-\label{rem:baseline}
-Eq.~\eqref{eq:g} is invariant to adding a constant $c_s$ to $b$ in state $s$ (since $\E z=0$), so a baseline error independent of the sampled noise does not bias the numerator.
-It does enter $\E(b+c_s)^2=\E b^2+c_s^2$, which therefore measures baseline error as well as advantage, and it adds variance to the numerator. The energy is thus unbiased but $\rho$ is
-deflated by $\E b^2/(\E b^2+c_s^2)$, and the choice of baseline changes the denominator.
-\end{remark}
+The bound follows by maximizing the covariance over all couplings of $b$ with a standard normal.
+Full linear steering already attains the bound for a linear advantage. Radius-preserving maps leave
+radial rewards invisible to mean steering. Odd maps leave even rewards invisible. Two-dimensional
+pair rotations are odd, while a third, conditioning coordinate can break the parity.
+When $\Ut g_I=0$, the exact identity is stationary for the map energy. These limits concern restricted
+mean-shift families. An unrestricted noise policy can absorb any invertible map.

@@ -1,10 +1,10 @@
-% Draft skeleton: plain article class. No ICML 2027 style file is present in the repository or in
-% /ICONAS/users/rishabh/reframe/external (only the venue web pages are stored there); switch to icml2027.sty
-% once it is downloaded and verified (docs/literature/VENUE.md lists the URL). Anonymous: no author names.
-\documentclass[10pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
 \usepackage{hyperref}
+\usepackage{xurl}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
@@ -13,13 +13,37 @@
 \theoremstyle{definition}
 \newtheorem{example}{Example}
 \input{macros}
-\title{REFRAME: draft of the theory section and proof appendix}
-\author{Anonymous}
-\date{}
+\icmltitlerunning{Reward Steering in Frozen Diffusion Policies}
 \begin{document}
-\maketitle
+\twocolumn[
+\icmltitle{Reward Steering in Frozen Diffusion Policies}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous}{anon.email@domain.com}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+A frozen diffusion policy maps Gaussian noise to an action chunk. Steering that noise with a zero-mean shift leaves the initial action distribution unchanged. We ask whether a source-trained, exactly Gaussian-preserving nonlinear map improves later reinforcement learning over the best linear subspace of the same noise. On a Can policy it does not: the map's held-out energy gain over the strongest linear basis is $-9.7\%$ [$-22.0\%$, $4.9\%$], and at matched KL its learning curve is not faster. The same fitting procedure misses planted maps of $30\%$ ideal gain on synthetic data, so this is evidence about the procedure, not about every nonlinear reparameterization. Eight reward-aware directions on a second Can checkpoint hold about three quarters or more of the energy of all $28$ noise directions, and at matched KL their mean learning curves stay within $0.011$ AUC of steering all $28$ directions. A random eight-direction frame is not slower on that checkpoint. The same comparison on Square is still open.
+\end{abstract}
+\input{sections/introduction}
+\input{sections/method}
 \input{sections/theory}
-\bibliographystyle{plain}
+\input{sections/results}
+\clearpage
+\section*{Impact Statement}
+The study examines post-training steering of frozen diffusion policies in simulation. Its analysis concerns local
+reward gains and early learning under a fixed interaction budget. Deployment on physical robots requires evidence
+about behavior outside these simulators and about the effects of reward choices on safety.
+\section*{AI Disclosure Statement}
+We used Claude Code, Codex, and Grok to help design experiments, develop and check mathematical arguments, implement and
+debug code, review literature, analyze run records, and draft text. The project verifies these outputs through numerical
+tests, separate implementations of the reported calculations, frozen run records, and checks against primary sources.
+The experimental policies use frozen diffusion decoders and PPO steering. The robot data come from simulation and the
+synthetic data come from specified probability models.
+\bibliographystyle{icml2027}
 \bibliography{references}
 \appendix
 \input{appendix/proofs}

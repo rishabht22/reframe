@@ -120,8 +120,11 @@ integrals of `exp(c |z|)` converge. For the derivative, `d_mu L_mu = (U^T z - mu
     |h| |U^T z - mu| L_mu  <=  |h| (|z| + R) e^{R|z|}       (up to the factor e^{-|mu|^2/2} <= 1),
 
 which belongs to `L^1(gamma)` by the same Holder argument with `(|z| + R) e^{R|z|} in L^{p'}(gamma)`. Dominated
-convergence gives differentiation under the integral; iterating (polynomial times `e^{R|z|}` factors) gives all
-orders. At `mu = 0`, `L_0 = 1` and `grad j(0) = E[h(z) U^T z]`. Finally `E_z[z b(T z)] = E_x[T^{-1}(x) b(x)]` by the
+convergence gives differentiation under the integral. For complex `mu`, replace `|mu|^2` in the exponent by
+`mu^T mu`, without conjugation. On `|mu| <= R`, the absolute series of the exponential is bounded by
+`exp(R |z| + R^2/2)`. Multiplication by `|h|` gives an integrable envelope, so the series can be integrated term by
+term and defines an analytic extension. At `mu = 0`, `L_0 = 1` and `grad j(0) = E[h(z) U^T z]`. Finally
+`E_z[z b(T z)] = E_x[T^{-1}(x) b(x)]` by the
 substitution `x = T(z)` (valid because `T_# gamma = gamma` and `T` is a bijection). QED.
 
 **PDF audit.** (a) "the regularity needed to differentiate the Gaussian mean family" is more than needed:
@@ -408,26 +411,25 @@ multi-layer maps (or non-pair-rotation maps) may exceed it.
 At `k = D`, `U = I` (WLOG), `rho_T = |P_1 (b o T)|^2 / E b^2` where `P_1` is the `L^2(gamma)`-projection on linear functions.
 
 * **Orthogonal (linear) `T`: never.** `rho_Q = |Q^T g_I|^2/E b^2 = rho_I` (Section 6).
-* **Nonlinear `T`: yes, exactly when `b` has non-Gaussian-linear structure.** The function `h = b o T` has the same law as `b`
+* **Nonlinear `T`: possible.** The function `h = b o T` has the same law as `b`
   under `gamma` for every preserving `T`, but its linear projection can differ. *Upper bound* (rearrangement): for `h` with law `mu_b`
   and any unit `u`, `E[h (u^T z)] <= E[F_b^{-1}(Phi(G)) G]` with `G ~ N(0,1)` (Hardy-Littlewood/Cambanis: the comonotone coupling
   maximises the correlation). Hence for **any** `gamma`-preserving `T`
 
-        rho_T <= rho_NS(b) := ( E[ b * Phi^{-1}(F_b(b)) ] )^2 / E b^2,
+        rho_T <= rho_NS(b) := ( integral_0^1 F_b^{-1}(t) Phi^{-1}(t) dt )^2 / E b^2,
 
-  the squared "normal-scores correlation" of `b`. `rho_NS = 1` iff `b` is Gaussian-distributed, and for `b` with a
-  non-Gaussian law `rho_NS < 1`. A map attaining it would send `b` to `F_b^{-1}(Phi(u^T z))`: such a map exists as a
-  measure-preserving bijection up to measure-theoretic technicalities (isomorphism of the fibre measures; a
-  *sketch*, not a proof), but it is an irregular map that is not in the pair-rotation family.
+  the squared normal-score correlation of a nondegenerate centered `b`. For continuous `F_b`, the integral equals
+  `E[b Phi^{-1}(F_b(b))]`. Cauchy–Schwarz gives `rho_NS = 1` precisely when the quantile functions are proportional,
+  hence when `b` is Gaussian. Attainment by a bijection would require the comonotone coupling to be realized on
+  the latent space. The inequality alone does not establish that.
 * **Gap condition.** A nonlinear `T` beats the best linear subspace at `k = D` iff `|P_1 (b o T)|^2 > |P_1 b|^2`. Since
   `rho_I(b) = |P_1 b|^2/E b^2 <= rho_NS(b)` (the identity is one measure-preserving map), the room for improvement is
-  `rho_NS(b) - rho_lin(b)`: zero for linear `b`, positive for every `b` whose law is not "linear-compatible"
-  (e.g. centered products, quadratics, cubics `He_3`).
-* **For a family of tasks `{b_q}`** a single `T` must increase `E_q[ rho_T(b_q) ]`: the nonlinear map helps only if the family
-  has *common* structure (e.g. all rewards contain the same products `w v_1`). A random `T` helps for no task in expectation
-  beyond the average over `T` of `rho_T`.
-* **Constraints of the architecture** reduce `rho_NS` further: pair rotations preserve the radius (Section 9.2),
-  parity (Section 10), harmonics in `D = 2` (Section 10).
+  upper bounded by `rho_NS(b) - rho_I(b)`. It is zero for a linear advantage. A nonlinear increasing function
+  of one coordinate can also saturate the bound under the identity.
+* **For a family of tasks `{b_q}`** a single `T` must increase `E_q[rho_T(b_q)]`. Common structure, such as the same
+  product features across rewards, may help a single map expose more energy on average.
+* **Architectural constraints** can lower the attainable energy. Pair rotations preserve the radius (Section 9.2).
+  In two dimensions they also obey the parity and harmonic limits (Section 10).
 
 ---------------------------------------------------------------------------------------------------
 
