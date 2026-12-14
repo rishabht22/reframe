@@ -165,12 +165,20 @@ def score(rows, checks):
     out = []
     for c in checks:
         item = {"id": c["id"], "pass": False}
-        vals = [r[c["field"]] for r in rows if r["layout"] == c["layout"]]
-        if not vals:
+        pool = [r for r in rows if r["layout"] == c["layout"]]
+        if not pool:
             item["error"] = "no rows"
             out.append(item)
             continue
-        got = sum(vals) / len(vals)
+        if c.get("select") == "max_rho":
+            best = max(pool, key=lambda r: r["rho"])
+            got = best[c["field"]]
+            item["selected_seed"] = best["seed"]
+            item["selected_rho"] = best["rho"]
+            vals = [got]
+        else:
+            vals = [r[c["field"]] for r in pool]
+            got = sum(vals) / len(vals)
         item.update(got=got, n=len(vals))
         ok = True
         if "min" in c:
