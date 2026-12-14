@@ -34,7 +34,7 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2c-readout-v1 | tanh readout of a preserved latent | configs/phase2/p2c_readout_v1.json | fc2d843 | 25-29 | none (synthetic) | completed | runs/phase2/p2c_readout_v1 | 2/2 checks; energy 0.889, J5 0.399 vs step 0.408 and axis 0.114; docs/results/p2c_readout.md |
 | p2d-layout-v1 | aligned pair versus default schedule in D=6 | configs/phase2/p2d_layout_v1.json | 8b5bc73 | 30-34 | none (synthetic) | completed | runs/phase2/p2d_layout_v1 | aligned J40 5.065; schedule J40 4.366, 5.217, 4.918, 0.834, 1.795; docs/results/p2d_layout.md |
 | p2d-select-v1 | keep the schedule with the best source energy | configs/phase2/p2d_select_v1.json | c8bfc51 | 35-39 | none (synthetic) | completed | runs/phase2/p2d_select_v1 | selected seed 38, energy 0.965, J40 5.141; docs/results/p2d_select.md |
-| p2d-select-b256-v1 | schedule selection at batch 256 | configs/phase2/p2d_select_b256_v1.json | not run | 40-44 | none (synthetic) | planned | runs/phase2/p2d_select_b256_v1 | predictions in docs/phase2/P2D_SELECT_B256_PREDICTIONS.md |
+| p2d-select-b256-v1 | schedule selection at batch 256 | configs/phase2/p2d_select_b256_v1.json | 7e8739d | 40-44 | none (synthetic) | completed | runs/phase2/p2d_select_b256_v1 | selected seed 44, J40 4.235; seed 43 energy 0; docs/results/p2d_select_b256.md |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 
