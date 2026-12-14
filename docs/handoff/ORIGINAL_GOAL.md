@@ -75,4 +75,8 @@ The owner directed a new phase and required the work to continue to a complete i
 
 > This message explicitly supersedes the restriction in D-037, GOAL.md, AGENTS.md, and subsequent handoffs that prohibits further nonlinear-map development and real-policy experimentation. However, this authorization establishes a new research phase. It does not invalidate, erase, or retroactively modify any previous experimental decisions, failed experiments, frozen evaluations, or negative findings.
 
-D-041 records that split. The full phase protocol is `docs/phase2/PROTOCOL.md`. Historical results, sealed splits, and the ICON Lab resource rules are unchanged. The owner repeated, at 02:12 PST, that the work continues until that directive is carried through.
+D-041 records that split. The full phase protocol is `docs/phase2/PROTOCOL.md`. Historical results and sealed splits are unchanged. The owner repeated, at 02:12 PST, that the work continues until that directive is carried through.
+
+## 4. Later instruction (2026-12-14, 15:53 PST)
+
+The owner withdrew the Slack note and the earlier GPU allow-list. The GPU rule is now D-044: if one or two GPUs have no other user's process, run the job there; if none are empty, run on CPU. `scripts/run_gpu3.py` remains the only launcher.

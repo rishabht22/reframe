@@ -24,4 +24,4 @@ Start: 2026-12-14 02:48 PST. Minimum window: 8 hours, through 10:48 PST. The sci
 
 ## Compute
 
-At 14:06 PST no REFRAME heavy job was running. GPU 4 had another user's process (about 15 GB, 85%). Recheck `nvidia-smi` before a launch. One GPU until a `#server` notice exists. `scripts/run_gpu3.py` still accepts only GPU 2 or 3.
+D-044: if one or two GPUs are empty, run there through `scripts/run_gpu3.py`. If none are empty, use CPU. No Slack note. At 15:53 PST GPU 4 had another user's process. GPUs 0, 1, 2, 3, 5, and 6 were empty. Recheck before a launch.

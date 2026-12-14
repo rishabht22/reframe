@@ -35,9 +35,9 @@ Recorded 2026-12-13 from the owner's persistent-goal instruction. `GOAL.md` and 
 2. Before a GPU launch: `nvidia-smi`, process list, memory, and existing REFRAME jobs. Recheck immediately before the process starts. Set `CUDA_VISIBLE_DEVICES` to the chosen devices. CPU work sets `CUDA_VISIBLE_DEVICES=""`.
 3. A GPU with another user's process is occupied. Low utilization does not make it free. Do not start there.
 4. If REFRAME started on an empty GPU and another user later joins it, the existing REFRAME job may finish. Do not add more REFRAME work to that GPU.
-5. On 2026-12-13 at 23:27 PST the owner stated that every GPU except GPU 2 was available. GPU 2 had another lab user's process. Do not start on GPU 2 while it is occupied.
-6. Slack `#server` must be notified before REFRAME uses two GPUs. That message has not been sent. Until it has, use at most one GPU. Do not claim the message was sent.
+5. On 2026-12-14 at 15:53 PST the owner withdrew the Slack notice and the older device allow-list. D-044 is the GPU rule.
+6. If one or two GPUs have no other user's compute process, run the job there, through `scripts/run_gpu3.py`. If none are empty, run on CPU. Do not send a Slack note.
 7. Do not reserve a GPU with a dummy process. Do not use Docker. Do not use `sudo` or change system packages, drivers, or shared environments.
 8. Large files go on `/ICONAS/users/rishabh/reframe/`. Keep the home directory at or below 200 GB. Do not delete other users' files or finished experiment results.
 9. One heavy CPU job at a time, within the 6-core quota. `OMP_NUM_THREADS=1` unless a measured workload needs more. Do not use broad `kill` commands.
-10. The launcher must refuse a GPU it cannot prove is free, and it must refuse a launch that would put REFRAME on a third GPU. `scripts/run_gpu3.py` is still the only launcher and still allows only GPU 2 or 3 with one lock. Extend it before using any other device. Do not start a GPU job outside it.
+10. The launcher must refuse a GPU it cannot prove is empty, and it must refuse a launch that would put REFRAME on a third GPU. `scripts/run_gpu3.py` is the only launcher. It accepts any empty index and two jobs at once. Do not start a GPU job outside it.

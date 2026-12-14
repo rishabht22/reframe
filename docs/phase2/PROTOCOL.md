@@ -25,7 +25,7 @@ Stopping inside this order is allowed. A failed P2-B ends the claim that the pre
 - The output directory is new. A failed run is kept.
 - Oracle maps are labeled oracles.
 - CPU jobs: `CUDA_VISIBLE_DEVICES=""`, `OMP_NUM_THREADS=1`, nice 15 while Square or another heavy job is using the quota, otherwise nice 10. One heavy job at a time.
-- GPU jobs only through `scripts/run_gpu3.py`, after `nvidia-smi`, and only within D-040.
+- GPU jobs only through `scripts/run_gpu3.py`, after `nvidia-smi`. D-044: one or two empty GPUs, otherwise CPU. No Slack note.
 - Artifacts go under `/ICONAS/users/rishabh/reframe/runs/phase2/`.
 - The manuscript may not cite a phase-2 number that is not in a saved artifact.
 

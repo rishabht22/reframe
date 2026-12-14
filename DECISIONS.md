@@ -62,6 +62,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-041 | 2026-12-14 | New phase: nonlinear questions reopened; D-037 outcome unchanged | yes | active |
 | D-042 | 2026-12-14 | Pack environment reset indices after a SeedSequence collision | yes, small | active |
 | D-043 | 2026-12-14 | Square matched-KL result; linear generality stop rule closes | no | active |
+| D-044 | 2026-12-14 | Empty GPUs, up to two; no Slack gate | yes | active |
 
 ## Entries
 
@@ -543,6 +544,18 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: the owner's server rules of 2026-12-13, together with the existing allow-list in D-014 and D-027. The availability statement does not by itself authorize a third GPU or a launch beside another user.
 - Consequences: current Can e8000 RL stays on CPU. No GPU is taken for it. Two-GPU work waits on the Slack notice and on a launcher that can see every permitted device.
 - Deviation from the PDF: no
+- Status: superseded in part by D-044. The two-GPU cap and the refusal to start on an occupied GPU stay. The Slack gate and the GPU 2/3 allow-list do not.
+
+### D-044: Use empty GPUs, up to two; no Slack note
+- Date: 2026-12-14, 15:53 PST
+- Context: The owner withdrew the Slack `#server` requirement and the earlier device allow-list. The instruction is to run work on a GPU when one or two are empty, and on CPU only when none are.
+- Decision:
+  1. No Slack note is required before using one or two GPUs.
+  2. A GPU is usable only when `nvidia-smi` shows no other user's compute process. Low utilization does not make an occupied GPU empty.
+  3. REFRAME may hold at most two such GPUs at once. Any empty index is allowed. `scripts/run_gpu3.py` is still the only launcher. It refuses an occupied GPU and a third GPU.
+  4. If one or two GPUs are empty, the job runs on them. If none are empty, it runs on CPU. That is the standing choice for new launches.
+  5. Do not reserve a GPU with a dummy process. CPU-only processes still set `CUDA_VISIBLE_DEVICES=""`.
+- This supersedes the Slack sentence and the one-GPU waiting rule in D-040, and the GPU 2/3 allow-list in D-027, for new launches. Finished runs stay as they were.
 - Status: active
 
 ### D-041: New phase authorized; the D-037 go/no-go outcome stays

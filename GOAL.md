@@ -54,9 +54,7 @@ These restate the 2026-12-13 server instruction and D-040. They bind every later
 - At most two physical GPUs for the whole project.
 - Before every new GPU launch, run `nvidia-smi`. Do not start on a GPU that already has another user's process. Low utilization is not availability.
 - If a REFRAME job was started on an empty GPU and another user later joins that GPU, leave the REFRAME job running. Do not add further REFRAME work to that GPU.
-- GPU 2 was occupied by another lab user at 23:27 PST on 2026-12-13. The owner stated that every other GPU was unoccupied. Do not start work on GPU 2 while it is occupied.
-- A message in Slack `#server` is required before REFRAME uses two GPUs. That message has not been sent. Until it has, use at most one GPU.
-- `scripts/run_gpu3.py` still accepts only GPU 2 or GPU 3 and still takes one launcher lock. Do not bypass it. CPU jobs set `CUDA_VISIBLE_DEVICES=""`.
+- D-044, 2026-12-14 15:53 PST: if one or two GPUs are empty, run there. If none are empty, use CPU. No Slack note. Any empty index is allowed, through `scripts/run_gpu3.py` only. A GPU with another user's process is not empty. CPU jobs set `CUDA_VISIBLE_DEVICES=""`.
 - No placeholder or dummy GPU processes. No Docker. No `sudo`. No system-wide changes.
 - CPU quota is 6 cores (D-021): `nice -n 10` for main work, `nice -n 15` for background studies, one numerical thread. One heavy job at a time.
 - Large artifacts stay on `/ICONAS/users/rishabh/reframe/`. Home directory stays at or below 200 GB.
