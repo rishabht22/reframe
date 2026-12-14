@@ -85,7 +85,36 @@ def main():
     fig.savefig(nas_out / "phase2_bandit.pdf")
     fig.savefig(nas_out / "phase2_bandit.png", dpi=200)
     plt.close(fig)
+    plot_batch(out, nas_out)
     print("wrote", out / "phase2_bandit.pdf")
+
+
+def plot_batch(out, nas_out):
+    import matplotlib.pyplot as plt
+    data = load("p2b_batch_v1")
+    by = {}
+    for row in data["rows"]:
+        by.setdefault(row["batch"], []).append(row["J40"])
+    batches = sorted(by)
+    means = [sum(by[b]) / len(by[b]) for b in batches]
+    fig, ax = plt.subplots(figsize=(3.3, 2.4))
+    ax.axhline(3.9997, color="#4C78A8", lw=1.0, label="Best linear axis")
+    ax.plot(batches, means, color="#F58518", lw=1.6, marker="o", label="Learned map")
+    for b, vals in by.items():
+        ax.scatter([b] * len(vals), vals, color="#F58518", s=12, alpha=0.7, zorder=3)
+    ax.set_xscale("log")
+    ax.set_xticks(batches)
+    ax.set_xticklabels([str(b) for b in batches])
+    ax.set_xlabel("Batch size")
+    ax.set_ylabel("Return after 40 updates")
+    ax.set_title("Sign reward, noise sd 4", fontsize=8)
+    ax.legend(frameon=False, fontsize=6.5)
+    fig.tight_layout()
+    fig.savefig(out / "phase2_batch.pdf")
+    fig.savefig(nas_out / "phase2_batch.pdf")
+    fig.savefig(nas_out / "phase2_batch.png", dpi=200)
+    plt.close(fig)
+    print("wrote", out / "phase2_batch.pdf")
 
 
 if __name__ == "__main__":
