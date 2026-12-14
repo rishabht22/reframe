@@ -67,4 +67,12 @@ Names of other lab members are replaced by "[another lab user]".
 5. When a usage limit interrupts the work: continue the task, do not repeat completed work.
 6. On Dec 12 evening the owner asked for this handoff so that another coding agent can continue "as if no transfer happened".
 7. On Dec 13, about 23:00 PST, the owner asked Grok (Grok 4.7 in Cursor) to join as the third coding agent, in addition to Claude Code and Codex, and to be recorded in `AGENTS.md`. The same goal and the same rules apply.
-8. On Dec 13, 23:26 PST, the owner activated a persistent completion goal: finish the project to ICML standard, keep going through the remaining stages, and follow the ICON Lab server rules. Those rules are recorded in `GOAL.md`, `AGENTS.md`, and D-040. At 23:27 PST the owner stated that every GPU except GPU 2 was available. The two-GPU cap, the ban on starting beside another user's job, and the Slack notice before two-GPU use still apply. The scientific frame remains D-037 and D-038.
+8. On Dec 13, 23:26 PST, the owner activated a persistent completion goal: finish the project to ICML standard, keep going through the remaining stages, and follow the ICON Lab server rules. Those rules are recorded in `GOAL.md`, `AGENTS.md`, and D-040. At 23:27 PST the owner stated that every GPU except GPU 2 was available. The two-GPU cap, the ban on starting beside another user's job, and the Slack notice before two-GPU use still apply. The scientific frame at that time was D-037 and D-038.
+
+## 3. Later instruction (2026-12-14, about 02:11 PST)
+
+The owner directed a new phase and required the work to continue to a complete investigation of the original hypothesis. The authorization, verbatim in substance:
+
+> This message explicitly supersedes the restriction in D-037, GOAL.md, AGENTS.md, and subsequent handoffs that prohibits further nonlinear-map development and real-policy experimentation. However, this authorization establishes a new research phase. It does not invalidate, erase, or retroactively modify any previous experimental decisions, failed experiments, frozen evaluations, or negative findings.
+
+D-041 records that split. The full phase protocol is `docs/phase2/PROTOCOL.md`. Historical results, sealed splits, and the ICON Lab resource rules are unchanged. The owner repeated, at 02:12 PST, that the work continues until that directive is carried through.

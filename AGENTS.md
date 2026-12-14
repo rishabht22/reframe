@@ -18,7 +18,7 @@ This repository is the REFRAME research project. Three coding agents work on it,
 Rules (details in the handoff, section 2):
 - Commit predictions and designs before running experiments; report every run, including failures and missed predictions.
 - Sealed test splits are read once, after a freeze. Never read the test split of `ext_can_e5000_v1` again.
-- No new nonlinear-map training on real data (D-037).
+- D-037 still closes the completed go/no-go study: do not retrain on its splits or reopen `ext_can_e5000_v1` or `ext_can_e8000_v2` test states. D-041 allows new nonlinear-map work only in the separate phase under `docs/phase2/`.
 - CPU: 6-core quota; `nice -n 10`, `OMP_NUM_THREADS=1`, `CUDA_VISIBLE_DEVICES=""` for CPU jobs. GPU rules are in the next section
   and in D-040. Launches still go through `scripts/run_gpu3.py` after `nvidia-smi`. Do not bypass that launcher.
 - Large files on the NAS under `/ICONAS/users/rishabh/reframe/`; never in git or home.

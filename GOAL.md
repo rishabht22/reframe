@@ -1,14 +1,15 @@
 # Persistent goal
 
-Active since 2026-12-13, 23:26 PST. This file is the continuation point after context compaction. The standing scientific directive remains `docs/handoff/ORIGINAL_GOAL.md`. The latest decisions in `DECISIONS.md` override outdated parts of the proposal. D-037 and D-038 are the current scientific frame.
+Active since 2026-12-13, 23:26 PST. Updated 2026-12-14, 02:20 PST by D-041. This file is the continuation point after context compaction. The standing scientific directive is `docs/handoff/ORIGINAL_GOAL.md`. D-037 remains the historical go/no-go outcome. D-041 is the current phase.
 
 ## Objective
 
-Finish REFRAME to the standard of an ICML main-conference submission. Establish what the evidence supports about latent steering of frozen generative robot policies. Do not force the dropped nonlinear-map claim to succeed.
+Finish REFRAME to the standard of an ICML main-conference submission by investigating the original hypotheses H1–H7 in `docs/phase2/HYPOTHESES.md`. Do not regrade the completed go/no-go experiment. Do not force a positive result. A claim is kept only when its own evidence supports it.
 
 ## Completion criteria
 
-- The narrowed question in D-037 is answered from audited evidence, or a documented no-go report is written because the evidence is inconsistent.
+- H1–H7 each have a recorded verdict: supported, partially supported, unsupported, or inconclusive, from evidence gathered under D-041. The D-037 go/no-go result stays in that record as a negative historical finding.
+- The D-038 linear generality question is answered on Square as well as on the two Can checkpoints, or the missing piece is stated.
 - Implementations used for that answer are tested. Mathematical claims that the manuscript keeps have been checked against the code and the derivations.
 - Required experiments have finished: Can e5000 matched-KL (done), Can e8000 probe and matched-KL, Square probe and matched-KL, fit-failure study, Experiment A at D = 28 with shared angle networks.
 - Results, uncertainty, and missed predictions are recorded from raw artifacts.
@@ -20,22 +21,20 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Informed 8-direction means match full steering; random was not slower, and success barely moved. The fit-failure study is summarized. Square base episodes are done and the fit-only calibration is in the registry. Square branching is running. The D-037 stop rule waits on the Square energy and the Square learning curves.
+Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-039). Square branching is the active heavy job. Phase 2 is open (D-041). P2-A, the controlled mean-shift example, is registered and not yet run. The historical nonlinear map remains a negative result.
 
 ## Remaining tasks, in order
 
-1. Can e8000 matched-KL is audited (D-039). Do not reopen those runs.
-2. Square fit-only calibration is done and branching is running (pid 1426010). When it finishes, freeze, read the test split once, and run the 12 Square matched-KL runs.
-3. Apply the pre-registered predictions in `docs/results/linear_generality.md` to the Square runs as well. D-039 already records Can e8000.
-4. Keep the fit-failure reading in `docs/results/fit_failure_result.md` tied to the raw files. Do not feed any of it back into real-data maps (D-037).
-5. Rerun Experiment A, D = 28, shared angle networks, tags `hd-shared-net-v1` and `hd-disjoint-net-v1`, after the heavy RL jobs.
-6. Apply the D-037 stop rule. Write the bounded paper or `docs/results/NO_GO_REPORT.md`.
-7. Update `RESEARCH_PLAN.md` row by row for the narrowed claim.
-8. Finish the ICML manuscript from artifacts, compile it, and do the final audit.
+1. Leave Square branching running. When it finishes, freeze, read the test split once, and run the 12 Square matched-KL runs under D-038. Do not retarget that probe.
+2. Run P2-A from the committed config. Record every check, including misses. Do not edit the config afterward.
+3. If P2-A's closed forms hold, use the curves as the controlled example and move to a pre-registered test of whether a map can be learned under noise (H4). Robot nonlinear runs wait on that gate.
+4. Keep the fit-failure reading tied to its raw files. It explains the old learner. It is not a license to change the old real-data result.
+5. Rerun Experiment A, D = 28, shared angle networks, after the heavy RL jobs.
+6. Finish the manuscript from artifacts, including the negative historical results, and audit it.
 
 ## Immediate next action
 
-Let the Square branching probe finish. Then audit the fit and validation selection, freeze, and read the test split once. Do not start Experiment A until the heavy Square RL releases the CPU quota.
+Run the P2-A unit tests, commit the registration, then run `scripts/run_controlled_adapt.py` at nice 15 on one thread. Do not start a second heavy CPU job while Square branching holds the quota.
 
 ## Active job
 
@@ -51,6 +50,7 @@ Let the Square branching probe finish. Then audit the fit and validation selecti
 | Started | 2026-12-14 00:56 PST |
 | Calibration | align weight `0.0601444534084896`, deadline 215, from 160 fit episodes |
 | Status | Branching fit, then validation, then test. Do not read the test split for energies until the freeze. |
+| Parallel light job | P2-A, one thread, nice 15, no robot data, only after its predictions are committed |
 
 ## Mandatory resource constraints
 
@@ -67,6 +67,6 @@ These restate the 2026-12-13 server instruction and D-040. They bind every later
 - Large artifacts stay on `/ICONAS/users/rishabh/reframe/`. Home directory stays at or below 200 GB.
 - Do not stop, suspend, or modify another user's processes.
 - Do not read `ext_can_e5000_v1` test states again. Do not read `ext_can_e8000_v2` test states again; use `runs/generality/can_e8000/result.test_arrays.npz`.
-- No new nonlinear map on real data (D-037).
+- Do not reopen sealed test splits. New nonlinear maps are allowed only under D-041, on new runs, never on `ext_can_e5000_v1` or `ext_can_e8000_v2` test states.
 - Python: `/home/rishabh/.conda/envs/reframe/bin/python` with `PYTHONPATH=/home/rishabh/reframe`.
 - Commit by explicit path. The repository is public: no secrets, checkpoints, datasets, or names of other lab members.

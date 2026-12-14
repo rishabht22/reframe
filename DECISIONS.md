@@ -59,6 +59,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-038 | 2026-12-12 | Matched-KL RL result on Can, and the generality check on two more policies | no | active |
 | D-039 | 2026-12-14 | Can e8000 matched-KL result; random was not slower | no | active |
 | D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
+| D-041 | 2026-12-14 | New phase: nonlinear questions reopened; D-037 outcome unchanged | yes | active |
 
 ## Entries
 
@@ -540,4 +541,19 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: the owner's server rules of 2026-12-13, together with the existing allow-list in D-014 and D-027. The availability statement does not by itself authorize a third GPU or a launch beside another user.
 - Consequences: current Can e8000 RL stays on CPU. No GPU is taken for it. Two-GPU work waits on the Slack notice and on a launcher that can see every permitted device.
 - Deviation from the PDF: no
+- Status: active
+
+### D-041: New phase authorized; the D-037 go/no-go outcome stays
+- Date: 2026-12-14, 02:20 PST, before any phase-2 run
+- Context: The owner directed a new research phase that supersedes the ban on further nonlinear-map work in D-037, GOAL.md, and AGENTS.md. The completed go/no-go experiment is not to be rewritten.
+- Decision:
+  1. D-037's measured outcome stands. The map trained for `ext_can_e5000_v1` gained −9.7% [−22.0%, +4.9%] over the PSS-style basis and did not meet the go rule. That result is not regraded. `ext_can_e5000_v1` and `ext_can_e8000_v2` test states stay sealed. No file from those runs is overwritten.
+  2. D-037's ban on new nonlinear maps applies to that study. It does not apply to a separately registered phase. New maps, new objectives, and new runs are allowed only under `docs/phase2/`, with predictions committed before each run.
+  3. D-038 and D-039 stay in force for the linear generality study. Square `ext_square_td100_e3000_v2` is not retargeted. Its test split is not read early.
+  4. Phase 2 starts with P2-A, a controlled mean-shift example that uses no robot data (`configs/phase2/p2a_controlled_v1.json`). Robot nonlinear runs wait until a revised learner passes a pre-registered synthetic gate on new data.
+  5. An oracle map is reported as an oracle. It is not evidence that a map can be learned.
+- PDF reference: p.14–15 (kill or narrow). The owner's 2026-12-14 directive restores the original hypotheses as questions for the new phase.
+- Reason: the owner explicitly authorized the new phase and required the historical negative result to remain.
+- Consequences: agents may train new Gaussian-preserving maps on new synthetic problems and, later, on newly registered real runs. They may not use a sealed test split, the old trained map's test arrays, or target rewards to choose a map.
+- Deviation from the PDF: yes. The PDF stop rule was applied in D-037. Continuing nonlinear-map research after that stop is a deviation authorized by the owner, not a revision of the old experiment.
 - Status: active

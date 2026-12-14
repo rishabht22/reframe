@@ -1,0 +1,45 @@
+{
+  "study": "p2a_controlled_v1",
+  "question": "Can two Gaussian-preserving interfaces with the same action law at mu=0 have different mean-shift learning curves, including a case where every linear interface has zero first-order advantage?",
+  "delta_kl": 0.01,
+  "n_updates": 40,
+  "stochastic_batch": 16384,
+  "population_batch": 131072,
+  "eval_batch": 65536,
+  "seeds": [0, 1, 2, 3, 4],
+  "grad_atol": 1e-12,
+  "smooth_slope": 10.0,
+  "rewards": ["sign", "product", "linear"],
+  "interfaces": [
+    {"name": "identity_full", "map": "identity", "U": "I"},
+    {"name": "identity_axis0", "map": "identity", "U": "e0"},
+    {"name": "identity_saddle", "map": "identity", "U": "saddle"},
+    {"name": "identity_full_perturbed", "map": "identity", "U": "I", "mu0": [0.05, 0.0, 0.05], "protocols": ["analytic"]},
+    {"name": "step_full", "map": "step", "U": "I"},
+    {"name": "step_k1", "map": "step", "U": "e0"},
+    {"name": "smooth10_full", "map": "smooth", "U": "I", "protocols": ["stochastic", "population"]},
+    {"name": "orthogonal", "map": "orthogonal", "U": "I", "protocols": ["stochastic"]},
+    {"name": "random_layer", "map": "random_layer", "U": "I", "protocols": ["stochastic"]}
+  ],
+  "checks": [
+    {"id": "C1", "reward": "sign", "interface": "step_full", "protocol": "analytic", "index": 40, "expect": "n*sqrt(2*delta)", "tol_abs": 1e-8},
+    {"id": "C2", "reward": "sign", "interface": "identity_full", "protocol": "analytic", "index": 40, "expect": 0.0, "tol_abs": 1e-12},
+    {"id": "C3", "reward": "sign", "interface": "identity_axis0", "protocol": "analytic", "index": 40, "expect": 0.0, "tol_abs": 1e-12},
+    {"id": "C4", "reward": "sign", "interface": "identity_saddle", "protocol": "analytic", "index": 40, "expect": 0.0, "tol_abs": 1e-12},
+    {"id": "C5", "reward": "product", "interface": "step_full", "protocol": "analytic", "index": 40, "expect": "n*sqrt(4*delta/pi)", "tol_abs": 1e-8},
+    {"id": "C6", "reward": "product", "interface": "identity_full", "protocol": "analytic", "index": 40, "expect": 0.0, "tol_abs": 1e-12},
+    {"id": "C7", "reward": "linear", "interface": "identity_full", "protocol": "analytic", "index": 40, "expect": "n*sqrt(2*delta)", "tol_abs": 1e-8},
+    {"id": "C8", "reward": "linear", "interface": "step_full", "protocol": "analytic", "index": 40, "expect": 0.0, "tol_abs": 1e-12},
+    {"id": "C9", "reward": "sign", "interface": "step_full", "protocol": "stochastic", "index": 40, "reduce": "mean", "expect": "n*sqrt(2*delta)", "tol_rel": 0.05},
+    {"id": "C10", "kind": "gap", "reward": "sign", "hi": "step_full", "lo": "identity_full", "protocol": "stochastic", "index": 5, "min_gap": 0.4},
+    {"id": "C11", "reward": "linear", "interface": "identity_full", "protocol": "stochastic", "index": 40, "reduce": "mean", "expect": "n*sqrt(2*delta)", "tol_rel": 0.05},
+    {"id": "C12", "kind": "gap", "reward": "linear", "hi": "identity_full", "lo": "step_full", "protocol": "stochastic", "index": 5, "min_gap": 0.4},
+    {"id": "C13", "reward": "sign", "interface": "identity_full_perturbed", "protocol": "analytic", "index": 40, "min": 0.5, "below_interface": "step_full", "below_by": 0.3},
+    {"id": "C14", "reward": "product", "interface": "step_full", "protocol": "stochastic", "index": 40, "reduce": "mean", "expect": "n*sqrt(4*delta/pi)", "tol_rel": 0.05},
+    {"id": "C15", "reward": "sign", "interface": "smooth10_full", "protocol": "population", "index": 40, "reduce": "mean", "expect": "n*sqrt(2*delta)", "tol_rel": 0.15}
+  ],
+  "not_a_check": [
+    "Stochastic identity, orthogonal, and random-layer returns at update 40 are reported and are not pass/fail.",
+    "A missed check is a result. Do not change this file after the run to make a check pass."
+  ]
+}

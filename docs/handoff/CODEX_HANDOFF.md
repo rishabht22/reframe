@@ -8,7 +8,7 @@ the tracking documents and the raw data win. This file is a snapshot.
 Agent roster (also in `AGENTS.md`): Claude Code started the project; Codex continued from this handoff; Grok (Grok 4.7 in
 Cursor) joined on 2026-12-13, about 23:00 PST, as the third agent. All three work under this handoff.
 
-**State on 2026-12-14, 00:56 PST (this supersedes section 5's process list).** Can e8000 matched-KL is finished: 12/12 runs, mean AUC full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639 (D-039). Do not read `ext_can_e8000_v2` test states again. Square base episodes are done. Fit-only calibration set `square_train_align` to 0.0601444534084896 and `square_val_deadline` to 215. Branching of `ext_square_td100_e3000_v2` is running (pid 1426010, 4 workers, no GPU). Do not score the test split before the freeze. Fit-failure reading is `docs/results/fit_failure_result.md`. The persistent checklist is `GOAL.md`.
+**State on 2026-12-14, 02:20 PST (this supersedes section 5's process list).** D-041 opens a new phase (`docs/phase2/`) and leaves the D-037 go/no-go outcome unchanged. Can e8000 matched-KL is finished: 12/12 runs, mean AUC full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639 (D-039). Do not read `ext_can_e8000_v2` test states again. Square base episodes are done. Fit-only calibration set `square_train_align` to 0.0601444534084896 and `square_val_deadline` to 215. Branching of `ext_square_td100_e3000_v2` is running (pid 1426010, 4 workers, no GPU). Do not score the test split before the freeze. Fit-failure reading is `docs/results/fit_failure_result.md`. The persistent checklist is `GOAL.md`.
 
 ---------------------------------------------------------------------------------------------------------------------------
 

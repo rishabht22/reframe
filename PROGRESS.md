@@ -85,6 +85,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - Can e8000 matched-KL finished at 00:43 PST (`all done`, 12/12 `done.json`). Mean AUC: full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639. Identity held. Prediction 3 missed: random is below both informed bases only on seed 20. Start-to-final gains are mostly near zero. Recorded as D-039 and in `docs/results/linear_generality.md`.
 - Square base stage started at 00:43 PST (`ext_square_td100_e3000_v2`, `--stage base`, 4 workers, nice 10, no GPU). Calibration from fit episodes is next, before any branching.
 - Square base stage finished at 00:50 PST (560 episodes, selection 128/64/128, no branched states). Fit-only calibration: align weight 0.0601444534084896, deadline 215. Registry digest `cd93caa05df55873f96ec58ca647daa335e863982422a6bf568069f095a2bcbf`. Reward tests passed. A worktree of `67c1f99` still reproduces the Can e5000 freeze audit. Branching resumed at 00:56 PST, pid 1426010.
+- 02:20 PST: D-041 registers a new phase. The D-037 gain of −9.7% is unchanged. P2-A is specified in `configs/phase2/p2a_controlled_v1.json` and has not been run. Square branching was at 33/320 states at 02:13 PST.
 
 ## Gate status
 
@@ -100,8 +101,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 
 ## Next actions
 
-1. Let the Square branching probe finish, audit the fit and validation selection, freeze, and read the test split once.
-2. Run Square matched-KL RL for seeds 30–32.
+1. Leave Square branching running. Freeze and read its test split only after it finishes, then run Square matched-KL.
+2. Run P2-A after the registration commit. Report every pre-registered check.
 3. Rerun the D = 28 part of Experiment A with shared networks after the heavy RL jobs.
-4. Apply the D-037 stop rule to the audited evidence. If the evidence fails the rule, write the no-go report.
+4. Continue the phase-2 hypotheses in `docs/phase2/HYPOTHESES.md`. Keep the historical no-go result in the manuscript.
 5. Finish the ICML manuscript from the artifacts.
