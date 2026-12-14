@@ -34,7 +34,7 @@ Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-03
 
 ## Immediate next action
 
-Run the P2-A unit tests, commit the registration, then run `scripts/run_controlled_adapt.py` at nice 15 on one thread. Do not start a second heavy CPU job while Square branching holds the quota.
+P2-A is recorded (14/15, C14 missed). Commit that record, run the ridge addendum, then train the sign-reward map on GPU 3 if it is free. Do not use GPU 2 while another user is on it.
 
 ## Active job
 

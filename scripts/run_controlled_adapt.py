@@ -32,6 +32,11 @@ def basis(name: str) -> torch.Tensor:
         return axis_basis(0)
     if name == "saddle":
         return saddle_basis()
+    if name == "ridge":
+        # Best second-order axis of J = m0*(2*Phi(m2)-1): equal weight on e0 and e2.
+        u = torch.zeros(D, 1, dtype=torch.float64)
+        u[0, 0] = u[2, 0] = 1.0 / math.sqrt(2.0)
+        return u
     raise KeyError(name)
 
 
@@ -112,6 +117,9 @@ def score(rows, checks, n, delta):
                 if "min" in c:
                     item["min"] = c["min"]
                     ok = ok and got > c["min"]
+                if "max" in c:
+                    item["max"] = c["max"]
+                    ok = ok and got < c["max"]
                 if "below_interface" in c:
                     other, _ = at(select(rows, c["reward"], c["below_interface"], c["protocol"]), c["index"], "one")
                     item["other"] = other

@@ -23,7 +23,8 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | base-square_dsrl_td100_e3000_ddim10 | base evaluation | square_dsrl_td100_e3000_ddim10 | a2ab570 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim10 | success 106/200 = 53.0% [46.1, 59.8]; sampler sensitivity only |
 | base-square_dsrl_td100_e3000_ddim8 | base evaluation | square_dsrl_td100_e3000_ddim8 | 079f459 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim8 | success 97/200 = 48.5% [41.7, 55.4] |
 | bench-decode-gpu3 | decode benchmark | scripts/bench_decode.py | f24de7b | 0 | all six | completed | runs/bench_decode | CPU and GPU timings; max CPU/GPU difference 6.8e-5 |
-| p2a-controlled-v1 | phase-2 controlled adaptation | configs/phase2/p2a_controlled_v1.json | not run | 0-4 | none (synthetic) | planned | runs/phase2/p2a_controlled_v1 | predictions in docs/phase2/P2A_PREDICTIONS.md; no robot data |
+| p2a-controlled-v1 | phase-2 controlled adaptation | configs/phase2/p2a_controlled_v1.json | 8ac662c | 0-4 | none (synthetic) | completed | runs/phase2/p2a_controlled_v1 | 14/15 checks passed; C14 missed (product step stochastic mean 9.619 vs 4.514); docs/results/p2a_controlled.md |
+| p2a-ridge-v1 | best 1D linear axis addendum | configs/phase2/p2a_ridge_v1.json | not run | 0-4 | none (synthetic) | planned | runs/phase2/p2a_ridge_v1 | predictions in docs/phase2/P2A_RIDGE_PREDICTIONS.md; does not alter p2a_controlled_v1 |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 

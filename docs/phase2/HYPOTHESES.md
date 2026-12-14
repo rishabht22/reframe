@@ -4,13 +4,13 @@ Each claim needs its own evidence. A positive answer to an earlier claim does no
 
 | ID | Claim | Status on 2026-12-14, before P2-A |
 |---|---|---|
-| H1 | A distribution-preserving latent map can leave the initial action law unchanged. | Mathematical statement is Proposition 1.2 in `docs/theory/DERIVATIONS.md`. P2-A checks it numerically for the interfaces in that study. Not yet run. |
-| H2 | Behaviorally equivalent policies can have different finite-horizon learning curves under the same mean-shift controller and the same per-update KL. | Not yet run. P2-A is the first test, on a 3-dimensional Gaussian bandit. |
-| H3 | A nonlinear interface can expose a reward direction that no linear subspace gets at first order, against the strongest linear comparator, not only against a random one. | The population identity for `b = w v_1` is already proved (energy 0 for every orthogonal map, up to `2/pi` for one pair rotation). P2-A asks whether that gap appears in the learning curve. |
+| H1 | A distribution-preserving latent map can leave the initial action law unchanged. | Supported for the P2-A maps. At mu = 0, covariance error ≤ 0.0076 on 200,000 draws (`docs/results/p2a_controlled.md`). |
+| H2 | Behaviorally equivalent policies can have different finite-horizon learning curves under the same mean-shift controller and the same per-update KL. | Supported for exact natural gradient and for one-dimensional e0 steering on the sign reward (identity stays at 0, step map reaches 5.657). Partial for full-space stochastic steering: the sign gap shrinks from 0.604 at update 5 to about 1.0 in level but identity reaches 4.662 against 5.657. On the product reward the order reverses by update 40. |
+| H3 | A nonlinear interface can expose a reward direction that no linear subspace gets at first order, against the strongest linear comparator, not only against a random one. | Supported at first order and against the e0 controller. The best one-dimensional linear axis is `p2a_ridge_v1`, not yet run. Orthogonal maps did not beat identity. |
 | H4 | A useful nonlinear map can be learned from source rewards without the target optimum or an oracle map. | Unsupported by the historical learner: the synthetic gate found a planted 30% gain in 5 of 60 datasets, and the real Can map lost 9.7% to PSS-style. A revised learner is not yet registered. |
 | H5 | A map learned on source objectives and then frozen improves RL on held-out objectives. | Not tested for any revised learner. The historical Can map did not improve matched-KL curves. |
 | H6 | The benefit appears in naturally trained generative policies on manipulation tasks. | Not supported by the completed Can experiments. Square linear results are still running. No new robot nonlinear run is registered. |
-| H7 | Accessible energy, or a stated refinement of it, predicts adaptation and says when a nonlinear interface should help. | Partly inconsistent already: on Can e8000, energy did not order the matched-KL curves (D-039). P2-A separates exact natural gradient, where energy is the local slope, from stochastic KL-target steps, where a zero gradient is normalized noise. |
+| H7 | Accessible energy, or a stated refinement of it, predicts adaptation and says when a nonlinear interface should help. | Local energy matches the exact curves and the update-5 stochastic order. It misses the update-40 product curve (C14: step mean 9.619 vs predicted 4.514; identity mean 15.184). Same limitation already seen on Can e8000 (D-039). |
 
 ## Reading rule
 

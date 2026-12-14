@@ -87,6 +87,21 @@ def test_maps_preserve_standard_normal_and_roundtrip():
     assert torch.allclose(layer.inverse(x), z, atol=1e-8)
 
 
+def test_max_check_is_enforced():
+    import importlib.util
+    path = "/home/rishabh/reframe/scripts/run_controlled_adapt.py"
+    spec = importlib.util.spec_from_file_location("run_controlled_adapt", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rows = [{"reward": "sign", "interface": "identity_ridge", "protocol": "stochastic",
+             "J": [0.0, 0.5]}]
+    low = mod.score(rows, [{"id": "a", "reward": "sign", "interface": "identity_ridge",
+                            "protocol": "stochastic", "index": 1, "reduce": "mean", "max": 0.45}], 1, 0.01)
+    high = mod.score(rows, [{"id": "b", "reward": "sign", "interface": "identity_ridge",
+                             "protocol": "stochastic", "index": 1, "reduce": "mean", "max": 0.6}], 1, 0.01)
+    assert low[0]["pass"] is False and high[0]["pass"] is True
+
+
 def test_score_estimate_recovers_the_step_gradient():
     m = torch.zeros(3, dtype=torch.float64)
     _, g = sample_score(m, step_map, reward_sign, 60_000, torch.Generator().manual_seed(2))
