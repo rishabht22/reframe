@@ -110,6 +110,16 @@ def test_tanh_readout_identity_is_flat_and_step_is_not():
     assert st_step["rho_hat"] > 0.3
 
 
+def test_identity_ridge_in_six_dimensions_finishes_near_four():
+    import importlib.util
+    path = "/home/rishabh/reframe/scripts/run_p2d_layout.py"
+    spec = importlib.util.spec_from_file_location("run_p2d_layout", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    curve = mod.identity_ridge(6, 0, 2, 40, 0.01, 0.001)
+    assert 3.9 < curve[-1] < 4.1
+
+
 def test_sign_energy_loss_backpropagates():
     from reframe.geometry.energy import map_loss
     layer = PairRotationLayer(3, [(0, 1)], [2], zero_init=True, seed=0)

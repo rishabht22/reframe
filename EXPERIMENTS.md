@@ -32,6 +32,7 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2b-noise-v1 | sign-reward fit under advantage noise | configs/phase2/p2b_noise_v1.json | 421eed3 | 15-19 | none (synthetic) | completed | runs/phase2/p2b_noise_v1 | 3/3 checks; sd 8 J40 4.779, energy 0.902; docs/results/p2b_noise.md |
 | p2b-batch-v1 | sign-reward fit across batch sizes | configs/phase2/p2b_batch_v1.json | fc2d843 | 20-24 | none (synthetic) | completed | runs/phase2/p2b_batch_v1 | K4096 passed, J40 4.844; batch 64 J40 2.629; docs/results/p2b_batch.md |
 | p2c-readout-v1 | tanh readout of a preserved latent | configs/phase2/p2c_readout_v1.json | fc2d843 | 25-29 | none (synthetic) | completed | runs/phase2/p2c_readout_v1 | 2/2 checks; energy 0.889, J5 0.399 vs step 0.408 and axis 0.114; docs/results/p2c_readout.md |
+| p2d-layout-v1 | aligned pair versus default schedule in D=6 | configs/phase2/p2d_layout_v1.json | not run | 30-34 | none (synthetic) | planned | runs/phase2/p2d_layout_v1 | predictions in docs/phase2/P2D_LAYOUT_PREDICTIONS.md |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 
