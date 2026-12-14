@@ -292,7 +292,7 @@ What is **plausibly new**, and therefore the only thing the paper can claim: the
 2. The held-out-reward transfer protocol is not new: RTN trains a shared (generalist) noise actor over tasks, 2611.38517 trains a shared action editor on 112 source tasks and tests on 18 held-out tasks, and MAESN and Parrot are older precedents. What is untested is exact preservation by construction trained on a first-order energy objective, against the best linear subspace.
 3. CNDO is, by its own statement, "the same general form as LP-DS"; ASNS's AGOP is a second moment of the objective gradient `E[grad H grad H^T]`, which differs from the PDF's `M = E[g g^T / v]` built from mean-shift score-function gradients, so both are legitimate, different linear comparators.
 4. LARBRID's Proposition 2 needs Assumption 3 (an optimal policy is realisable through the decoder from some latent policy) and Assumption 2 (deterministic decoder); its theorem holds only for a known linear-MDP feature map. A low-dimensional subspace controller is outside that guarantee.
-5. The unread "Rotations on Latent Hyperspheres" paper remains the single item that could change the verdict (see C12). No public copy was found.
+5. A searchable earlier manuscript of "Rotations on Latent Hyperspheres" resolves the original uncertainty about its method. Section 3 and Appendix A.2 describe PPO choosing rotations as actions on the current noise, trained on each generation reward. The NeurIPS camera-ready remains inaccessible. Keep as related work on rotation-based exploration and check the camera-ready before submission. [Earlier manuscript](https://openreview.net/pdf?id=paIBfCuocO#page=17), [NeurIPS record](https://neurips.cc/virtual/2026/poster/149879)
 
 ## Strongest objection a reviewer will raise
 
@@ -307,7 +307,7 @@ This objection is partly answered by the PDF's own risk table (p.15, "Natural gr
 3. Implement the linear comparator `M` with both the score-function estimator and an **AGOP** estimator (ASNS), and cite ASNS.
 4. Give every method the same critic input; run at least one condition with a LARBRID-style representation to test "critic is the bottleneck" (PDF p.15).
 5. Use at least 3 seeds for every claim. PSS has 1 seed per condition in simulation, LARBRID 4 and DSRL 5, so the published baselines are themselves under-powered.
-6. Read before submission: **Rotations on Latent Hyperspheres** (NeurIPS 2026; open the poster page and OpenReview by hand, see C12) and the title-only items in Sec. C12. Expect source-task rankings not to predict held-out rankings (2611.38517), so report held-out results only.
+6. Check the NeurIPS camera-ready of **Rotations on Latent Hyperspheres** and the title-only items in Sec. C12 before submission. The earlier RLSO manuscript studies task-specific rotations of noise; REFRAME's comparison holds the source-trained reparameterization fixed and learns mean shifts under matched KL. [Earlier manuscript](https://openreview.net/pdf?id=paIBfCuocO#page=17)
 7. Disclose AI assistance used for this literature work in the ICML AI Disclosure Statement (`VENUE.md`).
 
 ---

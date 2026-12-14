@@ -84,3 +84,8 @@ Relevant to REFRAME:
 7. The CFP promises additional submission-process updates on Dec 15, so this file is provisional.
 
 I found no difference between the proposal's stated deadlines and the official ones.
+
+On 2026-12-13 the style bundle linked from the [official call](https://icml.cc/Conferences/2027/CallForPapers)
+downloaded successfully. Its SHA-256 is `d0160e57f2814c65bbe5cf6ac2acfb001e4a3abc0b3061f16e00c5ce76823905`.
+The manuscript builds in blind mode using the unmodified bundle via `make -C paper`. The [AI disclosure policy](https://icml.cc/Conferences/2027/UseOfGenerativeAIByAuthors)
+places the statement before or after the references, outside the eight-page main-body limit.
