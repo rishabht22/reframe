@@ -27,6 +27,15 @@ def test_streams_shared_across_methods_distinct_across_names_and_state_roundtrip
     assert abs(m.mean()) < 0.01 and abs(m.std() - 1) < 0.01
 
 
+def test_square_seed_30_reset_indices_are_distinct():
+    """Spawn keys (environment, 6, 377) and (environment, 7, 899) used to hash equal."""
+    target = "square_dsrl_td100_e3000|success_original"
+    for seed in (30, 31, 32):
+        st = SeedStreamsV2(seed, target)
+        assert st.int_seed("environment", 6, 377) != st.int_seed("environment", 7, 899)
+        check_reset_seeds(st, 8, 3175, 100)
+
+
 def test_reset_seed_check():
     for seed in range(3):
         r = check_reset_seeds(SeedStreamsV2(seed, "can_dppo_e5000|success_original"), 8, 500, 100)

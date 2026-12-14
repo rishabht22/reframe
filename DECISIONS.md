@@ -60,6 +60,7 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 | D-039 | 2026-12-14 | Can e8000 matched-KL result; random was not slower | no | active |
 | D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
 | D-041 | 2026-12-14 | New phase: nonlinear questions reopened; D-037 outcome unchanged | yes | active |
+| D-042 | 2026-12-14 | Pack environment reset indices after a SeedSequence collision | yes, small | active |
 
 ## Entries
 
@@ -556,4 +557,14 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - Reason: the owner explicitly authorized the new phase and required the historical negative result to remain.
 - Consequences: agents may train new Gaussian-preserving maps on new synthetic problems and, later, on newly registered real runs. They may not use a sealed test split, the old trained map's test arrays, or target rewards to choose a map.
 - Deviation from the PDF: yes. The PDF stop rule was applied in D-037. Continuing nonlinear-map research after that stop is a deviation authorized by the owner, not a revision of the old experiment.
+- Status: active
+
+### D-042: Pack environment reset indices after a SeedSequence collision
+- Date: 2026-12-14, 11:53 PST, after the Square matched-KL driver refused seed 30
+- Context: `check_reset_seeds` found one repeated simulator reset seed for `square_dsrl_td100_e3000|success_original`, seed 30. The pair is environment indices (slot 6, episode 377) and (slot 7, episode 899). Both `SeedSequence` pools are identical, so this is a spawn-key collision, not a chance 32-bit draw. Seeds 31 and 32 do not collide. No run directory was created. The frozen Square bases stay seeds 30–32.
+- Decision: For the environment stream only, the spawn key is `(environment, slot * 100000 + episode)` instead of `(environment, slot, episode)`. Episode indices at or above 100000 are refused. The check is not weakened. Finished Can runs are not redone. Square seeds stay 30, 31, and 32, so the frozen random bases still match.
+- PDF reference: none. D-029 required distinct reset seeds and said to change the seed rather than ignore a collision. The registered seeds cannot change without a second test read of the random bases.
+- Reason: appending another spawn-key field does not separate this pair, because the two keys already hash equal and stay equal when extended the same way. Packing slot and episode into one integer does separate them.
+- Consequences: new runs draw different simulator reset integers than they would have under the old key. Methods of one run still share streams. The identity gate is unchanged.
+- Deviation from the PDF: no
 - Status: active

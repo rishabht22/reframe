@@ -8,6 +8,7 @@ import torch
 
 from reframe.experiments import adapt
 from reframe.experiments.adapt import AdaptConfig, AdaptRun, SeedStreams, _read_jsonl
+from reframe.experiments.seeding import SeedStreamsV2
 from reframe.steering import PPOConfig
 from tests.experiments.toy import ToyGenerator, ToyEnv
 
@@ -193,7 +194,9 @@ def test_seed_versions_give_different_but_method_independent_streams(tmp_path):
     c2, _, d2 = make(tmp_path, "v2", seed_version=2)
     r1, r2 = AdaptRun(c1, d1, generator=g, log=lambda m: None), AdaptRun(c2, d2, generator=g, log=lambda m: None)
     assert r1.streams.manifest()["version"] == 1 and r2.streams.manifest()["version"] == 2
-    assert r1.streams.int_seed("environment", 0, 0) == r2.streams.int_seed("environment", 0, 0)
+    # v2 packs (slot, episode) so a SeedSequence spawn-key collision cannot repeat a reset.
+    assert r1.streams.int_seed("environment", 0, 0) != r2.streams.int_seed("environment", 0, 0)
+    assert r2.streams.int_seed("environment", 0, 0) == SeedStreamsV2(r2.streams.seed, r2.streams.target_id).int_seed("environment", 0, 0)
     assert not torch.equal(r1.noise_gen.randn(4, 4), r2.noise_gen.randn(4, 4))
     with pytest.raises(ValueError):
         AdaptRun(make(tmp_path, "v3", seed_version=3)[0], tmp_path / "v3", generator=g, log=lambda m: None)

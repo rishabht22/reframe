@@ -34,6 +34,14 @@ class SeedStreamsV2:
         return np.random.SeedSequence(self.entropy, spawn_key=(STREAM_NAMES.index(name), *map(int, index)))
 
     def int_seed(self, name: str, *index: int) -> int:
+        index = tuple(int(i) for i in index)
+        if name == "environment" and len(index) == 2:
+            # Numpy's SeedSequence can give two different (slot, episode) spawn keys the same
+            # pool. Square seed 30 collides at (6, 377) and (7, 899). Pack them into one integer.
+            slot, episode = index
+            if episode < 0 or episode >= 100_000:
+                raise ValueError(f"environment episode index {episode} does not fit the pack stride")
+            index = (slot * 100_000 + episode,)
         return int(self.seq(name, *index).generate_state(1, dtype=np.uint32)[0])
 
     def np_gen(self, name: str, *index: int) -> np.random.Generator:
