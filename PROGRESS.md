@@ -90,6 +90,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 02:40 PST: ridge addendum passed 4/4. Best linear axis on the sign reward finishes at 3.9997 against the step map's 5.6569. On the product reward that axis finishes at 16. P2-B, learning that rotation, is registered and not run.
 - 02:42 PST: P2-B on GPU 3 finished in 154 s. 4/5 checks. Update-5 return 0.606 beats the linear axis; update-40 return 3.286 does not. Noise sd 1 changes energy by 0.009. A 2000-step follow-up is registered and not run.
 - 02:45 PST: the 2000-step fit passed 3/3. Mean energy 0.951, update-40 return 5.068, above the linear axis at 3.9997. A transfer run on new seeds is registered and not run.
+- 02:48 PST: transfer on seeds 5–9 passed 2/2. Sign update-40 mean 5.129. Linear update-40 mean 0.368, against 5.657 for identity. The map is specific to the reward it was trained on.
 
 ## Gate status
 
