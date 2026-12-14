@@ -76,8 +76,17 @@ def reward_linear(a: torch.Tensor) -> torch.Tensor:
     return a[..., 0]
 
 
+def reward_tanh_sign(x: torch.Tensor) -> torch.Tensor:
+    """Reward on a frozen odd readout a=(tanh(x0), x2): sign(a1)*a0.
+
+    The step map makes this equal to tanh(z0). The identity has gradient 0 at the origin.
+    """
+    return torch.sign(x[..., 2]) * torch.tanh(x[..., 0])
+
+
 REWARDS = {"sign": reward_sign, "sign_orth": reward_sign_orth,
-           "product": reward_product, "linear": reward_linear}
+           "product": reward_product, "linear": reward_linear,
+           "tanh_sign": reward_tanh_sign}
 
 
 def eye_basis() -> torch.Tensor:

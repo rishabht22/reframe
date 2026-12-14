@@ -87,6 +87,29 @@ def test_maps_preserve_standard_normal_and_roundtrip():
     assert torch.allclose(layer.inverse(x), z, atol=1e-8)
 
 
+def test_tanh_readout_identity_is_flat_and_step_is_not():
+    from reframe.geometry.energy import map_loss
+    from reframe.examples.controlled import reward_tanh_sign, step_map
+    n = 200_000
+    x = torch.randn(1, n, 3, dtype=torch.float64)
+    b = reward_tanh_sign(x).unsqueeze(-1)
+    class Id(torch.nn.Module):
+        def forward(self, z, obs=None):
+            return z
+        def inverse(self, x, obs=None, return_angles=False):
+            return (x, []) if return_angles else x
+    class Step(torch.nn.Module):
+        def forward(self, z, obs=None):
+            return step_map(z)
+        def inverse(self, x, obs=None, return_angles=False):
+            y = step_map(x)
+            return (y, []) if return_angles else y
+    _, st_id = map_loss(Id(), x, b, eps=0.0, lam=0.0)
+    _, st_step = map_loss(Step(), x, b, eps=0.0, lam=0.0)
+    assert abs(st_id["rho_hat"]) < 0.02
+    assert st_step["rho_hat"] > 0.3
+
+
 def test_sign_energy_loss_backpropagates():
     from reframe.geometry.energy import map_loss
     layer = PairRotationLayer(3, [(0, 1)], [2], zero_init=True, seed=0)
