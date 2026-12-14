@@ -34,23 +34,20 @@ Can e8000 linear probe and its 12 matched-KL runs are finished and audited (D-03
 
 ## Immediate next action
 
-P2-A is recorded (14/15, C14 missed). Commit that record, run the ridge addendum, then train the sign-reward map on GPU 3 if it is free. Do not use GPU 2 while another user is on it.
+Square branching finished (128/64/128). Select linear bases on fit and validation only, audit, freeze, then read the test split once. Do not open test energies before the freeze.
 
 ## Active job
 
 | Item | Value |
 |---|---|
-| Experiment | Square probe `ext_square_td100_e3000_v2`, branching after fit-only calibration |
-| Process | `scripts/run_probe.py --resume`, pid 1426010 |
-| Workers | 4 |
+| Experiment | Square linear selection `ext_square_td100_e3000_v2` |
+| Process | `scripts/probe_gonogo_real.py select --linear-only`, rand seeds 30 31 32 |
 | Niceness | 10 |
-| GPU | none (`CUDA_VISIBLE_DEVICES=""`) |
-| Log | `/ICONAS/users/rishabh/reframe/logs/ext_square_td100_e3000_v2_branch.log` |
+| GPU | none. GPU 2 is occupied. Selection stays on CPU, matching Can e8000. |
+| Log | `/ICONAS/users/rishabh/reframe/logs/square_e3000_select.log` |
 | Data | `/ICONAS/users/rishabh/reframe/data/probes/ext_square_td100_e3000_v2` |
-| Started | 2026-12-14 00:56 PST |
-| Calibration | align weight `0.0601444534084896`, deadline 215, from 160 fit episodes |
-| Status | Branching fit, then validation, then test. Do not read the test split for energies until the freeze. |
-| Parallel light job | P2-A, one thread, nice 15, no robot data, only after its predictions are committed |
+| Output | `/ICONAS/users/rishabh/reframe/runs/generality/square_e3000/selection` |
+| Branching | finished 11:19 PST: 128 fit, 64 validation, 128 test. Wall 37289 s. Do not score test states before freeze. |
 
 ## Mandatory resource constraints
 

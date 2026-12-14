@@ -91,6 +91,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 02:42 PST: P2-B on GPU 3 finished in 154 s. 4/5 checks. Update-5 return 0.606 beats the linear axis; update-40 return 3.286 does not. Noise sd 1 changes energy by 0.009. A 2000-step follow-up is registered and not run.
 - 02:45 PST: the 2000-step fit passed 3/3. Mean energy 0.951, update-40 return 5.068, above the linear axis at 3.9997. A transfer run on new seeds is registered and not run.
 - 02:48 PST: transfer on seeds 5–9 passed 2/2. Sign update-40 mean 5.129. Linear update-40 mean 0.368, against 5.657 for identity. The map is specific to the reward it was trained on.
+- 11:19 PST: Square branching `ext_square_td100_e3000_v2` finished. 128 fit, 64 validation, 128 test states. Branch wall 37289 s, 16,639,806 low-level steps. Test energies are not read. Linear selection on fit and validation is next, then freeze.
 
 ## Gate status
 
