@@ -15,6 +15,30 @@ Stopped/incomplete runs kept for the record: `full-main` (D=2 batches too large 
 `full-highdim` (G=16, 5 seeds; no output after ~2h50m, stopped; replaced by the smaller `hd-*` configuration: 3 seeds, G=8, 1500 steps, two trainings).
 Intervals are 95% Student-t over independent seeds (or independent noise chunks) unless stated.
 
+## Registered D = 28 rerun with shared angle networks
+
+Question. Does the D = 28 result survive the switch to the shared angle networks specified in D-025?
+
+Design. Rerun only `highdim` after the fit-failure study, with the same configuration as `hd-shared` and
+`hd-disjoint`, using seeds 0–4 in each mode. Seeds 0–2 overlap the earlier run and allow a paired architecture comparison.
+Each of the four layers uses a shared 64-unit angle network with a fixed pair label. This applies to the trained and random
+nonlinear controls. Keep both starts, the same fixed reward-linear basis within a seed, 1,500 training updates, the two
+source/held-out feature splits, and the same evaluation draws. Use distinct NAS run tags `hd-shared-net-v1` and
+`hd-disjoint-net-v1`. Run on CPU at nice 15 with one numerical thread per process.
+
+Predictions. Relative to identity steering in the same eight directions, both trained starts have positive mean paired
+held-out energy differences in the shared-feature split. Both differences are smaller in the disjoint split, where the
+mean improvements are at most zero. In the shared-feature split, expanding the trained map's readout to all 28 directions
+increases mean held-out energy for both starts. Report the signed differences for all seeds, means, and 95% paired t
+intervals. Treat the intervals as descriptive for these synthetic tasks.
+
+```bash
+scripts/run_experiment_a.py --config configs/experiment_a/default.json --parts highdim --tag hd-shared-net-v1 \
+  --override highdim.shared_angle_networks=true 'highdim.modes=["shared"]' 'highdim.seeds=[0,1,2,3,4]'
+scripts/run_experiment_a.py --config configs/experiment_a/default.json --parts highdim --tag hd-disjoint-net-v1 \
+  --override highdim.shared_angle_networks=true 'highdim.modes=["disjoint"]' 'highdim.seeds=[0,1,2,3,4]'
+```
+
 ## Summary of findings
 
 1. **Twist gradient (closed form `(1 + i kappa)^-2`)**: the score estimator, the inverse-map form and Richardson-extrapolated central

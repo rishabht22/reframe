@@ -538,6 +538,7 @@ class Problem:
 
 def run_highdim(cfg, seeds):
     D, k = cfg["D"], cfg["k"]
+    shared = cfg.get("shared_angle_networks", True)
     out = {"config_note": "diagnostic; state-independent advantages; G groups are i.i.d. noise batches", "runs": []}
     for mode in cfg["modes"]:
         for sd in seeds:
@@ -578,11 +579,13 @@ def run_highdim(cfg, seeds):
             methods["identity+U_lin (reward-linear)"] = ev_all(ident, U)
             methods["identity, k=D (all linear energy)"] = ev_all(ident, None)
             methods["fixed orthogonal + U_lin"] = ev_all(FixedOrthogonalMap(D, seed=sd), U)
-            methods["random nonlinear (untrained) + U_lin"] = ev_all(random_nonlinear_map(D, seed=sd, last_scale=cfg["rand_scale"]), U)
+            methods["random nonlinear (untrained) + U_lin"] = ev_all(
+                random_nonlinear_map(D, seed=sd, last_scale=cfg["rand_scale"], shared=shared), U)
             train_curves = {}
             for lr, init_sc in cfg["trainings"]:
                 label = f"trained lr={lr} init={'identity' if init_sc == 0 else init_sc}"
-                T = GaussianPairMap(D, n_layers=4, seed=sd, zero_init=(init_sc == 0), last_scale=max(init_sc, 1e-12))
+                T = GaussianPairMap(D, n_layers=4, seed=sd, shared=shared, zero_init=(init_sc == 0),
+                                    last_scale=max(init_sc, 1e-12))
                 sample = lambda g: (lambda x: (x, r_tr(x, g)))(torch.randn(cfg["G"], cfg["N"], D, generator=g))
                 # held-out check on the TRAIN rewards too (generalisation to fresh noise)
                 ef = lambda T_: float(np.mean([t["rho"]["mean"] for t in evaluate_energy(T_, r_te, D, U, n_chunk=2 ** 16, n_chunks=2, seed=3, eps=cfg["eps"])]))
@@ -725,7 +728,7 @@ def main():
     parts = args.parts.split(",") if args.parts else [p for p in SECTIONS if p in cfg]
     run_id = args.tag or (time.strftime("%Y%m%d-%H%M%S") + "-" + Path(args.config).stem + "-" + chash[:8])
     out = Path(args.out_root) / run_id
-    out.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=False)
     own = ["reframe/transforms", "reframe/geometry", "tests/transforms", "tests/geometry",
            "scripts/run_experiment_a.py", "configs/experiment_a", "docs/theory"]
     manifest = {"git_commit": git("rev-parse", "HEAD"), "git_branch": git("rev-parse", "--abbrev-ref", "HEAD"),
