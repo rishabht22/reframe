@@ -69,6 +69,142 @@ def interaction_stats(z: torch.Tensor, reward: torch.Tensor):
     }
 
 
+def reflect_plane(z: torch.Tensor, u: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    """Flip the coordinate along ``u`` when ``v · z < 0``.
+
+    ``u`` and ``v`` are orthonormal. Off the hyperplane ``v · z = 0`` the
+    Jacobian determinant has absolute value 1. The map is an involution, and it
+    preserves the standard Gaussian because ``u · z`` is symmetric and
+    independent of ``v · z``.
+    """
+    if z.shape[-1] != u.shape[-1] or u.shape != v.shape:
+        raise ValueError("u and v must match the ambient dimension")
+    if abs(float((u * u).sum()) - 1) > 1e-4 or abs(float((v * v).sum()) - 1) > 1e-4:
+        raise ValueError("u and v must be unit vectors")
+    if abs(float((u * v).sum())) > 1e-4:
+        raise ValueError("u and v must be orthogonal")
+    coord = (z * u).sum(dim=-1)
+    negative = (z * v).sum(dim=-1) < 0
+    shift = torch.where(negative, -2 * coord, torch.zeros_like(coord))
+    return z + shift.unsqueeze(-1) * u
+
+
+def _flatten_reward(z: torch.Tensor, reward: torch.Tensor):
+    if reward.shape != z.shape[:2]:
+        raise ValueError("reward must have shape [S, N]")
+    return z.reshape(-1, z.shape[-1]), _centered(reward).reshape(-1)
+
+
+def directional_scores(z: torch.Tensor, reward: torch.Tensor, directions: torch.Tensor,
+                       protect: torch.Tensor | None = None):
+    """For each unit row of ``directions``, the score ``E[b sign(v·z) z]`` with ``v`` removed.
+
+    If ``protect`` is a unit vector, that direction is removed as well. Returns
+    the orthogonal feature ``[M, D]`` and its norm ``[M]``.
+    """
+    flat, b = _flatten_reward(z, reward)
+    if directions.ndim != 2 or directions.shape[1] != flat.shape[1]:
+        raise ValueError("directions must have shape [M, D]")
+    sign = torch.where(flat @ directions.T < 0, -torch.ones(flat.shape[0], directions.shape[0], dtype=flat.dtype, device=flat.device),
+                       torch.ones(flat.shape[0], directions.shape[0], dtype=flat.dtype, device=flat.device))
+    feature = ((b.unsqueeze(1) * sign).T @ flat) / flat.shape[0]
+    feature = feature - (feature * directions).sum(dim=-1, keepdim=True) * directions
+    if protect is not None:
+        # Remove the part of protect orthogonal to each direction, then remove
+        # that axis. Doing it in this order leaves the feature orthogonal to
+        # both, including when protect is not perpendicular to the direction.
+        residual = protect.unsqueeze(0) - (protect.unsqueeze(0) * directions).sum(dim=-1, keepdim=True) * directions
+        length = residual.norm(dim=-1, keepdim=True)
+        usable = length.squeeze(-1) > 1e-8
+        unit = residual / length.clamp_min(1e-12)
+        feature = feature - (feature * unit).sum(dim=-1, keepdim=True) * unit * usable.unsqueeze(-1)
+    return feature, feature.norm(dim=-1)
+
+
+def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048,
+                     energy_margin: float = 0.25, val_fraction: float = 0.5,
+                     se_mult: float = 5.0, generator: torch.Generator | None = None) -> dict:
+    """Search unit directions for one sign reflection. Source pairs only.
+
+    The population target for ``r = q0·z + sign(q2·z)(q1·z)`` is ``v = q2``,
+    where ``E[r sign(v·z) z] = q1``. A candidate is kept only when the
+    reflection raises held-out energy by ``energy_margin``. Otherwise the
+    result is the identity.
+    """
+    if reward.shape != z.shape[:2]:
+        raise ValueError("reward must have shape [S, N]")
+    n_states = z.shape[0]
+    n_val = int(round(n_states * val_fraction))
+    n_train = n_states - n_val
+    if n_train < 2 or n_val < 2:
+        raise ValueError("need at least two training and two validation states")
+    zt, zv = z[:n_train], z[n_train:]
+    rt, rv = reward[:n_train], reward[n_train:]
+    dim = z.shape[-1]
+    alpha = ( _centered(rt).unsqueeze(-1) * zt).mean(dim=(0, 1))
+    alpha_state = (_centered(rt).unsqueeze(-1) * zt).mean(dim=1)
+    se_alpha = alpha_state.std(dim=0, unbiased=True).norm() / math.sqrt(n_train)
+    protect = None
+    if float(alpha.norm()) > se_mult * float(se_alpha):
+        protect = alpha / alpha.norm()
+    eye = torch.eye(dim, dtype=z.dtype, device=z.device)
+    random = torch.randn(n_random, dim, dtype=z.dtype, device=z.device, generator=generator)
+    random = random / random.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+    directions = torch.cat([eye, random], dim=0)
+    _, train_norm = directional_scores(zt, rt, directions, protect)
+    shortlist = torch.topk(train_norm, k=min(16, directions.shape[0])).indices
+    best_v = directions[shortlist]
+    best_score = train_norm[shortlist]
+    for _ in range(6):
+        noise = torch.randn(best_v.shape[0], 32, dim, dtype=z.dtype, device=z.device, generator=generator)
+        noise = noise - (noise * best_v.unsqueeze(1)).sum(dim=-1, keepdim=True) * best_v.unsqueeze(1)
+        trial = best_v.unsqueeze(1) + 0.2 * noise
+        trial = trial / trial.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+        flat_trial = trial.reshape(-1, dim)
+        _, trial_norm = directional_scores(zt, rt, flat_trial, protect)
+        trial_norm = trial_norm.reshape(best_v.shape[0], 32)
+        choice = trial_norm.argmax(dim=1)
+        improved = trial_norm[torch.arange(best_v.shape[0], device=z.device), choice] > best_score
+        picked = trial[torch.arange(best_v.shape[0], device=z.device), choice]
+        best_v = torch.where(improved.unsqueeze(-1), picked, best_v)
+        best_score = torch.where(improved, trial_norm[torch.arange(best_v.shape[0], device=z.device), choice], best_score)
+    feature, val_norm = directional_scores(zv, rv, best_v, protect)
+    order = torch.argsort(val_norm, descending=True)
+    identity = accessible_energy(zv, rv, [])
+    chosen = None
+    for index in order.tolist():
+        norm = float(val_norm[index])
+        if norm < 1e-8:
+            continue
+        v = best_v[index]
+        u = feature[index] - torch.dot(feature[index], v) * v
+        if protect is not None:
+            axis = protect - torch.dot(protect, v) * v
+            if float(axis.norm()) > 1e-8:
+                axis = axis / axis.norm()
+                u = u - torch.dot(u, axis) * axis
+        if float(u.norm()) < 1e-8:
+            continue
+        u = u / u.norm()
+        mapped = reflect_plane(zv, u, v)
+        energy = float((_centered(rv).unsqueeze(-1) * mapped).mean(dim=(0, 1)).pow(2).sum())
+        if energy > identity + energy_margin:
+            chosen = {
+                "u": u.detach(),
+                "v": v.detach(),
+                "val_energy": energy,
+                "val_score": norm,
+            }
+            break
+    return {
+        "direction": None if chosen is None else (chosen["u"], chosen["v"]),
+        "protected": [] if protect is None else [int(torch.argmax(protect.abs()))],
+        "val_energy": identity if chosen is None else chosen["val_energy"],
+        "identity_val_energy": identity,
+        "val_score": 0.0 if chosen is None else chosen["val_score"],
+    }
+
+
 def accessible_energy(z: torch.Tensor, reward: torch.Tensor, flips: Sequence[tuple[int, int]]) -> float:
     """Plug-in ``||E[b T(z)]||^2`` from the observed pairs ``(z, b)``.
 

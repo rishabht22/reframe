@@ -1,7 +1,9 @@
 """Conditional reflections: preservation, and source-only recovery of a known pair."""
 import torch
 
-from reframe.examples.discover import accessible_energy, reflect, select_reflections
+from reframe.examples.discover import (
+    accessible_energy, directional_scores, reflect, reflect_plane, select_direction, select_reflections,
+)
 
 
 def _mixed(z):
@@ -62,6 +64,55 @@ def test_a_reflected_coordinate_cannot_condition_another_reflection():
         assert "condition" in str(err)
     else:
         raise AssertionError("expected a refusal")
+
+
+def _rotate(z, q):
+    return z @ q.T
+
+
+def test_plane_reflection_preserves_the_standard_gaussian():
+    generator = torch.Generator().manual_seed(4)
+    raw = torch.randn(6, 2, generator=generator, dtype=torch.float64)
+    q, _ = torch.linalg.qr(raw)
+    u, v = q[:, 0], q[:, 1]
+    z = torch.randn(150_000, 6, dtype=torch.float64)
+    y = reflect_plane(z, u, v)
+    back = reflect_plane(y, u, v)
+    assert (back - z).abs().max() < 1e-8
+    assert y.mean(0).abs().max() < 0.02
+    cov = (y.T @ y) / y.shape[0]
+    assert (cov - torch.eye(6)).abs().max() < 0.025
+
+
+def test_true_direction_has_score_one_and_a_rotated_sample_selects_it():
+    dim = 8
+    q, _ = torch.linalg.qr(torch.randn(dim, dim, dtype=torch.float64))
+    # action = z @ q.T uses the rows of q as the planted directions.
+    q0, q1, q2 = q[0], q[1], q[2]
+
+    def reward_of(z):
+        action = _rotate(z, q)
+        sign = torch.where(action[..., 2] < 0, -torch.ones_like(action[..., 2]), torch.ones_like(action[..., 2]))
+        return action[..., 0] + sign * action[..., 1]
+
+    torch.manual_seed(5)
+    z = torch.randn(32, 256, dim, dtype=torch.float64)
+    reward = reward_of(z)
+    feature, norms = directional_scores(z, reward, q2.unsqueeze(0), protect=q0)
+    assert abs(float(norms[0]) - 1) < 0.08
+    assert abs(float(torch.dot(feature[0] / feature[0].norm(), q1)) - 1) < 0.08
+    chosen = select_direction(z, reward, n_random=512, energy_margin=0.25)
+    assert chosen["direction"] is not None
+    u, v = chosen["direction"]
+    assert max(abs(float(torch.dot(v, q2))), abs(float(torch.dot(u, q1)))) > 0.9
+    assert chosen["val_energy"] > chosen["identity_val_energy"] + 0.25
+
+
+def test_directional_search_leaves_a_linear_reward_unchanged():
+    torch.manual_seed(6)
+    z = torch.randn(32, 256, 8, dtype=torch.float64)
+    chosen = select_direction(z, z[..., 0], n_random=256)
+    assert chosen["direction"] is None
 
 
 def test_two_reflections_on_the_same_coordinate_are_refused():
