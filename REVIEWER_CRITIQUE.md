@@ -5,7 +5,7 @@ Written 2026-12-14 as an internal objection list. It is not a review of a finish
 ## Major
 
 1. The robot result is negative, and it is the only naturally trained policy on which a source-trained nonlinear map was compared with linear steering. Three seeds and a flat Square curve do not support a general claim about diffusion-policy adaptation.
-2. Automatic coordinate discovery is the missing piece. Told-pair successes, including the 51.5-point closed-loop lead, are not evidence that the algorithm finds the coordinates. Until `p2f_discover_v1` is scored, the paper's positive geometry is an existence result.
+2. `p2f_discover_v1` scored 8/8 on one sign-interaction reward at unit noise. It recovers the pair through D=28, including after a permutation, and it refuses a linear reward. A dense rotation leaves the identity. Told-pair closed-loop leads are still not evidence of coordinate discovery. This scan has not been run on a robot policy, on a second reward family, or at the noise level where the told pair collapsed.
 3. Accessible energy does not rank the learning curves the paper cares about: reward-linear versus PSS-style on Can, the product reward at update 40, and the D=16 schedule, whose selected energy is 0.862 and whose update-40 return matches the identity.
 4. The synthetic gate recovered a 30% planted gain in 5 of 60 datasets. That procedure is what failed on Can. A new scan has to be judged on a fresh sample, not by relaxing the old 80% rule.
 5. Several manuscript numbers were worded past the artifacts. The corrections in `b54e013` fix the ones checked here. An interval on the trained-map energy is still not traced to a field in the frozen json. A reviewer who finds one more such gap will discount the tables.

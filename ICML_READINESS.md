@@ -8,8 +8,8 @@ Status on 2026-12-14, after the manuscript corrections in `b54e013` and before t
 | Existing numerical claims | Partially complete | The discrepancies in sections 4.1–4.7 of the 2026-12-14 directive are checked in `CLAIM_AUDIT.md`. The rest of the manuscript is not yet recomputed. |
 | Mathematical correctness | Partially complete | Existing local-energy arguments stand. Finite-horizon theory and a normal-score diagnostic are not extended in this pass. |
 | Originality | Not yet evaluated | Citations have not been re-checked against the papers in this pass. |
-| Automatic geometry discovery | Not yet evaluated | `p2f_discover_v1` is running. Early cells are not a scored result. |
-| High-dimensional effectiveness | Not yet evaluated | The same run includes D=28. It is not finished. |
+| Automatic geometry discovery | Partially complete | `p2f_discover_v1` passed 8/8. Axis-aligned and permuted sign interactions are recovered through D=28. A dense rotation is not. One reward family, unit noise. |
+| High-dimensional effectiveness | Partially complete | The same run recovers the axis-aligned pair at D=28 and misses it after a dense rotation. |
 | Strong baselines | Partially complete | Robot comparisons use full mean, PSS-style, reward-linear, and random frames. The validation-selected basis is no longer called the strongest linear basis. |
 | Robotic policy experiments | Failed scientific hypothesis | The frozen Can map's held-out gain is negative. Square success does not move. No new robot run has been started. |
 | Source-to-target transfer | Partially complete | Synthetic reward transfer exists for the sign map. A frozen map has not been transferred to a new robot objective. |

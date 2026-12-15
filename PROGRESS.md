@@ -95,6 +95,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 14:03 PST: Square matched-KL finished, 12 runs, seeds 30–32. Audit passed. Mean AUC full 0.4975, PSS-style 0.4893, reward-linear 0.5043, random 0.4859. Predictions 1, 2, and 6 held. Predictions 3 and 5 missed. Every final Wilson interval contains the start rate. D-043 and `docs/results/NO_GO_REPORT.md`.
 - 14:24 PST: closed-loop tracker `p2seq_track_v1` finished, 10/11. Feature step J40 −1.338 vs ridge −1.890. L40 missed: linear-plant gap 0.019 against a bar of 0.20. `docs/results/p2seq_track.md`.
 - 16:55 PST: Experiment A shared-network rerun finished. Shared eight-direction paired gain +0.0034 ± 0.0576, interval covers zero. Disjoint −0.0370 ± 0.0400. All-28 readout of the shared map is +0.0678 ± 0.0491 over its own eight-direction readout. `docs/results/experiment_a.md`.
+- 17:44 PST: `p2f_discover_v1` finished 8/8 on GPU 0. Source-only sign reflections recover the mixed-reward pair through D=28, including after a permutation. A dense rotation and a linear reward both stay on the identity. `docs/results/p2f_discover.md`.
 
 ## Gate status
 
