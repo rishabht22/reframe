@@ -15,3 +15,5 @@ Each claim needs its own evidence. A positive answer to an earlier claim does no
 ## Reading rule
 
 H1–H3 on a constructed bandit do not establish H4–H6. H4 failing does not retract a positive H1–H3 result. H6 is the practical claim and is open until a pre-registered robot study finishes.
+
+Addendum, 2026-12-14, after the directional scans. H4 is supported for the sign and mixed rewards, including a rotation, through D=16 under the pre-registered bars, and not at the D=28 bar of 7 (mean 6.965). H6 is still not supported. The validation scan's accepted directions have energy near 10^{-4}. H2's horizon reversal is repeated on the product reward: the map leads at update 5 and trails at update 40.

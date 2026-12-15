@@ -99,6 +99,8 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 17:49 PST: `p2f_sched16_audit_v1` finished 1/1 on GPU 1. All five seeds repeat the original returns exactly. Seed 70 mean displacement from the identity is 5.35 and the largest angle reaches π. `docs/results/p2f_sched16_audit.md`.
 - 18:16 PST: `p2f_direction_v1b` finished 5/7 on GPU 0. A direction search recovers the mixed reward after a rotation at D=8 (mean 7.649). At D=16 and D=28 the means are 6.862 and 6.788, above the identity and below the bar of 7.0. Validation scores fall from about 0.90 to 0.61. `docs/results/p2f_direction.md`.
 - 18:20 PST: `p2f_direction_v2b` finished 1/2 on GPU 0. Longer local search on fresh seeds reaches 7.496 at rotated D=16 and 6.965 at D=28. R28 misses 7.0 by 0.035. `docs/results/p2f_direction_v2.md`.
+- 20:34 PST: `p2f_family_v1` finished 3/3 on GPU 0. Sign aligned 5.651, sign rotated 5.316, noise-4 rotated D=8 is 7.365. Product leads at update 5 and trails at update 40. `docs/results/p2f_family.md`.
+- 20:34 PST: `p2f_validation_direction_v1` finished 0/1 on GPU 1. The 15% rule accepts every Can and Square validation column. The energies are about 1e-4. Test splits were not read. `docs/results/p2f_validation_direction.md`.
 
 ## Gate status
 
