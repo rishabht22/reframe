@@ -43,7 +43,8 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2f-preserve-v1 | D=28 schedule with a linear-reward column | configs/phase2/p2f_preserve_v1.json | registration | 65-69 | none (synthetic) | planned | runs/phase2/p2f_preserve_v1 | Predictions in docs/phase2/P2F_PRESERVE_PREDICTIONS.md. Not run. |
 | p2f-noise-v1 | aligned residual, fixed pool, noise sd 4 and 8 | configs/phase2/p2f_noise_v1.json | 3afc405 | 40-44 sd 4, 45-49 sd 8 | none (synthetic) | completed | runs/phase2/p2f_noise_v1 | 1/2 on GPU 1. sd 4 J40 7.378. sd 8 J40 6.610, N8 missed. docs/results/p2f_noise.md |
 | p2f-noise16-v1 | aligned residual, fixed pool, noise sd 16 | configs/phase2/p2f_noise16_v1.json | bba544b | 50-54 | none (synthetic) | completed | runs/phase2/p2f_noise16_v1 | 1/1 on GPU 1. Mean J40 5.927. docs/results/p2f_noise16.md |
-| p2f-sched8-v1 | untold schedule, D=8, fixed unit-noise pool | configs/phase2/p2f_sched8_v1.json | registration | 55-59 | none (synthetic) | planned | runs/phase2/p2f_sched8_v1 | Predictions in docs/phase2/P2F_SCHED8_PREDICTIONS.md. Not run. |
+| p2f-sched8-v1 | untold schedule, D=8, fixed unit-noise pool | configs/phase2/p2f_sched8_v1.json | bd7b137 | 55-59 | none (synthetic) | completed | runs/phase2/p2f_sched8_v1 | 1/1 on GPU 1. Selected seed 59, J40 6.896. Other seeds 5.729, 3.632, 4.715, 4.345. docs/results/p2f_sched8.md |
+| p2f-sched16-v1 | untold schedule, D=16, fixed unit-noise pool | configs/phase2/p2f_sched16_v1.json | registration | 70-74 | none (synthetic) | planned | runs/phase2/p2f_sched16_v1 | Predictions in docs/phase2/P2F_SCHED16_PREDICTIONS.md. Not run. |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 
