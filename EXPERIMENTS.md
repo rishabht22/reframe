@@ -45,7 +45,8 @@ Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `f
 | p2f-noise16-v1 | aligned residual, fixed pool, noise sd 16 | configs/phase2/p2f_noise16_v1.json | bba544b | 50-54 | none (synthetic) | completed | runs/phase2/p2f_noise16_v1 | 1/1 on GPU 1. Mean J40 5.927. docs/results/p2f_noise16.md |
 | p2f-sched8-v1 | untold schedule, D=8, fixed unit-noise pool | configs/phase2/p2f_sched8_v1.json | bd7b137 | 55-59 | none (synthetic) | completed | runs/phase2/p2f_sched8_v1 | 1/1 on GPU 1. Selected seed 59, J40 6.896. Other seeds 5.729, 3.632, 4.715, 4.345. docs/results/p2f_sched8.md |
 | p2f-sched16-v1 | untold schedule, D=16, fixed unit-noise pool | configs/phase2/p2f_sched16_v1.json | c180017 | 70-74 | none (synthetic) | completed | runs/phase2/p2f_sched16_v1 | 1/1 on GPU 1. Selected seed 70, J40 5.657, the identity path. docs/results/p2f_sched16.md |
-| p2f-loop-v1 | closed-loop mixed thrust | configs/phase2/p2f_loop_v1.json | registration | 80-84 oracle, 85-89 train | none (synthetic) | planned | runs/phase2/p2f_loop_v1 | Predictions in docs/phase2/P2F_LOOP_PREDICTIONS.md. Not run. |
+| p2f-loop-v1 | closed-loop mixed thrust, target 1 | configs/phase2/p2f_loop_v1.json | ff2e657 | 80-84 oracle, 85-89 train | none (synthetic) | completed | runs/phase2/p2f_loop_v1 | 1/3 on GPU 1. Update-5 gap −0.001. Learned maps 0.031 behind identity. docs/results/p2f_loop.md |
+| p2f-loop-far-v1 | closed-loop mixed thrust, target 20 | configs/phase2/p2f_loop_far_v1.json | registration | 90-94 oracle, 95-99 train | none (synthetic) | planned | runs/phase2/p2f_loop_far_v1 | Predictions in docs/phase2/P2F_LOOP_FAR_PREDICTIONS.md. Not run. |
 
 (The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
 

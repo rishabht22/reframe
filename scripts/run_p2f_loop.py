@@ -62,7 +62,8 @@ def adapt(apply, seed, cfg):
     eye = torch.eye(D, dtype=torch.float64)
     return run_tracker(apply, "mixed", eye, torch.zeros(D, dtype=torch.float64),
                        cfg["updates"], cfg["delta_kl"], cfg["adapt_batch"], seed,
-                       cfg["adapt_eval_batch"])
+                       cfg["adapt_eval_batch"], horizon=cfg.get("horizon", 16),
+                       beta=cfg.get("beta", 0.5), target=cfg.get("target", 1.0))
 
 
 def mean_at(rows, interface, index):
@@ -99,15 +100,20 @@ def main():
                "J5": curve["J"][5], "J40": curve["J"][40], "J": curve["J"]}
         rows.append(row)
         learned.append(row)
+    specs = cfg.get("score") or [
+        {"id": "C0", "kind": "abs0", "max": 0.05},
+        {"id": "C5", "kind": "gap", "hi": "residual", "lo": "identity", "index": 5, "min": 0.05},
+        {"id": "L5", "kind": "gap", "hi": "learned", "lo": "identity", "index": 5, "min": 0.03},
+    ]
     checks = []
-    j0_r, j0_i = mean_at(rows, "residual", 0), mean_at(rows, "identity", 0)
-    j5_r, j5_i = mean_at(rows, "residual", 5), mean_at(rows, "identity", 5)
-    j5_l = mean_at(rows, "learned", 5)
-    for item in (
-            {"id": "C0", "pass": abs(j0_r - j0_i) <= 0.05, "value": abs(j0_r - j0_i)},
-            {"id": "C5", "pass": j5_r - j5_i >= 0.05, "value": j5_r - j5_i},
-            {"id": "L5", "pass": j5_l - j5_i >= 0.03, "value": j5_l - j5_i},
-    ):
+    for spec in specs:
+        if spec["kind"] == "abs0":
+            value = abs(mean_at(rows, "residual", 0) - mean_at(rows, "identity", 0))
+            ok = value <= spec["max"]
+        else:
+            value = mean_at(rows, spec["hi"], spec["index"]) - mean_at(rows, spec["lo"], spec["index"])
+            ok = value >= spec["min"]
+        item = {"id": spec["id"], "pass": ok, "value": value}
         checks.append(item)
         print(f"check {item['id']} pass={item['pass']} value={item['value']:.4f}", flush=True)
     payload = {
