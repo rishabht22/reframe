@@ -98,6 +98,7 @@ Facts only. Newest entries at the bottom of the dated log. Gates and requirement
 - 17:44 PST: `p2f_discover_v1` finished 8/8 on GPU 0. Source-only sign reflections recover the mixed-reward pair through D=28, including after a permutation. A dense rotation and a linear reward both stay on the identity. `docs/results/p2f_discover.md`.
 - 17:49 PST: `p2f_sched16_audit_v1` finished 1/1 on GPU 1. All five seeds repeat the original returns exactly. Seed 70 mean displacement from the identity is 5.35 and the largest angle reaches π. `docs/results/p2f_sched16_audit.md`.
 - 18:16 PST: `p2f_direction_v1b` finished 5/7 on GPU 0. A direction search recovers the mixed reward after a rotation at D=8 (mean 7.649). At D=16 and D=28 the means are 6.862 and 6.788, above the identity and below the bar of 7.0. Validation scores fall from about 0.90 to 0.61. `docs/results/p2f_direction.md`.
+- 18:20 PST: `p2f_direction_v2b` finished 1/2 on GPU 0. Longer local search on fresh seeds reaches 7.496 at rotated D=16 and 6.965 at D=28. R28 misses 7.0 by 0.035. `docs/results/p2f_direction_v2.md`.
 
 ## Gate status
 
