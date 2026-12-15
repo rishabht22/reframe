@@ -21,6 +21,6 @@ Test states opened once on 2026-12-12 at 17:36, after the freeze (freeze commit 
 - With the fitted baseline alone (D-034): -26.4% [-43.9%, -12.4%], same verdict.
 - Second-order Hermite energy on the test states: per-state energy not distinguishable from zero (permutation p = 0.44 and 0.41). The part shared across states is small but above its null (p = 0.015 and 0.020, two correlated objectives, not corrected for multiple tests).
 
-What this supports: linear, accessible signal exists in this naturally trained policy, and this trained map does not improve on the strongest linear basis by 15%.
+What this supports: linear, accessible signal exists in this naturally trained policy, and this trained map does not improve on the validation-selected linear basis by 15%. That basis is the PSS-style basis on this split. It is the better of the two bases compared on validation energy, not a claim that no other linear basis exists.
 
 What it does not support: that no nonlinear Gaussian-preserving map could do so. In the synthetic study the same procedure missed a map with a 30% gain in 55 of 60 datasets.
