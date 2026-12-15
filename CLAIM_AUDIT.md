@@ -6,7 +6,9 @@ Started 2026-12-14. This file records claims checked against code or saved run o
 
 ### The D=16 selected map is not established to be the identity
 
-`runs/phase2/p2f_sched16_v1/result.json` has no weights. Seed 70, the selected seed, has source energy 0.8625 and update-5 return 0.8984. The identity population energy fraction on the mixed reward is 1/2, and its update-5 return is `5 * sqrt(0.02) = 0.7071`. The update-40 returns match: 5.6567 against 5.6569. The abstract's statement that the selected map is the identity was incorrect. The manuscript now says the terminal returns match and the path does not. A retraining that saves weights is `p2f_sched16_audit_v1`.
+`runs/phase2/p2f_sched16_v1/result.json` has no weights. Seed 70, the selected seed, has source energy 0.8625 and update-5 return 0.8984. The identity population energy fraction on the mixed reward is 1/2, and its update-5 return is `5 * sqrt(0.02) = 0.7071`. The update-40 returns match: 5.6567 against 5.6569. The abstract's statement that the selected map is the identity was incorrect.
+
+`p2f_sched16_audit_v1` retrained the same five seeds and repeated every source energy and every return, with a maximum absolute difference of 0. The saved map for seed 70 has mean displacement 5.351 from the identity on 65,536 standard normal draws, a largest angle of 3.1416, and a last-layer weight of absolute value 0.435. The inverse round-trip error is 1.3e-13. The map is not the identity. The original result file was not edited.
 
 ### Draw budget
 

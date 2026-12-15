@@ -15,7 +15,22 @@
       "recomputed": "seed 70 rho 0.862479, J5 0.898385, J40 5.656694; identity J5 0.707107, J40 5.656854",
       "discrepancy": "terminal return matches; path and energy do not",
       "status": "Incorrect",
-      "limitations": "Weights were not in the original artifact. The manuscript was corrected in b54e013."
+      "limitations": "Weights were not in the original artifact. The manuscript was corrected in b54e013. The retraining below repeats the returns and shows the map is not the identity."
+    },
+    {
+      "id": "C-d16-displacement",
+      "location": "paper/sections/results.tex residual subsection",
+      "claimed": "D=16 selected schedule is not the identity; mean displacement 5.35",
+      "experiment": "p2f_sched16_audit_v1",
+      "artifact": "/ICONAS/users/rishabh/reframe/runs/phase2/p2f_sched16_audit_v1/result.json",
+      "source_commit": "981b255",
+      "config_sha256": null,
+      "seeds": [70, 71, 72, 73, 74],
+      "reproduction_command": "scripts/run_gpu3.py python scripts/run_p2f_dim.py --config configs/phase2/p2f_sched16_audit_v1.json",
+      "recomputed": "all five seeds match the original rho and all 41 returns with max abs difference 0; seed 70 mean_disp 5.3508, max_angle 3.1416, max_abs_W3 0.4349, inverse roundtrip 1.316e-13",
+      "discrepancy": null,
+      "status": "Independently verified",
+      "limitations": "This is a retraining, not the original weight file. It matches the original returns exactly. The original result file was not edited."
     },
     {
       "id": "C-draws-fourfold",
