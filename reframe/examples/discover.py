@@ -165,7 +165,7 @@ def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048
         trial = trial / trial.norm(dim=-1, keepdim=True).clamp_min(1e-12)
         flat_trial = trial.reshape(-1, dim)
         _, trial_norm = directional_scores(zt, rt, flat_trial, protect)
-        trial_norm = trial_norm.reshape(best_v.shape[0], 32)
+        trial_norm = trial_norm.reshape(best_v.shape[0], refine_samples)
         choice = trial_norm.argmax(dim=1)
         improved = trial_norm[torch.arange(best_v.shape[0], device=z.device), choice] > best_score
         picked = trial[torch.arange(best_v.shape[0], device=z.device), choice]
