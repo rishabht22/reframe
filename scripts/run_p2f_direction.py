@@ -41,6 +41,9 @@ def one_cell(cfg, dim, layout, family, seed, device):
         z, observed, n_random=cfg["n_random"], energy_margin=cfg["energy_margin"],
         val_fraction=cfg["val_fraction"], se_mult=cfg["se_mult"])
     direction = selected["direction"]
+    if direction is not None:
+        # Adaptation draws on CPU. The search ran on the training device.
+        direction = (direction[0].detach().cpu(), direction[1].detach().cpu())
 
     def reward_after(eps):
         if direction is None:
