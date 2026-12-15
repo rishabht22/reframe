@@ -104,8 +104,8 @@
       "reproduction_command": "mean of per_objective map energies; interval not located",
       "recomputed": "point 0.023559 from 0.024776 and 0.022342; interval not a field of result.json",
       "discrepancy": "interval source not found in the frozen json",
-      "status": "Requires additional evidence",
-      "limitations": "Point estimate matches. The interval remains unresolved until the calculating script is identified without reopening the test arrays."
+      "status": "Supported but not independently reproduced",
+      "limitations": "Point estimate matches result.json. The interval is the freeze_audit.py bootstrap (4000 resamples, seed 99). The test arrays were not reopened, so the bootstrap was not rerun."
     },
     {
       "id": "C-d029-repeats",

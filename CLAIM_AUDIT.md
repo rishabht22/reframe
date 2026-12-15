@@ -26,7 +26,7 @@ Per-seed update-40 returns in `runs/phase2/p2f_loop_far_v1/result.json` average 
 
 `runs/gonogo_real/result.json` selects PSS because its validation energy, 0.04288, is above the reward-linear energy, 0.03645. The primary gain field is −0.09692, which rounds to −9.7% with interval [−22.0%, 4.9%]. This is a rounding check of the frozen analysis output. The test arrays were not reopened, so the gain was not re-estimated from the raw draws. The phrase "strongest linear basis" is not used for this comparison.
 
-The trained-map point 0.0236 equals the mean of the two per-objective map energies in that file, 0.024776 and 0.022342. The interval [0.0150, 0.0336] is in `docs/results/gonogo_result.md` and the manuscript, and it is not a field of `result.json`. That interval still needs its calculating script identified. Status: requires additional evidence.
+The trained-map point 0.0236 equals the mean of the two per-objective map energies in that file, 0.024776 and 0.022342. The interval [0.0150, 0.0336] is the episode-clustered bootstrap printed by `docs/design/checks/freeze_audit.py` (4000 resamples, generator seed 99) from the one allowed test read. It is not a field of `result.json`. That script was not run again. The test arrays stay sealed, so the interval is traced to its code and not recomputed. Status: supported but not independently reproduced.
 
 ### Repeated noise, fit and validation only
 

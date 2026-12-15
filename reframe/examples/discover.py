@@ -125,6 +125,7 @@ def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048
                      energy_margin: float = 0.25, val_fraction: float = 0.5,
                      se_mult: float = 5.0, refine_rounds: int = 6, refine_scale: float = 0.2,
                      refine_scale_late: float | None = None, refine_samples: int = 32,
+                     min_ratio: float | None = None,
                      generator: torch.Generator | None = None) -> dict:
     """Search unit directions for one sign reflection. Source pairs only.
 
@@ -191,7 +192,10 @@ def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048
         u = u / u.norm()
         mapped = reflect_plane(zv, u, v)
         energy = float((_centered(rv).unsqueeze(-1) * mapped).mean(dim=(0, 1)).pow(2).sum())
-        if energy > identity + energy_margin:
+        bar = identity + energy_margin
+        if min_ratio is not None:
+            bar = max(bar, identity * min_ratio)
+        if energy > bar:
             chosen = {
                 "u": u.detach(),
                 "v": v.detach(),
