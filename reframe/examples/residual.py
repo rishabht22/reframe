@@ -77,7 +77,7 @@ def crossfit_gradient(reward: torch.Tensor, eps: torch.Tensor) -> torch.Tensor:
 
 
 def run_adapt(apply: Callable, U: torch.Tensor, n_updates: int, delta: float,
-              batch: int, seed: int, eval_batch: int):
+              batch: int, seed: int, eval_batch: int, dim: int = D):
     """KL-target mean shift of z = U mu + eps. U has orthonormal columns."""
     mu = torch.zeros(U.shape[1], dtype=torch.float64)
     generator = torch.Generator().manual_seed(seed)
@@ -85,13 +85,13 @@ def run_adapt(apply: Callable, U: torch.Tensor, n_updates: int, delta: float,
 
     def value_at(mu_):
         m = U @ mu_
-        eps = torch.randn(eval_batch, D, generator=generator, dtype=torch.float64)
+        eps = torch.randn(eval_batch, dim, generator=generator, dtype=torch.float64)
         return float(reward_mixed(apply(eps + m)).mean())
 
     values.append(value_at(mu))
     for _ in range(n_updates):
         m = U @ mu
-        eps = torch.randn(batch, D, generator=generator, dtype=torch.float64)
+        eps = torch.randn(batch, dim, generator=generator, dtype=torch.float64)
         r = reward_mixed(apply(eps + m))
         g = U.T @ crossfit_gradient(r, eps)
         mu, step_kl = kl_step(mu, g, delta)
