@@ -37,18 +37,21 @@ def thrust(plant: str, action: torch.Tensor) -> torch.Tensor:
         return torch.sign(action[..., 2]) * action[..., 0]
     if plant == "linear":
         return action[..., 0]
+    if plant == "mixed":
+        return action[..., 0] + torch.sign(action[..., 2]) * action[..., 1]
     raise KeyError(plant)
 
 
 def rollout(apply: Callable, m: torch.Tensor, plant: str, n: int, generator: torch.Generator,
             horizon: int = HORIZON, beta: float = BETA, target: float = TARGET):
-    """Returns per-episode J [n] and the likelihood-ratio factor sum_t eps_t [n, 3]."""
+    """Returns per-episode J [n] and the likelihood-ratio factor sum_t eps_t."""
+    dim = int(m.shape[-1])
     s = torch.zeros(n, dtype=torch.float64)
     total = torch.zeros(n, dtype=torch.float64)
-    score = torch.zeros(n, D, dtype=torch.float64)
+    score = torch.zeros(n, dim, dtype=torch.float64)
     leak = 1.0 - beta
     for _ in range(horizon):
-        eps = torch.randn(n, D, generator=generator, dtype=torch.float64)
+        eps = torch.randn(n, dim, generator=generator, dtype=torch.float64)
         action = apply(eps + m.unsqueeze(0))
         s = leak * s + thrust(plant, action)
         total = total - (s - target) ** 2
