@@ -62,7 +62,11 @@ def train_one(kind, seed, cfg, device):
         torch.cuda.manual_seed(20_000 + seed)
     x = torch.randn(cfg["n_states"], cfg["n_draws"], dim, device=device)
     observed = reward_mixed(x) + cfg["sigma"] * torch.randn(cfg["n_states"], cfg["n_draws"], device=device)
-    b = (observed - observed.mean()).unsqueeze(-1)
+    columns = [observed - observed.mean()]
+    if cfg.get("preserve_linear"):
+        linear = x[..., 0]
+        columns.append(linear - linear.mean())
+    b = torch.stack(columns, dim=-1)
     layer = build(kind, seed, cfg["hidden"], dim).to(device)
     opt = torch.optim.Adam(layer.parameters(), lr=cfg["lr"])
     layer.train()
