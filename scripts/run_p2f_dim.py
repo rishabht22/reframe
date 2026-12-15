@@ -86,8 +86,34 @@ def train_one(kind, seed, cfg, device):
     U = torch.eye(dim, dtype=torch.float64)
     adapt = run_adapt(lambda z, layer=frozen: layer(z), U, cfg["updates"], cfg["delta_kl"],
                       cfg["adapt_batch"], seed + 1000, cfg["adapt_eval_batch"], dim=dim)
-    return {"kind": kind, "seed": seed, "rho": rho, "J5": adapt["J"][5],
-            "J40": adapt["J"][40], "J": adapt["J"]}
+    row = {"kind": kind, "seed": seed, "rho": rho, "J5": adapt["J"][5],
+           "J40": adapt["J"][40], "J": adapt["J"]}
+    if cfg.get("audit"):
+        row["audit"] = displacement(frozen, dim)
+        row["state_dict"] = {k: v.detach().cpu() for k, v in frozen.state_dict().items()}
+    return row
+
+
+@torch.no_grad()
+def displacement(layer, dim):
+    """How far a frozen map is from the identity, and whether its inverse rounds back."""
+    z = torch.randn(65536, dim, dtype=torch.float64)
+    y = layer(z)
+    delta = (y - z).norm(dim=-1)
+    back = layer.inverse(y)
+    _, angles = layer(z, return_angles=True)
+    modules = list(layer.maps) if hasattr(layer, "maps") else [layer]
+    max_w3 = 0.0
+    for module in modules:
+        max_w3 = max(max_w3, float(module.mlp.W3.detach().abs().max()))
+    return {
+        "mean_disp": float(delta.mean()),
+        "max_disp": float(delta.max()),
+        "p99_disp": float(torch.quantile(delta, 0.99)),
+        "max_inverse_roundtrip": float((back - z).norm(dim=-1).max()),
+        "max_angle": max(float(a.abs().max()) for a in angles),
+        "max_abs_W3": max_w3,
+    }
 
 
 def score(rows, checks):
@@ -97,11 +123,19 @@ def score(rows, checks):
         if c["reduce"] == "mean":
             value = sum(r[c["field"]] for r in group) / len(group)
             chosen = None
+        elif c["reduce"] == "seed":
+            match = next(r for r in group if r["seed"] == c["seed"])
+            value = match[c["field"]]
+            chosen = c["seed"]
         else:
             best = max(group, key=lambda r: r["rho"])
             value = best[c["field"]]
             chosen = best["seed"]
-        ok = value >= c["min"] if "min" in c else value <= c["max"]
+        ok = True
+        if "min" in c:
+            ok = ok and value >= c["min"]
+        if "max" in c:
+            ok = ok and value <= c["max"]
         item = {"id": c["id"], "pass": ok, "value": value, "seed": chosen}
         out.append(item)
         print(f"check {c['id']} pass={ok} value={value:.4f} seed={chosen}", flush=True)
@@ -124,7 +158,11 @@ def main():
     rows = []
     for spec in cfg["trains"]:
         for seed in spec["seeds"]:
-            rows.append(train_one(spec["kind"], seed, cfg, device))
+            row = train_one(spec["kind"], seed, cfg, device)
+            state = row.pop("state_dict", None)
+            if state is not None:
+                torch.save(state, args.out / f"{row['kind']}_seed{row['seed']}.pt")
+            rows.append(row)
     checks = score(rows, cfg["checks"])
     payload = {
         "config": cfg,
