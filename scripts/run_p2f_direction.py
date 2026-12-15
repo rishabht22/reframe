@@ -39,7 +39,9 @@ def one_cell(cfg, dim, layout, family, seed, device):
     observed = clean(z) + noise
     selected = select_direction(
         z, observed, n_random=cfg["n_random"], energy_margin=cfg["energy_margin"],
-        val_fraction=cfg["val_fraction"], se_mult=cfg["se_mult"])
+        val_fraction=cfg["val_fraction"], se_mult=cfg["se_mult"],
+        refine_rounds=cfg.get("refine_rounds", 6), refine_scale=cfg.get("refine_scale", 0.2),
+        refine_scale_late=cfg.get("refine_scale_late"), refine_samples=cfg.get("refine_samples", 32))
     direction = selected["direction"]
     if direction is not None:
         # Adaptation draws on CPU. The search ran on the training device.

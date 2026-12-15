@@ -123,7 +123,9 @@ def directional_scores(z: torch.Tensor, reward: torch.Tensor, directions: torch.
 
 def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048,
                      energy_margin: float = 0.25, val_fraction: float = 0.5,
-                     se_mult: float = 5.0, generator: torch.Generator | None = None) -> dict:
+                     se_mult: float = 5.0, refine_rounds: int = 6, refine_scale: float = 0.2,
+                     refine_scale_late: float | None = None, refine_samples: int = 32,
+                     generator: torch.Generator | None = None) -> dict:
     """Search unit directions for one sign reflection. Source pairs only.
 
     The population target for ``r = q0·z + sign(q2·z)(q1·z)`` is ``v = q2``,
@@ -155,10 +157,11 @@ def select_direction(z: torch.Tensor, reward: torch.Tensor, n_random: int = 2048
     shortlist = torch.topk(train_norm, k=min(16, directions.shape[0])).indices
     best_v = directions[shortlist]
     best_score = train_norm[shortlist]
-    for _ in range(6):
-        noise = torch.randn(best_v.shape[0], 32, dim, dtype=z.dtype, device=z.device, generator=generator)
+    for round_index in range(refine_rounds):
+        scale = refine_scale_late if refine_scale_late is not None and round_index >= max(refine_rounds // 2, 1) else refine_scale
+        noise = torch.randn(best_v.shape[0], refine_samples, dim, dtype=z.dtype, device=z.device, generator=generator)
         noise = noise - (noise * best_v.unsqueeze(1)).sum(dim=-1, keepdim=True) * best_v.unsqueeze(1)
-        trial = best_v.unsqueeze(1) + 0.2 * noise
+        trial = best_v.unsqueeze(1) + scale * noise
         trial = trial / trial.norm(dim=-1, keepdim=True).clamp_min(1e-12)
         flat_trial = trial.reshape(-1, dim)
         _, trial_norm = directional_scores(zt, rt, flat_trial, protect)
