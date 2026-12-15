@@ -21,7 +21,7 @@ A running experiment, a skeleton paper, or a single finished checkpoint is not c
 
 ## Current milestone
 
-Square matched-KL is audited (D-043). The closed-loop tracker finished 10/11 (`docs/results/p2seq_track.md`): the feature plant keeps a 0.55 gap over the best 1D axis at update 40, and full-space identity catches up. L40 missed. No robot nonlinear run is registered. Experiment A at D = 28 is still planned. The high-dimensional noisy fit is the remaining explanation of the Can failure.
+The manuscript states the bounded result. A source-trained Gaussian-preserving map does not beat linear steering on Can, and Square success does not move. A pair rotation can change learnability when the reward requires it, including in closed loop if the target is beyond one linear slope. An untold schedule does not find that pair from D=16 up. No robot nonlinear run is justified by the schedule results. The compiled draft is `paper/build/reframe.pdf`.
 
 ## Remaining tasks, in order
 
