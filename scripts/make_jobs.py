@@ -16,7 +16,7 @@ from reframe.steer.phases import PHASES
 from reframe.steer.seeds import runs_root
 
 CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"
-SOURCE = {CAN: 400, CAN8: 400, SQUARE: 1200}
+SOURCE = {CAN: 1200, CAN8: 1200, SQUARE: 1200}
 CONDITIONS = [(CAN, "success"), (SQUARE, "success"), (CAN, "precise"), (CAN, "fast"), (SQUARE, "fast")]
 MAIN = CONDITIONS[:2]                    # baselines, ablations and the online stage
 ONLINE = {CAN: 40_000, SQUARE: 60_000}

@@ -42,13 +42,14 @@ or removed after results are seen.
 
 | Condition | Checkpoint | Success means | Source episodes |
 |---|---|---|---|
-| Can, success | `can_dppo_e5000` | can in its bin within 300 steps | 400 |
-| Can, fast | `can_dppo_e5000` | the same within 200 steps | the same 400 |
-| Can, precise | `can_dppo_e5000` | can enters the bin within 6 cm of the bin centre, 300 steps | the same 400 |
+| Can, success | `can_dppo_e5000` | can in its bin within 300 steps | 1200 |
+| Can, fast | `can_dppo_e5000` | the same within 200 steps | the same 1200 |
+| Can, precise | `can_dppo_e5000` | can enters the bin within 6 cm of the bin centre, 300 steps | the same 1200 |
 | Square, success | `square_dsrl_td100_e3000` | nut on the peg within 400 steps | 1200 |
 | Square, fast | `square_dsrl_td100_e3000` | the same within 250 steps | the same 1200 |
 
-The benchmark success rate is recorded next to every other objective. The source sizes come from the pilots (400 were not enough on Square).
+The benchmark success rate is recorded next to every other objective. The source size comes
+from the pilots: 400 episodes were enough on Can but not on Square, and the score needs many episodes to be precise.
 
 **Learner.** Identical for all interfaces, see `AGENT` in `scripts/make_jobs.py`: 5000 critic updates, then 5000 updates of critic and
 actor, KL target 1 nat per steered decision. No hyperparameter depends on the phase or the condition.
@@ -77,7 +78,8 @@ noise, where failed episodes end). Rank correlation between score and gain over 
 baseline. Number of phases. Directions. Learning curves of the online stage. Harm to benchmark success under the other
 objectives. Trajectory length and episode length.
 
-**Robustness**, registered now, run after the main stages: scores from the first 100, 200, 400 and 800 episodes, scores under changed phase thresholds,
+**Robustness**, registered now, run after the main stages: scores from the first 100, 200, 400 and 800 episodes, adaptation
+of the selected phase and of all phases from the first 400 and 100 source episodes, scores under changed phase thresholds,
 noise on the observed object position at evaluation, a second Can checkpoint (`can_dppo_e8000`, precise).
 
 **Reporting.** Every run is reported, whatever its result. If P1 or P2 fails, the paper says so in the abstract.
