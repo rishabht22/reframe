@@ -6,6 +6,7 @@
   composed_top2      the same with the two phases of the highest score (Can success and Square success)
   composed_quarter   composed, but every actor was trained with a quarter of the updates (Can success and Square success, needs the runs of
                      make_jobs.py budget)
+  selected_quarter   only the actor of the selected phase, trained with a quarter of the updates (the same two)
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
 
 They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and
@@ -50,11 +51,11 @@ def work(job):
     runs = runs_root() / group / ckpt / objective
     if (out / "done.json").exists():
         return job, "exists"
-    on = ranked[:1] if name == "everywhere_gated" else ranked[:2] if name == "composed_top2" else ranked
+    on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") else ranked[:2] if name == "composed_top2" else ranked
     if name == "everywhere_gated":
         run = load_run(runs / "everywhere_phase" / f"r{r}")
     else:
-        part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name == "composed_quarter" else runs / p / f"r{r}"
+        part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name.endswith("_quarter") else runs / p / f"r{r}"
         parts = {p: load_run(part(p)) for p in on}
         run = load_run(runs / "everywhere" / f"r{r}")
         run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})

@@ -105,13 +105,15 @@ def kl_control():
 def budget():
     """Not in the registered protocol: does the amount of training explain the differences? The registered runs give every method 5000 critic
     updates and 5000 updates of critic and actor, although an actor for all phases sees each phase in only a part of every batch. Here the same
-    methods get four times as many. Four single-phase actors with a quarter of the updates give the same total as one registered run."""
+    methods get four times as many, or a quarter. Four single-phase actors with a quarter of the updates give the same total as one registered
+    run. scripts/eval_mixed.py evaluates them, alone (selected phase) and together."""
     J = []
     for r in REPLICATES:
         for c, o in MAIN:
             x4 = dict(critic_updates=20_000, actor_updates=20_000)
             top = ranking(c, o, r)[0]
-            J += [job(c, o, r, "everywhere_x4", "full", **x4), job(c, o, r, f"{top}_x4", f"gate_{top}", **x4), job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4)]
+            J += [job(c, o, r, "everywhere_x4", "full", **x4), job(c, o, r, f"{top}_x4", f"gate_{top}", **x4), job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4),
+                  job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
             J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
     return J
 

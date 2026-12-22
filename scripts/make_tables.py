@@ -70,7 +70,7 @@ def macros(S) -> dict:
     word = dict(can_success="CanSuccess", can_fast="CanFast", can_precise="CanPrecise", square_success="SquareSuccess", square_fast="SquareFast")
     short = {**{p: p.capitalize() for p in PHASES}, "frozen": "Frozen", "selected": "Selected", "everywhere": "All", "everywhere_phase": "AllPhase", "dsrl_style": "Dsrl",
              "pss_style": "Pss", "random_k8": "Random", "top2": "TopTwo", "top3": "TopThree", "phase_k8": "PhaseDir", "shuffled_k8": "WrongDir", "randphase_k8": "RandPhaseDir",
-             "everywhere_kl03": "AllLowKl", "everywhere_x4": "AllLong", "everywhere_phase_x4": "AllPhaseLong", "dsrl_style_x4": "DsrlLong", "grasp_x4": "GraspLong", "reach_x4": "ReachLong", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
+             "everywhere_kl03": "AllLowKl", "everywhere_x4": "AllLong", "everywhere_quarter": "AllShort", "everywhere_phase_x4": "AllPhaseLong", "dsrl_style_x4": "DsrlLong", "grasp_x4": "GraspLong", "reach_x4": "ReachLong", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
     interval = lambda d: f"{points(d)} points (95\\% interval {100 * d['lo']:.0f} to {100 * d['hi']:.0f})".replace("+", "")
     for k in CONDITIONS:
         for m, c in S["cells"][k].items():
