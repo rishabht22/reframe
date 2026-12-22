@@ -60,7 +60,7 @@ def main():
     lim = 1.08 * max(abs(x) for _, d in rows for x in [*d["per_seed"].values(), *d["ci95"]])
     ax.set_xlim(-lim, lim); ax.set_ylim(len(rows) - 0.45, -0.6); ax.set_yticks(range(len(rows)), [x[0] for x in rows])
     ax.tick_params(axis="y", length=0, labelcolor=INK); ax.grid(axis="y", visible=False)
-    ax.set_title("Paired difference per seed", loc="left"); ax.set_xlabel("AUC, balanced minus raw (right: ours better)")
+    ax.set_title("Paired difference per seed", loc="left"); ax.set_xlabel("AUC, balanced minus raw")
     fig.tight_layout(w_pad=0.9)
     fig.savefig(REPO / spec["out"])
     fig.savefig(REPO / "artifacts/figures" / (Path(spec["out"]).stem + ".png"), dpi=200)

@@ -4,7 +4,7 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 
 ## State
 
-- Stage A: base success reproduced on this container (`results/base_success`). Open: audit of evaluation and cost.
+- Stage A: base success reproduced on this container (`results/base_success`); learner, evaluation and cost audited (`PROGRESS.md`).
 - B1 done. The phase idea passed its gate only on paper; the cause is the gripper channel (D-049).
 - C1 done, all predictions held: raw response ranking (the PSS rule) mostly picks gripper directions.
 - New question: gripper or arm directions, at equal small k (`RESEARCH_PLAN.md`, section 2).
@@ -13,18 +13,23 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - C2 done: at the same size of shift, balanced directions move the hand 1.7 to 4.2 times as far; on Can they flip the gripper nearly as often as raw ones.
 - B3 done: at k = 4 on Can, balanced beat raw by 0.031 AUC on average over three seeds (not in every seed), random did not learn.
 - Confirmatory protocol written as plan 0.9 (`RESEARCH_PLAN.md`, section 9; D-052).
-- **Running: B4** (Square, all 28 directions, 200,000 steps), **B5** (Can e8000, precise placement), **B6** (residual sizes and constant noise).
+- B4 done: full steering does not improve Square (0.54 to 0.43 in 200,000 steps), so Square has no training comparison (D-053).
+- B5 done: full steering improves precise placement with Can e8000 (0.40 to 0.68). It is setting D2.
+- **Running: B6** (residual sizes and constant noise). Size 0.2, seed 100, stopped because another run was writing a shared file; its checkpoint is intact.
+- Registered, not started: **B6b** (residual size again, evaluated without exploration noise) and **B7** (deadline objective, possible setting D3).
 
 ## Next action
 
-1. B4 to B6 share one driver:
-   `python scripts/run_matrix.py --workers 4 --config configs/redesign/b4_square_full.json configs/redesign/b5_can_precise_full.json configs/redesign/b6_can_residual.json`
-   starts or resumes them, `--status` shows progress. It stops after two hours at most; run it again.
-2. Summarise each with `scripts/summarise_matrix.py`, commit, and apply the registered rules in `EXPERIMENTS.md`.
-3. Fill the three open choices into section 9, raise the plan to version 1.0, write the configs `d1`, `d2`, `d3`, commit, then start seeds 200 to 209.
-4. Then stage E: `e1` (k = 2 and 8), `e2` and `e3` with `scripts/replay_controllers.py` (written, not run yet).
-5. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. The figure
-   `paper/figures/directions.pdf` is ready but not yet in the text.
+1. Finish B6 with the code it started with: `python scripts/run_matrix.py --workers 4 --config configs/redesign/b6_can_residual.json` (run it again until all
+   eight runs are done; never start it twice at once).
+2. Only then bring in the two waiting commits (deadline objective, noise-free residual evaluation, one-step file writes, more detail in summaries). They are on a
+   detached worktree of this container and must not touch `reframe/` while B6 can still resume. If the container is gone, write them again
+   from the B6b and B7 notes in `EXPERIMENTS.md`.
+3. Run B7 and B6b together, summarise with `scripts/summarise_matrix.py`, commit, apply their rules.
+4. Fill the open choices into section 9, raise the plan to version 1.0, write the configs `d1`, `d2`, `d3` and `confirmatory.json`, commit, start seeds 200 to 209.
+5. Then stage E: `e1` (k = 2 and 8), `e2` and `e3` with `scripts/replay_controllers.py` (written, not run yet).
+6. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Figures of the main results:
+   `scripts/figures/learning.py` and `scripts/figures/performance.py`, both tested on B3.
 
 ## Care while training runs
 
