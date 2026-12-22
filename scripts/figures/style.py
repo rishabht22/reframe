@@ -8,6 +8,7 @@ INK, MUTED, GRID = "#191919", "#666666", "#e3e3e3"
 COLOR = {"raw": "#257de0", "balanced": "#f47230", "full": "#00b894"}          # validated all-pairs; at most three per plot
 NAME = {"raw": "Raw ranking (PSS-style)", "balanced": "Balanced ranking (ours)", "full": "All 28 directions"}
 MARK = {"raw": "o", "balanced": "s", "full": "D"}                            # identity does not rest on colour alone
+CHANNEL = {"gripper": "#6a4ce2", "arm": "#008a17"}                            # action channels, never methods
 COLUMN, PAGE = 3.45, 7.1                                                     # IEEE column and page width in inches
 
 plt.rcParams.update({

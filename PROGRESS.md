@@ -50,6 +50,8 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - New manuscript started in `paper/` (IEEE style, three pages, compiles). Related work, method, setup and the C1 section are written;
   parts that need training results are marked in red. Its numbers come from `scripts/make_numbers.py`, which also fills
   `claim_manifest.json`. The ICML draft moved unchanged to `docs/legacy/paper_icml/`.
+- B2, seed 100: full steering with soft actor-critic lowered Can success in all four settings (0.60 before; 0.27, 0.13, 0.45, 0.22 after).
+  The critic overestimates; no coding error found. Fallback registered before seed 101 finished (D-050, B2b).
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 

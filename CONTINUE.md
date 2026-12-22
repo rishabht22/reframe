@@ -8,18 +8,23 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - B1 done. The phase idea passed its gate only on paper; the cause is the gripper channel (D-049).
 - C1 done, all predictions held: raw response ranking (the PSS rule) mostly picks gripper directions.
 - New question: gripper or arm directions, at equal small k (`RESEARCH_PLAN.md`, section 2).
-- **Running: B2**, learner selection with full steering on Can e5000. Eight runs, four at a time.
+- **B2, learner selection: failing so far.** With seed 100, full steering by soft actor-critic made the policy worse in all four settings.
+  Seed 101 is running. What happens next is fixed in D-050.
 
 ## Next action
 
 1. B2: `python scripts/run_matrix.py --config configs/redesign/b2_can_learner.json --status` shows progress; the same command
    without `--status` starts or resumes it. When done: `python scripts/summarise_matrix.py --config ...`, commit
-   `results/b2_can_learner`, apply the selection rule in `EXPERIMENTS.md`, decide gate G2.
-2. Interfaces for Can and Square are built (`results/can_v1`, `results/square_v1`).
-3. B3: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Register first.
+   `results/b2_can_learner`, apply D-050.
+2. If B2 fails: before starting B2b, one short run on the real simulator to check that the PPO adapter resumes and exports correctly
+   (so far tested on the toy problem only). Then `run_matrix.py --config configs/redesign/b2b_can_ppo.json`, and gate G2.
+3. B3, to be registered first: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Take into account
+   that near the bin the gripper command flips between decisions even where its local response is tiny
+   (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
 4. Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`). The manuscript draft is in `paper/`; build it with
    `make -C paper`. Red "Pending" marks show what is missing.
-5. Then freeze plan 1.0 and start the confirmatory seeds.
+5. Episode figure: when a simulator slot is free, `scripts/figures/episode.py render`, then `plot` (config `c1_can.json`).
+6. Then freeze plan 1.0 and start the confirmatory seeds.
 
 ## Care while training runs
 
