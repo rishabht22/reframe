@@ -54,3 +54,5 @@ tqdm==4.70.2
 typing-extensions==4.16.0
 tzdata==2026.6
 urllib3==2.8.1
+pytest-xdist==3.9.0
+execnet==2.1.2
