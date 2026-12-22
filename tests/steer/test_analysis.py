@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, grasps, index, mixed, offsets, relabel, second_policy, sensitivity, summary
+from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, confirmation, grasps, index, mixed, offsets, relabel, second_policy, sensitivity, summary
 from reframe.steer.phases import PHASES
 
 BEST = dict(can_success=1, can_fast=1, can_precise=2, square_success=0, square_fast=0)
@@ -58,6 +58,20 @@ def test_frozen_episodes_are_judged_under_every_objective():
     assert relabel(r, "success").tolist() == [1, 1, 1, 0]
     assert relabel(r, "fast").tolist() == [1, 0, 1, 0]
     assert relabel(r, "precise").tolist() == [1, 1, 0, 0]
+
+
+def test_follow_up_compares_composed_actors_on_new_replicates(data):
+    _, scores, _ = data
+    rng, reps = np.random.default_rng(2), (6, 7, 8, 9, 10, 11)
+    scores = {l: {str(r): scores[l]["1"] for r in reps} for l in scores}
+    runs = [record(c, "success", "frozen", r, 0.4, rng) for c in {c for c, _ in CONDITIONS} for r in reps]
+    for (c, o) in CONDITIONS:             # only the selected phase was evaluated on its own
+        runs += [record(c, o, m, r, x, rng) for r in reps for m, x in ((PHASES[BEST[LABEL[c, o]]], 0.5), ("everywhere", 0.6), ("everywhere_x4", 0.45))]
+    extra = dict(confirm={LABEL[k]: dict(composed={str(r): [1] * 13 + [0] * 7 for r in reps}) for k in CONDITIONS})
+    d = confirmation(runs, extra, scores)
+    assert d["replicates"] == list(reps) and d["picks"]["can_precise"] == ["transport"] * 6
+    assert {m: round(c["mean"], 6) for m, c in {**d["primary"], **d["secondary"]}.items()} == dict(everywhere_x4=0.2, selected=0.15, everywhere=0.05, frozen=0.25)
+    assert d["primary"]["selected"]["p"] == 2 / 64 and d["against"]["square_fast"]["everywhere"]["wins"] == 6
 
 
 def test_robustness_analyses(data):

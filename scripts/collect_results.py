@@ -2,7 +2,7 @@
 
     python scripts/collect_results.py GROUP [GROUP ...] --name main
 
-GROUP is a directory under $REFRAME_RUNS. Unfinished runs are listed and left out.
+GROUP is a directory under $REFRAME_RUNS. Unfinished runs are listed and left out, and so are runs that were not evaluated.
 """
 import argparse
 from pathlib import Path
@@ -18,7 +18,7 @@ dirs = sorted(p.parent for g in a.groups for p in (runs_root() / g).rglob("confi
 done = [d for d in dirs if (d / "done.json").exists()]
 for d in sorted(set(dirs) - set(done)):
     print("unfinished:", d.relative_to(runs_root()))
-rec = [collect(d) for d in done]
+rec = [r for r in map(collect, done) if r["eval_seeds"]]
 out = Path(__file__).resolve().parents[1] / "results" / f"{a.name}.jsonl.gz"
 save(rec, out)
 print(len(rec), "runs ->", out, f"{out.stat().st_size / 1e6:.2f} MB")

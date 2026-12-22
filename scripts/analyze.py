@@ -2,7 +2,7 @@
 
     python scripts/analyze.py
 
-Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/extra.json, results/grasps.json (if present) and results/scores.json.
+Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/confirm.jsonl.gz, results/extra.json, results/grasps.json (if present) and results/scores.json.
 """
 import json
 from pathlib import Path
@@ -13,10 +13,10 @@ from reframe.steer.results import load
 R = Path(__file__).resolve().parents[1] / "results"
 
 if __name__ == "__main__":
-    online = R / "online.jsonl.gz"
+    packed = lambda n: load(R / f"{n}.jsonl.gz") if (R / f"{n}.jsonl.gz").exists() else []
     read = lambda n: json.loads((R / n).read_text()) if (R / n).exists() else None
-    S = summary(load(R / "main.jsonl.gz"), read("scores.json"), load(online) if online.exists() else [],
-                extra=read("extra.json"), closing=read("grasps.json"))
+    S = summary(load(R / "main.jsonl.gz"), read("scores.json"), packed("online"), extra=read("extra.json"),
+                closing=read("grasps.json"), confirm=packed("confirm"))
 
     def tidy(x):
         if isinstance(x, dict):
@@ -52,6 +52,11 @@ if __name__ == "__main__":
         print(f"\nmixed actors, {k}")
         for m, c in d.items():
             print(f"  {m:20s} {show(c)}   minus frozen {show(c['minus']['frozen'])}   minus selected {show(c['minus']['selected'])}")
+    if "confirm" in S:
+        d = S["confirm"]
+        print(f"\nfollow-up on {len(d['replicates'])} new replicates: composed actors minus")
+        for m, c in {**d["primary"], **d["secondary"]}.items():
+            print(f"  {m:16s} {show(c)}  p {c['p']:.4f}   " + "   ".join(f"{k} {show(v[m])}" for k, v in d["against"].items()))
     if "sensitivity" in S:
         print("\nsame choice of phase with fewer episodes or other thresholds:", S["sensitivity"]["mean"])
     for k, d in S.get("grasps", {}).items():

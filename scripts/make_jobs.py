@@ -3,7 +3,7 @@
     python scripts/make_jobs.py single   > jobs.json     # frozen, everywhere, each phase alone, all objectives
     python scripts/run_jobs.py jobs.json
 
-Replicate r (1 to 5) has its own source rollouts (run seed 10 + r), interfaces, scores, network initialisation, training episodes and
+Replicate r (1 to 5, and 6 to 11 in the follow-up) has its own source rollouts (run seed 10 + r), interfaces, scores, network initialisation, training episodes and
 evaluation episodes. Stages that steer in a *selected* phase read that replicate's steering score.
 """
 import argparse
@@ -25,6 +25,7 @@ AGENT = dict(actor="prior", critic="aliased", hidden=128, layers=2, lr=3e-4, gam
 PHASE = dict(phase_alpha=True)           # the KL limit holds in every phase instead of on average over all steered decisions
 DSRL = dict(actor="squash", bound=1.5, target_entropy=18.0)
 REPLICATES = (1, 2, 3, 4, 5)
+CONFIRM = (6, 7, 8, 9, 10, 11)           # new replicates of the registered follow-up, never mixed with the first five
 
 
 def source(ckpt, r):
@@ -115,6 +116,20 @@ def compose_control():
     return J
 
 
+def confirm():
+    """Registered follow-up on new replicates: four separately trained actors used together (scripts/eval_mixed.py --group confirm) against one
+    actor for all phases, with the same and with four times the updates, and against the best-scored phase alone. The actors of the other
+    three phases are trained here but not evaluated on their own."""
+    J = [job(c, "success", r, "frozen", "full", group="confirm", source="") for r in REPLICATES for c in (CAN, SQUARE)]
+    for r in REPLICATES:
+        for c, o in CONDITIONS:
+            top = ranking(c, o, r)[0]
+            J += [job(c, o, r, "everywhere", "full", group="confirm"),
+                  job(c, o, r, "everywhere_x4", "full", group="confirm", critic_updates=20_000, actor_updates=20_000)]
+            J += [job(c, o, r, p, f"gate_{p}", group="confirm", eval_episodes=200 if p == top else 0) for p in PHASES]
+    return J
+
+
 def followup():
     """Finished runs that are evaluated again with position errors and traced: not steered, all phases, selected phase."""
     return [f"main/{c}/{o}/{m}/r{r}" for c, o in MAIN for r in REPLICATES for m in ("frozen", "everywhere", ranking(c, o, r)[0])]
@@ -122,10 +137,11 @@ def followup():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "compose_control", "followup"])
-    ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "compose_control", "confirm",
+                                      "followup"])
+    ap.add_argument("--replicates", type=int, nargs="+")
     a = ap.parse_args()
-    REPLICATES = tuple(a.replicates)
+    REPLICATES = tuple(a.replicates or (CONFIRM if a.stage == "confirm" else REPLICATES))
     if a.stage == "followup":
         sys.exit(print(*followup()))
     json.dump(sorted(globals()[a.stage](), key=lambda j: j["config"]["ckpt"] != SQUARE), sys.stdout, indent=0)     # the longest runs first

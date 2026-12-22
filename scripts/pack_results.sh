@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python scripts/collect_results.py main --name main > "$REFRAME_RUNS/collect_main.log"
 [ -d "$REFRAME_RUNS/online" ] && python scripts/collect_results.py online --name online > "$REFRAME_RUNS/collect_online.log"
+[ -d "$REFRAME_RUNS/confirm" ] && python scripts/collect_results.py confirm --name confirm > "$REFRAME_RUNS/collect_confirm.log"
 python scripts/pack_scores.py
 python scripts/pack_extra.py
 python scripts/analyze_grasps.py --methods frozen everywhere reach grasp transport place
