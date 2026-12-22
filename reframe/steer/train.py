@@ -20,7 +20,7 @@ from .fast import FastAgent
 from .interface import ResidualInterface, load_interface
 from .objectives import OBJECTIVES
 from .phases import N_PHASES, RULES
-from .rollout import Policy
+from .rollout import Policy, shift_object
 from .seeds import episode_seeds
 
 
@@ -37,6 +37,7 @@ class RunConfig:
     actor_updates: int = 5000            # then for critic and actor. Without source rollouts the frozen policy is evaluated
     save_every: int = 20_000
     eval_episodes: int = 200             # after the offline stage, and again after the online stage
+    eval_offline: bool = True            # False when the same offline stage has its own run
     eval_mean: bool = False              # also evaluate the actor's mean (its noise is too short, so the policy often stalls)
     split: str = "dev"                   # "dev" (pilots) or "main" (registered runs): disjoint reset seeds
     agent: AgentConfig = field(default_factory=AgentConfig)
@@ -140,13 +141,15 @@ class Runner:
         self.source_steps = int(sum(min(e["length"], self.obj.max_steps) for e in eps))
 
     # ------------------------------------------------------------------------------------------------ episodes
-    def episode(self, seed, rng, mode=False, train=False) -> dict:
+    def episode(self, seed, rng, mode=False, train=False, offset=None) -> dict:
+        """One episode. ``offset`` [3] is a constant error of the observed object position (phase rule, actor and policy see it)."""
+        see = (lambda o: o) if offset is None else (lambda o: shift_object(o, offset))
         obs, t, i, steered, done = self.env.reset(seed), 0, 0, [], False
         ph_n = np.zeros(N_PHASES, int)
         path, last = 0.0, obs[:3].copy()
         while not done:
-            ph_n[int(self.rule(obs))] += 1
-            chunk, rec = self.decide(obs, i, t, mode, rng, cache=train)
+            ph_n[int(self.rule(see(obs)))] += 1
+            chunk, rec = self.decide(see(obs), i, t, mode, rng, cache=train)
             if rec is not None and train:
                 steered.append(rec)
             for u in chunk:
@@ -163,7 +166,7 @@ class Runner:
         if train:
             self.store(steered, i, rew)
         return dict(seed=int(seed), objective=rew, success=bool(r.success), length=t, decisions=i, steered=len(steered) if train else None,
-                    path=round(path, 4), phase=ph_n.tolist(), final_phase=int(self.rule(obs)),
+                    path=round(path, 4), phase=ph_n.tolist(), final_phase=int(self.rule(see(obs))),
                     goal_dist=round(float(np.linalg.norm(obs[9:11] - np.asarray(self.rule.goal))), 4))
 
     def evaluate(self, n):
@@ -221,7 +224,7 @@ class Runner:
             if c.source:
                 self.learn(c.critic_updates, critic_only=True)
                 self.learn(c.actor_updates)
-            self.evaluate(c.eval_episodes)
+            self.evaluate(c.eval_episodes if c.eval_offline else 0)
             self.wall = time.time() - t0
             if c.budget:
                 self.save()
@@ -251,6 +254,15 @@ class Runner:
                 for k, v in self.agent.update(self.replay, self.rng_batch, critic_only).items():
                     tot[k] = tot.get(k, 0.0) + v
             self.stats = {k: round(v / n, 5) for k, v in tot.items()}
+
+
+def load_run(out: Path) -> Runner:
+    """A finished run, ready for more evaluation episodes."""
+    c = json.loads((out / "config.json").read_text())["config"]
+    r = Runner(RunConfig(**{**c, "agent": AgentConfig(**c["agent"])}), out)
+    pi = np.load(out / "actor.npz")["pi"]
+    r.agent.arr["pi"][:pi.size] = pi
+    return r
 
 
 def code_version() -> dict:

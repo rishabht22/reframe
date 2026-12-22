@@ -1,8 +1,8 @@
-"""Build every steering interface for one checkpoint from its source rollouts.
+"""Build every steering interface for one checkpoint and one set of source rollouts.
 
-    python scripts/make_interfaces.py --ckpt can_dppo_e5000 --k 8
+    python scripts/make_interfaces.py --ckpt can_dppo_e5000 --source source_r11_400
 
-Output: $REFRAME_RUNS/itf/<ckpt>/<name>.npz and report.json with the response energy and the subspace overlaps.
+Output: $REFRAME_RUNS/itf/<ckpt>/<source>/<name>.npz and report_k<k>.json with the response energy and the subspace overlaps.
 """
 import argparse
 import itertools
@@ -22,15 +22,15 @@ def main():
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--states", type=int, default=64, help="states per response matrix")
-    ap.add_argument("--source", default="", help="source rollouts (default: the 400-episode file)")
+    ap.add_argument("--source", required=True, help="which source file, e.g. source_r11_400")
     ap.add_argument("--residual-scale", type=float, default=0.1)
-    ap.add_argument("--random-bases", type=int, default=10, help="one random basis per training seed")
+    ap.add_argument("--seed", type=int, default=0, help="for the sampled states and the random bases")
     a = ap.parse_args()
-    out = runs_root() / "itf" / a.ckpt
+    out = runs_root() / "itf" / a.ckpt / a.source
     out.mkdir(parents=True, exist_ok=True)
-    pol, rng = Policy(a.ckpt), np.random.default_rng(0)
+    pol, rng = Policy(a.ckpt), np.random.default_rng([a.seed, 6])
     rule = RULES[pol.task]
-    with open(a.source or runs_root() / "base" / f"{a.ckpt}_source_400.pkl", "rb") as f:
+    with open(runs_root() / "base" / f"{a.ckpt}_{a.source}.pkl", "rb") as f:
         eps = pickle.load(f)
     obs = np.concatenate([e["obs"][e["start"]] for e in eps])
     ph = rule(obs)
@@ -57,11 +57,10 @@ def main():
     save(f"global_{tag}", SteeringInterface("", np.repeat(U_all[None], N_PHASES, 0), on))
     save(f"phase_{tag}", SteeringInterface("", U_ph, on))
     save(f"shuffled_{tag}", SteeringInterface("", U_ph[[2, 3, 0, 1]], on))
-    for s in range(a.random_bases):
-        r = np.random.default_rng([s, 5])
-        save(f"random_{tag}_{s}", SteeringInterface("", np.repeat(random_basis(pol.D, a.k, r)[None], N_PHASES, 0), on))
-        save(f"randphase_{tag}_{s}", SteeringInterface("", np.stack([random_basis(pol.D, a.k, r) for _ in range(N_PHASES)]), on))
-    rep = dict(ckpt=a.ckpt, k=a.k, states=a.states, phases=PHASES,
+    r = np.random.default_rng([a.seed, 5])
+    save(f"random_{tag}", SteeringInterface("", np.repeat(random_basis(pol.D, a.k, r)[None], N_PHASES, 0), on))
+    save(f"randphase_{tag}", SteeringInterface("", np.stack([random_basis(pol.D, a.k, r) for _ in range(N_PHASES)]), on))
+    rep = dict(ckpt=a.ckpt, source=a.source, k=a.k, states=a.states, phases=PHASES,
                spectrum={n: (np.sort(np.linalg.eigvalsh(C))[::-1] / np.trace(C)).round(4).tolist() for n, C in zip(("all", *PHASES), (C_all, *C_ph))},
                response=[float(np.trace(C)) for C in C_ph],
                energy=dict(global_=[energy(C, U_all) for C in C_ph], phase=[energy(C, U) for C, U in zip(C_ph, U_ph)],

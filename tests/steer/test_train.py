@@ -98,3 +98,18 @@ def test_untrained_steering_repeats_the_frozen_episode(setup):
     """Before learning, every noise interface gives the same episode as the frozen policy with the same noise."""
     ep = [Runner(setup(i), "unused").episode(30_000_001, np.random.default_rng(5)) for i in ("full", "grasp")]
     assert ep[0] == ep[1]
+
+
+def test_reloaded_run_repeats_its_evaluation_and_offsets_move_only_the_object(setup, tmp_path):
+    from reframe.steer.rollout import shift_object
+    from reframe.steer.train import load_run
+    out = tmp_path / "m" / "r0"
+    Runner(setup("grasp", budget=0), out).run()
+    r, row = load_run(out), json.loads((out / "eval.jsonl").read_text())
+    ep = r.episode(r.eval_seeds[0], np.random.default_rng([r.eval_seeds[0], 11]))
+    assert all(row[k] == ep[k] for k in ("length", "success", "path", "phase"))
+    obs = r.env.reset(3)
+    d = np.array([0.01, -0.02, 0.0])
+    o = shift_object(obs, d)
+    assert np.allclose(o[9:12] - obs[9:12], d) and np.isclose(np.linalg.norm(o[16:19] - obs[16:19]), np.linalg.norm(d))
+    assert np.array_equal(np.delete(o, [9, 10, 11, 16, 17, 18]), np.delete(obs, [9, 10, 11, 16, 17, 18]))

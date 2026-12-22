@@ -1,0 +1,95 @@
+"""Write the job list of a registered stage. The protocol is in RESEARCH_PLAN.md.
+
+    python scripts/make_jobs.py single   > jobs.json     # frozen, everywhere, each phase alone, all objectives
+    python scripts/run_jobs.py jobs.json
+
+Replicate r (1 to 5) has its own source rollouts (run seed 10 + r), interfaces, scores, network initialisation, training episodes and
+evaluation episodes. Stages that steer in a *selected* phase read that replicate's steering score.
+"""
+import argparse
+import json
+import sys
+
+import numpy as np
+
+from reframe.steer.phases import PHASES
+from reframe.steer.seeds import runs_root
+
+CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"
+SOURCE = {CAN: 400, CAN8: 400, SQUARE: 1200}
+CONDITIONS = [(CAN, "success"), (SQUARE, "success"), (CAN, "precise"), (CAN, "fast"), (SQUARE, "fast")]
+MAIN = CONDITIONS[:2]                    # baselines, ablations and the online stage
+ONLINE = {CAN: 40_000, SQUARE: 60_000}
+AGENT = dict(actor="prior", critic="aliased", hidden=128, layers=2, lr=3e-4, gamma=0.99, batch=256, updates_per_decision=2.0, kl_target=1.0,
+             alpha_init=0.2, alpha_lr=3e-3, n_cached=8, n_step=100)
+REPLICATES = (1, 2, 3, 4, 5)
+
+
+def source(ckpt, r):
+    return f"source_r{10 + r}_{SOURCE[ckpt]}"
+
+
+def ranking(ckpt, objective, r) -> list:
+    """Phases of this replicate from the highest to the lowest steering score."""
+    d = json.loads((runs_root() / "scores" / f"{ckpt}_{objective}_{source(ckpt, r)}.json").read_text())
+    return [PHASES[i] for i in np.argsort(d["steering"]["score"])[::-1]]
+
+
+def gate(phases) -> str:
+    return "full" if len(phases) == len(PHASES) else "gate_" + "+".join(p for p in PHASES if p in phases)
+
+
+def job(ckpt, objective, r, method, interface, group="main", agent=None, **kw):
+    src = source(ckpt, r)
+    cfg = dict(ckpt=ckpt, objective=objective, interface=f"itf/{ckpt}/{src}/{interface}.npz", seed=r, source=f"base/{ckpt}_{src}.pkl",
+               source_episodes=SOURCE[ckpt], critic_updates=5000, actor_updates=5000, eval_episodes=200, split="main",
+               agent={**AGENT, **(agent or {})})
+    return dict(out=f"{group}/{ckpt}/{objective}/{method}/r{r}", config={**cfg, **kw})
+
+
+def single():
+    J = [job(c, "success", r, "frozen", "full", source="") for r in REPLICATES for c in (CAN, SQUARE)]
+    for c, o in CONDITIONS:
+        for r in REPLICATES:
+            J += [job(c, o, r, "everywhere", "full")] + [job(c, o, r, p, f"gate_{p}") for p in PHASES]
+    return J
+
+
+def baselines():
+    J = []
+    for r in REPLICATES:
+        for c, o in MAIN:
+            top = ranking(c, o, r)
+            J += [job(c, o, r, "everywhere_kl0.3", "full", agent=dict(kl_target=0.3)),
+                  job(c, o, r, "selected_kl0.3", gate(top[:1]), agent=dict(kl_target=0.3)),
+                  job(c, o, r, "dsrl_style", "full", agent=dict(actor="squash", bound=1.5, target_entropy=0.0)),
+                  job(c, o, r, "pss_style", "global_k8"),
+                  job(c, o, r, "random_k8", "random_k8"),
+                  job(c, o, r, "residual", "residual")]
+    return J
+
+
+def ablations():
+    J = []
+    for r in REPLICATES:
+        for c, o in MAIN:
+            top = ranking(c, o, r)
+            J += [job(c, o, r, "top2", gate(top[:2])), job(c, o, r, "top3", gate(top[:3])),
+                  job(c, o, r, "phase_k8", "phase_k8"), job(c, o, r, "shuffled_k8", "shuffled_k8"), job(c, o, r, "randphase_k8", "randphase_k8")]
+    return J
+
+
+def online():
+    J = []
+    for r in REPLICATES:
+        for c, o in MAIN:
+            top = ranking(c, o, r)
+            J += [job(c, o, r, m, i, group="online", budget=ONLINE[c], eval_offline=False)
+                  for m, i in (("selected", gate(top[:1])), ("everywhere", "full"), ("pss_style", "global_k8"), ("residual", "residual"))]
+    return J
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "online"])
+    json.dump(globals()[ap.parse_args().stage](), sys.stdout, indent=0)

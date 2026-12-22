@@ -6,42 +6,82 @@ Specification: `REFRAME_REDESIGN.md`. Literature basis: `docs/literature/REDESIG
 
 Do the physical phases of a manipulation task tell us where to steer a frozen diffusion policy?
 
-1. Does steering the initial noise only in some phases (reach, grasp, transport, place) adapt the policy as well as steering it
-   everywhere, or faster?
+1. Does steering the noise in a single phase (reach, grasp, transport, place) adapt the policy as well as steering it everywhere?
 2. Can the right phase be chosen before adaptation, from rollouts of the pretrained policy alone?
 3. Does each phase need its own steering directions?
 
-Why it could matter: a chunked policy makes about 75 decisions in an episode and gets one success signal at the end. If the outcome is
-decided in one phase, steering elsewhere adds decisions that carry no signal. Why it could fail: the learner may find the
-important states by itself, or the time spent in the other phases may matter too.
+The gap in the literature is narrow: phase selection exists for action residuals, with an expert controller, and noise steering exists over
+whole episodes with one fixed interface. The study is feasible on four CPU cores with released checkpoints.
 
-## Why this and not something larger
+## Method: phase-selective steering
 
-The gap found in the literature is narrow: phase selection exists for action residuals with an expert controller, and noise steering
-exists over whole episodes with one fixed interface. The study is feasible on four CPU cores with released checkpoints. It gives
-useful knowledge whichever way it comes out, because the answer is a measurement on two tasks with different decisive phases.
-
-## Method under test: phase-gated steering
-
-1. Roll out the frozen policy (source data, shared by every method).
-2. Label each decision with a phase, from object height and gripper-object and object-goal distance.
-3. Compute the *decision share* of each phase: the part of the outcome variance that is caused by the policy's noise in that phase
-   (`reframe/steer/decision.py`).
-4. Train the noise actor only in the chosen phases. In the other phases the pretrained policy runs unchanged.
+1. Roll out the frozen policy and record noise, actions and success (source rollouts, shared by every method).
+2. Label each decision with a phase from object height, gripper-object distance and object-goal distance (`reframe/steer/phases.py`).
+3. Compute the steering score of every phase from held-out source episodes (`reframe/steer/score.py`) and select the highest.
+4. Train critic and noise actor on the source rollouts, steering only in the selected phase. Elsewhere the pretrained policy runs
+   unchanged. Optionally continue online.
 
 ## Stages
 
 | Stage | Purpose | Data split | Status |
 |---|---|---|---|
-| A | Make ordinary full steering work, so that the baseline is strong. The learner is tuned on the baseline only | dev | see `EXPERIMENTS.md` |
-| B | Compare steering in single phases and combinations, per-phase and global directions | dev | open |
-| C | Fix the method, baselines, budgets, seeds and analysis in this file and commit it | none | open |
-| D | Registered main runs, ablations, robustness | main | open |
+| A, B | Pilots: make the learner work, find the predictor, tune the baselines | dev | done, all runs in `EXPERIMENTS.md` |
+| C | Fix the protocol below and commit it before any main run | none | PROTOCOL_STATUS |
+| D | Main runs, baselines, ablations, online stage, robustness | main | open |
 
-Pilot seeds and main seeds come from disjoint blocks (`reframe/steer/seeds.py`).
+## Registered protocol
 
-## Decision rules set before stage B
+Registered by the commit that sets the status of stage C to "registered". Changes after that are listed under "Deviations".
 
-- If gating by the predicted phase gives no clear benefit over full steering in stage B, the paper reports where steering works and
-  whether the prediction holds, and makes no claim of a better algorithm.
-- If phase-specific directions do not beat global ones in stage B, they stay in the paper only as an ablation.
+**Replicates.** Five (r = 1 to 5). Each has its own source rollouts (source block, run seed 10 + r), its own interfaces and scores,
+network initialisation, training episodes (block `train`) and 200 evaluation episodes (block `eval`). Nothing is shared between
+replicates. Within a replicate all methods use the same source rollouts, reset seeds and evaluation noise. No replicate will be added
+or removed after results are seen.
+
+**Conditions.** Policy checkpoints, objectives and source data:
+
+| Condition | Checkpoint | Success means | Source episodes |
+|---|---|---|---|
+| Can, success | `can_dppo_e5000` | can in its bin within 300 steps | 400 |
+| Can, fast | `can_dppo_e5000` | the same within 200 steps | the same 400 |
+| Can, precise | `can_dppo_e5000` | can enters the bin within 6 cm of the bin centre, 300 steps | the same 400 |
+| Square, success | `square_dsrl_td100_e3000` | nut on the peg within 400 steps | 1200 |
+| Square, fast | `square_dsrl_td100_e3000` | the same within 250 steps | the same 1200 |
+
+The benchmark success rate is recorded next to every other objective. The source sizes come from the pilots (400 were not enough on Square).
+
+**Learner.** Identical for all interfaces, see `AGENT` in `scripts/make_jobs.py`: 5000 critic updates, then 5000 updates of critic and
+actor, KL target 1 nat per steered decision. No hyperparameter depends on the phase or the condition.
+
+**Runs.** `scripts/make_jobs.py` is the exact list.
+
+| Stage | Methods | Conditions |
+|---|---|---|
+| single | frozen, everywhere, reach, grasp, transport, place | all five |
+| baselines | BASELINES | Can success, Square success |
+| ablations | two and three best-scored phases, per-phase directions (k = 8), the same directions given to the wrong phases, random directions per phase | Can success, Square success |
+| online | selected phase, everywhere, response directions (PSS-style), residual. 40k more steps on Can, 60k on Square | Can success, Square success |
+
+"Selected" always means the phase with the highest steering score of that replicate. For the offline stage this is one of the four
+single-phase runs, looked up after the runs.
+
+**Primary analyses.** The replicate is the unit. Mean and 95% Student-t interval over five replicates.
+
+- P1, prediction: gain of the selected phase minus the mean gain of the other three phases, averaged over the five conditions. Gain
+  is success minus the success of the frozen policy on the same episodes.
+- P2, selection against steering everywhere: success of the selected phase minus success of steering everywhere, separately for Can
+  success and Square success.
+
+**Secondary analyses.** The gain of the phase that each alternative rule would pick (decision share, share of decisions, action response to
+noise, where failed episodes end). Rank correlation between score and gain over the 20 phase-condition pairs. Comparison with each
+baseline. Number of phases. Directions. Learning curves of the online stage. Harm to benchmark success under the other
+objectives. Trajectory length and episode length.
+
+**Robustness**, registered now, run after the main stages: scores from the first 100, 200, 400 and 800 episodes, scores under changed phase thresholds,
+noise on the observed object position at evaluation, a second Can checkpoint (`can_dppo_e8000`, precise).
+
+**Reporting.** Every run is reported, whatever its result. If P1 or P2 fails, the paper says so in the abstract.
+
+## Deviations
+
+None so far.

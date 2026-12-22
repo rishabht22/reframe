@@ -1,6 +1,6 @@
 """Predict where steering will pay off, from source rollouts of the frozen policy only.
 
-    python scripts/phase_scores.py --ckpt can_dppo_e5000 --objective success
+    python scripts/phase_scores.py --ckpt can_dppo_e5000 --objective success --source source_r11_400
 
 For every phase it reports the steering score, the decision share and three simple alternatives: the share of decisions, the action
 response to noise, and where failed episodes end. Writes $REFRAME_RUNS/scores/<ckpt>_<objective>_<source>.json. No simulation, and no
@@ -55,8 +55,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--objective", required=True)
-    ap.add_argument("--source", default="source_400", help="which source file, e.g. source_r1_400")
-    ap.add_argument("--quick", action="store_true", help="only the main estimate")
+    ap.add_argument("--source", required=True, help="which source file, e.g. source_r11_400 (needs its interfaces)")
+    ap.add_argument("--quick", action="store_true", help="skip the sensitivity checks")
     a = ap.parse_args()
     pol = Policy(a.ckpt)
     obj, rule = OBJECTIVES[pol.task][a.objective], RULES[pol.task]
@@ -66,19 +66,21 @@ def main():
     allp = np.concatenate(P)
     time_share = np.bincount(allp, minlength=N_PHASES) / len(allp)
     fail = np.bincount([p[-1] for p, e in zip(P, X) if not e["y"]], minlength=N_PHASES)          # where failed episodes end
-    resp = json.loads((runs_root() / "itf" / a.ckpt / "report_k8.json").read_text())["response"]
+    resp = json.loads((runs_root() / "itf" / a.ckpt / a.source / "report_k8.json").read_text())["response"]
     r = time_share * np.sqrt(resp)
     out = dict(ckpt=a.ckpt, objective=a.objective, phases=PHASES, episodes=len(eps), rate=float(np.mean([e["y"] for e in X])),
                main=share(X, P, boot=1000), time=time_share.round(4).tolist(), response=(r / r.sum()).round(4).tolist(),
                failure=(fail / fail.sum()).round(4).tolist())
     if not a.quick:
-        out["fewer_episodes"] = {n: [share(X[i * n:(i + 1) * n], P[i * n:(i + 1) * n], seeds=1)["share"] for i in range(min(4, len(X) // n))]
-                                 for n in (50, 100, 200)}
+        def both(X, P):
+            X = [dict(e) for e in X]
+            advantages(X)
+            return dict(steering=steering_score(X, boot=2)["score"].round(4).tolist(), share=share(X, P, seeds=1)["share"])
+        out["first_episodes"] = {n: both(X[:n], P[:n]) for n in (100, 200, 400, 800) if n < len(X)}
         out["rule"] = {}
         for name, kw in dict(near_08=dict(near=0.08), near_12=dict(near=0.12), lift_10=dict(lift=0.010), lift_25=dict(lift=0.025),
                              goal_small=dict(goal_radius=rule.goal_radius - 0.03), goal_large=dict(goal_radius=rule.goal_radius + 0.03)).items():
-            Xr, Pr = table(eps, pol, obj, replace(rule, **kw))
-            out["rule"][name] = share(Xr, Pr, seeds=1)["share"]
+            out["rule"][name] = both(*table(eps, pol, obj, replace(rule, **kw)))
     advantages(X)
     r = steering_score(X)
     out["steering"] = {k: v.round(4).tolist() for k, v in r.items()}

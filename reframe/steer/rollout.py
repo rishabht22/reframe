@@ -33,6 +33,15 @@ class Policy:
         return ((a.reshape(len(a), self.H, self.da) + 1) / 2 * (self.ahi - self.alo) + self.alo).astype(np.float64)
 
 
+def shift_object(obs, d):
+    """The observation with the object seen at an offset ``d`` [3] in metres, in the world frame and relative to the gripper."""
+    from scipy.spatial.transform import Rotation
+    o = np.array(obs)
+    o[9:12] += d
+    o[16:19] += Rotation.from_quat(o[3:7]).as_matrix().T @ d
+    return o
+
+
 def base_episode(env: FastLowdimEnv, pol: Policy, seed: int, n_extra: int = 0) -> dict:
     """One episode of the frozen policy with its own Gaussian noise. ``n_extra`` further noise draws are decoded at every decision
     and stored (``wx``, ``ax``): they show what else the policy could have done there and cost no robot steps."""
