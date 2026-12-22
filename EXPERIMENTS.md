@@ -12,8 +12,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B1-square | The same, Square td100 | `configs/redesign/b1_square.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_square/result.json` | Passes in transport only (k = 1, 2, 4). Explained by the gripper channel, see D-049 |
 | B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can_e8000/result.json` | No cell passes |
 | C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | 6ace95e | 101 (rollouts) | completed | `results/c1_*/result.json` | All three predictions hold on all three policies. Gripper share of the raw response 0.98, 0.97, 0.97 |
-| B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | running | `results/b2_can_learner/table.json` | |
-| B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | (this commit) | 100, 101 | registered | `results/b2b_can_ppo/table.json` | |
+| B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | done, G2 failed | `results/b2_can_learner/table.json` | Every setting ended below the frozen policy |
+| B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | running | `results/b2b_can_ppo/table.json` | |
 
 ## Registration notes
 
@@ -60,6 +60,17 @@ At k = 8, the setting used in the PSS paper, the arm motion kept differs less: 0
 - The setting with the highest mean success AUC is used for **all** interfaces afterwards. Ties within 0.02 go to the DSRL value.
 - Gate G2, unchanged: full steering must gain at least 15 points of success on Can. If no setting reaches it by 100,000 steps, the best
   setting may be continued once to 200,000 steps with new run names. If it still fails, the learner is redesigned.
+
+Result of B2 (2026-12-22): **gate G2 failed.** Success over 100 final episodes against 50 starting episodes, seeds 100 / 101:
+
+| Setting | AUC | Start | Final | Mean change |
+|---|---|---|---|---|
+| discount 0.99, entropy 0 | 0.289 | 0.60 / 0.38 | 0.27 / 0.33 | -0.19 |
+| discount 0.99, entropy -0.5 | 0.215 | 0.60 / 0.38 | 0.13 / 0.10 | -0.38 |
+| discount 0.9975, entropy 0 | 0.273 | 0.60 / 0.38 | 0.45 / 0.19 | -0.17 |
+| discount 0.9975, entropy -0.5 | 0.168 | 0.60 / 0.38 | 0.22 / 0.15 | -0.31 |
+
+All settings ended below the start on average, so by D-050 the optional 200,000-step continuation is skipped and B2b runs.
 
 ### B2b (2026-12-22, after seed 100 of B2, before any PPO run in this container)
 

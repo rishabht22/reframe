@@ -8,16 +8,14 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - B1 done. The phase idea passed its gate only on paper; the cause is the gripper channel (D-049).
 - C1 done, all predictions held: raw response ranking (the PSS rule) mostly picks gripper directions.
 - New question: gripper or arm directions, at equal small k (`RESEARCH_PLAN.md`, section 2).
-- **B2, learner selection: failing so far.** With seed 100, full steering by soft actor-critic made the policy worse in all four settings.
-  Seed 101 is running. What happens next is fixed in D-050.
+- B2 done, gate failed: full steering by soft actor-critic ended below the frozen policy in all four settings (`EXPERIMENTS.md`).
+- **Running: B2b**, the same question with the first phase's PPO learner (D-050).
 
 ## Next action
 
-1. B2: `python scripts/run_matrix.py --config configs/redesign/b2_can_learner.json --status` shows progress; the same command
-   without `--status` starts or resumes it. When done: `python scripts/summarise_matrix.py --config ...`, commit
-   `results/b2_can_learner`, apply D-050.
-2. If B2 fails: `python scripts/run_matrix.py --config configs/redesign/b2b_can_ppo.json --workers 4`, then gate G2. The PPO adapter was
-   checked on the real simulator: a stopped and resumed run gives the same result as an uninterrupted one. About 40 minutes per run.
+1. B2b: `python scripts/run_matrix.py --config configs/redesign/b2b_can_ppo.json --status` shows progress; the same command with
+   `--workers 4` instead of `--status` starts or resumes it. About 40 minutes per run, eight runs.
+2. When done: `scripts/summarise_matrix.py`, commit `results/b2b_can_ppo`, apply the selection rule and gate G2 in `EXPERIMENTS.md`.
 3. B3, to be registered first: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Take into account
    that near the bin the gripper command flips between decisions even where its local response is tiny
    (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.

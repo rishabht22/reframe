@@ -52,6 +52,8 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   `claim_manifest.json`. The ICML draft moved unchanged to `docs/legacy/paper_icml/`.
 - B2, seed 100: full steering with soft actor-critic lowered Can success in all four settings (0.60 before; 0.27, 0.13, 0.45, 0.22 after).
   The critic overestimates; no coding error found. Fallback registered before seed 101 finished (D-050, B2b).
+- B2 finished: gate G2 failed. Full steering with soft actor-critic lost 17 to 38 points of success in every setting, two seeds each.
+  B2b, the same test with PPO, started.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 

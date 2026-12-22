@@ -647,3 +647,4 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Consequence for the interface: PPO adds a learned shift to the k chosen coordinates of the noise, `w = eps + U mu(s)`, instead of replacing them. The phase label is no longer an input. This also makes the method simpler to explain.
 - Not claimed: that soft actor-critic cannot work here. DSRL uses larger networks, more updates and a longer budget.
 - Status: active
+- Outcome, 14:50 UTC: all eight runs finished. Every setting ended below its start on average (-0.17 to -0.38). The switch to PPO (B2b) applies.
