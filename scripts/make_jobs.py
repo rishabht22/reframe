@@ -102,16 +102,16 @@ def kl_control():
     return [job(c, o, r, "everywhere_kl03", "full", agent=dict(kl_target=0.3)) for r in REPLICATES for c, o in MAIN]
 
 
-def compose_control():
-    """Not in the registered protocol: is it the amount of training that makes separately trained actors better? One actor for all phases with four
-    times the updates (the total of four single-phase runs), the same with the KL limit in every phase, the same with networks of twice the
-    width, and single-phase actors with a quarter of the updates."""
+def budget():
+    """Not in the registered protocol: does the amount of training explain the differences? The registered runs give every method 5000 critic
+    updates and 5000 updates of critic and actor, although an actor for all phases sees each phase in only a part of every batch. Here the same
+    methods get four times as many. Four single-phase actors with a quarter of the updates give the same total as one registered run."""
     J = []
     for r in REPLICATES:
         for c, o in MAIN:
-            J += [job(c, o, r, "everywhere_x4", "full", critic_updates=20_000, actor_updates=20_000),
-                  job(c, o, r, "everywhere_phase_x4", "full", critic_updates=20_000, actor_updates=20_000, agent=PHASE),
-                  job(c, o, r, "everywhere_x4_wide", "full", critic_updates=20_000, actor_updates=20_000, agent=dict(hidden=256))]
+            x4 = dict(critic_updates=20_000, actor_updates=20_000)
+            top = ranking(c, o, r)[0]
+            J += [job(c, o, r, "everywhere_x4", "full", **x4), job(c, o, r, f"{top}_x4", f"gate_{top}", **x4), job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4)]
             J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
     return J
 
@@ -137,7 +137,7 @@ def followup():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "compose_control", "confirm",
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "budget", "confirm",
                                       "followup"])
     ap.add_argument("--replicates", type=int, nargs="+")
     a = ap.parse_args()

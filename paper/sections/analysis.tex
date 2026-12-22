@@ -85,4 +85,12 @@ a sign that steering helps.
   way, and it leaves the nut lying on top of the peg. Bottom: the first episode that only the frozen policy solves.}
   \label{fig:films}
 \end{figure*}
-\todo{failures}
+Without steering most failures on Can end in the grasp phase (\FailCanSuccessFrozenGrasp\% of all episodes). The selected actor reduces them to
+\FailCanSuccessSelectedGrasp\%. The remaining failures are spread over all phases, and most of them follow a grasp that did not hold: the can was lifted and
+then lost. On Square \FailSquareSuccessSelectedReach\% of the episodes still end while the robot reaches for the nut, in most cases to pick it up again after it
+was dropped or placed beside the peg, and \FailSquareSuccessSelectedPlace\% end above the peg with a nut that does not slide down. Steering the reach improves the grasp
+that precedes these failures, but it cannot correct the placing itself.
+
+Steering also breaks episodes that the frozen policy solves (\cref{fig:films}, bottom). On Square the selected actor repairs \RepairSquareSuccessSelected\% of the episodes and breaks
+\BreakSquareSuccessSelected\%, with the same start and the same noise. With all phases steered it repairs \RepairSquareSuccessAll\% and breaks \BreakSquareSuccessAll\%. Part of this is chance, because
+any change of the noise moves the episode onto another course. A steering actor should therefore be judged by its success rate, not by the episodes that it repairs.

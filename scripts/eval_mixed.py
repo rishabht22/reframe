@@ -5,7 +5,7 @@
   composed           four actors, each trained alone in one phase, each used in its own phase (all conditions)
   composed_top2      the same with the two phases of the highest score (Can success and Square success)
   composed_quarter   composed, but every actor was trained with a quarter of the updates (Can success and Square success, needs the runs of
-                     make_jobs.py compose_control)
+                     make_jobs.py budget)
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
 
 They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and

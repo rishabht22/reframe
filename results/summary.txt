@@ -8,6 +8,9 @@ can_success   selected: grasp grasp grasp grasp grasp
   place                 +47.5 [ +44.8,  +50.2]   benchmark  47.5   selected minus this  +27.3 [ +24.1,  +30.5]
   reach                 +53.5 [ +50.7,  +56.3]   benchmark  53.5   selected minus this  +21.3 [ +17.9,  +24.7]
   transport             +49.0 [ +46.1,  +51.9]   benchmark  49.0   selected minus this  +25.8 [ +21.8,  +29.8]
+  dsrl_style            +80.1 [ +74.6,  +85.6]   benchmark  80.1   selected minus this   -5.3 [  -9.5,   -1.1]
+  pss_style             +78.5 [ +70.4,  +86.6]   benchmark  78.5   selected minus this   -3.7 [  -8.0,   +0.6]
+  random_k8             +69.9 [ +59.7,  +80.1]   benchmark  69.9   selected minus this   +4.9 [  -3.7,  +13.5]
   selected              +74.8 [ +70.0,  +79.6]   benchmark  74.8
 
 can_fast   selected: grasp grasp grasp grasp grasp
@@ -38,6 +41,9 @@ square_success   selected: reach reach reach reach reach
   place                 +56.2 [ +50.2,  +62.2]   benchmark  56.2   selected minus this   +9.9 [  +5.5,  +14.3]
   reach                 +66.1 [ +62.6,  +69.6]   benchmark  66.1   selected minus this   +0.0 [  +0.0,   +0.0]
   transport             +56.4 [ +51.5,  +61.3]   benchmark  56.4   selected minus this   +9.7 [  +5.2,  +14.2]
+  dsrl_style            +52.8 [ +46.0,  +59.6]   benchmark  52.8   selected minus this  +13.3 [  +8.2,  +18.4]
+  pss_style             +43.4 [ +35.5,  +51.3]   benchmark  43.4   selected minus this  +22.7 [ +16.8,  +28.6]
+  random_k8             +54.6 [ +47.4,  +61.8]   benchmark  54.6   selected minus this  +11.5 [  +5.7,  +17.3]
   selected              +66.1 [ +62.6,  +69.6]   benchmark  66.1
 
 square_fast   selected: reach place reach reach reach
@@ -62,6 +68,16 @@ rules for choosing a phase: gain
   always_grasp        +13.6 [ +11.4,  +15.8]  minus others   +8.2 [  +5.4,  +11.0]
   always_transport     +4.2 [  +3.2,   +5.2]  minus others   -4.3 [  -4.9,   -3.7]
   always_place         +4.4 [  +2.9,   +5.8]  minus others   -4.1 [  -5.1,   -3.1]
+
+mixed actors, can_success
+
+mixed actors, can_fast
+
+mixed actors, can_precise
+
+mixed actors, square_success
+
+mixed actors, square_fast
 
 same choice of phase with fewer episodes or other thresholds: {'first_episodes': {'100': 0.36, '300': 0.64, '600': 0.8}, 'rule': {'near_08': 0.8, 'near_12': 0.9199999999999999, 'lift_10': 0.96, 'lift_25': 0.9199999999999999, 'goal_small': 0.96, 'goal_large': 0.9199999999999999}}
 
