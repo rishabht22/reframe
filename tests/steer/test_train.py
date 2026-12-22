@@ -1,0 +1,82 @@
+"""Short real adaptation runs on Can: gating, the residual baseline, the frozen policy, and exact continuation."""
+import json
+import pickle
+
+import numpy as np
+import pytest
+
+from reframe.generators.registry import CHECKPOINTS, CKPT_ROOT
+from reframe.steer.agent import AgentConfig
+from reframe.steer.interface import ResidualInterface, full, save_interface
+from reframe.steer.results import collect
+from reframe.steer.train import RunConfig, Runner
+
+CKPT = "can_dppo_e5000"
+pytestmark = pytest.mark.skipif(not (CKPT_ROOT / CHECKPOINTS[CKPT][1]).exists(), reason="released checkpoint not downloaded")
+
+
+@pytest.fixture(scope="module")
+def setup(tmp_path_factory):
+    from reframe.steer.rollout import Policy, base_episode, make_env
+    d = tmp_path_factory.mktemp("steer")
+    pol = Policy(CKPT)
+    env = make_env(pol)
+    with open(d / "source.pkl", "wb") as f:
+        pickle.dump([base_episode(env, pol, s) for s in (10_000_000, 10_000_001)], f)
+    save_interface(d / "full.npz", full(28, 4))
+    save_interface(d / "grasp.npz", full(28, 4, [0, 1, 0, 0]))
+    save_interface(d / "residual.npz", ResidualInterface("residual", 0.1, [1, 1, 1, 1]))
+
+    def cfg(itf, **kw):
+        agent = AgentConfig(hidden=32, batch=32, n_step=15, alpha_init=0.2, alpha_lr=3e-3, **kw.pop("agent", {}))
+        return RunConfig(CKPT, "success", str(d / f"{itf}.npz"), 0, source=str(d / "source.pkl"), source_episodes=2, critic_updates=20,
+                         agent=agent, **{**dict(budget=600, final_episodes=1, save_every=300), **kw})
+    return cfg
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("itf,agent", [("grasp", {}), ("residual", {}), ("full", dict(actor="squash", critic="aliased"))])
+def test_runs_finish_and_are_recorded(setup, tmp_path, itf, agent):
+    out = tmp_path / itf / "s0"
+    r = Runner(setup(itf, agent=agent), out)
+    r.run()
+    rec = collect(out)
+    assert rec["train"]["steps"][-1] >= 600 and len(rec["eval"]["steps"]) == 1
+    if itf == "grasp":                                    # only grasp decisions reach the learner
+        assert (r.replay.data["s"][:r.replay.n, -4:] == [0, 1, 0, 0]).all()
+        assert sum(p[1] for p in rec["train_phase"]) < r.replay.n < sum(map(sum, rec["train_phase"])) + 2 * 75
+    assert np.isfinite(r.replay.data["s"][:r.replay.n]).all()
+
+
+@pytest.mark.slow
+def test_zero_budget_evaluates_the_frozen_policy(setup, tmp_path):
+    out = tmp_path / "frozen" / "s0"
+    r = Runner(setup("full", budget=0, final_episodes=2), out)
+    r.run()
+    assert len(collect(out)["eval"]["steps"]) == 2 and r.agent.updates == 0 and r.replay.n == 0
+    assert np.all(r.agent.act(r.features(r.env.reset(1), 0), None) == 0)
+
+
+@pytest.mark.slow
+def test_interrupted_run_continues_exactly(setup, tmp_path):
+    a, b = tmp_path / "a" / "s0", tmp_path / "b" / "s0"
+    Runner(setup("grasp"), a).run()
+
+    class Stop(Exception):
+        pass
+    r = Runner(setup("grasp"), b)
+    save = r.save
+
+    def once():
+        save()
+        raise Stop
+    r.save = once
+    with pytest.raises(Stop):
+        r.run()
+    with open(b / "train.jsonl", "a") as f:               # a row written after the save must be dropped
+        f.write('{"junk": 1}\n')
+    Runner(setup("grasp"), b).run()
+    assert (a / "train.jsonl").read_text() == (b / "train.jsonl").read_text()
+    assert (a / "eval.jsonl").read_text() == (b / "eval.jsonl").read_text()
+    assert np.array_equal(np.load(a / "actor.npz")["pi"], np.load(b / "actor.npz")["pi"])
+    assert json.loads((a / "done.json").read_text())["updates"] == json.loads((b / "done.json").read_text())["updates"]

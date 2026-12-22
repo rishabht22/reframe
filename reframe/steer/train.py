@@ -34,9 +34,9 @@ class RunConfig:
     source: str = ""                     # pickled base rollouts that fill the replay buffer
     source_episodes: int = 100
     critic_updates: int = 5000           # critic-only gradient steps on the source rollouts before adaptation
-    eval_every: int = 20_000
-    eval_episodes: int = 40
-    final_episodes: int = 100
+    save_every: int = 20_000
+    eval_episodes: int = 0               # evaluation episodes at the start and at every save
+    final_episodes: int = 100            # evaluation episodes at the end. A budget of 0 evaluates the frozen policy
     eval_mean: bool = False              # also evaluate the actor's mean (its noise is too short, so the policy often stalls)
     split: str = "dev"                   # "dev" (pilots) or "main" (registered runs): disjoint reset seeds
     agent: AgentConfig = field(default_factory=AgentConfig)
@@ -60,7 +60,7 @@ class Runner:
         tr, ev = ("dev_train", "dev_eval") if cfg.split == "dev" else ("train", "eval")
         self.train_seeds = episode_seeds(tr, 5000, cfg.seed)
         self.eval_seeds = episode_seeds(ev, cfg.final_episodes, cfg.seed)
-        self.steps, self.episodes, self.debt, self.next_eval, self.wall = 0, 0, 0.0, cfg.eval_every, 0.0
+        self.steps, self.episodes, self.debt, self.next_save, self.wall = 0, 0, 0.0, cfg.save_every, 0.0
         self.stats = {}
 
     # ------------------------------------------------------------------------------------------------ data
@@ -82,21 +82,25 @@ class Runner:
                 r, disc, s2 = reward * g ** (n_decisions - 1 - d["i"]), 0.0, d["s"]
             self.replay.add(s=d["s"], z=d["z"], a=d["a"], r=r, disc=disc, s2=s2, zc=d["zc"], ac=d["ac"])
 
-    def decide(self, obs, w_or_none, i, t, mode, rng, cache=True):
-        """Noise, action chunk and (if this phase is steered) the record of decision ``i`` at low-level step ``t``."""
+    def decide(self, obs, i, t, mode, rng, cache=True, past=None):
+        """Action chunk and (if this phase is steered) the record of decision ``i`` at low-level step ``t``. ``past`` holds the noise
+        and the normalised chunk of a recorded decision of the frozen policy."""
         ph = int(self.rule(obs))
         on = bool(self.itf.active[ph])
         eps = rng.standard_normal(self.pol.D)
         xi = rng.standard_normal(self.itf.k)     # drawn in every phase, so all interfaces use the same random stream
         s = self.features(obs, t) if on else None
         if self.residual:
-            return self.correct(obs, s, eps if w_or_none is None else w_or_none, xi, i, mode, w_or_none is not None)
-        if w_or_none is not None:
-            w = w_or_none
+            return self.correct(obs, s, eps, xi, i, mode, past)
+        if past is not None:
+            w = past[0].astype(np.float64)
         else:
             w = self.itf.compose(self.agent.act(s, None if mode else xi), ph, eps) if on else eps
         extra = self.rng_cache.standard_normal((self.cfg.agent.n_cached, self.pol.D)) if (cache and on and self.agent.hyper.aliased) else None
-        a, chunk = self.pol.decode(obs, w if extra is None else np.concatenate([w[None], extra]))
+        if past is not None and extra is None:
+            a, chunk = past[1][None], [None]
+        else:
+            a, chunk = self.pol.decode(obs, w if extra is None else np.concatenate([w[None], extra]))
         rec = None
         if on:
             zc = np.zeros((self.cfg.agent.n_cached, self.itf.k)) if extra is None else self.itf.project(extra, ph)
@@ -104,13 +108,13 @@ class Runner:
             rec = dict(i=i, s=s, z=self.itf.project(w, ph), a=a[0], zc=zc, ac=ac)
         return chunk[0], rec
 
-    def correct(self, obs, s, w, xi, i, mode, source):
+    def correct(self, obs, s, w, xi, i, mode, past):
         """Residual baseline: decode the frozen policy's own noise, then add the actor's correction (none in source rollouts)."""
-        a, chunk = self.pol.decode(obs, w)
+        a, chunk = self.pol.decode(obs, w) if past is None else (past[1][None], [None])
         if s is None:
             return chunk[0], None
         s = np.concatenate([s, a[0]])
-        z = np.zeros(self.itf.k) if source else self.agent.act(s, None if mode else xi)
+        z = np.zeros(self.itf.k) if past is not None else self.agent.act(s, None if mode else xi)
         a = np.clip(a + np.float32(self.itf.scale) * z.astype(np.float32), -1, 1)
         n = self.cfg.agent.n_cached
         return self.pol.to_env(a)[0], dict(i=i, s=s, z=z, a=a[0], zc=np.zeros((n, self.itf.k)), ac=np.zeros((n, self.pol.D)))
@@ -124,7 +128,7 @@ class Runner:
             ok = e["success"] and e["length"] <= T
             r = self.obj.reward(self.task, e["obs"][-1], ok)
             starts = [t for t in e["start"] if t < T]
-            recs = [self.decide(e["obs"][t], e["w"][i].astype(np.float64), i, t, False, self.rng_cache)[1] for i, t in enumerate(starts)]
+            recs = [self.decide(e["obs"][t], i, t, False, self.rng_cache, past=(e["w"][i], e["a"][i]))[1] for i, t in enumerate(starts)]
             self.store([d for d in recs if d is not None], len(starts), r)
         self.source_steps = int(sum(min(e["length"], self.obj.max_steps) for e in eps))
 
@@ -135,7 +139,7 @@ class Runner:
         path, last = 0.0, obs[:3].copy()
         while not done:
             ph_n[int(self.rule(obs))] += 1
-            chunk, rec = self.decide(obs, None, i, t, mode, rng, cache=train)
+            chunk, rec = self.decide(obs, i, t, mode, rng, cache=train)
             if rec is not None and train:
                 steered.append(rec)
             for u in chunk:
@@ -156,6 +160,8 @@ class Runner:
                     goal_dist=round(float(np.linalg.norm(obs[9:11] - np.asarray(self.rule.goal))), 4))
 
     def evaluate(self, n):
+        if not n:
+            return
         for mode in (False, True) if self.steps and self.cfg.eval_mean else (False,):
             rows = []
             for j in range(n):
@@ -169,7 +175,7 @@ class Runner:
             f.writelines(json.dumps(r) + "\n" for r in rows)
 
     def save(self):
-        st = dict(agent=self.agent.state(), replay=self.replay.state(), counters=(self.steps, self.episodes, self.debt, self.next_eval, self.wall),
+        st = dict(agent=self.agent.state(), replay=self.replay.state(), counters=(self.steps, self.episodes, self.debt, self.next_save, self.wall),
                   rng=[r.bit_generator.state for r in (self.rng_noise, self.rng_batch, self.rng_cache)],
                   logs={n: (self.out / n).stat().st_size for n in ("train.jsonl", "eval.jsonl") if (self.out / n).exists()})
         tmp = self.out / "state.tmp"
@@ -181,7 +187,7 @@ class Runner:
         with open(self.out / "state.pkl", "rb") as f:
             st = pickle.load(f)
         self.agent.load(st["agent"]); self.replay.load(st["replay"])
-        self.steps, self.episodes, self.debt, self.next_eval, self.wall = st["counters"]
+        self.steps, self.episodes, self.debt, self.next_save, self.wall = st["counters"]
         for r, s in zip((self.rng_noise, self.rng_batch, self.rng_cache), st["rng"]):
             r.bit_generator.state = s
         for n in ("train.jsonl", "eval.jsonl"):          # drop rows written after the saved state
@@ -199,14 +205,14 @@ class Runner:
             t0 -= self.wall
         else:
             for n in ("train.jsonl", "eval.jsonl"):
-                (self.out / n).unlink(missing_ok=True)
-            if c.source:
+                (self.out / n).write_text("")
+            if c.source and c.budget:
                 self.load_source()
             (self.out / "config.json").write_text(json.dumps(dict(
                 config=asdict(c), interface=self.itf.manifest(), objective=asdict(self.obj), generator=self.pol.gen.manifest(),
                 source_steps=getattr(self, "source_steps", 0), source_transitions=self.replay.n, code=code_version()), indent=1, default=str))
-            self.evaluate(c.eval_episodes)
-            if c.source:
+            self.evaluate(c.eval_episodes if c.budget else c.final_episodes)
+            if c.source and c.budget:
                 self.learn(c.critic_updates, critic_only=True)    # value of the pretrained policy, from its own rollouts
         while self.steps < c.budget:
             ep = self.episode(self.train_seeds[self.episodes], self.rng_noise, train=True)
@@ -214,9 +220,9 @@ class Runner:
             self.steps += ep["length"]
             self.learn(ep["decisions"] * c.agent.updates_per_decision)
             self.log("train.jsonl", [dict(episode=self.episodes, steps=self.steps, **ep, **self.stats)])
-            if self.steps >= self.next_eval or self.steps >= c.budget:
+            if self.steps >= self.next_save or self.steps >= c.budget:
                 self.evaluate(c.final_episodes if self.steps >= c.budget else c.eval_episodes)
-                self.next_eval = (self.steps // c.eval_every + 1) * c.eval_every
+                self.next_save = (self.steps // c.save_every + 1) * c.save_every
                 self.wall = time.time() - t0
                 self.save()
         (self.out / "done.json").write_text(json.dumps(dict(steps=self.steps, episodes=self.episodes, updates=self.agent.updates, wall_s=self.wall)))
