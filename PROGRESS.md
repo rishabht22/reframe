@@ -43,8 +43,7 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   minutes, so four cores finish about three runs per hour.
 - One first-phase test (`test_tf_parity.py`) needed 12 GB because it kept autograd state, and was killed by the kernel while training ran.
   Training was not affected. The test now runs without autograd and passes.
-- `tests/geometry` passes here (20). `tests/transforms`: adapted, inverse, jacobian, leakage and parity pass; the other three files are
-  still running under a memory cap.
+- `tests/geometry` (20 tests) and `tests/transforms` (78 tests) pass here, so every test folder has now been run in this container.
 - First paper figure generated from committed results: `scripts/figures/channel_response.py`.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
