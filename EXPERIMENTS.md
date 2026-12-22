@@ -8,9 +8,11 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | ID | Question | Config | Registered at | Seeds | Status | Result file | Reading |
 |---|---|---|---|---|---|---|---|
 | A1 | Do the released policies reproduce the first phase's base success? | `scripts/eval_base.py`, 200 episodes, reset seeds 10000 to 10199 | audit, run before this register was opened | none (no training) | completed | `results/base_success/result.json` | Yes: 95, 151, 98 of 200 against 96, 149, 97 |
-| B1-can | Do the influential noise directions differ between phases? Can e5000 | `configs/redesign/b1_can.json` | the commit that adds this row | 100 (rollouts) | registered | `results/b1_can/result.json` | |
-| B1-square | The same, Square td100 | `configs/redesign/b1_square.json` | the commit that adds this row | 100 (rollouts) | registered | `results/b1_square/result.json` | |
-| B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | the commit that adds this row | 100 (rollouts) | registered | `results/b1_can_e8000/result.json` | |
+| B1-can | Do the influential noise directions differ between phases? Can e5000 | `configs/redesign/b1_can.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can/result.json` | No cell passes; gains at most 0.008 |
+| B1-square | The same, Square td100 | `configs/redesign/b1_square.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_square/result.json` | Passes in transport only (k = 1, 2, 4). Explained by the gripper channel, see D-049 |
+| B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can_e8000/result.json` | No cell passes |
+| C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | the commit that adds this row | 101 (rollouts) | registered | `results/c1_*/result.json` | |
+| B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | the commit that adds this row | 100, 101 | registered | `results/b2_can_learner/table.json` | |
 
 ## Registration notes
 
@@ -26,3 +28,24 @@ A row is added when an experiment is registered, before it runs. Status: `regist
   in full, together with the split-half control ("half").
 - Prediction: at k = 8 no phase gains more than 0.02. At k = 1 or 2 at least one contact phase (grasp or place) passes on at
   least one task.
+
+**B1 outcome.** G1 passed by its rule, on Square's transport phase only. Both parts of the prediction were wrong. An exploratory
+check of the same rollouts traced the result to the gripper channel (D-049), so the phase idea is not pursued as the main method.
+
+### C1 (2026-12-22, before its analysis; 40 fresh episodes per policy, seed 101)
+
+- Purpose: repeat the exploratory finding of D-049 on new episodes with the published recipe (64 states, forward differences,
+  step 0.05), over 20 independent probe sets.
+- Predictions, each for all three policies: (1) the gripper channel holds at least 70% of the raw response; (2) at k = 4 the raw basis
+  keeps at least 0.10 less of the arm response than the balanced basis (mean over probe sets); (3) raw bases repeat less
+  well across probe sets than balanced bases at k = 4.
+- Reading: if (1) or (2) fails on two of the three policies, the finding is reported as not general and the training comparison is
+  reconsidered.
+
+### B2 (2026-12-22, before any training run on a robot task)
+
+- Four settings: discount 0.99 or 0.9975 per environment step (0.9975 is about 0.99 per four-step chunk, the DSRL value) and target
+  entropy 0 (DSRL) or -0.5 per dimension. Reward: -1 per step until success. Two seeds each, 100,000 steps, 5 updates per decision.
+- The setting with the highest mean success AUC is used for **all** interfaces afterwards. Ties within 0.02 go to the DSRL value.
+- Gate G2, unchanged: full steering must gain at least 15 points of success on Can. If no setting reaches it by 100,000 steps, the best
+  setting may be continued once to 200,000 steps with new run names. If it still fails, the learner is redesigned.

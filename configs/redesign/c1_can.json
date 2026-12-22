@@ -1,0 +1,27 @@
+{
+ "name": "c1_can",
+ "ckpt": "can_dppo_e5000",
+ "seed": 101,
+ "episodes": 40,
+ "phase_rule": {
+  "target_xy": [
+   0.1975,
+   0.4025
+  ],
+  "rest_z": 0.86,
+  "lift": 0.02,
+  "near": 0.06,
+  "hold": 0.1,
+  "place": 0.12
+ },
+ "delta": 0.05,
+ "probe_states": 64,
+ "probe_sets": 20,
+ "test_states": 600,
+ "k": [
+  1,
+  2,
+  4,
+  8
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "name": "c1_square",
+ "ckpt": "square_dsrl_td100_e3000",
+ "seed": 101,
+ "episodes": 40,
+ "phase_rule": {
+  "target_xy": [
+   0.23,
+   0.1
+  ],
+  "rest_z": 0.83,
+  "lift": 0.02,
+  "near": 0.08,
+  "hold": 0.12,
+  "place": 0.1
+ },
+ "delta": 0.05,
+ "probe_states": 64,
+ "probe_sets": 20,
+ "test_states": 600,
+ "k": [
+  1,
+  2,
+  4,
+  8
+ ]
+}

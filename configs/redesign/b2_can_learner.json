@@ -1,0 +1,44 @@
+{
+ "name": "b2_can_learner",
+ "train": {
+  "ckpt": "can_dppo_e5000",
+  "interface": "can_v1/full_k28.npz",
+  "reward_id": "success_original",
+  "job_role": "train",
+  "reward_shift": -1.0,
+  "budget_steps": 100000,
+  "warmup_steps": 10000,
+  "eval_every": 20000,
+  "eval_episodes": 50,
+  "final_eval_episodes": 100,
+  "updates_per_decision": 5,
+  "batch": 256,
+  "hidden": 256,
+  "layers": 2,
+  "lr": 0.0003,
+  "tau": 0.005,
+  "init_alpha": 0.1
+ },
+ "methods": {
+  "full_g990_h0": {
+   "gamma": 0.99,
+   "target_entropy_per_dim": 0.0
+  },
+  "full_g990_hm05": {
+   "gamma": 0.99,
+   "target_entropy_per_dim": -0.5
+  },
+  "full_g9975_h0": {
+   "gamma": 0.9975,
+   "target_entropy_per_dim": 0.0
+  },
+  "full_g9975_hm05": {
+   "gamma": 0.9975,
+   "target_entropy_per_dim": -0.5
+  }
+ },
+ "seeds": [
+  100,
+  101
+ ]
+}
