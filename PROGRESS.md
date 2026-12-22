@@ -16,6 +16,9 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - `test_cap_mode_is_bit_identical_to_before` stored weight hashes from the lab CPU. Here the same update agrees to 4e-6
   relative, so the test now compares numbers when the hashes differ.
 - Simulator speed with random actions: 87 to 109 steps/s for each of four parallel processes, about 390 in total.
+- Phase labels, response matrices and the B1 runner are written and tested on synthetic decoders (`tests/phase`). The
+  rehearsal found two problems before any real data: the global basis ignored natural phase frequencies (fixed), and the
+  largest of many noisy gains could pass G1 by luck (the gate now also needs an interval above zero).
 - The released checkpoints could not be downloaded: `drive.google.com` is blocked by the network policy.
 - Web searches found no paper that conditions a noise-steering subspace on the task phase. This is a first pass from search
   results only; no paper has been read for the redesign yet.

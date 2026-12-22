@@ -47,7 +47,7 @@ switch. This does not change the subspaces.
 |---|---|---|
 | A | Environment, checkpoint hashes, base success, determinism, PPO and evaluation audit, cost profile | A: base success within the first phase's 95% intervals |
 | Lit | Updated review from primary sources, closest work, required baselines | Lit: no prior work already answers the question |
-| B1 | Response per phase, `k` = 1, 2, 4, 8, on Can and Square. No training | G1: at some `k` <= 8, phase bases keep at least 10 percentage points more held-out response than the global basis in at least one phase, on at least one task |
+| B1 | Response per phase, `k` = 1, 2, 4, 8, on Can and Square. No training | G1: at some `k` <= 8, phase bases keep at least 10 percentage points more held-out response than the stronger of two global bases (natural or equal phase weights) in at least one phase, on at least one task, with a 95% episode-bootstrap interval above zero |
 | B2 | Learner and budget chosen with **full** steering only, development seeds | G2: full steering gains at least 15 points of success on Can within an affordable budget |
 | B3 | Phase against global bases on Can, 3 development seeds | Decides whether to register, simplify or change direction |
 | C | Freeze version 1.0 of this plan | Committed before any confirmatory seed is used |

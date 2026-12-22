@@ -17,7 +17,10 @@ from pathlib import Path
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ["CUDA_VISIBLE_DEVICES"] = os.environ.get("CUDA_VISIBLE_DEVICES", "")
-RUNS = Path("/ICONAS/users/rishabh/reframe/runs/base_eval")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from reframe.paths import RUNS_ROOT  # noqa: E402
+
+RUNS = RUNS_ROOT / "base_eval"
 
 
 def wilson(k, n, z=1.959964):
