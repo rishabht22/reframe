@@ -46,3 +46,9 @@ short for the diffusion policy (success 0.00 to 0.33 in pilot 3).
 
 **R-011 Residual baseline.** It uses the same actor, critic and offline stage. The action critic is distilled on random corrections of the
 proposed chunk, so the baseline also learns from the source rollouts.
+
+**R-012 Steering score instead of decision share.** The decision share pointed to place and grasp on Square, but steering there gave
+almost nothing in the pilot, while steering in reach gave the largest gain. The decision share measures when the outcome becomes
+visible. It does not ask whether the policy's noise can change it or whether a critic can learn how. The steering score asks exactly
+that on held-out source episodes. It was computed for Square before any Square single-phase run with this learner was read, and it
+ordered the four phases correctly. The decision share stays in the paper as an alternative predictor.
