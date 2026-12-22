@@ -23,8 +23,6 @@ Finished runs are also saved in the project's shared folder as `redesign/redesig
 
 ## Next action
 
-1. When the stages are complete: `python scripts/collect_results.py main --name main`, `... online --name online`, then `pack_scores.py`,
-   `pack_extra.py`, `analyze_grasps.py --methods frozen everywhere reach grasp`, `measure_cost.py`, `analyze.py`, `make_tables.py`,
-   `make_figures.py`. Commit `results/`.
+1. When the stages are complete: `bash scripts/pack_results.sh`, then `make -C paper`. Commit `results/`.
 2. Write results, analysis, conclusion and abstract. Fill `claim_manifest.json`, run `scripts/check_claims.py`.
 3. Review rounds (section 21 of the specification).

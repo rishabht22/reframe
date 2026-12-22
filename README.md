@@ -16,10 +16,8 @@ Ubuntu with Python 3.11. No GPU.
 
 ## Reproduce
 
-    bash scripts/run_main.sh                        # all registered runs, about 13 hours on 4 cores, restartable
-    python scripts/collect_results.py main --name main
-    python scripts/collect_results.py online --name online
-    python scripts/pack_scores.py
+    bash scripts/run_main.sh                        # all runs, about 16 hours on 4 cores, restartable
+    bash scripts/pack_results.sh                    # raw runs -> results/, and the analysis
     make -C paper                                   # analysis, figures, tables, numbers and PDF from results/
 
 `results/` holds the per-episode records of the registered runs, so the last line works without running any experiment. The protocol was
