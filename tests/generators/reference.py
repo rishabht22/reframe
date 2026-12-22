@@ -3,6 +3,8 @@ import importlib
 import sys
 from pathlib import Path
 
+import pytest
+
 from reframe.paths import EXTERNAL_ROOT as EXT
 DSRL_FORK = EXT / "dppo-dsrl"
 DPPO_ORIG = EXT / "dppo"
@@ -15,6 +17,8 @@ def _purge():
 
 def load_reference(root: Path, spec, ckpt_path, device="cpu"):
     """Instantiate released DiffusionEval(+DiffusionMLP) exactly as the eval configs do."""
+    if not (root / "model").is_dir():
+        pytest.skip(f"needs a clone of the released code at {root}")
     _purge()
     sys.path.insert(0, str(root))
     try:
