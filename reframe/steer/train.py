@@ -30,13 +30,13 @@ class RunConfig:
     objective: str
     interface: str                       # path of a saved interface (.npz)
     seed: int
-    budget: int = 100_000                # low-level training steps
+    budget: int = 0                      # low-level simulator steps of online adaptation, after the offline stage
     source: str = ""                     # pickled base rollouts that fill the replay buffer
     source_episodes: int = 100
-    critic_updates: int = 5000           # critic-only gradient steps on the source rollouts before adaptation
+    critic_updates: int = 5000           # offline stage: gradient steps on the source rollouts for the critic alone,
+    actor_updates: int = 5000            # then for critic and actor. Without source rollouts the frozen policy is evaluated
     save_every: int = 20_000
-    eval_episodes: int = 0               # evaluation episodes at the start and at every save
-    final_episodes: int = 100            # evaluation episodes at the end. A budget of 0 evaluates the frozen policy
+    eval_episodes: int = 200             # after the offline stage, and again after the online stage
     eval_mean: bool = False              # also evaluate the actor's mean (its noise is too short, so the policy often stalls)
     split: str = "dev"                   # "dev" (pilots) or "main" (registered runs): disjoint reset seeds
     agent: AgentConfig = field(default_factory=AgentConfig)
@@ -59,7 +59,7 @@ class Runner:
         self.rng_noise, self.rng_batch, self.rng_cache = (np.random.default_rng(s) for s in ss.spawn(3))
         tr, ev = ("dev_train", "dev_eval") if cfg.split == "dev" else ("train", "eval")
         self.train_seeds = episode_seeds(tr, 5000, cfg.seed)
-        self.eval_seeds = episode_seeds(ev, cfg.final_episodes, cfg.seed)
+        self.eval_seeds = episode_seeds(ev, cfg.eval_episodes, cfg.seed)
         self.steps, self.episodes, self.debt, self.next_save, self.wall = 0, 0, 0.0, cfg.save_every, 0.0
         self.stats = {}
 
@@ -162,7 +162,7 @@ class Runner:
     def evaluate(self, n):
         if not n:
             return
-        for mode in (False, True) if self.steps and self.cfg.eval_mean else (False,):
+        for mode in (False, True) if self.cfg.eval_mean else (False,):
             rows = []
             for j in range(n):
                 rng = np.random.default_rng([self.eval_seeds[j], 11])
@@ -206,14 +206,18 @@ class Runner:
         else:
             for n in ("train.jsonl", "eval.jsonl"):
                 (self.out / n).write_text("")
-            if c.source and c.budget:
+            if c.source:
                 self.load_source()
             (self.out / "config.json").write_text(json.dumps(dict(
                 config=asdict(c), interface=self.itf.manifest(), objective=asdict(self.obj), generator=self.pol.gen.manifest(),
                 source_steps=getattr(self, "source_steps", 0), source_transitions=self.replay.n, code=code_version()), indent=1, default=str))
-            self.evaluate(c.eval_episodes if c.budget else c.final_episodes)
-            if c.source and c.budget:
-                self.learn(c.critic_updates, critic_only=True)    # value of the pretrained policy, from its own rollouts
+            if c.source:
+                self.learn(c.critic_updates, critic_only=True)
+                self.learn(c.actor_updates)
+            self.evaluate(c.eval_episodes)
+            self.wall = time.time() - t0
+            if c.budget:
+                self.save()
         while self.steps < c.budget:
             ep = self.episode(self.train_seeds[self.episodes], self.rng_noise, train=True)
             self.episodes += 1
@@ -221,11 +225,12 @@ class Runner:
             self.learn(ep["decisions"] * c.agent.updates_per_decision)
             self.log("train.jsonl", [dict(episode=self.episodes, steps=self.steps, **ep, **self.stats)])
             if self.steps >= self.next_save or self.steps >= c.budget:
-                self.evaluate(c.final_episodes if self.steps >= c.budget else c.eval_episodes)
+                if self.steps >= c.budget:
+                    self.evaluate(c.eval_episodes)
                 self.next_save = (self.steps // c.save_every + 1) * c.save_every
                 self.wall = time.time() - t0
                 self.save()
-        (self.out / "done.json").write_text(json.dumps(dict(steps=self.steps, episodes=self.episodes, updates=self.agent.updates, wall_s=self.wall)))
+        (self.out / "done.json").write_text(json.dumps(dict(steps=self.steps, episodes=self.episodes, updates=self.agent.updates, wall_s=self.wall, stats=self.stats)))
         (self.out / "state.pkl").unlink(missing_ok=True)
         np.savez(self.out / "actor.npz", pi=self.agent.arr["pi"][: self.agent.arr["pi"].size // 3])
 

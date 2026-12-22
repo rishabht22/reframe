@@ -25,7 +25,7 @@ def collect(run_dir: Path) -> dict:
     num = lambda v: int(v) if isinstance(v, bool) or float(v).is_integer() else round(float(v), 4)
     return dict(ckpt=c["ckpt"], objective=c["objective"], method=run_dir.parent.name, seed=c["seed"], split=c["split"], budget=c["budget"],
                 interface=cfg["interface"], agent=c["agent"], source_episodes=c["source_episodes"], source_steps=cfg["source_steps"],
-                code=cfg["code"], updates=done["updates"], wall_s=round(done["wall_s"]),
+                code=cfg["code"], updates=done["updates"], wall_s=round(done["wall_s"]), stats=done["stats"],
                 train={k: [num(r[k]) for r in tr] for k in EPISODE}, train_phase=[r["phase"] for r in tr],
                 eval={k: [num(r[k]) for r in ev] for k in EVAL}, eval_seeds=[r["seed"] for r in ev])
 

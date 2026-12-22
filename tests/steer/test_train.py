@@ -1,6 +1,7 @@
 """Short real adaptation runs on Can: gating, the residual baseline, the frozen policy, and exact continuation."""
 import json
 import pickle
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -29,8 +30,8 @@ def setup(tmp_path_factory):
 
     def cfg(itf, **kw):
         agent = AgentConfig(hidden=32, batch=32, n_step=15, alpha_init=0.2, alpha_lr=3e-3, **kw.pop("agent", {}))
-        return RunConfig(CKPT, "success", str(d / f"{itf}.npz"), 0, source=str(d / "source.pkl"), source_episodes=2, critic_updates=20,
-                         agent=agent, **{**dict(budget=600, final_episodes=1, save_every=300), **kw})
+        return RunConfig(CKPT, "success", str(d / f"{itf}.npz"), 0, source=str(d / "source.pkl"), source_episodes=2, critic_updates=20, actor_updates=20,
+                         agent=agent, **{**dict(budget=600, eval_episodes=1, save_every=300), **kw})
     return cfg
 
 
@@ -41,7 +42,7 @@ def test_runs_finish_and_are_recorded(setup, tmp_path, itf, agent):
     r = Runner(setup(itf, agent=agent), out)
     r.run()
     rec = collect(out)
-    assert rec["train"]["steps"][-1] >= 600 and len(rec["eval"]["steps"]) == 1
+    assert rec["train"]["steps"][-1] >= 600 and rec["eval"]["steps"] == [0, rec["train"]["steps"][-1]]
     if itf == "grasp":                                    # only grasp decisions reach the learner
         assert (r.replay.data["s"][:r.replay.n, -4:] == [0, 1, 0, 0]).all()
         assert sum(p[1] for p in rec["train_phase"]) < r.replay.n < sum(map(sum, rec["train_phase"])) + 2 * 75
@@ -49,9 +50,9 @@ def test_runs_finish_and_are_recorded(setup, tmp_path, itf, agent):
 
 
 @pytest.mark.slow
-def test_zero_budget_evaluates_the_frozen_policy(setup, tmp_path):
+def test_without_source_the_frozen_policy_is_evaluated(setup, tmp_path):
     out = tmp_path / "frozen" / "s0"
-    r = Runner(setup("full", budget=0, final_episodes=2), out)
+    r = Runner(replace(setup("full", budget=0, eval_episodes=2), source=""), out)
     r.run()
     assert len(collect(out)["eval"]["steps"]) == 2 and r.agent.updates == 0 and r.replay.n == 0
     assert np.all(r.agent.act(r.features(r.env.reset(1), 0), None) == 0)
@@ -67,9 +68,10 @@ def test_interrupted_run_continues_exactly(setup, tmp_path):
     r = Runner(setup("grasp"), b)
     save = r.save
 
-    def once():
+    def once():                                           # stop at the first save inside the online stage
         save()
-        raise Stop
+        if r.steps:
+            raise Stop
     r.save = once
     with pytest.raises(Stop):
         r.run()

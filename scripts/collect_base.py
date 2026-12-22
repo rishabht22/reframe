@@ -30,12 +30,14 @@ def main():
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--split", required=True)
     ap.add_argument("--episodes", type=int, required=True)
+    ap.add_argument("--run-seed", type=int, default=0, help="independent set of source episodes")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    out = runs_root() / "base" / f"{a.ckpt}_{a.split}_{a.episodes}.pkl"
+    tag = f"_r{a.run_seed}" if a.run_seed else ""
+    out = runs_root() / "base" / f"{a.ckpt}_{a.split}{tag}_{a.episodes}.pkl"
     if out.exists():
         raise SystemExit(f"{out} exists")
-    seeds = episode_seeds(a.split, a.episodes)
+    seeds = episode_seeds(a.split, a.episodes, a.run_seed)
     t = time.time()
     with mp.get_context("spawn").Pool(a.workers) as pool:
         eps = sum(pool.map(work, [(a.ckpt, seeds[i::a.workers]) for i in range(a.workers)]), [])
