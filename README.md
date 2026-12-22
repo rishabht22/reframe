@@ -70,4 +70,5 @@ Finished results are never overwritten. To repeat a run, use a configuration wit
 | `reframe/transforms`, `reframe/geometry`, `reframe/probes`, `reframe/examples` | First-phase code, partly reusable |
 | `configs`, `scripts`, `tests` | Configurations, entry points, tests |
 | `results` | Compact results of the redesigned study, one folder per experiment |
-| `docs`, `paper` | Records of the first phase; the manuscript, not yet rewritten |
+| `paper` | The manuscript, in progress; `make -C paper` builds it |
+| `docs` | Literature review; records of the first phase in `docs/legacy` |

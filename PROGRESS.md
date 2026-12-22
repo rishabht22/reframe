@@ -45,16 +45,21 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   Training was not affected. The test now runs without autograd and passes.
 - `tests/geometry` (20 tests) and `tests/transforms` (78 tests) pass here, so every test folder has now been run in this container.
 - First paper figure generated from committed results: `scripts/figures/channel_response.py`.
+- Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`): high sensitivity near gripper switches is already
+  known, its effect on choosing steering directions is not covered by any paper found.
+- New manuscript started in `paper/` (IEEE style, three pages, compiles). Related work, method, setup and the C1 section are written;
+  parts that need training results are marked in red. Its numbers come from `scripts/make_numbers.py`, which also fills
+  `claim_manifest.json`. The ICML draft moved unchanged to `docs/legacy/paper_icml/`.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
 | # | Criterion | Status |
 |---|---|---|
 | 1 | Research question established and justified | provisional, changed once on evidence (D-049) |
-| 2 | Contribution checked against the literature | started |
+| 2 | Contribution checked against the literature | done for the current question; repeat before submission |
 | 3-4 | Method implemented, tests pass | code written, tests pass, first training runs under way |
 | 5-9 | Robot experiments, baselines, protocol, uncertainty, ablations | not started |
 | 10-11 | Resources, limitations, reproducible numbers | not started |
-| 12-15 | Manuscript, figures, compilation | not started; `paper/` still holds the old draft |
+| 12-15 | Manuscript, figures, compilation | draft compiles; results, robot figures and conclusion missing |
 | 16 | Reproducible setup and experiment instructions | setup done, experiments not |
 | 17-18 | Skeptical review, issues addressed | not started |

@@ -17,7 +17,8 @@ searched for phase, stage, subspace, gating and critical-state terms. A search c
 | PEARS, Song et al., arXiv 2610.08784 (Oct 2026) | Searched | DSRL plus force control that switches by contact stage | Stage awareness is in the force controller, not in the noise steering |
 | PhaForce, arXiv 2603.08342 (Mar 2026) | Searched | Imitation-learned force corrections, routed by a learned phase belief into "corrective subspaces" that are defined by hand as motion channels in action space | **Closest precedent for the premise** that different phases need different correction directions. No noise steering, no RL, and the directions are not measured from the frozen policy |
 | Golden tickets, Patil et al., arXiv 2603.15757 (Mar 2026) | Abstract and analysis section | Replaces the sampled noise by one well-chosen constant vector found by search; improves 46 of 51 tasks. **An ablation on one Can policy searches only the gripper noise dimensions**: it "rises very quickly but plateaus below" the full search | One constant for all states, one policy for the gripper ablation, no learned state-dependent controller and no comparison with arm directions. Must be cited next to our question |
-| One-step VLA generation, arXiv 2606.05737 (Jun 2026) | Jacobian sections | Studies the noise-to-action Jacobian of flow VLA policies: mostly contractive, with rare spikes that mark phase boundaries and predict gripper actuation | **Already reports that sensitivity peaks at gripper switches.** Does not use it to choose steering directions or to adapt a policy |
+| One-step VLA generation, Chen et al., arXiv 2606.05737 (Jun 2026) | Section 6 read | Studies the noise-to-action Jacobian of flow VLA policies. States that high-sensitivity state-noise pairs "cluster near gripper transitions", with low sensitivity almost everywhere else, and that pushing the noise along the leading direction shifts the switch step | **The effect behind our C1 is already reported there**, for other policies. It is not used to choose steering directions or to adapt a policy |
+| AWLS, Tang et al., arXiv 2610.27736 (Oct 2026) | Searched | Offline advantage-weighted noise correction for one-step policies; uses the noise-to-action Jacobian to choose checkpoints | Steers all noise dimensions; no ranking of directions, no online learning |
 | Uncertainty-aware residual RL, Dodeja et al., RA-L, arXiv 2506.17564 | Searched | Residual exploration concentrated where the base policy is uncertain | Decides where to correct, by uncertainty, in action space |
 | DICE-RL, Sun, Song, arXiv 2603.10263 (2026) | Searched | Residual off-policy fine-tuning; reports the largest value gains near contact | Supports the premise that some stages matter more; no phase-specific interface |
 
@@ -44,9 +45,17 @@ This is a modest contribution. Item 3 carries the paper; item 1 alone would not.
 Fixed response-ranked basis (PSS-style), full noise (DSRL-style), random basis, residual actions, frozen policy. If affordable, a
 constant-noise search (golden-ticket-style).
 
+## Outcome of the literature gate (2026-12-22)
+
+Passed with a narrowed claim. Fifteen papers were downloaded and searched, and web searches were made in several wordings
+(phase, stage, subspace, state-adaptive basis, gripper sensitivity, gripper against arm, citations of PSS). None tests which
+channel response-ranked steering directions control, or compares gripper with arm directions for online adaptation. C1 must be
+presented as a consequence of a known effect (2606.05737), not as its discovery. EquiBot (2407.01479, failure analysis read)
+reports real-robot failures from opening the gripper too early or too late, which makes the opposite of H2 plausible.
+
 ## Still to do
 
-- Read 2606.05737 in full. Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
+- Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
 - Phase-structured residual and skill methods outside noise steering (hierarchical RL, stage-wise residuals): PhaForce found on
-  2026-12-22; more searches needed.
+  2026-12-22.
 - Verify the publication venue of every paper cited in the manuscript.

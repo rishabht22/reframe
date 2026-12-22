@@ -17,8 +17,8 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
    `results/b2_can_learner`, apply the selection rule in `EXPERIMENTS.md`, decide gate G2.
 2. Interfaces for Can and Square are built (`results/can_v1`, `results/square_v1`).
 3. B3: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Register first.
-4. Finish the literature check. Two papers come close and must be cited: 2606.05737 (sensitivity spikes at gripper switches) and
-   2603.15757 (search over gripper noise only). See `docs/literature/REDESIGN_REVIEW.md`.
+4. Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`). The manuscript draft is in `paper/`; build it with
+   `make -C paper`. Red "Pending" marks show what is missing.
 5. Then freeze plan 1.0 and start the confirmatory seeds.
 
 ## Care while training runs
