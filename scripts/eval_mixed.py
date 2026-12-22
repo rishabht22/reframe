@@ -54,7 +54,7 @@ def work(job):
     run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
     rows = [dict(steps=0, mode="sample", **replay(run, s)) for s in run.eval_seeds]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "eval.jsonl").write_text("".join(json.dumps(x) + "\\n" for x in rows))
+    (out / "eval.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))
     (out / "done.json").write_text(json.dumps(dict(success=float(np.mean([x["success"] for x in rows])), phases=on)))
     return job, np.mean([x["success"] for x in rows])
 
