@@ -24,6 +24,10 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 5. Figures done: `episode.pdf` (in the paper), `method.tex` (in the paper; it shows the PPO form).
 6. Then freeze plan 1.0 and start the confirmatory seeds.
 
+**Prepared but not merged:** two commits in the worktree `../reframe_work/dev` (new objective "place the can near the centre", residual-action
+baseline, constant-noise baseline). They change files under `reframe/`, so cherry-pick them only when no training run is active, then
+run `tests/phase/test_objectives.py` (it needs the simulator). They exist only in this container; if it is gone, write them again.
+
 ## Care while training runs
 
 Creating a camera context changes the physics in the last digit, so never render inside a run that is measured. Replay first, save the
