@@ -15,10 +15,16 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 1. B2: `python scripts/run_matrix.py --config configs/redesign/b2_can_learner.json --status` shows progress; the same command
    without `--status` starts or resumes it. When done: `python scripts/summarise_matrix.py --config ...`, commit
    `results/b2_can_learner`, apply the selection rule in `EXPERIMENTS.md`, decide gate G2.
-2. Build the interfaces: `configs/redesign/interfaces_can_v1.json` is built, `interfaces_square_v1.json` is not.
+2. Interfaces for Can and Square are built (`results/can_v1`, `results/square_v1`).
 3. B3: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Register first.
-4. Finish the literature check: does any paper already report that the gripper dominates noise-response rankings?
+4. Finish the literature check. Two papers come close and must be cited: 2606.05737 (sensitivity spikes at gripper switches) and
+   2603.15757 (search over gripper noise only). See `docs/literature/REDESIGN_REVIEW.md`.
 5. Then freeze plan 1.0 and start the confirmatory seeds.
+
+## Care while training runs
+
+Four training runs use all cores and about 2.5 GB. Run other heavy work with `nice` and a memory cap, for example
+`(ulimit -v 9000000; nice -n 15 python -m pytest -q tests/transforms)`. No extra simulator processes.
 
 ## Restarting in a new container
 

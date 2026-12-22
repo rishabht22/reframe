@@ -39,6 +39,13 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   directions keeps 0.45 to 0.53 of the arm motion, a balanced one 0.63 to 0.73. At k = 8 the gap is 0.04 to 0.07.
 - The training runner works on the real simulator, including resume (short run, not a result).
 - B2 (learner selection) started.
+- Measured cost with learning: about 1,200 environment steps per minute and run, four runs at a time. A 100,000-step run takes about 80
+  minutes, so four cores finish about three runs per hour.
+- One first-phase test (`test_tf_parity.py`) needed 12 GB because it kept autograd state, and was killed by the kernel while training ran.
+  Training was not affected. The test now runs without autograd and passes.
+- `tests/geometry` passes here (20). `tests/transforms`: adapted, inverse, jacobian, leakage and parity pass; the other three files are
+  still running under a memory cap.
+- First paper figure generated from committed results: `scripts/figures/channel_response.py`.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
