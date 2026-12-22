@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from reframe.steer.analysis import CONDITIONS, LABEL, MAIN, relabel, summary
+from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, index, mixed, offsets, relabel, second_policy, sensitivity, summary
 from reframe.steer.phases import PHASES
 
 BEST = dict(can_success=1, can_fast=1, can_precise=2, square_success=0, square_fast=0)
@@ -55,3 +55,22 @@ def test_frozen_episodes_are_judged_under_every_objective():
     assert relabel(r, "success").tolist() == [1, 1, 1, 0]
     assert relabel(r, "fast").tolist() == [1, 0, 1, 0]
     assert relabel(r, "precise").tolist() == [1, 1, 0, 0]
+
+
+def test_robustness_analyses(data):
+    main, scores, _ = data
+    rng = np.random.default_rng(1)
+    S = summary(*data)
+    ones = lambda rate, n: {str(r): (np.arange(n) < rate * n).astype(int).tolist() for r in REPS}
+    extra = dict(offset={"can_success": {m: {"0.01": ones(x, 100)} for m, x in dict(frozen=0.3, everywhere=0.4, grasp=0.5).items()}},
+                 mixed={"can_success": dict(composed=ones(0.7, 200))})
+    d = offsets(index(main), extra, S["prediction"]["picks"]["score"], REPS)["can_success"]
+    assert d["episodes"] == 100 and d["gain"]["selected"]["0.01"]["mean"] == pytest.approx(0.2)
+    assert d["selected_minus_everywhere"]["0.01"]["mean"] == pytest.approx(0.1)
+    assert mixed(index(main), extra, S["cells"], REPS)["can_success"]["composed"]["minus"]["everywhere"]["mean"] == pytest.approx(0.1)
+    alt = {l: {r: dict(d, first_episodes={"100": dict(steering=np.roll(d["steering"]["score"], int(r) == 1).tolist())}, rule={}) for r, d in v.items()} for l, v in scores.items()}
+    assert sensitivity(alt, CONDITIONS, REPS)["mean"]["first_episodes"]["100"] == pytest.approx(0.8)
+    more = [record(CAN8, "success", "frozen", r, 0.7, rng) for r in REPS]
+    more += [record(CAN8, "precise", m, r, x, rng) for r in REPS for m, x in dict(everywhere=0.8, reach=0.7, grasp=0.9, transport=0.7, place=0.7).items()]
+    d = second_policy(index(more), {"can8_precise": scores["can_fast"]}, REPS)
+    assert d["against"]["everywhere"]["mean"] == pytest.approx(0.1) and d["prediction"]["rules"]["score"]["advantage"]["mean"] == pytest.approx(0.2)

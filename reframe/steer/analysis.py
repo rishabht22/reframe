@@ -124,7 +124,60 @@ def outcomes(ix, cond, method, reps) -> dict:
                 failures={p: describe([np.mean((e == i) & ~s) for e, s in zip(end, ok)]) for i, p in enumerate(PHASES)})
 
 
-def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -> dict:
+def sensitivity(scores: dict, conds, reps) -> dict:
+    """How often the choice of phase stays the same when the score uses fewer episodes or other phase thresholds."""
+    out = {}
+    for k in conds:
+        d = [scores[LABEL[k]][str(r)] for r in reps]
+        pick = [int(np.argmax(x["steering"]["score"])) for x in d]
+        out[LABEL[k]] = {g: {v: float(np.mean([int(np.argmax(x[g][v]["steering"])) == p for x, p in zip(d, pick)])) for v in d[0][g]}
+                         for g in ("first_episodes", "rule") if all(g in x for x in d)}
+    names = {g: list(next(iter(out.values())).get(g, {})) for g in ("first_episodes", "rule")}
+    out["mean"] = {g: {v: float(np.mean([out[LABEL[k]][g][v] for k in conds])) for v in vs} for g, vs in names.items()}
+    return out
+
+
+def second_policy(ix, scores, reps) -> dict:
+    """The same prediction for the stronger Can policy, which was not used in any pilot."""
+    k = (CAN8, "precise")
+    P = prediction(ix, scores, [k], reps)
+    pick = P["picks"]["score"][LABEL[k]]
+    cells = {m: outcomes(ix, k, m, reps) for m in ("frozen", "everywhere", *PHASES)}
+    sel = [eval_rate(ix[(*k, p, r)]) for p, r in zip(pick, reps)]
+    ok = [eval_rate(ix[(*k, p, r)], key="success") for p, r in zip(pick, reps)]
+    return dict(prediction=P, cells=cells, selected=dict(objective=describe(sel), success=describe(ok)),
+                against={m: compare(sel, c["objective"]["values"]) for m, c in cells.items()})
+
+
+def offsets(ix, extra, picks, reps) -> dict:
+    """Success when the observed object position is wrong by a constant, on the first episodes of the evaluation."""
+    out = {}
+    for k in MAIN:
+        E = extra.get("offset", {}).get(LABEL[k], {})
+        if "frozen" not in E:
+            continue
+        sds = sorted(E["frozen"])
+        n = len(E["frozen"][sds[0]][str(reps[0])])
+        name = dict(frozen=["frozen"] * len(reps), everywhere=["everywhere"] * len(reps), selected=picks[LABEL[k]])
+        clean = {m: [float(last(ix[(*k, q, r)], "success")[:n].mean()) for q, r in zip(v, reps)] for m, v in name.items()}
+        rate = {m: {"0": clean[m], **{sd: [float(np.mean(E[q][sd][str(r)])) for q, r in zip(v, reps)] for sd in sds}} for m, v in name.items()}
+        out[LABEL[k]] = dict(episodes=n, rate={m: {sd: describe(x) for sd, x in d.items()} for m, d in rate.items()},
+                             gain={m: {sd: compare(x, rate["frozen"][sd]) for sd, x in rate[m].items()} for m in ("everywhere", "selected")},
+                             selected_minus_everywhere={sd: compare(x, rate["everywhere"][sd]) for sd, x in rate["selected"].items()})
+    return out
+
+
+def mixed(ix, extra, cells, reps) -> dict:
+    """Trained actors taken apart and put together (exploratory)."""
+    out = {}
+    for k in MAIN:
+        E = {m: [float(np.mean(v[str(r)])) for r in reps] for m, v in extra.get("mixed", {}).get(LABEL[k], {}).items() if all(str(r) in v for r in reps)}
+        ref = {m: cells[LABEL[k]][m]["objective"]["values"] for m in ("frozen", "everywhere", "everywhere_phase", "selected") if m in cells[LABEL[k]]}
+        out[LABEL[k]] = {m: dict(describe(v), minus={q: compare(v, w) for q, w in ref.items()}) for m, v in E.items()}
+    return out
+
+
+def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None) -> dict:
     ix = index(main)
     methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
     S = dict(replicates=len(reps), runs=sum(bool(r["source_episodes"]) and r["updates"] > 0 for r in [*main, *online]), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
@@ -142,6 +195,13 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
     S["selected_minus_everywhere_all"] = describe(np.mean(ev, 0))
+    if all("first_episodes" in scores[LABEL[k]][str(r)] for k in CONDITIONS for r in reps):
+        S["sensitivity"] = sensitivity(scores, CONDITIONS, reps)
+    if LABEL[CAN8, "precise"] in scores:
+        S["second_policy"] = second_policy(ix, scores, reps)
+    if extra:
+        S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
+        S["mixed"] = mixed(ix, extra, S["cells"], reps)
     if online:
         jx = index(online)
         S["online"] = {}
