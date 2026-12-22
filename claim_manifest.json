@@ -363,6 +363,22 @@
    "status": "verified"
   },
   {
+   "id": "DevStartFast",
+   "text": "Can (8000), deadline: score of the frozen policy, percent, two development seeds",
+   "value": "34",
+   "source": "results/b7_can_fast_full/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevEndFast",
+   "text": "Can (8000), deadline: score after 100,000 steps of full steering, percent, two development seeds",
+   "value": "51",
+   "source": "results/b7_can_fast_full/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "SquareFullStart",
    "text": "Square: success of full steering, percent, two development seeds (before training)",
    "value": "54.0",

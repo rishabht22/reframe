@@ -18,6 +18,11 @@ POLICIES = (("CanA", "c1_can", "can_dppo_e5000", "Can (5000)"), ("CanB", "c1_can
             ("Square", "c1_square", "square_dsrl_td100_e3000", "Square"))
 
 
+def half_up(x) -> str:
+    """Round to an integer; .5 goes up, as readers expect (Python would round 50.5 to 50)."""
+    return str(int(np.floor(x + 0.5 + 1e-9)))
+
+
 def claims():
     out = []
 
@@ -53,11 +58,12 @@ def claims():
     drop = [100 * (mean(m["start_success"]) - m["final_success"]["mean"]) for m in t.values()]
     add("SacDropLow", f"{min(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: smallest loss of success among four settings, points, two seeds", src)
     add("SacDropHigh", f"{max(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: largest loss of success among four settings, points, two seeds", src)
-    for tag, run, key, metric, name in (("CanA", "b2b_can_ppo", "full_kl01_n1024", "success", "Can (5000), benchmark success"), ("CanB", "b5_can_precise_full", "full", "objective", "Can (8000), precise placement")):
+    for tag, run, key, metric, name in (("CanA", "b2b_can_ppo", "full_kl01_n1024", "success", "Can (5000), benchmark success"), ("CanB", "b5_can_precise_full", "full", "objective", "Can (8000), precise placement"),
+                                         ("Fast", "b7_can_fast_full", "full", "objective", "Can (8000), deadline")):
         src = f"results/{run}/table.json"
         m = json.loads((REPO / src).read_text())["methods"][key]
-        add(f"DevStart{tag}", f"{100 * mean(m['start_' + metric]):.0f}", f"{name}: score of the frozen policy, percent, two development seeds", src)
-        add(f"DevEnd{tag}", f"{100 * m['final_' + metric]['mean']:.0f}", f"{name}: score after 100,000 steps of full steering, percent, two development seeds", src)
+        add(f"DevStart{tag}", half_up(100 * mean(m['start_' + metric])), f"{name}: score of the frozen policy, percent, two development seeds", src)
+        add(f"DevEnd{tag}", half_up(100 * m['final_' + metric]['mean']), f"{name}: score after 100,000 steps of full steering, percent, two development seeds", src)
     src, sq = "results/b4_square_full/full_s100.json and full_s101.json", []
     for s in (100, 101):
         ev = json.loads((REPO / f"results/b4_square_full/full_s{s}.json").read_text())["summary"]["evals"]

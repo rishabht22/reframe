@@ -1,8 +1,8 @@
 # Research plan
 
-Version 0.9, 2026-12-22. Section 9 is the confirmatory protocol. It was written after B3 and before any result of B4, B5 or B6. Three
-choices are open and follow from the registered rules of those experiments. Version 1.0 fills them in and is committed before any
-confirmatory seed is used. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are recorded in `DECISIONS.md`.
+Version 1.0-pre: only the residual size is still open (B6b). Section 9 is the confirmatory protocol. A first version (0.9) was written after B3 and before any result of B4, B5 or B6; the choices it left open
+were settled by the registered rules of B4 to B7. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are
+recorded in `DECISIONS.md`.
 
 ## 1. What the first phase leaves us
 
@@ -96,16 +96,18 @@ seed-to-seed variability at the end of stage B.
 
 ## 9. Confirmatory protocol
 
+Analysis: `scripts/confirmatory.py --spec configs/redesign/confirmatory.json`. Runs: `configs/redesign/d1_can_success.json`, `d2_can_precise.json`, `d3_can_fast.json`.
+
 ### Settings
 
 | Setting | Frozen policy | Objective | Status of the objective | Budget |
 |---|---|---|---|---|
 | D1 | Can, 5000 epochs | benchmark success | development used it (B2, B3) | 100,000 steps |
 | D2 | Can, 8000 epochs | precise placement | held out: directions, learner and sizes were chosen without it; only full steering is tried first (B5) | 100,000 steps |
-| D3 | Square | benchmark success | only full steering is tried first (B4) | set by B4 |
+| D3 | Can, 8000 epochs | finish within 173 steps (8.65 s) | held out in the same way: only full steering was tried first (B7) | 100,000 steps |
 
-Open until B4 to B6 report: whether D3 is included and with which budget (B4), whether the objective of D2 stays (B5), and the size of the residual
-corrections (B6).
+D3 was planned as Square. Full steering did not improve that policy (B4), so by the registered rule Square has no training comparison, and the deadline objective
+took its place (D-053, B7). 173 steps is the median successful time of the frozen policy in the 200 episodes of `results/base_success`.
 
 ### Methods
 
@@ -115,8 +117,8 @@ corrections (B6).
 | raw, k = 4 (PSS-style) | 200 to 209 | PSS ranking rule, our learner |
 | gripper-only, random, k = 4 | 200 to 204 | controls |
 | all 28 directions | 200 to 204 | strongest simple alternative |
-| residual actions | 200 to 204 | D1 and D2 only |
-| constant noise (golden-ticket-style, small budget) | 200 to 204 | D1 and D2 only |
+| residual actions, size from B6b (running) | 200 to 204 | size chosen by B6b, evaluated without exploration noise |
+| constant noise (golden-ticket-style, small budget) | 200 to 204 | 48 candidates, at most about 100,000 steps |
 | frozen policy | all | the score at step 0, on the same episodes |
 
 All learned methods share the learner, its setting (D-051), networks, reward, budget, reset seeds and evaluation episodes. Nothing is tuned per setting
@@ -125,12 +127,12 @@ or per method, except one size for the residual baseline. Directions come from 3
 ### Measurements
 
 - Evaluation on the same 100 episodes at the start and after every 25,000 steps.
-- **Primary metric:** area under the success curve over the budget (0 to 1); in D2 under the curve of the objective.
+- **Primary metric:** area under the success curve over the budget (0 to 1); in D2 and D3 under the curve of the objective.
 - **Primary comparison:** D = balanced minus raw, paired by seed. Per seed, D is averaged over the settings; the estimate is the mean over the 10 seeds
   with a 95% t interval. H2 is supported if the interval lies above zero, contradicted if it lies below, and unresolved otherwise. The expected half-width
-  is about 0.03 with three settings (standard deviation 0.072 in B3) and 0.04 with two.
+  is about 0.03 (standard deviation 0.072 in B3, three settings).
 - Secondary: D for each setting; final success or objective; balanced against all 28, gripper-only, random, residual and constant noise (5 seeds each, intervals,
-  no claim of significance); in D2 the benchmark success; completion time; where failures happen.
+  no claim of significance); in D2 and D3 the benchmark success; completion time; where failures happen.
 - Every run is reported. A run that crashes is resumed or restarted with the same seed, and this is noted. No seeds are added.
 
 ### Stage E, after D1
@@ -139,9 +141,13 @@ or per method, except one size for the residual baseline. Directions come from 3
 |---|---|---|
 | E1 | Does the difference between raw and balanced shrink as k grows (H4)? k = 2 and 8 on D1; C2 predicts a larger difference at 2 and none at 8 | 2 rankings, 2 sizes, seeds 200 to 204 |
 | E2 | Do adapted controllers tolerate a wrong object position (10 and 20 mm)? Final controllers of D1, no training | frozen, raw, balanced, full; seeds 200 to 204; 100 episodes each |
-| E3 | Which failures does adaptation remove, and how does the behaviour change? Paths and end states of D1 and D2 | replays, no training |
+| E3 | Which failures does adaptation remove, and how does the behaviour change? Paths and end states of D1 to D3 | from the run records, replays for paths |
+| E4 | Final controllers and the frozen policy without random noise, as B8 requires | replays of D1 to D3, all steered and residual methods and seeds |
 
-Predictions: H2 supported (55%); D positive in D1 (65%), D2 (65%) and D3 (55%); random is lowest among the k = 4 interfaces in every setting where full steering
-improves (80%); balanced is within 0.05 AUC of all 28 directions (70%); the raw-balanced difference at k = 8 is within 0.03 (65%).
+Predictions: H2 supported (55%); D positive in D1 (65%), D2 (65%) and D3 (60%); random is lowest among the k = 4 interfaces in every setting where full steering
+improves (80%); balanced is within 0.05 AUC of all 28 directions (70%); the raw-balanced difference at k = 8 is within 0.03 (65%); constant noise ends at or above balanced steering in D1 (50%), D2 (35%) and D3 (35%).
 
-Cost: 45 runs per setting at about 42 minutes, four at a time, is about 8 hours for D1 and for D2. Stage E adds about 4 hours.
+Known limits of this design, stated before the runs: all three settings are one task (Can) and two checkpoints of one policy family. Both new objectives mostly ask for different arm
+motion, so if the hypothesis is right they favour the balanced ranking more than benchmark success does; each setting is therefore also reported alone.
+
+Cost: 45 runs per setting, about 42 minutes each and four at a time, is about 7.5 hours per setting. Stage E adds about 8 hours.

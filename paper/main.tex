@@ -124,14 +124,17 @@ simulated in robosuite~\cite{zhu2020robosuite}. In Can the robot moves a can int
 peg. We use two training stages of the Can policy, 5000 and 8000 epochs. Without adaptation the policies succeed in
 \BaseCanA\%, \BaseCanB\% and \BaseSquare\% of 200 episodes.
 
-\textbf{Objectives.} The first objective is the benchmark success that the policies were trained for. The second is new to them: the can must be
-inside the middle half of its bin compartment when the task first succeeds. The directions were ranked without knowledge of either objective.
+\textbf{Objectives.} The first objective is the \emph{benchmark success} that the policies were trained for. Two objectives are new to them. For \emph{precise placement} the can must be
+inside the middle half of its bin compartment when the task first succeeds. For the \emph{deadline} the task must succeed within 8.65~s, the median successful time of the frozen Can (8000) policy.
+The reward is 1 when the objective is met and 0 otherwise. The directions were ranked without knowledge of any objective.
 
 \textbf{Methods.} We compare balanced and raw rankings with $k=4$; gripper-only and random directions, also with $k=4$; and steering all 28 directions. Two baselines
-do without noise directions. \emph{Residual actions} add a learned correction to the actions of the frozen policy, with the same learner. \emph{Constant noise}, in the style of golden
+do without noise directions. \emph{Residual actions} add a learned correction to the actions of the frozen policy, with the same learner; the size of the correction was chosen among
+three values during development. \emph{Constant noise}, in the style of golden
 tickets~\cite{patil2026ticket}, replaces the random noise by the best of 48 fixed vectors, found by repeatedly dropping the worse half.
 
-\textbf{Protocol.} \pending{final budgets, seeds and settings, after the last development runs.} Each run is evaluated on the same 100 episodes before training and after every 25,000 robot steps, and all
+\textbf{Protocol.} We compare the methods in three settings: Can (5000) with benchmark success, and Can (8000) with precise placement and with the deadline. Each controller is trained
+for 100,000 robot steps. The two rankings are compared over ten training seeds, the other methods over five. Each run is evaluated on the same 100 episodes before training and after every 25,000 robot steps, and all
 methods with the same seed share their training resets, evaluation episodes and evaluation noise. Our main measure is the area under the success curve (AUC), which rewards both fast and lasting
 improvement. The unit of replication is the training seed. We fixed the hypotheses, the analysis and the number of seeds in the project repository before the final runs, and used
 other seeds during development.
@@ -208,8 +211,8 @@ arm motion and give up little control of the gripper. At $k=8$ the two rankings 
 
 \section{Does the Choice Matter for Learning?}
 \textbf{Where steering learns at all.} Comparing directions is informative only where some form of steering improves the policy. During development we
-therefore trained with all 28 directions first, with two seeds per case. In 100,000 robot steps the success of Can (5000) rose from \DevStartCanA\% to \DevEndCanA\%, and
-precise placement with Can (8000) from \DevStartCanB\% to \DevEndCanB\%. On Square, success fell instead, from \SquareFullStart\% to \SquareFullMid\% after 100,000 steps and
+therefore trained with all 28 directions first, with two seeds per case. In 100,000 robot steps the success of Can (5000) rose from \DevStartCanA\% to \DevEndCanA\%,
+precise placement with Can (8000) from \DevStartCanB\% to \DevEndCanB\%, and the deadline from \DevStartFast\% to \DevEndFast\%. On Square, success fell instead, from \SquareFullStart\% to \SquareFullMid\% after 100,000 steps and
 \SquareFullEnd\% after 200,000. By a rule fixed beforehand, Square was then left out of the comparison. We do not know why it failed. One possible reason is that the same shift of
 the noise changes the actions of the Square policy only about half as much (Fig.~\ref{fig:shift}, all 28 directions).
 
