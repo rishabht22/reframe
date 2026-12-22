@@ -629,3 +629,12 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Decision: learner, step budget and hyperparameters are chosen with full 28-direction steering on development seeds, before any reduced interface is trained.
 - Reason: in the first phase the learning curves on Can e8000 and Square were nearly flat, so agreement between methods there says little. Tuning on the full baseline avoids favouring the proposed method.
 - Status: active
+
+### D-049: From phase-specific directions to gripper against arm directions
+- Date: 2026-12-22, after B1, before any training run
+- Evidence (registered): G1 passed by its rule on Square, only in the transport phase (gain 0.33, 0.42, 0.24 at k = 1, 2, 4). No cell passed on Can, for either checkpoint. The registered prediction (grasp or place passes; nothing above 0.02 at k = 8) was wrong on both counts: transport passed, and its gain at k = 8 was 0.031.
+- Evidence (exploratory, same rollouts, all three policies): outside Square's transport phase, 83 to 98% of the mean response comes from a tenth of the states, those where a tiny change of the noise flips the gripper command. The gripper channel holds 86 to 99% of the raw response in approach, grasp and place, and the leading directions are gripper directions there. When every state counts equally, phase bases on Square gain at most 0.05 over one global basis, and usually nothing. On the two Can policies gains of up to 0.2 remain, mostly in place at k <= 2. So the Square result mainly says that the gripper does not switch during transport.
+- Decision: stop pursuing phase-specific bases as the main method. New question: when only a few noise directions can be steered, should they be chosen by raw response (as PSS does, which mostly selects gripper directions) or by a ranking in which arm motion counts too? The gate's threshold and result stay as recorded.
+- Reason: a phase method would mostly rediscover when the gripper is active. The new question is narrower, concerns a published method directly, is easy to explain, and is informative whichever way it comes out: gripper timing may be exactly what adaptation needs.
+- Next: repeat the exploratory finding on fresh episodes with the published recipe (experiment C1), then train.
+- Status: active
