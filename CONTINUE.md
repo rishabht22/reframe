@@ -10,19 +10,21 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - New question: gripper or arm directions, at equal small k (`RESEARCH_PLAN.md`, section 2).
 - B2 done, gate failed: full steering by soft actor-critic ended below the frozen policy in all four settings.
 - B2b done, gate passed: PPO with KL 0.01 and 1,024 decisions per update took full steering from 0.46 to 0.65 on Can (D-051).
+- C2 done: at the same size of shift, balanced directions move the hand 1.7 to 4.2 times as far; on Can they flip the gripper nearly as often as raw ones.
 - **Running: B3**, raw, balanced, gripper, random (k = 4) and full steering on Can with that setting, seeds 100 to 102.
 
 ## Next action
 
 1. B3: `python scripts/run_matrix.py --config configs/redesign/b3_can_interfaces.json --status` shows progress; the same command with
-   `--workers 4` instead of `--status` starts or resumes it. About 42 minutes per run, 15 runs, four at a time.
-2. When done: `scripts/summarise_matrix.py --reference raw_k4`, check that `full` with seeds 100 and 101 repeats B2b exactly, commit
-   `results/b3_can_interfaces`, and apply the four registered consequences in `EXPERIMENTS.md`.
-3. Then B4 on Square: full steering must improve the policy there too. The first phase saw no gain in 100,000 steps, so a larger budget is likely.
-4. Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`). The manuscript draft is in `paper/`; build it with
-   `make -C paper`. Red "Pending" marks show what is missing.
-5. Figures done: `episode.pdf` (in the paper), `method.tex` (in the paper; it shows the PPO form).
-6. Then freeze plan 1.0 and start the confirmatory seeds.
+   `--workers 4` instead of `--status` starts or resumes it. About 42 minutes per run, four at a time. It was stopped once by the
+   two-hour limit and resumed from its checkpoints.
+2. When done: `scripts/summarise_matrix.py --reference raw_k4`, check that `full` with seeds 100 and 101 repeats B2b exactly (seed 100 does),
+   commit `results/b3_can_interfaces`, and apply the four registered consequences in `EXPERIMENTS.md`.
+3. Merge the prepared commits below, run the simulator test, then `scripts/figures/directions.py simulate` (one simulator).
+4. Run B4, B5 and B6, registered in `EXPERIMENTS.md` with configs in `configs/redesign/`.
+5. Freeze plan 1.0, then start the confirmatory seeds 200 to 209. Afterwards `scripts/replay_controllers.py` (written, not run yet) gives
+   robustness to a wrong object position, and hand paths.
+6. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing.
 
 **Prepared but not merged:** two commits in the worktree `../reframe_work/dev` (new objective "place the can near the centre", residual-action
 baseline, constant-noise baseline). They change files under `reframe/`, so cherry-pick them only when no training run is active, then

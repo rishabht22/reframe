@@ -31,7 +31,7 @@ def simulate():
     from robosuite.utils.binding_utils import MjRenderContextOffscreen
 
     from reframe.envs import RobomimicLowdimEnv
-    from reframe.envs.snapshot import restore, save
+    from reframe.envs.snapshot import restore_snapshot, take_snapshot
     from reframe.generators import load_generator, max_episode_steps, task_of
     from reframe.phase.interface import SteeringInterface
     cfg = json.loads((REPO / "configs/redesign/c1_can.json").read_text())
@@ -44,13 +44,13 @@ def simulate():
         if not np.array_equal(o, obs[i]):
             sys.exit(f"replay differs from the recorded episode at decision {i}")
         if i in at:
-            snaps[i] = save(env)
+            snaps[i] = take_snapshot(env)
         for a in gen.decode(o[None], w[i][None])[0].numpy():
             o = env.step(a).obs
     states, info = [], []
     for i, name in at.items():
         for label, basis, sign in CASES:
-            restore(env, snaps[i])
+            restore_snapshot(env, snaps[i])
             o, hand = obs[i], [obs[i][:3].tolist()]
             u = sign * SIZE * SteeringInterface.load(ROOT / "interfaces/can_v1" / f"{basis}.npz").U[0][:, 0] if basis else 0.0
             for j in range(DECISIONS):
