@@ -127,7 +127,7 @@ def outcomes(ix, cond, method, reps) -> dict:
 def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -> dict:
     ix = index(main)
     methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
-    S = dict(replicates=len(reps), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
+    S = dict(replicates=len(reps), runs=sum(bool(r["source_episodes"]) and r["updates"] > 0 for r in [*main, *online]), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
     for k in CONDITIONS:
         S["cells"][LABEL[k]] = {m: outcomes(ix, k, m, reps) for m in dict.fromkeys(["frozen", *methods(k)])}
     for k in CONDITIONS:                                   # the phase with the highest score against every other method, paired by replicate

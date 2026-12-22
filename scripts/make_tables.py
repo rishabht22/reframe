@@ -1,0 +1,112 @@
+"""Write the paper's tables and every number used in the text from results/summary.json.
+
+    python scripts/make_tables.py [--summary results/summary.json] [--out paper]
+
+Output: <out>/tables/*.tex and <out>/numbers.tex, which defines one LaTeX macro per number.
+"""
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONDITIONS = ("can_success", "can_fast", "can_precise", "square_success", "square_fast")
+PHASES = ("reach", "grasp", "transport", "place")
+NAME = dict(frozen="not steered", selected="\\textbf{selected phase}", everywhere="all phases", everywhere_phase="all phases, limit per phase", dsrl_style="DSRL-style",
+            pss_style="PSS-style, 8 directions", random_k8="8 random directions", residual="action residual", top2="two best phases", top3="three best phases",
+            phase_k8="8 directions per phase", shuffled_k8="directions of wrong phases", randphase_k8="random directions per phase", **{p: f"{p} only" for p in PHASES})
+
+
+def pct(d, digits=0):
+    return f"{100 * d['mean']:.{digits}f}"
+
+
+def ci(d, digits=0):
+    """Mean with the 95% interval in small type."""
+    return f"{pct(d, digits)}\\,{{\\scriptsize[{100 * d['lo']:.{digits}f}, {100 * d['hi']:.{digits}f}]}}"
+
+
+def points(d, digits=0):
+    return f"{100 * d['mean']:+.{digits}f}".replace("-", "$-$").replace("+", "+")
+
+
+def table(head, rows, spec):
+    body = "\n".join("\\midrule" if r is None else " & ".join(r) + " \\\\" for r in rows)
+    return f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{' & '.join(head)} \\\\\n\\midrule\n{body}\n\\bottomrule\n\\end{{tabular}}\n"
+
+
+def main_table(S):
+    rows = []
+    for m in ("frozen", None, *PHASES, None, "selected", "everywhere", "everywhere_phase"):
+        rows.append(None if m is None else [NAME[m], *(ci(S["cells"][c][m]["objective"]) for c in CONDITIONS)])
+    return table(["", "Can, success", "Can, fast", "Can, precise", "Square, success", "Square, fast"], rows, "lccccc")
+
+
+def behaviour_table(S):
+    """What the adapted policies do, on the two benchmark objectives."""
+    lines = [("success (\\%)", lambda c: pct(c["success"])), ("object lifted (\\%)", lambda c: pct(c["lifted"])),
+             ("steps, successful episodes", lambda c: f"{c['steps_success']['mean']:.0f}"), ("gripper path, successful (m)", lambda c: f"{c['path_success']['mean']:.2f}")]
+    lines += [(f"failed in {p} (\\%)", lambda c, p=p: pct(c["failures"][p])) for p in PHASES]
+    ms = ("frozen", "selected", "everywhere")
+    rows = [[lab, *(f(S["cells"][k][m]) for k in ("can_success", "square_success") for m in ms)] for lab, f in lines]
+    head = "& \\multicolumn{3}{c}{Can} & \\multicolumn{3}{c}{Square} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n"
+    return table([head + " ", *("not steered", "selected", "all") * 2], rows, "lcccccc")
+
+
+def online_table(S):
+    rows = []
+    for m in ("selected", "everywhere", "dsrl_style", "residual"):
+        row = [NAME[m]]
+        for k in ("can_success", "square_success"):
+            o, c = S["online"][k], S["cells"][k]
+            row += [pct(c.get(m, c["frozen"])["objective"]), pct(o["auc"][m]), ci(o["final"][m])]
+        rows.append(row)
+    head = "& \\multicolumn{3}{c}{Can} & \\multicolumn{3}{c}{Square} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n"
+    return table([head + " ", *("before", "during", "after") * 2], rows, "lcccccc")
+
+
+def macros(S) -> dict:
+    """Numbers used in the text. Macro names are letters only."""
+    P, M = S["prediction"], {}
+    word = dict(can_success="CanSuccess", can_fast="CanFast", can_precise="CanPrecise", square_success="SquareSuccess", square_fast="SquareFast")
+    short = {**{p: p.capitalize() for p in PHASES}, "frozen": "Frozen", "selected": "Selected", "everywhere": "All", "everywhere_phase": "AllPhase", "dsrl_style": "Dsrl",
+             "pss_style": "Pss", "random_k8": "Random", "top2": "TopTwo", "top3": "TopThree", "phase_k8": "PhaseDir", "shuffled_k8": "WrongDir", "randphase_k8": "RandPhaseDir",
+             "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
+    interval = lambda d: f"{points(d)} points (95\\% interval {100 * d['lo']:.0f} to {100 * d['hi']:.0f})".replace("+", "")
+    for k in CONDITIONS:
+        for m, c in S["cells"][k].items():
+            M[word[k] + short[m]] = pct(c["objective"])
+            M[word[k] + short[m] + "Bench"] = pct(c["success"])
+        for m, d in S["against"][k].items():
+            M[f"Diff{word[k]}{short[m]}"] = interval(d)
+            M[f"Wins{word[k]}{short[m]}"] = str(d["wins"])
+    for r, n in dict(score="Score", share="Share", divergence="Divergence", failure="Failure", time="Time", response="Response", hindsight="Hindsight").items():
+        M[f"Gain{n}"] = pct(P["rules"][r]["gain"], 1)
+        M[f"Advantage{n}"] = interval(P["rules"][r]["advantage"])
+        if "spearman" in P["rules"][r]:
+            M[f"Rank{n}"] = f"{P['rules'][r]['spearman']:.2f}"
+    M["PrimaryP"] = f"{P['rules']['score']['p']:.3f}"
+    M["GainRandomPhase"] = pct(P["any_phase_gain"], 1)
+    for k, o in S.get("online", {}).items():
+        for m, d in o["final"].items():
+            M[f"Online{word[k]}{short[m]}"] = pct(d)
+            M[f"Auc{word[k]}{short[m]}"] = pct(o["auc"][m])
+    for n, d in S["trials"].items():
+        M["TrialGain" + dict(score="Score").get(n, "".join("ABCDEFGHIJ"[int(c)] for c in n))] = pct(d, 1)
+    M["runs"] = str(S["runs"])
+    M["residualscale"] = "3\\%"
+    return M
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--summary", type=Path, default=ROOT / "results" / "summary.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "paper")
+    a = ap.parse_args()
+    S = json.loads(a.summary.read_text())
+    (a.out / "tables").mkdir(parents=True, exist_ok=True)
+    for n, f in dict(main=main_table, behaviour=behaviour_table, online=online_table).items():
+        if n != "online" or "online" in S:
+            (a.out / "tables" / f"{n}.tex").write_text("% written by scripts/make_tables.py\n" + f(S))
+    M = macros(S)
+    (a.out / "numbers.tex").write_text("% written by scripts/make_tables.py from results/summary.json\n" + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
+    print(len(M), "numbers")

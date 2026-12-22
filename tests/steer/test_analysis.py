@@ -14,7 +14,7 @@ def record(ckpt, objective, method, seed, rate, rng, online=False):
     y = rng.permutation(y)
     ev = dict(steps=[0] * N, objective=y.tolist(), success=y.tolist(), length=[150] * N, final_phase=[0] * N, goal_dist=[0.01] * N, path=[1.0] * N)
     tr = dict(steps=[100, 200], objective=[rate, rate], success=[1, 1], length=[100, 100], final_phase=[3, 3]) if online else {}
-    return dict(ckpt=ckpt, objective=objective, method=method, seed=seed, eval=ev, eval_phase=[[10, 10, 5, 5]] * N, kl=[1, 1, 1, 1], train=tr, budget=200)
+    return dict(ckpt=ckpt, objective=objective, method=method, seed=seed, eval=ev, eval_phase=[[10, 10, 5, 5]] * N, kl=[1, 1, 1, 1], train=tr, budget=200, source_episodes=1200, updates=0 if method == "frozen" else 1)
 
 
 @pytest.fixture(scope="module")
