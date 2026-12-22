@@ -68,6 +68,7 @@ def test_conditioning_block_can_break_parity_and_even_angle_cannot():
     big = torch.randn(400_000, 4, dtype=torch.double)
     chunks = big.reshape(20, -1, 4)
 
+    @torch.no_grad()                                              # otherwise autograd keeps about 12 GB of intermediates
     def stat(F):
         best = (0.0, 0.0)
         for i in range(4):
