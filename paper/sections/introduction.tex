@@ -1,6 +1,15 @@
 \section{Introduction}
 \label{sec:introduction}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{teaser.pdf}
+  \caption{The four phases of both tasks, and benchmark success after steering the noise of the frozen policy \emph{only} in that phase (bars). Dashed
+  line: not steered. Violet line: steering in all phases, the usual setting. Bars and lines are means over five replicates with 200 episodes
+  each, error bars are 95\% intervals.}
+  \label{fig:teaser}
+\end{figure*}
+
 Robots learn manipulation skills from demonstrations with diffusion policies \cite{chi2023diffusion}, but the result often succeeds only
 part of the time, or it solves the task in another way than the user wants. Retraining a large policy is expensive and can destroy what it
 already does well. A light alternative is to keep the policy frozen and to \emph{steer its noise}. A diffusion policy turns random
@@ -27,6 +36,6 @@ learner could gain in each phase.
     how many, and whether they need different steering directions;
   \item a steering score that ranks the phases from recorded rollouts of the frozen policy, without new robot interaction, an expert or labels
     other than success;
-  \item an evaluation with \todo{runs} adaptation runs on two robosuite tasks under five objectives, with five independent
+  \item an evaluation with \runs{} adaptation runs on two robosuite tasks under five objectives, with five independent
     repetitions, a registered protocol and comparisons with steering everywhere, with published noise interfaces and with action residuals.
 \end{itemize}

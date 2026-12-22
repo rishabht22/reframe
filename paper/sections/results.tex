@@ -17,9 +17,14 @@ On both benchmark objectives a single phase carries almost all of the possible i
 alone reach \CanSuccessReach\%, \CanSuccessTransport\% and \CanSuccessPlace\%. On Square the reach phase does this, from
 \SquareSuccessFrozen\% to \SquareSuccessReach\%.
 
-Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone, and only \SquareSuccessAll\% on Square. \todo{P2}
+Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone, and only \SquareSuccessAll\% on Square, where it
+gains nothing over the frozen policy. \todo{P2 with the selected phase}
 
-The other objectives show the limits of this result. \todo{fast, precise}
+The stricter objectives show where one phase is not enough. To place the can within 200 steps, or within \SI{6}{\centi\metre} of the bin centre,
+the robot has to do several things better, and the gains of the single phases are small. On Can they add up: the four single-phase gains sum to
+\SumGainCanFast{} points for the fast objective, and steering all phases gains \AllGainCanFast. For the precise objective these numbers are
+\SumGainCanPrecise{} and \AllGainCanPrecise. For benchmark success on Can they are \SumGainCanSuccess{} and \AllGainCanSuccess, so there the phases repair partly
+the same failures. On Square the sum is \SumGainSquareSuccess, but steering all phases realises only \AllGainSquareSuccess. We come back to this in \cref{sec:why}.
 
 \subsection{Can the right phase be found before adaptation?}
 \label{sec:prediction}
