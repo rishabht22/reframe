@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from reframe.steer.grasps import approach, closings, first_closing
+from reframe.steer.grasps import approach, closings, first_closing, well_placed
 
 
 def test_closing_point_in_the_object_frame():
@@ -20,3 +20,8 @@ def test_closing_point_in_the_object_frame():
     assert closed and len(path) == 4 and np.allclose(path[-1], p) and not approach(obs, np.zeros(6, int))[1]
     P, L, S = closings([(obs, phase, True), (obs, np.zeros(6, int), False)])
     assert np.isnan(P[1]).all() and L.tolist() == [True, False] and S.tolist() == [True, False]
+
+
+def test_where_the_object_is_meant_to_be_held():
+    assert well_placed([0.01, 0.01, 0.02], "can") and not well_placed([0.01, 0.01, 0.035], "can") and not well_placed([0.03, 0, 0.02], "can")
+    assert well_placed([0.06, -0.01, 0.0], "square") and not well_placed([0.03, 0, 0], "square") and not well_placed(None, "square")

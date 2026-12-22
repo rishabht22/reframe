@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from .grasps import well_placed
 from .objectives import OBJECTIVES
 from .phases import PHASES
 from .results import curve, eval_rate, sign_flip_p, t_interval, train_mean
@@ -190,10 +191,15 @@ def grasps(G: dict, picks, reps) -> dict:
         ok = [str(r) for r in reps if str(r) in g and "frozen" in g[str(r)]["methods"]]
         name = dict(frozen={r: "frozen" for r in ok}, everywhere={r: "everywhere" for r in ok}, selected={r: picks[LABEL[k]][reps.index(int(r))] for r in ok})
         o = out[LABEL[k]] = dict(replicates=len(ok), coordinate=coordinate, methods={})
+        rate = lambda s, w: float(np.mean(s[w])) if w.any() else np.nan
         for m, v in name.items():
             E = [g[r]["methods"][v[r]] for r in ok if v[r] in g[r]["methods"]]
+            W = [np.array([well_placed(p, k[0].split("_")[0]) for p in e["point"]]) for e in E]
+            Y = [np.array(e["success"], bool) for e in E]
             x = [np.array([p[axis] for p in e["point"] if p is not None]) for e in E]
             o["methods"][m] = dict(values=[v.round(4).tolist() for v in x], mean=describe([v.mean() for v in x]), sd=describe([v.std() for v in x]),
+                                   placed=describe([w.mean() for w in W]), success_placed=describe([rate(y, w) for y, w in zip(Y, W)]),
+                                   success_not_placed=describe([rate(y, ~w) for y, w in zip(Y, W)]),
                                    closed=describe([np.mean([p is not None for p in e["point"]]) for e in E]), lifted=describe([np.mean(e["lifted"]) for e in E]))
         src = [g[r]["source"][coordinate] for r in ok]
         o["source"] = dict(centre=np.mean([s["centre"] for s in src], 0).tolist(), success=[describe(v) for v in np.transpose([s["success"] for s in src])],

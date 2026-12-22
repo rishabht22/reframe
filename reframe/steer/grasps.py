@@ -34,3 +34,12 @@ def closings(episodes):
         L.append(bool((phase >= 2).any()))
         S.append(bool(success))
     return np.array(P), np.array(L), np.array(S)
+
+
+def well_placed(point, task) -> bool:
+    """Did the gripper close where the object is meant to be held? Can: its centre is inside the outline of the can (radius 25 mm) and at
+    least 10 mm below the rim (40 mm above the centre). Square: inside the outline of the handle (44 to 79 mm from the centre of the nut, 32 mm wide)."""
+    if point is None:
+        return False
+    x, y, z = point
+    return bool(np.hypot(x, y) < 0.025 and z < 0.030) if task == "can" else bool(0.044 < x < 0.079 and abs(y) < 0.016)

@@ -105,6 +105,8 @@ def macros(S) -> dict:
                 g = S["grasps"][k]["methods"][m]
                 M[f"Close{word[k]}{short[m]}"], M[f"CloseSd{word[k]}{short[m]}"] = plain(g["mean"], 1000), plain(g["sd"], 1000)
                 M[f"Closed{word[k]}{short[m]}"] = pct(g["closed"])
+                for q, n in (("placed", "Held"), ("success_placed", "HeldOk"), ("success_not_placed", "NotHeldOk")):
+                    M[f"{n}{word[k]}{short[m]}"] = pct(g[q])
     for k, d in S.get("offsets", {}).items():
         for m, v in d["rate"].items():
             for sd, n in (("0", "Zero"), ("0.01", "One"), ("0.02", "Two")):
