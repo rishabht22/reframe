@@ -44,10 +44,15 @@ def phases(ckpt, name):
     return dict(ckpt=ckpt, seed=int(e["seed"]), decisions={PHASES[p]: i for i, p in pick.items()}, episode="source rollout of the frozen policy")
 
 
-def films(ckpt, name, phase, replicate=1, n=5):
+MOMENTS = ("closes", "later", "end")
+
+
+def films(ckpt, name, phase, replicate=1):
     """Two pairs of evaluation episodes, chosen by a fixed rule: the first one that only steering solves and the first one that only the
-    frozen policy solves. Both policies see the same reset and the same noise. Saves ``n`` evenly spaced frames per episode."""
-    from reframe.steer.phases import PHASES
+    frozen policy solves. Both policies see the same reset and the same noise. Saves three moments of every episode: the first closing of the gripper
+    (close view), ten decisions later, and the end."""
+    from reframe.steer.grasps import first_closing
+    from reframe.steer.phases import OBJ
     from reframe.steer.render import Camera
     from reframe.steer.seeds import runs_root
     from reframe.steer.train import load_run, replay
@@ -60,28 +65,43 @@ def films(ckpt, name, phase, replicate=1, n=5):
         if seed is None:
             continue
         for k, run in runs.items():
-            r, T = load_run(run), ok[k][seed]["length"]
-            cam, frames = Camera(r.env, 480, 390), []
-            replay(r, seed, hook=lambda t, obs, ph, kl: frames.append((t, ph, cam())))
-            pick = [min(range(len(frames)), key=lambda i: abs(frames[i][0] - x)) for x in np.linspace(0.12, 1, n) * T]
-            for j, i in enumerate(pick):
-                Image.fromarray(frames[i][2]).save(OUT / f"film_{name}_{case}_{k}_{j}.jpg", quality=90)
-            info["episodes"][f"{case}_{k}"] = dict(seed=int(seed), length=T, success=ok[k][seed]["success"],
-                                                   frames=[dict(step=int(frames[i][0]), phase=PHASES[frames[i][1]]) for i in pick])
+            r, seen = load_run(run), []
+            replay(r, seed, hook=lambda t, obs, ph, kl: seen.append((t, obs.copy(), ph)))
+            c = first_closing(np.stack([o for _, o, _ in seen]), np.array([p for _, _, p in seen]))
+            c = c[0] if c else len(seen) // 2
+            pick = dict(zip(MOMENTS, (c, min(c + 10, len(seen) - 2), len(seen) - 1)))
+            wide, close, i, shots = Camera(r.env, 480, 390), Camera(r.env, 480, 390, distance=0.42, elevation=-18), 0, {}
+
+            def shoot(t, obs, ph, kl):
+                nonlocal i
+                for m, j in pick.items():
+                    if i == j:
+                        cam = close if m == "closes" else wide
+                        if m == "closes":
+                            cam.cam.lookat[:] = obs[OBJ] + (0, 0, 0.03)
+                        shots[m] = cam()
+                i += 1
+            replay(r, seed, hook=shoot)
+            for m, x in shots.items():
+                Image.fromarray(x).save(OUT / f"film_{name}_{case}_{k}_{m}.jpg", quality=90)
+            info["episodes"][f"{case}_{k}"] = dict(seed=int(seed), success=ok[k][seed]["success"], steps={m: int(seen[j][0]) for m, j in pick.items()})
     return info
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["phases", "films"])
+    ap.add_argument("--picks", nargs=2, metavar=("CAN", "SQUARE"), help="steered phases (default: the selected phases of replicate 1 in results/summary.json)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     pairs = (("can_dppo_e5000", "can"), ("square_dsrl_td100_e3000", "square"))
     if a.what == "phases":
         info = {n: phases(c, n) for c, n in pairs}
     else:
-        picks = json.loads((OUT.parents[2] / "results" / "summary.json").read_text())["prediction"]["picks"]["score"]
-        info = {n: films(c, n, picks[f"{n}_success"][0]) for c, n in pairs}
+        if a.picks is None:
+            P = json.loads((OUT.parents[2] / "results" / "summary.json").read_text())["prediction"]["picks"]["score"]
+            a.picks = [P[f"{n}_success"][0] for _, n in pairs]
+        info = {n: films(c, n, p) for (c, n), p in zip(pairs, a.picks)}
     (OUT / f"{a.what}.json").write_text(json.dumps(info, indent=1))
     print(info)
 

@@ -249,6 +249,38 @@ def paths(S):
     return fig
 
 
+def films(S):
+    """Single episodes: the same start and noise without and with steering. Frames from scripts/render_frames.py films."""
+    D = ROOT / "paper" / "figures" / "frames"
+    info = json.loads((D / "films.json").read_text())
+    moments = (("closes", "gripper closes"), ("later", "40 steps later"), ("end", "end"))
+    fig = plt.figure(figsize=(WIDE, 3.62))
+    outer = fig.add_gridspec(1, 2, wspace=.05, left=.045, right=.999, top=.915, bottom=.002)
+    for g, (task, name) in zip(outer, (("can", "Can"), ("square", "Square"))):
+        inner = g.subgridspec(2, 1, hspace=.07)
+        for b, case in enumerate(("rescued", "harmed")):
+            block = inner[b].subgridspec(2, 3, hspace=.03, wspace=.03)
+            for i, k in enumerate(("frozen", "steered")):
+                e = info[task]["episodes"].get(f"{case}_{k}")
+                for j, (m, lab) in enumerate(moments):
+                    ax = fig.add_subplot(block[i, j])
+                    ax.set_xticks([]); ax.set_yticks([])
+                    if e:
+                        ax.imshow(plt.imread(D / f"film_{task}_{case}_{k}_{m}.jpg"), aspect="auto")
+                    good = e and e["success"]
+                    for s in ax.spines.values():
+                        s.set(visible=True, color="#257de0" if good else "#d1495b", linewidth=1.3 if m == "end" else .4)
+                    if m == "end" and e:
+                        ax.text(.97, .05, "success" if good else "failure", transform=ax.transAxes, ha="right", va="bottom", fontsize=6.5, color=INK, bbox=dict(fc="white", ec="none", pad=1, alpha=.9))
+                    if b == 0 and i == 0:
+                        ax.set_title(lab if j != 1 else f"{name}\n{lab}", pad=2, fontsize=7.5)
+                    if j == 0 and task == "can":
+                        ax.set_ylabel("not steered" if k == "frozen" else "steered", fontsize=7.5, labelpad=2)
+    fig.text(.001, .69, "steering helps", rotation=90, va="center", fontsize=8, weight="bold")
+    fig.text(.001, .23, "steering harms", rotation=90, va="center", fontsize=8, weight="bold")
+    return fig
+
+
 def offsets(S):
     """Success when the observed object position is wrong by a constant offset."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.75), sharey=True)
@@ -267,7 +299,7 @@ def offsets(S):
     return fig
 
 
-FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, paths=paths, offsets=offsets)
+FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, paths=paths, films=films, offsets=offsets)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -278,7 +310,7 @@ if __name__ == "__main__":
     S = json.loads(a.summary.read_text())
     for n in a.names:
         fig = FIGURES[n](S)
-        tight = {} if n in ("teaser", "conditions", "prediction") else dict(bbox_inches="tight", pad_inches=.01)
+        tight = {} if n in ("teaser", "conditions", "prediction", "films") else dict(bbox_inches="tight", pad_inches=.01)
         fig.savefig(a.out / f"{n}.pdf", metadata=dict(CreationDate=None), **tight)
         plt.close(fig)
         print(n)
