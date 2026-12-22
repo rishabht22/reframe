@@ -92,3 +92,9 @@ def test_stored_draws_equal_fresh_decoding(setup):
     pol = Policy(CKPT)
     a, _ = pol.decode(e["obs"][e["start"][3]], np.concatenate([e["w"][3:4], e["wx"][3]]))
     np.testing.assert_allclose(a, np.concatenate([e["a"][3:4], e["ax"][3]]), atol=1e-5)
+
+
+def test_untrained_steering_repeats_the_frozen_episode(setup):
+    """Before learning, every noise interface gives the same episode as the frozen policy with the same noise."""
+    ep = [Runner(setup(i), "unused").episode(30_000_001, np.random.default_rng(5)) for i in ("full", "grasp")]
+    assert ep[0] == ep[1]

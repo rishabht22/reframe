@@ -30,3 +30,19 @@ in one decision is weak, which is the difficulty that this project studies.
 
 **R-007 KL control.** Pilot 2 was stopped after a few episodes: the temperature started too low, the actor moved 12 to 18 nats
 from the prior per decision, and success fell to zero. The temperature now starts at 0.2 with a faster adjustment.
+
+**R-008 Adapt from the frozen policy's own rollouts first.** The rollouts that measure the decision share also contain noise, actions
+and outcomes, so they can train the critic and the actor before the robot moves again. In pilot D this alone raised Can from about
+0.46 to 0.74 to 0.78. Every method gets this offline stage with the same rollouts and the same number of updates. New objectives relabel
+the same rollouts. Online steps come after it and are counted separately.
+
+**R-009 Action critic with distillation.** The critic learns on decoded action chunks and is distilled to the noise, as in DSRL. Offline
+checks gave it about twice the held-out signal of a critic on noise (0.045 against 0.024 on Can), and pilot D gave 0.78 against 0.74. To
+save time the frozen policy decodes eight more noise draws at every source decision once, and all methods reuse them.
+
+**R-010 Common noise.** Evaluation episodes share reset seeds and noise draws across methods. An untrained actor reproduces the frozen
+episode exactly, so paired differences come only from steering. The actor's mean is not used for evaluation because its noise is too
+short for the diffusion policy (success 0.00 to 0.33 in pilot 3).
+
+**R-011 Residual baseline.** It uses the same actor, critic and offline stage. The action critic is distilled on random corrections of the
+proposed chunk, so the baseline also learns from the source rollouts.

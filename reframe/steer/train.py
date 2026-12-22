@@ -88,10 +88,10 @@ class Runner:
         ph = int(self.rule(obs))
         on = bool(self.itf.active[ph])
         eps = rng.standard_normal(self.pol.D)
-        xi = rng.standard_normal(self.itf.k)     # drawn in every phase, so all interfaces use the same random stream
         s = self.features(obs, t) if on else None
         if self.residual:
-            return self.correct(obs, s, eps, xi, i, mode, past)
+            return self.correct(obs, s, eps, rng, i, mode, past)
+        xi = self.itf.project(eps, ph)           # an untrained actor returns eps, so methods differ only where they steer
         if past is not None:
             w = past[0].astype(np.float64)
         else:
@@ -111,16 +111,20 @@ class Runner:
             rec = dict(i=i, s=s, z=self.itf.project(w, ph), a=a[0], zc=zc, ac=ac)
         return chunk[0], rec
 
-    def correct(self, obs, s, w, xi, i, mode, past):
-        """Residual baseline: decode the frozen policy's own noise, then add the actor's correction (none in source rollouts)."""
+    def correct(self, obs, s, w, rng, i, mode, past):
+        """Residual baseline: decode the frozen policy's own noise, then add the actor's correction (none in source rollouts).
+        The action critic is distilled on random corrections of the same proposed chunk, which needs no decoding."""
         a, chunk = self.pol.decode(obs, w) if past is None else (past[1][None], [None])
         if s is None:
             return chunk[0], None
-        s = np.concatenate([s, a[0]])
-        z = np.zeros(self.itf.k) if past is not None else self.agent.act(s, None if mode else xi)
-        a = np.clip(a + np.float32(self.itf.scale) * z.astype(np.float32), -1, 1)
-        n = self.cfg.agent.n_cached
-        return self.pol.to_env(a)[0], dict(i=i, s=s, z=z, a=a[0], zc=np.zeros((n, self.itf.k)), ac=np.zeros((n, self.pol.D)))
+        s, n = np.concatenate([s, a[0]]), self.cfg.agent.n_cached
+        add = lambda z: np.clip(a + np.float32(self.itf.scale) * np.atleast_2d(z).astype(np.float32), -1, 1)
+        if past is not None:
+            z = np.zeros(self.itf.k)
+        else:
+            z = self.agent.act(s, None if mode else rng.standard_normal(self.itf.k))
+        zc, act = self.rng_cache.standard_normal((n, self.itf.k)), add(z)
+        return self.pol.to_env(act)[0], dict(i=i, s=s, z=z, a=act[0], zc=zc, ac=add(zc))
 
     def load_source(self):
         """Fill the replay buffer with source rollouts of the frozen policy, relabelled with this objective."""
