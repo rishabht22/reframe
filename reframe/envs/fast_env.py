@@ -7,12 +7,11 @@ reproduced here by running robosuite's own timer arithmetic and calling its own 
 from __future__ import annotations
 
 import ctypes
-import hashlib
-import os
-import subprocess
 from pathlib import Path
 
 import numpy as np
+
+from reframe.native import build
 
 from .robomimic_lowdim import RobomimicLowdimEnv, StepResult
 
@@ -32,15 +31,7 @@ def _library():
     import mujoco
     root = Path(mujoco.__file__).parent
     lib = next(root.glob("libmujoco.so.*"))
-    tag = hashlib.sha256(_SRC.read_bytes() + mujoco.__version__.encode()).hexdigest()[:16]
-    out = Path(os.environ.get("REFRAME_BUILD_DIR", Path.home() / ".cache" / "reframe")) / f"fast_osc_{tag}.so"
-    if not out.exists():
-        out.parent.mkdir(parents=True, exist_ok=True)
-        tmp = out.with_suffix(f".{os.getpid()}.tmp")
-        subprocess.run(["g++", "-O3", "-shared", "-fPIC", "-std=c++17", f"-I{root / 'include'}", str(_SRC), str(lib),
-                        f"-Wl,-rpath,{root}", "-o", str(tmp)], check=True)
-        os.replace(tmp, out)
-    so = ctypes.CDLL(str(out))
+    so = build(_SRC, (f"-I{root / 'include'}", str(lib), f"-Wl,-rpath,{root}"), mujoco.__version__)
     so.osc_substeps.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(_OscState),
                                 ctypes.POINTER(ctypes.c_double), ctypes.c_int, ctypes.c_int]
     if so.osc_state_size() != ctypes.sizeof(_OscState):

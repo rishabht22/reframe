@@ -42,7 +42,7 @@ def test_ensemble_matches_separate_networks_and_actor_starts_at_the_prior():
     for m in range(2):
         h = x
         for i in range(2):
-            h = torch.relu(torch.nn.functional.layer_norm(h @ e.W[i][m] + e.b[i][m], (16,)) * e.g[i][m] + e.c[i][m])
+            h = torch.relu(torch.nn.functional.layer_norm(h @ e.W[i][m] + e.b[i][m], (16,)))
         torch.testing.assert_close(e(x)[m], (h @ e.W[2][m] + e.b[2][m])[:, 0])
     xi = torch.randn(7, 4)
     z, kl = Actor(5, 4, AgentConfig()).sample(x, xi)
@@ -71,7 +71,7 @@ def _bandit(cfg, steps=1200, k=4):
         rep.add(s=s, z=z, a=np.tanh(z), r=float(z[0] > 1), disc=0.0, s2=s, zc=zc, ac=np.tanh(zc))
     for _ in range(steps):
         info = ag.update(rep, rng)
-    zs = np.array([ag.act(rng.normal(size=3)) for _ in range(400)])
+    zs = np.array([ag.act(rng.normal(size=3), rng.normal(size=k)) for _ in range(400)])
     return (zs[:, 0] > 1).mean(), info
 
 

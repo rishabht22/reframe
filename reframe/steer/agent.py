@@ -50,28 +50,25 @@ class AgentConfig:
 
 
 class Ensemble(nn.Module):
-    """``n`` independent MLPs with LayerNorm, evaluated together. Input [B, d] or [n, B, d]; output [n, B]."""
+    """``n`` independent MLPs with LayerNorm (no learned scale), evaluated together. Input [B, d] or [n, B, d]; output [n, B]."""
 
     def __init__(self, n, d_in, hidden, layers):
         super().__init__()
         dims = [d_in] + [hidden] * layers + [1]
         self.n = n
-        self.W, self.b, self.g, self.c = (nn.ParameterList() for _ in range(4))
+        self.W, self.b = nn.ParameterList(), nn.ParameterList()
         for i, (a, o) in enumerate(zip(dims[:-1], dims[1:])):
             lim = math.sqrt(6.0 / a) if i < layers else 3e-3
             self.W.append(nn.Parameter(torch.empty(n, a, o).uniform_(-lim, lim)))
             self.b.append(nn.Parameter(torch.zeros(n, 1, o)))
-            if i < layers:
-                self.g.append(nn.Parameter(torch.ones(n, 1, o)))
-                self.c.append(nn.Parameter(torch.zeros(n, 1, o)))
 
     def forward(self, x):
         if x.dim() == 2:
             x = x.unsqueeze(0).expand(self.n, -1, -1)
         for i, W in enumerate(self.W):
             x = torch.baddbmm(self.b[i], x, W)
-            if i < len(self.g):
-                x = F.relu(F.layer_norm(x, x.shape[-1:]) * self.g[i] + self.c[i])
+            if i < len(self.W) - 1:
+                x = F.relu(F.layer_norm(x, x.shape[-1:]))
         return x.squeeze(-1)
 
 
@@ -132,10 +129,15 @@ class Replay:
             self.data[q][:self.n] = v
 
 
+def draw(replay: Replay, rng: np.random.Generator, c: AgentConfig, k: int):
+    """All randomness of one gradient step: rows, cached-sample indices, and two standard normal draws."""
+    return (rng.integers(replay.n, size=c.batch), rng.integers(c.n_cached, size=c.batch),
+            rng.standard_normal((c.batch, k), np.float32), rng.standard_normal((c.batch, k), np.float32))
+
+
 class Agent:
     def __init__(self, d_obs: int, k: int, d_act: int, cfg: AgentConfig, seed: int):
         self.cfg, self.k = cfg, k
-        self.gen = torch.Generator().manual_seed(seed)
         with torch.random.fork_rng(devices=[]):
             torch.manual_seed(seed)
             self.actor = Actor(d_obs, k, cfg)
@@ -150,24 +152,27 @@ class Agent:
         self.opt_a = torch.optim.Adam([self.log_alpha], cfg.alpha_lr)
         self.updates = 0
 
-    def act(self, s: np.ndarray, deterministic=False) -> np.ndarray:
+    def act(self, s: np.ndarray, xi) -> np.ndarray:
+        """Noise coordinates for one state. ``xi`` is a standard normal draw, or None for the actor's mode."""
         with torch.no_grad():
             s = torch.as_tensor(s, dtype=torch.float32)[None]
-            z = self.actor.mode(s) if deterministic else self.actor.sample(s, torch.randn(1, self.k, generator=self.gen))[0]
+            z = self.actor.mode(s) if xi is None else self.actor.sample(s, torch.as_tensor(xi, dtype=torch.float32)[None])[0]
         return z[0].numpy().astype(np.float64)
 
     def update(self, replay: Replay, rng: np.random.Generator) -> dict:
+        return self.step(replay, *draw(replay, rng, self.cfg, self.k))
+
+    def step(self, replay, i, j, xi1, xi2) -> dict:
+        """One gradient step on rows ``i`` with cached samples ``j`` and the given standard normal draws."""
         c = self.cfg
-        i = rng.integers(replay.n, size=c.batch)
         b = {q: torch.from_numpy(replay.data[q][i]) for q in ("s", "z", "r", "disc", "s2")}
         al = self.log_alpha.exp().detach()
         with torch.no_grad():
-            z2, _ = self.actor.sample(b["s2"], torch.randn(c.batch, self.k, generator=self.gen))
+            z2, _ = self.actor.sample(b["s2"], torch.from_numpy(xi1))
             y = b["r"] + b["disc"] * self.qt(torch.cat([b["s2"], z2], -1)).min(0).values
         if self.qa is None:
             loss_q = F.mse_loss(self.q(torch.cat([b["s"], b["z"]], -1)), y.expand(2, -1)) * 2
         else:
-            j = rng.integers(c.n_cached, size=c.batch)
             a = torch.from_numpy(replay.data["a"][i])
             zc, ac = torch.from_numpy(replay.data["zc"][i, j]), torch.from_numpy(replay.data["ac"][i, j])
             td = F.mse_loss(self.qa(torch.cat([b["s"], a], -1)), y.expand(2, -1)) * 2
@@ -175,14 +180,14 @@ class Agent:
                 lab = self.qa(torch.cat([b["s"], ac], -1))
                 lab2 = self.qa(torch.cat([b["s"], a], -1))
             fit = F.mse_loss(self.q(torch.cat([b["s"], zc], -1)), lab) + F.mse_loss(self.q(torch.cat([b["s"], b["z"]], -1)), lab2)
-            loss_q = td + fit
+            loss_q = td + 2 * fit
         self.opt_q.zero_grad(set_to_none=True)
         loss_q.backward()
         self.opt_q.step()
         with torch.no_grad():
             torch._foreach_lerp_(list(self.qt.parameters()), list(self.q.parameters()), c.tau)
 
-        z, cost = self.actor.sample(b["s"], torch.randn(c.batch, self.k, generator=self.gen))
+        z, cost = self.actor.sample(b["s"], torch.from_numpy(xi2))
         for p in self.q.parameters():
             p.requires_grad_(False)
         qv = self.q(torch.cat([b["s"], z], -1)).min(0).values
@@ -204,7 +209,7 @@ class Agent:
 
     def state(self):
         out = dict(actor=self.actor.state_dict(), q=self.q.state_dict(), qt=self.qt.state_dict(), log_alpha=self.log_alpha.detach(),
-                   opt=[o.state_dict() for o in (self.opt_pi, self.opt_q, self.opt_a)], gen=self.gen.get_state(), updates=self.updates)
+                   opt=[o.state_dict() for o in (self.opt_pi, self.opt_q, self.opt_a)], updates=self.updates)
         if self.qa is not None:
             out["qa"] = self.qa.state_dict()
         return out
@@ -217,5 +222,4 @@ class Agent:
             self.log_alpha.copy_(st["log_alpha"])
         for o, s in zip((self.opt_pi, self.opt_q, self.opt_a), st["opt"]):
             o.load_state_dict(s)
-        self.gen.set_state(st["gen"])
         self.updates = st["updates"]
