@@ -91,7 +91,7 @@ def macros(S) -> dict:
             M[f"Online{word[k]}{short[m]}"] = pct(d)
             M[f"Auc{word[k]}{short[m]}"] = pct(o["auc"][m])
     for n, d in S["trials"].items():
-        M["TrialGain" + dict(score="Score").get(n, "".join("ABCDEFGHIJ"[int(c)] for c in n))] = pct(d, 1)
+        M["TrialGain" + {"score": "Score", "5": "Five", "10": "Ten", "20": "Twenty", "50": "Fifty", "100": "Hundred"}[n]] = pct(d, 1)
     M["runs"] = str(S["runs"])
     M["residualscale"] = "3\\%"
     return M

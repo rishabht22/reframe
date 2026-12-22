@@ -15,3 +15,5 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - Steering score developed, found to be too noisy on Square, improved (R-012, R-013).
 - Second literature search, comparison methods tuned (R-015), protocol registered before any main run (commit 9febffa).
 - 15:46 UTC: main experiments started.
+- 16:12 UTC: `environment/setup.sh` tested in an empty workspace (23 minutes, mostly downloads), simulator, decoder and learner tests pass there.
+- Older test suite: 203 passed, 28 skipped (reference repositories or first-project data not present).
