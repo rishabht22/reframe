@@ -20,8 +20,18 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   rehearsal found two problems before any real data: the global basis ignored natural phase frequencies (fixed), and the
   largest of many noisy gains could pass G1 by luck (the gate now also needs an interval above zero).
 - The released checkpoints could not be downloaded: `drive.google.com` is blocked by the network policy.
+- The owner then allowed the needed hosts. All ten released files were downloaded and match the recorded sizes and SHA-256.
 - Web searches found no paper that conditions a noise-steering subspace on the task phase. This is a first pass from search
   results only; no paper has been read for the redesign yet.
+- Base success reproduced (200 episodes each, first-phase seeds and protocol): Can e5000 95, Can e8000 151, Square td100 98.
+  The first phase had 96, 149 and 97; all lie inside the new 95% intervals. Per-episode outcomes: `results/base_success/result.json`.
+- Tests with checkpoints present: everything passes except 20 parity tests that need clones of the DPPO/DSRL code. Those now
+  skip with that reason instead of failing.
+- Literature: twelve papers downloaded; PSS mostly read, the others searched or abstracts only (`docs/literature/REDESIGN_REVIEW.md`).
+  PhaForce already routes force corrections by phase in action space, so only the noise-space version is open.
+- Added a small SAC learner, a phase-aware steering interface, a resumable runner, an interface builder, a matrix driver and
+  a per-seed summary, all tested on toy problems. One gradient step costs about 13 ms of CPU (2 layers of 256, batch 256).
+- LaTeX with IEEEtran is installed in this container; a robotics venue is the target, so the ICML style is not needed.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
@@ -29,7 +39,7 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 |---|---|---|
 | 1 | Research question established and justified | provisional |
 | 2 | Contribution checked against the literature | started |
-| 3-4 | Method implemented, tests pass | not started (existing infrastructure ported) |
+| 3-4 | Method implemented, tests pass | code written, toy tests pass, not yet run on a robot task |
 | 5-9 | Robot experiments, baselines, protocol, uncertainty, ablations | not started |
 | 10-11 | Resources, limitations, reproducible numbers | not started |
 | 12-15 | Manuscript, figures, compilation | not started; `paper/` still holds the old draft |

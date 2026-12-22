@@ -1,0 +1,92 @@
+{
+ "can_dppo_e5000": {
+  "successes": 95,
+  "episodes": 200,
+  "wilson95": [
+   0.40691622594241644,
+   0.5440260403910316
+  ],
+  "first_phase_successes": 96,
+  "first_phase_rate_inside_interval": true,
+  "protocol": "DPPO-eval: H=4 all executed, no success termination, native noise N(0,I) unclipped, eta=0",
+  "seeds": {
+   "base": 10000,
+   "env_seed": "seed_base+ep",
+   "noise_seed": "seed_base+ep (torch.Generator)"
+  },
+  "commit": "0f7a999469fb6d80b362292f4b1f4c0455ead020",
+  "versions": {
+   "python": "3.11.18",
+   "numpy": "1.26.4",
+   "torch": "2.4.0+cu121",
+   "robosuite": "1.4.1",
+   "mujoco": "3.1.6",
+   "scipy": "1.13.1"
+  },
+  "low_level_steps": 60000,
+  "wall_seconds": 221.4,
+  "decode_seconds": 77.1,
+  "simulate_seconds": 772.0,
+  "outcomes": "00011001101100110100011111010111000101111000011110001000000000100000111110110110010110100110100000101000100010111000011010101000010010101110101101001001110011111011111001001011011010100111010001000010"
+ },
+ "can_dppo_e8000": {
+  "successes": 151,
+  "episodes": 200,
+  "wilson95": [
+   0.6909575639021187,
+   0.8094313194967101
+  ],
+  "first_phase_successes": 149,
+  "first_phase_rate_inside_interval": true,
+  "protocol": "DPPO-eval: H=4 all executed, no success termination, native noise N(0,I) unclipped, eta=0",
+  "seeds": {
+   "base": 10000,
+   "env_seed": "seed_base+ep",
+   "noise_seed": "seed_base+ep (torch.Generator)"
+  },
+  "commit": "0f7a999469fb6d80b362292f4b1f4c0455ead020",
+  "versions": {
+   "python": "3.11.18",
+   "numpy": "1.26.4",
+   "torch": "2.4.0+cu121",
+   "robosuite": "1.4.1",
+   "mujoco": "3.1.6",
+   "scipy": "1.13.1"
+  },
+  "low_level_steps": 60000,
+  "wall_seconds": 222.3,
+  "decode_seconds": 77.2,
+  "simulate_seconds": 776.6,
+  "outcomes": "10110111111111101110111111111111111111111100111111011111111101100100011111110111011110111111001011111100101110111011111010001001110010101011100100111111111111011101110111101111111011101111111110110100"
+ },
+ "square_dsrl_td100_e3000": {
+  "successes": 98,
+  "episodes": 200,
+  "wilson95": [
+   0.4215627827839354,
+   0.5588141237494438
+  ],
+  "first_phase_successes": 97,
+  "first_phase_rate_inside_interval": true,
+  "protocol": "DPPO-eval: H=4 all executed, no success termination, native noise N(0,I) unclipped, eta=0",
+  "seeds": {
+   "base": 10000,
+   "env_seed": "seed_base+ep",
+   "noise_seed": "seed_base+ep (torch.Generator)"
+  },
+  "commit": "29ca5317e8bfef9d0e4c40e99d44f0e562819f95",
+  "versions": {
+   "python": "3.11.18",
+   "numpy": "1.26.4",
+   "torch": "2.4.0+cu121",
+   "robosuite": "1.4.1",
+   "mujoco": "3.1.6",
+   "scipy": "1.13.1"
+  },
+  "low_level_steps": 80000,
+  "wall_seconds": 310.4,
+  "decode_seconds": 192.9,
+  "simulate_seconds": 1021.6,
+  "outcomes": "00000100011000111011001111110101000110100010110001110000101001010101101110110011010011000110000101101111011101010000111111000110000001101110011100011010110010111110010111111001010100000000110010100001"
+ }
+}
