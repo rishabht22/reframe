@@ -1,0 +1,63 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.98\textwidth]{method.pdf}
+  \caption{Phase-selective steering. A fixed rule reads the manipulation phase from the observation. In the selected phases a small
+  actor chooses the noise of the frozen diffusion policy. In all other phases the policy receives ordinary Gaussian noise and
+  behaves as it was trained.}
+  \label{fig:method}
+\end{figure*}
+
+Our method has three steps: label the phase of each decision, measure in which phase the outcome is decided, and train the
+steering actor for the selected phases only (\cref{fig:method}).
+
+\subsection{Phases}
+A pick-and-place episode passes through four phases: \emph{reach}, \emph{grasp}, \emph{transport} and \emph{place}. We read the
+phase from the same observation that the policy receives. The gripper is \emph{near} the object if their distance is below
+\SI{10}{\centi\metre}. If it is not near, the phase is reach. If it is near and the object rests on the table, the phase is grasp.
+If the object is lifted by more than \SI{1.5}{\centi\metre}, the phase is place within a fixed distance of the goal and transport
+elsewhere. The rule has no memory, so a robot that drops the object returns to grasp or reach.
+
+\subsection{Decision share: where is the outcome decided?}
+Let $V(s)$ be the chance that the frozen policy still succeeds from observation $s$. In simulation nothing else is random after the
+reset, so $V$ changes along an episode only because of the noise that the policy drew. The changes add up to the outcome:
+\begin{equation}
+  Y - V(s_1) = \sum_{t=1}^{T} \Delta_t, \qquad \Delta_t = V(s_{t+1}) - V(s_t), \quad V(s_{T+1}) = Y.
+  \label{eq:changes}
+\end{equation}
+We sum the changes that belong to decisions in phase $p$ and measure how much of the outcome they explain,
+\begin{equation}
+  D_p = \frac{\operatorname{Cov}\big(Y - V(s_1),\ \sum_{t:\,\mathrm{phase}(s_t)=p} \Delta_t\big)}{\operatorname{Var}\big(Y - V(s_1)\big)}.
+  \label{eq:share}
+\end{equation}
+We call $D_p$ the \emph{decision share} of phase $p$. The shares of the four phases sum to one. A phase that takes long but never
+changes the chance of success has a share near zero. A phase in which episodes fail visibly can also have a small share, if the
+failure was already certain before.
+
+We fit $V$ as a small classifier on the outcomes of the source rollouts. Each episode is scored by classifiers that were trained on
+other episodes. The estimate needs success labels but no new robot interaction, no expert and no adapted policy.
+
+\subsection{Steering only in selected phases}
+The actor is a Gaussian $z \sim \mathcal{N}(\mu_\theta(s), \sigma_\theta(s)^2)$ over the noise. The robot uses
+\begin{equation}
+  w = \begin{cases} z & \text{if the phase of } s \text{ is selected,}\\ \epsilon \sim \mathcal{N}(0, I) & \text{otherwise.}\end{cases}
+  \label{eq:gate}
+\end{equation}
+The actor starts at $\mu = 0$, $\sigma = 1$, which is exactly the frozen policy. Only decisions in the selected phases enter the
+learner.
+
+\textbf{Learning.} We use an off-policy actor-critic. The critic predicts the discounted outcome of the episode. Following
+DSRL \cite{wagenmaker2025dsrl}, it is first learned on decoded action chunks and then distilled into a critic $Q(s, z)$ on the
+noise. The actor maximises
+\begin{equation}
+  \mathbb{E}\big[Q(s, z)\big] - \alpha\, \mathrm{KL}\big(\mathcal{N}(\mu_\theta, \sigma_\theta^2)\,\|\,\mathcal{N}(0, I)\big),
+  \label{eq:actor}
+\end{equation}
+where $\alpha$ is adjusted so that the mean KL per steered decision stays at a target. This limits how far any single decision moves
+from the pretrained policy, and the limit is the same for every method that we compare.
+
+\textbf{Offline stage.} The rollouts of the frozen policy already contain random noise, the resulting actions and the outcomes. They
+are therefore valid training data for the critic, and we train critic and actor on them before the robot moves again. For a new
+objective we only recompute the outcomes of the same rollouts. An optional online stage continues with new episodes.

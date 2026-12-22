@@ -1,0 +1,20 @@
+\section{Background}
+\label{sec:background}
+
+\textbf{Diffusion policies.} A diffusion policy \cite{chi2023diffusion} maps a robot observation $s$ to a short chunk of actions. It
+starts from Gaussian noise $w \sim \mathcal{N}(0, I)$ and removes the noise in a few steps with a trained network. We use the
+deterministic DDIM sampler \cite{song2021ddim}, so the chunk is a fixed function of the observation and the initial noise,
+\begin{equation}
+  a = \pi(s, w), \qquad w \sim \mathcal{N}(0, I).
+  \label{eq:policy}
+\end{equation}
+In our policies $a$ holds four 7-dimensional actions, so $w$ has 28 entries. The robot executes the chunk and then observes again.
+We call this one \emph{decision}.
+
+\textbf{Noise steering.} The network behind $\pi$ stays frozen. Instead of drawing $w$ at random, a small actor chooses it, and
+reinforcement learning trains that actor on the new objective \cite{wagenmaker2025dsrl}. The actor can only select among behaviours that
+the pretrained policy can already produce, which keeps the robot close to the demonstrated motions.
+
+\textbf{Setting.} An episode has $T$ decisions and a binary outcome $Y$, for example whether the can lies in its bin at the end.
+There is no other reward. The learner has rollouts of the frozen policy with their outcomes and possibly a budget of new robot
+interaction.
