@@ -72,6 +72,8 @@ def replay(cfg, method, seed, condition, dst, paths):
     run, gen, act = load_controller(run_dir)
     streams = SeedStreamsV2(run.seed, f"{run.ckpt}|{run.reward_id}")
     env, fn = RobomimicLowdimEnv(task_of(run.ckpt), max_episode_steps(run.ckpt)), get_reward(run.reward_id, run.job_role)
+    d = gen.spec.noise_dim if run.residual_scale is None else gen.spec.noise_dim // 2       # a residual controller acts without its exploration noise
+    draw = lambda g: torch.cat([scale * g.randn(d), torch.zeros(gen.spec.noise_dim - d)])
     size = cfg["conditions"][condition].get("object_error_mm", 0) / 1000
     scale = cfg["conditions"][condition].get("noise_scale", 1.0)
     rows, saved = [], {}
@@ -81,7 +83,7 @@ def replay(cfg, method, seed, condition, dst, paths):
         angle = np.random.default_rng([seed, e, 77]).uniform(0, 2 * np.pi)       # the same direction for every method and size
         offset, seen, ret = size * np.array([np.cos(angle), np.sin(angle), 0.0]), [obs], 0.0
         while not env.done:
-            for a in act(shift_object(obs, offset) if size else obs, scale * noise.randn(gen.spec.noise_dim), not frozen):
+            for a in act(shift_object(obs, offset) if size else obs, draw(noise), not frozen):
                 res = env.step(a)
                 ret += fn.step(env, a, res)
                 obs = res.obs
