@@ -15,6 +15,9 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | done, G2 failed | `results/b2_can_learner/table.json` | Every setting ended below the frozen policy |
 | B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | done, G2 passed | `results/b2b_can_ppo/table.json` | Yes: 0.46 to 0.65 with KL 0.01 and 1,024 decisions per update |
 | B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | f31be4e | 100, 101, 102 | running | `results/b3_can_interfaces/table.json` | |
+| B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | REG | 100, 101 | registered | `results/b4_square_full/table.json` | |
+| B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | REG | 100, 101 | registered | `results/b5_can_precise_full/table.json` | |
+| B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | REG | 100, 101 | registered | `results/b6_can_residual/table.json` | |
 
 ## Registration notes
 
@@ -121,3 +124,29 @@ Result of B2b (2026-12-22): **gate G2 passed.** Success over the same 100 episod
 - Predictions: balanced beats raw by 0.02 to 0.06 (low confidence, 55%). Gripper is within 0.04 of raw (60%). Random is
   the lowest of the four (65%). Reason for the low confidence: near the bin the gripper command flips between decisions even
   where its local response is tiny (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
+
+### B4, B5 and B6 (2026-12-22, 18:45 UTC, while B3 is running; eight of its 15 runs were finished and seen)
+
+These runs settle where a comparison of directions can say anything. They use full steering or other baselines only, so none of them
+can favour raw or balanced directions. The learner setting is the one selected in B2b, with no tuning per task.
+
+**B4, Square, benchmark success.** Full steering, 200,000 steps, evaluation on the same 100 episodes every 25,000 steps.
+- Rule, on the gain over the starting success (mean of two seeds): at least 0.10 at 100,000 steps, Square enters the confirmatory
+  experiment with 100,000 steps; otherwise at least 0.10 at 200,000 steps, it enters with 200,000 steps; otherwise the training comparison
+  uses the two Can policies only, and B4 is reported as a task on which this learner did not improve the policy.
+- Prediction: gain below 0.10 at 100,000 steps (80%). Gain of at least 0.10 at 200,000 steps (40%). The first phase saw no gain in 100,000.
+
+**B5, Can e8000, precise placement.** Reward 1 if the can is inside the middle half of its bin compartment at the moment the simulator first reports
+success, else 0. The limits are about 5 cm by 6 cm to either side of the centre. The episode ends at the first success either way.
+- Why this objective: in rollouts of the frozen policy (`results/c1_can_e8000` and B1 episodes) it was met in 30 to 38% of the episodes, against
+  about 80% for the benchmark success, so there is room to improve and the frozen policy already reaches it sometimes. The policy was never
+  trained for it, and the directions were ranked without it.
+- Rule: a gain of at least 0.10 in the objective after 100,000 steps (mean of two seeds) puts it into the confirmatory experiment. Otherwise the
+  objective is replaced once, by finishing within the frozen policy's median successful time, under the same rule.
+- Prediction: passes (65%). Benchmark success stays within 0.10 of its start (70%).
+
+**B6, baselines on Can e5000, benchmark success.** Residual actions with correction size 0.05, 0.1 and 0.2 in normalised action units; the size with the
+highest mean success AUC is used from then on, ties within 0.02 go to 0.1. This is about as much tuning as full steering had (four settings).
+The constant-noise search has no setting to tune; 48 candidates, sequential halving, at most 100,000 robot steps.
+- Prediction: the best residual size gains less than full steering (0.19) after 100,000 steps (65%). Constant noise ends between the
+  frozen policy and full steering (60%).
