@@ -3,7 +3,7 @@ import importlib
 import sys
 from pathlib import Path
 
-EXT = Path("/ICONAS/users/rishabh/reframe/external")
+from reframe.paths import EXTERNAL_ROOT as EXT
 DSRL_FORK = EXT / "dppo-dsrl"
 DPPO_ORIG = EXT / "dppo"
 

@@ -41,11 +41,12 @@ import numpy as np
 import torch
 
 from reframe.envs.chunk import ChunkTransition
+from reframe.paths import RUNS_ROOT as _RUNS_ROOT
 from reframe.steering.networks import build_networks
 from reframe.steering.policy import LatentSteering, file_sha256, gaussian_logp, kl_to_prior, load_steering
 from reframe.steering.ppo import PPO, PPOConfig, compute_gae
 
-RUNS_ROOT = Path("/ICONAS/users/rishabh/reframe/runs/adapt")
+RUNS_ROOT = _RUNS_ROOT / "adapt"
 STREAM_NAMES = ("environment", "evaluation", "policy_noise", "network_init", "minibatch", "map_init",
                 "probe_noise", "continuation")
 REPO = Path(__file__).resolve().parents[2]

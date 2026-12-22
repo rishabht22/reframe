@@ -8,9 +8,10 @@ from pathlib import Path
 import pytest
 
 from reframe.experiments.adapt import AdaptConfig, AdaptRun, _read_jsonl
+from reframe.paths import RUNS_ROOT
 from reframe.steering.ppo import PPOConfig
 
-REF = Path("/ICONAS/users/rishabh/reframe/runs/adapt/ppo_can_full_s0_100k")
+REF = RUNS_ROOT / "adapt/ppo_can_full_s0_100k"
 pytestmark = pytest.mark.slow
 
 

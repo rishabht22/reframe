@@ -10,9 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
+from reframe.paths import PROBE_ROOT
+
 # named independent streams derived from one SeedSequence (D-011)
 STREAMS = dict(env=0, base_noise=1, split=2, select=3, probe_noise=4, cont_noise=5, baseline=6, fit=7)
-PROBE_ROOT = Path("/ICONAS/users/rishabh/reframe/data/probes")
 
 
 def seed_seq(run_seed: int, stream: str, *idx: int) -> np.random.SeedSequence:

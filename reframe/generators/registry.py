@@ -5,12 +5,9 @@ configs; they are per checkpoint and must not be shared between tasks.
 """
 from __future__ import annotations
 
-import os
-from pathlib import Path
+from reframe.paths import CKPT_ROOT
 
 from .diffusion_mlp import FrozenDiffusionGenerator, GeneratorSpec
-
-CKPT_ROOT = Path(os.environ.get("REFRAME_CKPT_ROOT", "/ICONAS/users/rishabh/reframe/checkpoints"))
 
 _P = "dsrl_drive/robomimic-pretrain"
 _SQ_TD100 = f"{_P}/square/square_pre_diffusion_mlp_ta4_td100_ddim-100steps/2025-04-11_19-13-26_44/checkpoint/state_3000.pt"

@@ -6,9 +6,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from reframe.paths import PROBE_ROOT
 from reframe.probes.common import NoiseStream, set_seeding_version
 
-RUN = Path("/ICONAS/users/rishabh/reframe/data/probes/ext_can_e5000_v1")
+RUN = PROBE_ROOT / "ext_can_e5000_v1"
 
 
 def test_version2_has_no_repeated_vectors_at_extension_size():

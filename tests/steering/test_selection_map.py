@@ -8,11 +8,12 @@ import numpy as np
 import pytest
 import torch
 
+from reframe.paths import PROBE_ROOT, RUNS_ROOT
 from reframe.steering import load_steering
 from reframe.steering.policy import gaussian_logp, load_selection_map
 
-SEL = Path("/ICONAS/users/rishabh/reframe/runs/gonogo_real/selection")
-FREEZE = Path("/ICONAS/users/rishabh/reframe/data/probes/ext_can_e5000_v1/freeze.json")
+SEL = RUNS_ROOT / "gonogo_real/selection"
+FREEZE = PROBE_ROOT / "ext_can_e5000_v1/freeze.json"
 pytestmark = pytest.mark.skipif(not (SEL / "map.pt").exists(), reason="selection missing")
 sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
