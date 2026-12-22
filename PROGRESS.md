@@ -54,6 +54,9 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   The critic overestimates; no coding error found. Fallback registered before seed 101 finished (D-050, B2b).
 - B2 finished: gate G2 failed. Full steering with soft actor-critic lost 17 to 38 points of success in every setting, two seeds each.
   B2b, the same test with PPO, started.
+- B2b finished: gate G2 passed. The best of four PPO settings took full steering on Can from 0.46 to 0.65 (two seeds). Both predictions
+  missed: the first phase's setting gained only 0.09, and larger updates gave worse learning, not better.
+- The balanced and arm-only bases turn out to be the same subspace at k = 4 (overlap above 0.99), so only balanced is trained. B3 started.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 

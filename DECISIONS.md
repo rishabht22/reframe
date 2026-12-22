@@ -648,3 +648,13 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Not claimed: that soft actor-critic cannot work here. DSRL uses larger networks, more updates and a longer budget.
 - Status: active
 - Outcome, 14:50 UTC: all eight runs finished. Every setting ended below its start on average (-0.17 to -0.38). The switch to PPO (B2b) applies.
+
+### D-051: PPO with KL 0.01 and 1,024 decisions per update is the learner for every interface; arm-only ranking dropped at k = 4
+- Date: 2026-12-22, 16:35 UTC
+- Evidence: B2b (`results/b2b_can_ppo/table.json`). Full steering rose from 0.46 to 0.65 on Can, two seeds. Gate G2 passed by its registered rule.
+- Decision: use this one setting for all interfaces in B3 and in the confirmatory experiment, so no interface gets its own tuning. It was
+  tuned with full steering only, which cannot favour the small interfaces.
+- The arm-only interface is left out of the training comparison at k = 4, because it spans the same directions as the balanced one (overlap
+  0.997 on Can and 0.9995 on Square, computed from the saved interfaces before any training). H3 is reworded accordingly: raw should
+  behave like gripper-only steering.
+- Status: active

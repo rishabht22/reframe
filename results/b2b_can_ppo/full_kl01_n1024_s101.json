@@ -1,0 +1,560 @@
+{
+ "summary": {
+  "k": 28,
+  "steps": 102073,
+  "episodes": 426,
+  "wall_seconds": 2386.5756583819984,
+  "success_auc": 0.5154701198002206,
+  "final_success": 0.66,
+  "start_success": 0.42,
+  "evals": [
+   {
+    "steps": 0,
+    "n": 100,
+    "success": 0.42,
+    "wilson95": [
+     0.3279838260663658,
+     0.5179351337366737
+    ],
+    "mean_length": 250.26,
+    "outcomes": "1101010111000100101110000000011010000001100000110000011011001110010011011100001000010000110011011110",
+    "failures": {
+     "approach": 36,
+     "grasp": 10,
+     "transport": 6,
+     "place": 6
+    }
+   },
+   {
+    "steps": 28601,
+    "n": 100,
+    "success": 0.42,
+    "wilson95": [
+     0.3279838260663658,
+     0.5179351337366737
+    ],
+    "mean_length": 251.45,
+    "outcomes": "0101010110000101001100000001111010000001100100010000011011001110010111010100001100000000111011011110",
+    "failures": {
+     "approach": 39,
+     "grasp": 12,
+     "transport": 4,
+     "place": 3
+    }
+   },
+   {
+    "steps": 53103,
+    "n": 100,
+    "success": 0.53,
+    "wilson95": [
+     0.43288856895480055,
+     0.6248918211190597
+    ],
+    "mean_length": 238.29,
+    "outcomes": "1001110111010101001100000000011011000101110110000111011011110110010111001100001100010011110011011111",
+    "failures": {
+     "approach": 31,
+     "grasp": 9,
+     "transport": 1,
+     "place": 6
+    }
+   },
+   {
+    "steps": 77596,
+    "n": 100,
+    "success": 0.6,
+    "wilson95": [
+     0.5020025860174634,
+     0.6905987142287374
+    ],
+    "mean_length": 224.71,
+    "outcomes": "1101110011011101011100011011011010010001010111000111011011010110010111001101011111000101110011011111",
+    "failures": {
+     "approach": 21,
+     "grasp": 10,
+     "transport": 5,
+     "place": 4
+    }
+   },
+   {
+    "steps": 102073,
+    "n": 100,
+    "success": 0.66,
+    "wilson95": [
+     0.56277728776086,
+     0.7453847926330613
+    ],
+    "mean_length": 220.33,
+    "outcomes": "0101110011111101101100111011111010111101110111100111011111010110110111001100101101000100111011110110",
+    "failures": {
+     "approach": 19,
+     "grasp": 8,
+     "transport": 3,
+     "place": 4
+    }
+   }
+  ],
+  "updates": [
+   {
+    "steps": 4086,
+    "train_ep_success": 0.5,
+    "kl_update": 0.010012846440076828,
+    "prior_kl_new": 0.010012846440076828,
+    "n_actor_steps": 8,
+    "kl_epoch_cap_hit": false,
+    "explained_var": -0.47876107692718506,
+    "clip_fraction": 0.04296875
+   },
+   {
+    "steps": 8177,
+    "train_ep_success": 0.26666666666666666,
+    "kl_update": 0.010241878218948841,
+    "prior_kl_new": 0.017821522429585457,
+    "n_actor_steps": 16,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7933112680912018,
+    "clip_fraction": 0.0361328125
+   },
+   {
+    "steps": 12253,
+    "train_ep_success": 0.47368421052631576,
+    "kl_update": 0.010036534629762173,
+    "prior_kl_new": 0.030261430889368057,
+    "n_actor_steps": 14,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.6954455077648163,
+    "clip_fraction": 0.034877232142857144
+   },
+   {
+    "steps": 16341,
+    "train_ep_success": 0.6,
+    "kl_update": 0.010448298417031765,
+    "prior_kl_new": 0.04912137612700462,
+    "n_actor_steps": 15,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7613748162984848,
+    "clip_fraction": 0.04010416666666667
+   },
+   {
+    "steps": 20423,
+    "train_ep_success": 0.5,
+    "kl_update": 0.010090305469930172,
+    "prior_kl_new": 0.05756416916847229,
+    "n_actor_steps": 14,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7012410461902618,
+    "clip_fraction": 0.03404017857142857
+   },
+   {
+    "steps": 24511,
+    "train_ep_success": 0.375,
+    "kl_update": 0.009999999776482582,
+    "prior_kl_new": 0.0704520046710968,
+    "n_actor_steps": 15,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.6650837659835815,
+    "clip_fraction": 0.03671875
+   },
+   {
+    "steps": 28601,
+    "train_ep_success": 0.38461538461538464,
+    "kl_update": 0.010000000707805157,
+    "prior_kl_new": 0.09594841301441193,
+    "n_actor_steps": 13,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8559610694646835,
+    "clip_fraction": 0.039963942307692304
+   },
+   {
+    "steps": 32692,
+    "train_ep_success": 0.3333333333333333,
+    "kl_update": 0.01025677751749754,
+    "prior_kl_new": 0.1325746476650238,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8005096763372421,
+    "clip_fraction": 0.036783854166666664
+   },
+   {
+    "steps": 36777,
+    "train_ep_success": 0.3888888888888889,
+    "kl_update": 0.010000000707805157,
+    "prior_kl_new": 0.1467212438583374,
+    "n_actor_steps": 13,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7727933079004288,
+    "clip_fraction": 0.048677884615384616
+   },
+   {
+    "steps": 40860,
+    "train_ep_success": 0.6,
+    "kl_update": 0.010381065309047699,
+    "prior_kl_new": 0.1522378921508789,
+    "n_actor_steps": 11,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8381748050451279,
+    "clip_fraction": 0.03196022727272727
+   },
+   {
+    "steps": 44936,
+    "train_ep_success": 0.625,
+    "kl_update": 0.010527466423809528,
+    "prior_kl_new": 0.13852402567863464,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8543824404478073,
+    "clip_fraction": 0.0361328125
+   },
+   {
+    "steps": 49020,
+    "train_ep_success": 0.4444444444444444,
+    "kl_update": 0.010953497141599655,
+    "prior_kl_new": 0.16325873136520386,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8136561959981918,
+    "clip_fraction": 0.037760416666666664
+   },
+   {
+    "steps": 53103,
+    "train_ep_success": 0.6470588235294118,
+    "kl_update": 0.009999999776482582,
+    "prior_kl_new": 0.20020946860313416,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7847428917884827,
+    "clip_fraction": 0.035807291666666664
+   },
+   {
+    "steps": 57193,
+    "train_ep_success": 0.4117647058823529,
+    "kl_update": 0.010686020366847515,
+    "prior_kl_new": 0.20951196551322937,
+    "n_actor_steps": 16,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.801415205001831,
+    "clip_fraction": 0.0498046875
+   },
+   {
+    "steps": 61280,
+    "train_ep_success": 0.5333333333333333,
+    "kl_update": 0.010991960763931274,
+    "prior_kl_new": 0.23449110984802246,
+    "n_actor_steps": 14,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7964874655008316,
+    "clip_fraction": 0.037109375
+   },
+   {
+    "steps": 65362,
+    "train_ep_success": 0.5,
+    "kl_update": 0.010320447385311127,
+    "prior_kl_new": 0.2487095445394516,
+    "n_actor_steps": 13,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8003537654876709,
+    "clip_fraction": 0.041165865384615384
+   },
+   {
+    "steps": 69440,
+    "train_ep_success": 0.7222222222222222,
+    "kl_update": 0.009999999776482582,
+    "prior_kl_new": 0.3259415030479431,
+    "n_actor_steps": 11,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8132280707359314,
+    "clip_fraction": 0.03551136363636364
+   },
+   {
+    "steps": 73516,
+    "train_ep_success": 0.6666666666666666,
+    "kl_update": 0.010835960507392883,
+    "prior_kl_new": 0.31516411900520325,
+    "n_actor_steps": 11,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.807390570640564,
+    "clip_fraction": 0.03160511363636364
+   },
+   {
+    "steps": 77596,
+    "train_ep_success": 0.6666666666666666,
+    "kl_update": 0.010000000707805157,
+    "prior_kl_new": 0.35564133524894714,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7476515173912048,
+    "clip_fraction": 0.036783854166666664
+   },
+   {
+    "steps": 81682,
+    "train_ep_success": 0.4375,
+    "kl_update": 0.010855321772396564,
+    "prior_kl_new": 0.3792358934879303,
+    "n_actor_steps": 14,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7494920194149017,
+    "clip_fraction": 0.040736607142857144
+   },
+   {
+    "steps": 85759,
+    "train_ep_success": 0.6666666666666666,
+    "kl_update": 0.010389532893896103,
+    "prior_kl_new": 0.5029991865158081,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.6468629539012909,
+    "clip_fraction": 0.030598958333333332
+   },
+   {
+    "steps": 89846,
+    "train_ep_success": 0.4666666666666667,
+    "kl_update": 0.009999999776482582,
+    "prior_kl_new": 0.4465896785259247,
+    "n_actor_steps": 10,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7678556740283966,
+    "clip_fraction": 0.03203125
+   },
+   {
+    "steps": 93922,
+    "train_ep_success": 0.631578947368421,
+    "kl_update": 0.010602487251162529,
+    "prior_kl_new": 0.43966910243034363,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8409057706594467,
+    "clip_fraction": 0.0380859375
+   },
+   {
+    "steps": 98001,
+    "train_ep_success": 0.5882352941176471,
+    "kl_update": 0.009999999776482582,
+    "prior_kl_new": 0.5136675238609314,
+    "n_actor_steps": 12,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.7871170789003372,
+    "clip_fraction": 0.034830729166666664
+   },
+   {
+    "steps": 102073,
+    "train_ep_success": 0.782608695652174,
+    "kl_update": 0.010944569483399391,
+    "prior_kl_new": 0.5705553293228149,
+    "n_actor_steps": 13,
+    "kl_epoch_cap_hit": false,
+    "explained_var": 0.8840943351387978,
+    "clip_fraction": 0.047776442307692304
+   }
+  ]
+ },
+ "manifest": {
+  "code": {
+   "commit": "f40105371e4bf2a8a1c9e3e5a771a5bd68dfbe74",
+   "dirty": false,
+   "dirty_files": [],
+   "source_sha256_16": {
+    "reframe/__init__.py": "c349fa469c1e4af1",
+    "reframe/envs/__init__.py": "ef1992425fd50820",
+    "reframe/envs/chunk.py": "8574ee361c29ba4a",
+    "reframe/envs/robomimic_lowdim.py": "754acbc086739fc3",
+    "reframe/experiments/__init__.py": "ba5aab555bd76295",
+    "reframe/experiments/adapt.py": "89b7193a6ad01e85",
+    "reframe/experiments/seeding.py": "2171232f12693770",
+    "reframe/experiments/stats.py": "aed10296c6cefd2d",
+    "reframe/generators/__init__.py": "a1bf314bbc215146",
+    "reframe/generators/diffusion_mlp.py": "3a12e07f8f6fdc09",
+    "reframe/generators/registry.py": "9d239b2fe99580f1",
+    "reframe/paths.py": "e12c57875b572b94",
+    "reframe/phase/__init__.py": "86dff274a260c50d",
+    "reframe/phase/interface.py": "599ed536c55914cc",
+    "reframe/phase/labels.py": "08d2e86e043bb38a",
+    "reframe/phase/ppo_run.py": "da5cbfbb5a53f9fe",
+    "reframe/steering/__init__.py": "f0083f11b698f4eb",
+    "reframe/steering/networks.py": "18612100654e6954",
+    "reframe/steering/policy.py": "eeb6c803e728f7e0",
+    "reframe/steering/ppo.py": "725196a3d54dc9fb",
+    "scripts/train_target.py": "4e092da1c9e253df"
+   }
+  },
+  "config": {
+   "ckpt": "can_dppo_e5000",
+   "ddim_steps": 8,
+   "reward_id": "success_original",
+   "job_role": "train",
+   "method": "full_kl01_n1024",
+   "U_path": "identity",
+   "T_path": null,
+   "seed": 101,
+   "budget_steps": 100000,
+   "n_envs": 8,
+   "eval_every": 25000,
+   "eval_every_late": null,
+   "eval_late_after": null,
+   "eval_episodes": 100,
+   "final_eval_episodes": 100,
+   "ckpt_every": 1,
+   "he": null,
+   "model_seed": 0,
+   "device": "cpu",
+   "torch_threads": 1,
+   "seed_version": 2,
+   "backend": "serial",
+   "env_factory": "reframe.experiments.adapt:make_robomimic_env",
+   "generator_factory": "reframe.experiments.adapt:load_registry_generator",
+   "ppo": {
+    "algo": "ppo",
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip": 0.2,
+    "lr": 0.0003,
+    "decisions_per_update": 1024,
+    "minibatch": 256,
+    "epochs": 4,
+    "max_grad_norm": 0.5,
+    "target_kl": 0.01,
+    "kl_stop_factor": 1.5,
+    "norm_adv": true,
+    "ent_coef": 0.0,
+    "actor_hidden": [
+     128,
+     128
+    ],
+    "critic_hidden": [
+     256,
+     256
+    ],
+    "learn_std": false,
+    "init_log_std": 0.0,
+    "cg_iters": 20,
+    "cg_damping": 0.001,
+    "ls_steps": 12,
+    "kl_mode": "target",
+    "max_actor_epochs": 40,
+    "kl_overshoot": 0.1
+   }
+  },
+  "config_hash": "8fb3f35dee0f9e7ae40495be1c4eb8ef00b00bbef7c0a21772d81ec33dfaf687",
+  "argv_started": 1797953822.5858188,
+  "generator": {
+   "spec": {
+    "obs_dim": 23,
+    "action_dim": 7,
+    "horizon": 4,
+    "cond_steps": 1,
+    "time_dim": 16,
+    "mlp_dims": [
+     512,
+     512,
+     512
+    ],
+    "cond_mlp_dims": null,
+    "residual_style": true,
+    "denoising_steps": 20,
+    "ddim_steps": 8,
+    "denoised_clip": 1.0,
+    "final_action_clip": null,
+    "randn_clip": 3.0,
+    "weights": "ema"
+   },
+   "checkpoint": "can_state_5000.pt",
+   "checkpoint_sha256": "61851045e6b516807826e3bda4270c9e4a086023f2dd85af00eadb59d9b98a1b",
+   "normalization": "normalization.npz",
+   "normalization_sha256": "a4bb04c498625bfad0ee6faae21674c0a06879cd9f9614bbd2da41a7d0dc1c1a",
+   "epoch": 5000
+  },
+  "steering": {
+   "D": 28,
+   "k": 28,
+   "U_sha256": "identity",
+   "T_sha256": "identity",
+   "U_file": "identity",
+   "T_file": "identity"
+  },
+  "target_id": "can_dppo_e5000|success_original",
+  "seeds": {
+   "version": 2,
+   "entropy": [
+    101,
+    740431197
+   ],
+   "target_id": "can_dppo_e5000|success_original",
+   "streams": {
+    "environment": {
+     "spawn_key_prefix": [
+      0
+     ]
+    },
+    "evaluation": {
+     "spawn_key_prefix": [
+      1
+     ]
+    },
+    "policy_noise": {
+     "spawn_key_prefix": [
+      2
+     ]
+    },
+    "network_init": {
+     "spawn_key_prefix": [
+      3
+     ]
+    },
+    "minibatch": {
+     "spawn_key_prefix": [
+      4
+     ]
+    },
+    "map_init": {
+     "spawn_key_prefix": [
+      5
+     ]
+    },
+    "probe_noise": {
+     "spawn_key_prefix": [
+      6
+     ]
+    },
+    "continuation": {
+     "spawn_key_prefix": [
+      7
+     ]
+    }
+   },
+   "note": "stream i = Generator(PCG64(SeedSequence(entropy, spawn_key=(i, *index)))); shared across methods"
+  },
+  "reset_seed_check": {
+   "n_train_seeds": 25400,
+   "n_eval_seeds": 100
+  },
+  "reward": {
+   "id": "success_original",
+   "role": "train",
+   "definition": "1 at the step the benchmark success holds, else 0",
+   "source": "local source objective (not a registry entry)"
+  },
+  "versions": {
+   "python": "3.11.18",
+   "numpy": "1.26.4",
+   "torch": "2.4.0+cu121",
+   "robosuite": "1.4.1",
+   "mujoco": "3.1.6",
+   "scipy": "1.13.1",
+   "yaml": "6.0.5"
+  },
+  "hardware": {
+   "cpu_model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+   "cpu_count": 4,
+   "loadavg_at_start": [
+    3.95703125,
+    3.98681640625,
+    3.998046875
+   ],
+   "device": "cpu",
+   "nice": 5,
+   "omp_threads": "1"
+  },
+  "budget_accounting": "training low-level steps only, summed from true executed chunk lengths; stop after the first update ending at >= budget_steps; evaluation steps are logged separately",
+  "kl_rule": "exact Gaussian KL(old||new) on the rollout batch; actor early-stops after the minibatch step that exceeds kl_stop_factor*target_kl; no penalty term",
+  "eval_policy": "stochastic steering policy (z = U mu + eps), eps from per-episode evaluation-stream generators"
+ }
+}

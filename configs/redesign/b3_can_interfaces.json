@@ -1,0 +1,66 @@
+{
+ "name": "b3_can_interfaces",
+ "learner": "ppo",
+ "interfaces": "can_v1",
+ "train": {
+  "ckpt": "can_dppo_e5000",
+  "ddim_steps": 8,
+  "reward_id": "success_original",
+  "job_role": "train",
+  "basis": null,
+  "budget_steps": 100000,
+  "n_envs": 8,
+  "eval_every": 25000,
+  "eval_episodes": 100,
+  "final_eval_episodes": 100,
+  "torch_threads": 1,
+  "seed_version": 2,
+  "backend": "serial",
+  "ppo": {
+   "algo": "ppo",
+   "gamma": 0.99,
+   "gae_lambda": 0.95,
+   "clip": 0.2,
+   "lr": 0.0003,
+   "decisions_per_update": 1024,
+   "minibatch": 256,
+   "epochs": 4,
+   "max_grad_norm": 0.5,
+   "target_kl": 0.01,
+   "actor_hidden": [
+    128,
+    128
+   ],
+   "critic_hidden": [
+    256,
+    256
+   ],
+   "learn_std": false,
+   "kl_mode": "target",
+   "max_actor_epochs": 40,
+   "kl_overshoot": 0.1
+  }
+ },
+ "methods": {
+  "raw_k4": {
+   "basis": "raw_k4"
+  },
+  "balanced_k4": {
+   "basis": "balanced_k4"
+  },
+  "gripper_k4": {
+   "basis": "gripper_k4"
+  },
+  "random_k4": {
+   "basis": "random_k4"
+  },
+  "full": {
+   "basis": null
+  }
+ },
+ "seeds": [
+  100,
+  101,
+  102
+ ]
+}

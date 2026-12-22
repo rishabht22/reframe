@@ -13,7 +13,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can_e8000/result.json` | No cell passes |
 | C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | 6ace95e | 101 (rollouts) | completed | `results/c1_*/result.json` | All three predictions hold on all three policies. Gripper share of the raw response 0.98, 0.97, 0.97 |
 | B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | done, G2 failed | `results/b2_can_learner/table.json` | Every setting ended below the frozen policy |
-| B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | running | `results/b2b_can_ppo/table.json` | |
+| B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | done, G2 passed | `results/b2b_can_ppo/table.json` | Yes: 0.46 to 0.65 with KL 0.01 and 1,024 decisions per update |
+| B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | this commit | 100, 101, 102 | registered | `results/b3_can_interfaces/table.json` | |
 
 ## Registration notes
 
@@ -85,3 +86,38 @@ Run only if B2 fails as described in D-050.
   setting is run once with 200,000 steps under new names. If that fails too, the training comparison is reconsidered.
 - Prediction: the first phase's setting gains 0.10 to 0.25. The larger KL learns faster (higher AUC) with moderate confidence. No prediction
   for the number of decisions.
+
+Result of B2b (2026-12-22): **gate G2 passed.** Success over the same 100 episodes, seeds 100 / 101 (start 0.50 / 0.42 in every row):
+
+| Setting | AUC | Final | Mean change |
+|---|---|---|---|
+| KL 0.01, 2,048 decisions (first phase) | 0.521 | 0.65 / 0.45 | +0.09 |
+| **KL 0.01, 1,024 decisions (selected)** | 0.549 | 0.64 / 0.66 | +0.19 |
+| KL 0.03, 2,048 decisions | 0.476 | 0.58 / 0.55 | +0.11 |
+| KL 0.03, 1,024 decisions | 0.510 | 0.56 / 0.50 | +0.07 |
+
+- The selected setting leads by 0.029, more than the registered tie margin of 0.02. Its gain of 0.19 is the best of four settings on two
+  seeds, so it is probably somewhat too high.
+- Both predictions missed. The first phase's setting gained 0.09, just under the predicted 0.10 to 0.25. The larger KL gave a **lower**
+  AUC in both comparisons.
+- Every run ended above its start, and the KL target was met in every update (mean 0.010 and 0.030).
+
+### B3 (2026-12-22, before any training run with fewer than 28 directions in the redesign)
+
+- Can e5000, reward 1 on success, the PPO setting selected in B2b, 100,000 steps, evaluation on the same 100 episodes every 25,000 steps.
+  Four interfaces with k = 4 (raw, balanced, gripper, random) from `results/can_v1/interfaces.json`, and full steering. Seeds 100 to 102.
+- The arm-only ranking is left out: at k = 4 it spans the same directions as the balanced one (overlap above 0.99 on Can and Square).
+  Balanced steering is therefore arm steering here. Raw and gripper-only overlap by 0.86, raw and balanced by 0.27.
+- `full` with seeds 100 and 101 repeats two B2b runs exactly. They must give identical results; this checks reproducibility. Those two
+  seeds were also used to select the setting, which slightly favours `full`.
+- Main reading: D = success AUC of balanced minus raw, paired by seed. This is a development experiment with three seeds, so it is not
+  evidence for the paper's claim. It fixes the design of the confirmatory experiment as follows:
+  1. All four k = 4 interfaces and `full` stay in the confirmatory experiment, whatever their results here.
+  2. If mean D is at least +0.02, H2 is registered as written (balanced better). If mean D is at most -0.02, the opposite is registered
+     (raw better, because grasp timing matters). In between, the confirmatory question is registered without a direction.
+  3. If no k = 4 interface gains at least 0.10 (final minus start, mean over seeds), the confirmatory budget is raised to 200,000 steps.
+  4. The number of confirmatory seeds is chosen from the seed-to-seed spread of D so that the expected 95% interval is about 0.04 to
+     either side, with at least 5 and at most 10 seeds.
+- Predictions: balanced beats raw by 0.02 to 0.06 (low confidence, 55%). Gripper is within 0.04 of raw (60%). Random is
+  the lowest of the four (65%). Reason for the low confidence: near the bin the gripper command flips between decisions even
+  where its local response is tiny (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.

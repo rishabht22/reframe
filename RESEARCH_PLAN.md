@@ -26,7 +26,7 @@ timing. We compare it with a ranking in which every state counts equally, which 
 |---|---|---|
 | H1 | Raw response ranking mostly selects gripper directions | C1. **Supported** on three policies |
 | H2 | At equal small k, the balanced ranking adapts the policy faster than the raw ranking | The paired difference in success AUC has an interval that includes zero or lies below it |
-| H3 | The difference comes from arm motion: arm-only directions do as well as balanced ones, gripper-only as badly as raw ones | The channel-restricted interfaces do not line up this way |
+| H3 | The difference comes from the action channel: gripper-only directions behave like raw ones (balanced and arm-only directions are already the same at k = 4) | Gripper-only and raw steering differ clearly |
 | H4 | The difference shrinks as k grows, because raw bases reach the arm directions by k = 8 | No trend with k |
 
 The opposite of H2 is a real possibility and equally informative: if grasp timing is what these policies get wrong, raw ranking
@@ -38,8 +38,9 @@ already picks the right directions.
 2. **Raw** (PSS-style): average the squared responses over states and keep the top k directions. **Balanced** (ours): first divide each
    state's response by its total, then average. Nothing else differs. Controls: arm-only and gripper-only rankings, a random basis,
    and all 28 directions.
-3. Freeze the basis. A small actor sets the k chosen coordinates within [-1.5, 1.5]; the others keep their original Gaussian noise. The
-   same soft actor-critic learner trains every interface. The diffusion policy is never changed.
+3. Freeze the basis. A small network adds a learned shift to the k chosen coordinates of the policy's random noise; the others are untouched.
+   Training starts exactly at the frozen policy. The same PPO learner and setting trains every interface (D-050, D-051). The diffusion
+   policy is never changed.
 
 A per-phase version of the balanced ranking may be kept as an ablation.
 
@@ -62,12 +63,12 @@ G1 passed by its rule but not in substance, and the direction changed (D-049).
 
 ## 5. Baselines
 
-Frozen policy; full 28-direction steering with soft actor-critic (DSRL-style); raw response ranking (PSS-style); random basis; residual
+Frozen policy; full 28-direction steering with the same PPO learner; raw response ranking (PSS-style); random basis; residual
 correction in action space. A constant-noise search (golden-ticket-style) if affordable.
 The first phase's nonlinear map is cited as a historical result and not re-run.
 
 All methods share checkpoints, observations, source data, reward, reset seeds, evaluation episodes, actor and critic sizes
-and tuning effort. All of them receive the same inputs, including the phase label.
+and tuning effort. All of them receive the same inputs.
 
 ## 6. Seeds and data
 

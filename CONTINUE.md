@@ -8,20 +8,20 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - B1 done. The phase idea passed its gate only on paper; the cause is the gripper channel (D-049).
 - C1 done, all predictions held: raw response ranking (the PSS rule) mostly picks gripper directions.
 - New question: gripper or arm directions, at equal small k (`RESEARCH_PLAN.md`, section 2).
-- B2 done, gate failed: full steering by soft actor-critic ended below the frozen policy in all four settings (`EXPERIMENTS.md`).
-- **Running: B2b**, the same question with the first phase's PPO learner (D-050).
+- B2 done, gate failed: full steering by soft actor-critic ended below the frozen policy in all four settings.
+- B2b done, gate passed: PPO with KL 0.01 and 1,024 decisions per update took full steering from 0.46 to 0.65 on Can (D-051).
+- **Running: B3**, raw, balanced, gripper, random (k = 4) and full steering on Can with that setting, seeds 100 to 102.
 
 ## Next action
 
-1. B2b: `python scripts/run_matrix.py --config configs/redesign/b2b_can_ppo.json --status` shows progress; the same command with
-   `--workers 4` instead of `--status` starts or resumes it. About 40 minutes per run, eight runs.
-2. When done: `scripts/summarise_matrix.py`, commit `results/b2b_can_ppo`, apply the selection rule and gate G2 in `EXPERIMENTS.md`.
-3. B3, to be registered first: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Take into account
-   that near the bin the gripper command flips between decisions even where its local response is tiny
-   (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
+1. B3: `python scripts/run_matrix.py --config configs/redesign/b3_can_interfaces.json --status` shows progress; the same command with
+   `--workers 4` instead of `--status` starts or resumes it. About 42 minutes per run, 15 runs, four at a time.
+2. When done: `scripts/summarise_matrix.py --reference raw_k4`, check that `full` with seeds 100 and 101 repeats B2b exactly, commit
+   `results/b3_can_interfaces`, and apply the four registered consequences in `EXPERIMENTS.md`.
+3. Then B4 on Square: full steering must improve the policy there too. The first phase saw no gain in 100,000 steps, so a larger budget is likely.
 4. Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`). The manuscript draft is in `paper/`; build it with
    `make -C paper`. Red "Pending" marks show what is missing.
-5. Figures done: `episode.pdf` (in the paper), `method.tex` (add it to the paper once the learner is settled; it shows the PPO form).
+5. Figures done: `episode.pdf` (in the paper), `method.tex` (in the paper; it shows the PPO form).
 6. Then freeze plan 1.0 and start the confirmatory seeds.
 
 ## Care while training runs
