@@ -41,7 +41,7 @@ def interval(ax, x, d, color, marker="o", size=4.5, vertical=True, **kw):
 def teaser(S):
     """The four phases of both tasks, with the success rate after steering in that phase only."""
     fig = plt.figure(figsize=(WIDE, 2.25))
-    outer = fig.add_gridspec(1, 2, wspace=.16, left=.055, right=.955, top=.93, bottom=.09)
+    outer = fig.add_gridspec(1, 2, wspace=.19, left=.055, right=.945, top=.93, bottom=.09)
     for g, (key, name) in zip(outer, (("can_success", "Can: put the can into its bin"), ("square_success", "Square: put the nut on the peg"))):
         inner = g.subgridspec(2, 4, height_ratios=[1.12, 1], hspace=.04, wspace=.05)
         for i, p in enumerate(PHASES):
@@ -61,10 +61,10 @@ def teaser(S):
             ax.text(i, hi + 2, f"{100 * d['mean']:.0f}%", va="bottom", ha="center", zorder=5, bbox=dict(fc="white", ec="none", pad=.6))
         level = {m: 100 * c[m]["objective"]["mean"] for m in ("frozen", "everywhere")}
         mid, up = sum(level.values()) / 2, 1 if level["everywhere"] >= level["frozen"] else -1
-        half = max(abs(level["everywhere"] - level["frozen"]) / 2, 14)                     # keep the two labels apart
+        half = max(abs(level["everywhere"] - level["frozen"]) / 2, 19)                     # keep the two labels apart
         for m, col, lab, side in (("frozen", FROZEN, "not\nsteered", -up), ("everywhere", EVERY, "all\nphases", up)):
             ax.axhline(level[m], color=col, lw=1.1, ls=(0, (4, 2)) if m == "frozen" else "-", zorder=1.5)
-            ax.annotate(lab, (3.5, level[m]), xytext=(3.62, mid + side * half), ha="left", va="center", fontsize=7, color=INK, annotation_clip=False,
+            ax.annotate(lab, (3.5, level[m]), xytext=(3.62, mid + side * half), ha="left", va="center", fontsize=7, linespacing=.9, color=INK, annotation_clip=False,
                         arrowprops=dict(arrowstyle="-", color=col, lw=.7, shrinkA=0, shrinkB=0))
         ax.set(xlim=(-.5, 3.5), ylim=(0, 100), xticks=[], yticks=[0, 50, 100])
         ax.set_ylabel("success (%)" if key == "can_success" else "", labelpad=1)
