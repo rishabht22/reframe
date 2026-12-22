@@ -4,9 +4,10 @@
   python scripts/replay_controllers.py --config configs/redesign/<name>.json [--workers 4]
 
 Config: {"name", "source" (config of a finished matrix), "methods" (names in it, plus "frozen"), "seeds", "episodes",
-"conditions": {condition: {"object_error_mm": 10}}}.  Every controller meets the evaluation episodes and noise of its own training
+"conditions": {condition: {"object_error_mm": 10, "noise_scale": 0}}}, both optional.  Every controller meets the evaluation episodes and noise of its own training
 run, so methods stay paired.  Nothing is trained.  An object-position error is one horizontal offset per episode, of fixed length
 and random direction, added to what the policy and the controller observe; the simulator and the success check are unchanged.
+"noise_scale" multiplies the random part of the noise: 0 leaves only the learned shift, and for the frozen policy no noise at all.
 Writes one compact file per controller and condition to results/<name>/ and the observed paths to artifacts/runs/replay/<name>/.
 """
 import argparse
@@ -72,6 +73,7 @@ def replay(cfg, method, seed, condition, dst, paths):
     streams = SeedStreamsV2(run.seed, f"{run.ckpt}|{run.reward_id}")
     env, fn = RobomimicLowdimEnv(task_of(run.ckpt), max_episode_steps(run.ckpt)), get_reward(run.reward_id, run.job_role)
     size = cfg["conditions"][condition].get("object_error_mm", 0) / 1000
+    scale = cfg["conditions"][condition].get("noise_scale", 1.0)
     rows, saved = [], {}
     for e in range(cfg["episodes"]):
         obs, noise = env.reset(streams.int_seed("evaluation", e, 0)), streams.stream("evaluation", e, 1)
@@ -79,7 +81,7 @@ def replay(cfg, method, seed, condition, dst, paths):
         angle = np.random.default_rng([seed, e, 77]).uniform(0, 2 * np.pi)       # the same direction for every method and size
         offset, seen, ret = size * np.array([np.cos(angle), np.sin(angle), 0.0]), [obs], 0.0
         while not env.done:
-            for a in act(shift_object(obs, offset) if size else obs, noise.randn(gen.spec.noise_dim), not frozen):
+            for a in act(shift_object(obs, offset) if size else obs, scale * noise.randn(gen.spec.noise_dim), not frozen):
                 res = env.step(a)
                 ret += fn.step(env, a, res)
                 obs = res.obs

@@ -1,0 +1,2 @@
+{"name": "b8_noise_free", "source": "configs/redesign/b3_can_interfaces.json", "methods": ["frozen", "raw_k4", "balanced_k4", "full"],
+ "seeds": [100, 101, 102], "episodes": 100, "conditions": {"sampled": {"noise_scale": 1}, "none": {"noise_scale": 0}}}

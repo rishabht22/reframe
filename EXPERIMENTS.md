@@ -20,6 +20,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
 | B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
+| B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | pending | 100 to 102 | registered | `results/b8_noise_free/` | |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 
 ## Registration notes
@@ -199,6 +200,18 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
   change, speed instead of position. This objective was already named in the B5 rule as the replacement. Decided before any confirmatory seed was used (D-053).
 - Rule, the same as for B5: a gain of at least 0.10 in the objective after 100,000 steps (mean of two seeds) makes it setting D3. Otherwise there are two settings.
 - Prediction: passes (60%). Benchmark success stays within 0.10 of its start (65%).
+
+### B8 (2026-12-22, 22:30 UTC; seven of the eight B6 runs seen)
+
+In B6 the constant-noise search ended at 0.58 and 0.79, from 0.50 and 0.42 for the frozen policy. That is level with full steering after the same number of steps (0.64 and
+0.66). A constant vector removes all randomness from the policy, while our controllers keep it (`w = eps + U mu(s)`), so part of this gain may have nothing to do with
+which vector is chosen. B8 separates the two, without training: the final B3 controllers and the frozen policy replay their own 100 evaluation episodes, once with `eps`
+sampled as in training and once with `eps = 0`.
+- Predictions: the frozen policy without noise gains at least 0.05 (50%). The three kinds of controllers gain at least 0.05 on average without noise (55%). With sampled noise the replays
+  give the scores of the training runs, within 0.03 (95%).
+- Consequence, fixed now: the primary measure of the confirmatory experiment stays as planned, with sampled noise. If removing the noise changes the mean score of the frozen policy or of the
+  controllers by 0.05 or more in either direction, the final controllers of the confirmatory experiment are also evaluated without noise, as a secondary result
+  for every method, and the frozen policy without noise becomes an extra baseline.
 
 ### C2 (2026-12-22, before it was computed; B3 still running)
 
