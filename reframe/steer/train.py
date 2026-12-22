@@ -37,6 +37,7 @@ class RunConfig:
     eval_every: int = 20_000
     eval_episodes: int = 40
     final_episodes: int = 100
+    eval_mean: bool = False              # also evaluate the actor's mean (its noise is too short, so the policy often stalls)
     split: str = "dev"                   # "dev" (pilots) or "main" (registered runs): disjoint reset seeds
     agent: AgentConfig = field(default_factory=AgentConfig)
 
@@ -155,7 +156,7 @@ class Runner:
                     goal_dist=round(float(np.linalg.norm(obs[9:11] - np.asarray(self.rule.goal))), 4))
 
     def evaluate(self, n):
-        for mode in (False,) if self.steps == 0 else (False, True):
+        for mode in (False, True) if self.steps and self.cfg.eval_mean else (False,):
             rows = []
             for j in range(n):
                 rng = np.random.default_rng([self.eval_seeds[j], 11])

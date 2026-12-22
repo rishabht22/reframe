@@ -1,0 +1,84 @@
+"""Where are outcomes decided? Decision share of each phase, with simple alternatives and sensitivity checks.
+
+    python scripts/decision_share.py --ckpt can_dppo_e5000 --objective success
+
+Reads the source rollouts and writes $REFRAME_RUNS/share/<ckpt>_<objective>.json. No simulation, no adaptation run is read.
+"""
+import argparse
+import json
+import pickle
+from dataclasses import replace
+
+import numpy as np
+
+
+def outcome(e, obj, task):
+    return obj.reward(task, e["obs"][-1], bool(e["success"] and e["length"] <= obj.max_steps))
+
+
+def table(eps, pol, obj, rule):
+    """Decision features, phases and outcomes of the source episodes under one objective."""
+    from reframe.steer.phases import N_PHASES
+    X, P = [], []
+    for e in eps:
+        st = np.array([t for t in e["start"] if t < obj.max_steps])
+        o = e["obs"][st]
+        ph = rule(o)
+        X.append(dict(x=np.concatenate([pol.normalize(o), (st / obj.max_steps)[:, None], np.eye(N_PHASES)[ph]], 1), y=outcome(e, obj, pol.task)))
+        P.append(ph)
+    return X, P
+
+
+def share(X, P, seeds=3, boot=0):
+    from reframe.steer.decision import bootstrap, decision_share, value_changes
+    y = np.array([e["y"] for e in X])
+    ch, v0 = value_changes(X, seeds=seeds)
+    s = decision_share(P, ch, y, v0)
+    ci = np.quantile(bootstrap(P, ch, y, v0, boot), [0.025, 0.975], axis=0).round(4).tolist() if boot else None
+    v = np.concatenate([t - np.cumsum(c[::-1])[::-1] for t, c in zip(y, ch)])      # V before every decision
+    Y = np.concatenate([np.full(len(c), t) for t, c in zip(y, ch)])
+    return dict(share=s.round(4).tolist(), ci=ci, brier=float(((v - Y) ** 2).mean()), brier_constant=float(((Y.mean() - Y) ** 2).mean()))
+
+
+def main():
+    import torch
+    torch.set_num_threads(1)
+    from reframe.steer.objectives import OBJECTIVES
+    from reframe.steer.phases import N_PHASES, PHASES, RULES
+    from reframe.steer.rollout import Policy
+    from reframe.steer.seeds import runs_root
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--ckpt", required=True)
+    ap.add_argument("--objective", required=True)
+    ap.add_argument("--quick", action="store_true", help="only the main estimate")
+    a = ap.parse_args()
+    pol = Policy(a.ckpt)
+    obj, rule = OBJECTIVES[pol.task][a.objective], RULES[pol.task]
+    with open(runs_root() / "base" / f"{a.ckpt}_source_400.pkl", "rb") as f:
+        eps = pickle.load(f)
+    X, P = table(eps, pol, obj, rule)
+    allp = np.concatenate(P)
+    time_share = np.bincount(allp, minlength=N_PHASES) / len(allp)
+    resp = json.loads((runs_root() / "itf" / a.ckpt / "report_k8.json").read_text())["response"]
+    r = time_share * np.sqrt(resp)
+    out = dict(ckpt=a.ckpt, objective=a.objective, phases=PHASES, episodes=len(eps), rate=float(np.mean([e["y"] for e in X])),
+               main=share(X, P, boot=1000), time=time_share.round(4).tolist(), response=(r / r.sum()).round(4).tolist())
+    if not a.quick:
+        out["fewer_episodes"] = {n: [share(X[i * n:(i + 1) * n], P[i * n:(i + 1) * n], seeds=1)["share"] for i in range(min(4, len(X) // n))]
+                                 for n in (50, 100, 200)}
+        out["rule"] = {}
+        for name, kw in dict(near_08=dict(near=0.08), near_12=dict(near=0.12), lift_10=dict(lift=0.010), lift_25=dict(lift=0.025),
+                             goal_small=dict(goal_radius=rule.goal_radius - 0.03), goal_large=dict(goal_radius=rule.goal_radius + 0.03)).items():
+            Xr, Pr = table(eps, pol, obj, replace(rule, **kw))
+            out["rule"][name] = share(Xr, Pr, seeds=1)["share"]
+    d = runs_root() / "share"
+    d.mkdir(exist_ok=True)
+    (d / f"{a.ckpt}_{a.objective}.json").write_text(json.dumps(out, indent=1))
+    m = out["main"]
+    print(f"{a.ckpt} {a.objective}: rate {out['rate']:.3f}, Brier {m['brier']:.3f} (constant {m['brier_constant']:.3f})")
+    for p in range(N_PHASES):
+        print(f"  {PHASES[p]:10s} share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}")
+
+
+if __name__ == "__main__":
+    main()

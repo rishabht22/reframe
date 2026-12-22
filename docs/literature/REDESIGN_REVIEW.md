@@ -28,6 +28,16 @@ full text; (S) means only the search listing was seen. Where a page's authors or
 | ARC, Singh et al., arXiv 2610.37547 (R) | Human corrections define when and in which 2 to 3 directions a residual acts | Action space, human corrections, one fixed basis |
 | ResiP, Ankile et al., arXiv 2407.16677 (S) and DAWN, Ma et al., arXiv 2602.10539 (R) | Residual RL on frozen policies | Whole episode. DAWN: fill the buffer with base rollouts, use LayerNorm in the critic |
 
+## Critical states outside noise steering (added later on 2026-12-22, abstracts read on arxiv.org)
+
+| Paper | What it does | Relation |
+|---|---|---|
+| Lazy-MDPs, Jacq et al., 2022 (known from CODA's comparison) | The agent learns when to act and otherwise defers to a default policy | General idea of acting only where it matters |
+| CODA, Dieckow and Murena, arXiv 2612.28610 | Critical states are those where a budgeted agent still overrides a fallback policy | Same general idea, grid worlds and continuous control |
+| Critical-State RL, Chen et al., arXiv 2609.24985 | For tool-using language models: separates outcome variation caused by the current action from downstream randomness, then trains only at the selected call | Closest in method to the decision share. Different domain, needs nested sampling |
+| AWLS, Tang et al., arXiv 2610.27736 | Offline noise shaping of a one-step policy, picks checkpoints by decoder sensitivity to noise | Decoder sensitivity is one of the simple phase predictors to compare with |
+| DS-GRPO, Huang et al., arXiv 2612.30695 | Group-relative updates of the noise policy, scored against demonstrations in action space | Whole episode, no phases |
+
 ## Gap
 
 Noise steering is always applied over the whole episode with one interface. Work that selects phases does so for action residuals
@@ -36,7 +46,6 @@ diffusion policy, (a) in which manipulation phase steering helps, (b) whether th
 policy's own rollouts, or (c) whether each phase needs its own steering directions. PSS names (c) as future work.
 
 This is a modest gap. The claim must stay "for noise steering of frozen diffusion policies on these tasks". The general idea that
-some phases matter more is not new, and Enwerem et al. must be cited as the closest work.
+some states or phases matter more is not new, and Enwerem et al. and Critical-State RL must be cited as the closest work.
 
-Not covered: DS-GRPO (arXiv 2612.30695) could not be fetched because the fetch service was limiting visits to arXiv. Retry before
-submission. Searches were run on 2026-12-22 and a new search is needed before the paper is final.
+Searches were run on 2026-12-22 and a new search is needed before the paper is final.
