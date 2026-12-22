@@ -1,8 +1,10 @@
-"""Where are outcomes decided? Decision share of each phase, with simple alternatives and sensitivity checks.
+"""Predict where steering will pay off, from source rollouts of the frozen policy only.
 
-    python scripts/decision_share.py --ckpt can_dppo_e5000 --objective success
+    python scripts/phase_scores.py --ckpt can_dppo_e5000 --objective success
 
-Reads the source rollouts and writes $REFRAME_RUNS/share/<ckpt>_<objective>_<source>.json. No simulation, no adaptation run is read.
+For every phase it reports the steering score, the decision share and three simple alternatives: the share of decisions, the action
+response to noise, and where failed episodes end. Writes $REFRAME_RUNS/scores/<ckpt>_<objective>_<source>.json. No simulation, and no
+adaptation run is read.
 """
 import argparse
 import json
@@ -24,7 +26,9 @@ def table(eps, pol, obj, rule):
         st = np.array([t for t in e["start"] if t < obj.max_steps])
         o = e["obs"][st]
         ph = rule(o)
-        X.append(dict(x=np.concatenate([pol.normalize(o), (st / obj.max_steps)[:, None], np.eye(N_PHASES)[ph]], 1), y=outcome(e, obj, pol.task)))
+        y, n = outcome(e, obj, pol.task), len(st)
+        x = np.concatenate([pol.normalize(o), (st / obj.max_steps)[:, None], np.eye(N_PHASES)[ph]], 1).astype(np.float32)
+        X.append(dict(x=x, y=y, s=x, a=e["a"][:n], ax=e["ax"][:n], g=(y * 0.99 ** (n - 1 - np.arange(n))).astype(np.float32), phase=ph))
         P.append(ph)
     return X, P
 
@@ -46,6 +50,7 @@ def main():
     from reframe.steer.objectives import OBJECTIVES
     from reframe.steer.phases import N_PHASES, PHASES, RULES
     from reframe.steer.rollout import Policy
+    from reframe.steer.score import advantages, steering_score
     from reframe.steer.seeds import runs_root
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ckpt", required=True)
@@ -74,13 +79,16 @@ def main():
                              goal_small=dict(goal_radius=rule.goal_radius - 0.03), goal_large=dict(goal_radius=rule.goal_radius + 0.03)).items():
             Xr, Pr = table(eps, pol, obj, replace(rule, **kw))
             out["rule"][name] = share(Xr, Pr, seeds=1)["share"]
-    d = runs_root() / "share"
+    advantages(X)
+    r = steering_score(X)
+    out["steering"] = {k: v.round(4).tolist() for k, v in r.items()}
+    d = runs_root() / "scores"
     d.mkdir(exist_ok=True)
     (d / f"{a.ckpt}_{a.objective}_{a.source}.json").write_text(json.dumps(out, indent=1))
     m = out["main"]
     print(f"{a.ckpt} {a.objective}: rate {out['rate']:.3f}, Brier {m['brier']:.3f} (constant {m['brier_constant']:.3f})")
     for p in range(N_PHASES):
-        print(f"  {PHASES[p]:10s} share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}  failures end here {out['failure'][p]:.2f}")
+        print(f"  {PHASES[p]:10s} steering score {r['score'][p]:+.2f} (se {r['se'][p]:.2f})  decision share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}  failures end here {out['failure'][p]:.2f}")
 
 
 if __name__ == "__main__":
