@@ -20,7 +20,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | completed | `results/b6_can_residual/table.json` | No size improved the policy when evaluated with its exploration noise (0.05 is least harmful; see B6b). Constant noise reached 0.69 on average, about level with full steering |
 | B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
-| B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | registered | `results/b8_noise_free/` | |
+| B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
 
@@ -227,6 +227,21 @@ sampled as in training and once with `eps = 0`.
 - Consequence, fixed now: the primary measure of the confirmatory experiment stays as planned, with sampled noise. If removing the noise changes the mean score of the frozen policy or of the
   controllers by 0.05 or more in either direction, the final controllers of the confirmatory experiment are also evaluated without noise, as a secondary result
   for every method, and the frozen policy without noise becomes an extra baseline.
+
+**B8 outcome** (success, mean of seeds 100 to 102, 300 episodes per cell):
+
+| Controller | Sampled noise | No noise | Score at the end of training |
+|---|---|---|---|
+| Frozen policy | 0.447 | 0.067 | - |
+| Raw, 4 | 0.573 | 0.017 | 0.577 |
+| Balanced, 4 | 0.637 | 0.027 | 0.643 |
+| All 28 | 0.643 | 0.007 | 0.650 |
+
+- Two predictions **failed**, in the opposite direction: removing the noise does not help, it makes the policy fail. The hand travels about a third of the usual
+  distance (0.35 m against 1.1 m) and stays at the can. The gain of the constant vector therefore comes from which vector was chosen. The third prediction held: the replays reproduce the training scores within
+  0.02 (not exactly, because the policy is evaluated one state at a time instead of eight).
+- The learned shift alone does not replace the noise either. The controllers have learned to bias the noise, not to act without it.
+- Consequence as registered: after the confirmatory runs, all final controllers and the frozen policy are also evaluated without noise, as a secondary result.
 
 ### C3 (2026-12-22, 22:47 UTC; nine of the 24 B8 replays seen)
 
