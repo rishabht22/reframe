@@ -16,27 +16,28 @@ searched for phase, stage, subspace, gating and critical-state terms. A search c
 | DLSRL, Zhang, Sun, Xiu, arXiv 2609.11270 (Sep 2026) | Searched | Steers the noise and hidden features of the generator | No subspace or phase structure |
 | PEARS, Song et al., arXiv 2610.08784 (Oct 2026) | Searched | DSRL plus force control that switches by contact stage | Stage awareness is in the force controller, not in the noise steering |
 | PhaForce, arXiv 2603.08342 (Mar 2026) | Searched | Imitation-learned force corrections, routed by a learned phase belief into "corrective subspaces" that are defined by hand as motion channels in action space | **Closest precedent for the premise** that different phases need different correction directions. No noise steering, no RL, and the directions are not measured from the frozen policy |
-| Golden tickets, arXiv 2603.15757 (Mar 2026) | Abstract | Replaces the sampled noise by one well-chosen constant vector found by search; improves 46 of 51 tasks | One constant for all states. A cheap baseline that reviewers will ask about |
+| Golden tickets, Patil et al., arXiv 2603.15757 (Mar 2026) | Abstract and analysis section | Replaces the sampled noise by one well-chosen constant vector found by search; improves 46 of 51 tasks. **An ablation on one Can policy searches only the gripper noise dimensions**: it "rises very quickly but plateaus below" the full search | One constant for all states, one policy for the gripper ablation, no learned state-dependent controller and no comparison with arm directions. Must be cited next to our question |
+| One-step VLA generation, arXiv 2606.05737 (Jun 2026) | Jacobian sections | Studies the noise-to-action Jacobian of flow VLA policies: mostly contractive, with rare spikes that mark phase boundaries and predict gripper actuation | **Already reports that sensitivity peaks at gripper switches.** Does not use it to choose steering directions or to adapt a policy |
 | Uncertainty-aware residual RL, Dodeja et al., RA-L, arXiv 2506.17564 | Searched | Residual exploration concentrated where the base policy is uncertain | Decides where to correct, by uncertainty, in action space |
 | DICE-RL, Sun, Song, arXiv 2603.10263 (2026) | Searched | Residual off-policy fine-tuning; reports the largest value gains near contact | Supports the premise that some stages matter more; no phase-specific interface |
 
-## Gap
+## Gap (rewritten after D-049)
 
-Existing low-dimensional steering uses the same directions in every state. Whether the useful directions change during a
-manipulation task, and whether following that change speeds up learning, has not been measured in any paper found so far.
-The best evidence for the fixed basis comes from one training seed.
+Response ranking (PSS) chooses steering directions by their average effect on the action chunk. No paper found so far notes that on
+manipulation policies this rule mostly selects gripper directions, or tests whether that is good for adaptation. The best evidence
+for the rule comes from one training seed per condition.
 
-Phase-dependent correction directions are **not** new in themselves: PhaForce uses hand-defined ones for force control. We may
-only claim the measured, noise-space version for a frozen diffusion policy, and must cite PhaForce next to the claim.
+What is **not** new and must be credited: that noise sensitivity spikes at gripper switches (2606.05737); that gripper noise alone can
+improve a Can policy quickly but only up to a point (2603.15757); that different phases need different corrections (2603.08342).
 
 ## Contribution we can claim if the evidence supports it
 
-1. A measurement of how the influential noise directions of released diffusion policies change over the phases of a task.
-2. A small change to PSS-style steering, one basis per phase, tested against the fixed basis at equal size.
-3. A multi-seed comparison of these interfaces, which the closest paper lacks.
+1. A measurement: raw response ranking of released RoboMimic policies is a gripper ranking (C1, three policies).
+2. A one-line change, weighting every state equally, that gives the few steered directions to arm motion instead.
+3. A multi-seed comparison of raw, balanced, arm-only, gripper-only, random and full steering, which shows which kind of
+   correction these policies need. This is informative in either direction.
 
-This is a modest contribution. If bases do not differ between phases, item 1 is a negative answer to an open question that
-PSS raised, and item 3 is still useful.
+This is a modest contribution. Item 3 carries the paper; item 1 alone would not.
 
 ## Required baselines
 
@@ -45,7 +46,7 @@ constant-noise search (golden-ticket-style).
 
 ## Still to do
 
-- Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
+- Read 2606.05737 in full. Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
 - Phase-structured residual and skill methods outside noise steering (hierarchical RL, stage-wise residuals): PhaForce found on
   2026-12-22; more searches needed.
 - Verify the publication venue of every paper cited in the manuscript.
