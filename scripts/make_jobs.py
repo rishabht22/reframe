@@ -99,4 +99,7 @@ def second_policy():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy"])
-    json.dump(globals()[ap.parse_args().stage](), sys.stdout, indent=0)
+    ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
+    a = ap.parse_args()
+    REPLICATES = tuple(a.replicates)
+    json.dump(sorted(globals()[a.stage](), key=lambda j: j["config"]["ckpt"] != SQUARE), sys.stdout, indent=0)     # the longest runs first

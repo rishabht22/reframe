@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# The registered main experiments, one replicate after the other. Finished steps are skipped, so the script can be restarted at any time.
+#   bash scripts/run_main.sh            needs REFRAME_CKPT_ROOT, REFRAME_RUNS and PYTHONPATH (environment/setup.sh)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+CAN=can_dppo_e5000; CAN8=can_dppo_e8000; SQUARE=square_dsrl_td100_e3000
+WORKERS=${WORKERS:-4}
+mkdir -p "$REFRAME_RUNS/jobs"
+
+collect() {  # policy, source set: rollouts and interfaces
+  [ -f "$REFRAME_RUNS/base/$1_source_r$2_1200.pkl" ] || python scripts/collect_base.py --ckpt "$1" --split source --episodes 1200 --run-seed "$2" --extra 8 --workers "$WORKERS"
+  [ -f "$REFRAME_RUNS/itf/$1/source_r$2_1200/report_k8.json" ] || python scripts/make_interfaces.py --ckpt "$1" --source "source_r$2_1200" --seed "$2"
+}
+score() {    # source set, then policy:objective pairs
+  local r=$1; shift
+  for co in "$@"; do
+    [ -f "$REFRAME_RUNS/scores/${co%%:*}_${co##*:}_source_r${r}_1200.json" ] || echo "${co%%:*} ${co##*:}"
+  done | OMP_NUM_THREADS=1 xargs -r -P "$WORKERS" -L 1 sh -c 'python scripts/phase_scores.py --ckpt "$0" --objective "$1" --source source_r'"$r"'_1200'
+}
+stage() {    # stage, replicate
+  python scripts/make_jobs.py "$1" --replicates "$2" > "$REFRAME_RUNS/jobs/$1_r$2.json"
+  python scripts/run_jobs.py "$REFRAME_RUNS/jobs/$1_r$2.json" --workers "$WORKERS"
+}
+
+for r in 1 2 3 4 5; do
+  s=$((10 + r))
+  collect $CAN $s; collect $SQUARE $s
+  score $s $SQUARE:success $SQUARE:fast $CAN:success $CAN:fast $CAN:precise
+  stage single $r
+done
+for st in baselines ablations data online; do
+  for r in 1 2 3 4 5; do stage $st $r; done
+done
+for r in 1 2 3 4 5; do
+  s=$((10 + r))
+  collect $CAN8 $s
+  score $s $CAN8:precise
+  stage second_policy $r
+done
