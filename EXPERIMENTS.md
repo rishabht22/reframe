@@ -18,7 +18,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | registered | `results/b4_square_full/table.json` | |
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | registered | `results/b5_can_precise_full/table.json` | |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
-| C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | REG | 102 | registered | `results/c2_shift_effect/result.json` | |
+| C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 
 ## Registration notes
 
@@ -164,3 +164,18 @@ The constant-noise search has no setting to tune; 48 candidates, sequential halv
 - Predictions at k = 4, each for all three policies: (1) a shift inside the raw directions flips the gripper at least 1.5 times as often as one inside the
   balanced directions; (2) a shift inside the balanced directions moves the hand at least 1.1 times as far. Moderate confidence (65% and 75%).
 - Descriptive. It decides nothing about the training experiments.
+
+**C2 outcome** (k = 4, share of decisions with a gripper flip / hand translation):
+
+| Policy | Raw | Balanced | Gripper-only | Random | All 28 |
+|---|---|---|---|---|---|
+| Can e5000 | 14.4% / 8.2 mm | 12.6% / 21.2 mm | 14.0% / 9.3 mm | 5.3% / 5.5 mm | 6.2% / 7.7 mm |
+| Can e8000 | 10.3% / 4.6 mm | 9.5% / 19.5 mm | 10.4% / 6.2 mm | 4.0% / 5.1 mm | 5.1% / 7.1 mm |
+| Square | 5.4% / 6.5 mm | 1.0% / 11.4 mm | 5.2% / 2.7 mm | 1.9% / 3.3 mm | 2.3% / 4.5 mm |
+
+- Prediction (2) held on all three policies, by much more than expected: ratios 2.6, 4.2 and 1.7.
+- Prediction (1) **failed on both Can policies** (ratios 1.1) and held on Square (5.4). On Can, shifts along the balanced directions also change when the
+  gripper closes, although the gripper hardly enters their ranking. So "balanced" is not "arm instead of gripper" on Can: it moves the arm much more and
+  gives up little gripper control. A steep local response at a switch (what raw ranking rewards) is not the same as many switches.
+- At k = 8 raw and balanced are nearly equal in both numbers, on every policy. If these numbers matter for learning, the two rankings should learn equally
+  well at k = 8.
