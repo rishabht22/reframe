@@ -14,7 +14,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | 6ace95e | 101 (rollouts) | completed | `results/c1_*/result.json` | All three predictions hold on all three policies. Gripper share of the raw response 0.98, 0.97, 0.97 |
 | B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | done, G2 failed | `results/b2_can_learner/table.json` | Every setting ended below the frozen policy |
 | B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | done, G2 passed | `results/b2b_can_ppo/table.json` | Yes: 0.46 to 0.65 with KL 0.01 and 1,024 decisions per update |
-| B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | f31be4e | 100, 101, 102 | running | `results/b3_can_interfaces/table.json` | |
+| B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | f31be4e | 100, 101, 102 | completed | `results/b3_can_interfaces/table.json` | Development result: balanced above raw by 0.031 AUC on average, but not in every seed. Balanced and all 28 end highest, random does not learn |
 | B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | registered | `results/b4_square_full/table.json` | |
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | registered | `results/b5_can_precise_full/table.json` | |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
@@ -125,6 +125,25 @@ Result of B2b (2026-12-22): **gate G2 passed.** Success over the same 100 episod
 - Predictions: balanced beats raw by 0.02 to 0.06 (low confidence, 55%). Gripper is within 0.04 of raw (60%). Random is
   the lowest of the four (65%). Reason for the low confidence: near the bin the gripper command flips between decisions even
   where its local response is tiny (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
+
+Result of B3 (2026-12-22, 19:40 UTC). All 15 runs finished. The matrix was stopped once by a two-hour limit and resumed from its checkpoints.
+Success on the same 100 episodes; seeds 100 / 101 / 102; start 0.50 / 0.42 / 0.43 in every row:
+
+| Directions | AUC | Mean AUC minus raw | Final | Mean gain |
+|---|---|---|---|---|
+| raw, k = 4 | 0.586 / 0.480 / 0.509 | | 0.61 / 0.54 / 0.58 | +0.13 |
+| balanced, k = 4 | 0.538 / 0.572 / 0.559 | +0.031 | 0.61 / 0.67 / 0.65 | +0.19 |
+| gripper-only, k = 4 | 0.581 / 0.564 / 0.511 | +0.027 | 0.61 / 0.64 / 0.57 | +0.16 |
+| random, k = 4 | 0.488 / 0.421 / 0.431 | -0.079 | 0.53 / 0.44 / 0.43 | +0.02 |
+| all 28 | 0.583 / 0.515 / 0.505 | +0.009 | 0.64 / 0.66 / 0.65 | +0.20 |
+
+- The two repeated runs (`full`, seeds 100 and 101) equal B2b in every recorded number except wall time.
+- All three predictions held: balanced minus raw is +0.031, gripper is within 0.04 of raw, random is lowest.
+- This is weak evidence: balanced was *below* raw with seed 100 (-0.048) and above it with the other two (+0.093, +0.050).
+- Consequences, applied as registered: (1) all five stay. (2) Mean D is at least 0.02, so H2 is registered as written: balanced better.
+  (3) Four of the five gain at least 0.10, so 100,000 steps are kept on this policy. (4) D has a standard deviation of 0.072 over seeds. An interval of 0.04 to
+  either side would need about 15 seeds, more than the registered maximum, so the comparison of balanced with raw gets **10 seeds**, with an expected
+  interval of about 0.05 to either side. An effect of 0.03 may therefore stay unresolved on a single task.
 
 ### B4, B5 and B6 (2026-12-22, 18:29 UTC, while B3 is running; eight of its 15 runs were finished and seen)
 
