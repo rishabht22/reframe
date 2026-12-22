@@ -39,4 +39,4 @@ python scripts/eval_mixed.py --workers "$WORKERS"
 FOLLOWUP=$(python scripts/make_jobs.py followup)
 # shellcheck disable=SC2086
 python scripts/eval_robust.py --workers "$WORKERS" --sd 0.01 0.02 --episodes 100 --runs $FOLLOWUP
-python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $FOLLOWUP
+python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $FOLLOWUP "main/$SQUARE/success/grasp/r"{1..5}

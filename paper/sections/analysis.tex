@@ -33,7 +33,9 @@ the policy already knew. This also pays later in the episode: \CarriedCanSuccess
 near the goal, so fewer are lost on the way (\cref{tab:behaviour}).
 
 On Square the gripper has to close on the handle of the nut. The frozen policy does so in \HeldSquareSuccessFrozen\% of the episodes, and with steering in the
-reach phase in \HeldSquareSuccessSelected\%. \todo{why reach and not grasp; everywhere}
+reach phase in \HeldSquareSuccessReach\%. Steering in the grasp phase leaves this number at \HeldSquareSuccessGrasp\%, although the actions react most strongly
+to the noise there. Whether the gripper meets the handle is decided by the way it arrives. A strong reaction to the noise is therefore not
+a sign that steering helps.
 
 \begin{table}[t]
   \centering
