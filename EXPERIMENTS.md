@@ -17,7 +17,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | f31be4e | 100, 101, 102 | completed | `results/b3_can_interfaces/table.json` | Development result: balanced above raw by 0.031 AUC on average, but not in every seed. Balanced and all 28 end highest, random does not learn |
 | B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | completed | `results/b4_square_full/table.json` | No: 0.54 at the start, 0.48 after 100,000 steps, 0.43 after 200,000. Square is left out of the training comparison |
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | completed | `results/b5_can_precise_full/table.json` | Yes: the objective rises from 0.40 to 0.68, benchmark success from 0.76 to 0.83. Setting D2 stays |
-| B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
+| B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | completed | `results/b6_can_residual/table.json` | No size improved the policy when evaluated with its exploration noise (0.05 is least harmful; see B6b). Constant noise reached 0.69 on average, about level with full steering |
 | B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | registered | `results/b8_noise_free/` | |
@@ -200,6 +200,20 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
   change, speed instead of position. This objective was already named in the B5 rule as the replacement. Decided before any confirmatory seed was used (D-053).
 - Rule, the same as for B5: a gain of at least 0.10 in the objective after 100,000 steps (mean of two seeds) makes it setting D3. Otherwise there are two settings.
 - Prediction: passes (60%). Benchmark success stays within 0.10 of its start (65%).
+
+**B6 outcome.** Means of seeds 100 and 101 (frozen policy 0.46, full steering 0.65 after 100,000 steps):
+
+| Baseline | Untrained, with exploration noise | After 100,000 steps | Success AUC |
+|---|---|---|---|
+| Residual 0.05 | 0.42 | 0.37 | 0.366 |
+| Residual 0.1 | 0.34 | 0.28 | 0.308 |
+| Residual 0.2 | 0.15 | 0.14 | 0.146 |
+| Constant noise | - | 0.58 and 0.79, mean 0.69 | - |
+
+- The rule selects 0.05. B6b replaces this choice, for the reason given in its note.
+- The residual prediction held (no size gained). The constant-noise prediction **failed**: it ended slightly above full steering, not between the two.
+- One residual run (0.2, seed 100) stopped at a resume, because another run was writing the shared basis file at that moment. It was resumed from its checkpoint
+  with unchanged code and finished. The file is now written in one step.
 
 ### B8 (2026-12-22, 22:30 UTC; seven of the eight B6 runs seen)
 
