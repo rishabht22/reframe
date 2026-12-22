@@ -1,0 +1,29 @@
+% Method overview, drawn in TikZ so that fonts match the text.
+\begin{tikzpicture}[
+  font=\footnotesize, >={Stealth[length=1.8mm]}, node distance=6mm,
+  box/.style={draw=black!55, rounded corners=1.5pt, align=center, minimum height=9mm, inner xsep=1.8mm, inner ysep=1.2mm},
+  frozen/.style={box, fill=black!8}, trained/.style={box, fill=blue!10, draw=blue!60!black, thick},
+  fixed/.style={box, fill=orange!14, draw=orange!70!black}, lab/.style={font=\scriptsize, align=center, inner sep=1pt}]
+% bottom row: steering
+\node[box] (obs) {robot state $s$};
+\node[trained, right=of obs] (actor) {small controller\\$\mu(s)$};
+\node[fixed, right=13mm of actor] (U) {$k$ noise\\directions $U$};
+\node[draw=black!55, circle, inner sep=0.8mm, right=8mm of U] (plus) {$+$};
+\node[frozen, right=7mm of plus] (pi) {diffusion policy\\(frozen)};
+\node[box, right=6mm of pi] (act) {4 actions: arm\\motion, gripper};
+\node[box, right=7mm of act] (env) {robot};
+\node[lab, above=4mm of plus] (eps) {random noise $\epsilon$};
+\draw[->] (obs) -- (actor);
+\draw[->] (actor) -- node[lab, above] {$k$ values} (U);
+\draw[->] (U) -- (plus); \draw[->] (eps) -- (plus);
+\draw[->] (plus) -- node[lab, above] {$w$} (pi);
+\draw[->] (pi) -- (act); \draw[->] (act) -- (env);
+\draw[->] (env.south) -- ++(0,-4mm) -| node[lab, pos=0.25, below] {next state; reward trains the controller only} (obs.south);
+% top row: choosing the directions
+\node[fixed, above=8mm of U] (rank) {average over states:\\\textbf{raw} or \textbf{balanced}};
+\node[box, left=5mm of rank] (resp) {how much does each noise\\entry change the actions?};
+\node[box, left=5mm of resp] (roll) {rollouts of the\\frozen policy};
+\node[lab, right=4mm of rank, align=left] (note) {raw: states with large changes dominate\\balanced: every state counts the same};
+\draw[->] (roll) -- (resp); \draw[->] (resp) -- (rank);
+\draw[->] (rank) -- node[lab, right=0.5mm] {top $k$} (U);
+\end{tikzpicture}
