@@ -39,10 +39,20 @@ the same failures. On Square the sum is \SumGainSquareSuccess, but steering all 
   \label{fig:prediction}
 \end{figure*}
 
-The first primary comparison asks whether the steering score picks a better phase than chance. \todo{P1}
-\Cref{fig:prediction} compares \todo{rules}
+The first primary comparison asks whether the steering score picks a better phase than chance. It does. Averaged over the five
+conditions, the selected phase gains \GainScore{} points over the frozen policy, and \AdvantageScore{} more than the average of the other three phases.
+This is close to the \GainHindsight{} points of the best phase in hindsight. For benchmark success the score names the grasp on Can and the reach on Square in
+every replicate (counts in \cref{fig:conditions}). Over all 20 pairs of phase and condition, score and measured gain have a rank correlation of \RankScore{}
+(\cref{fig:prediction}, left).
 
-\textbf{Trying instead of predicting.} One could also train all four actors and try each on the robot. \todo{trials}
+\Cref{fig:prediction} (right) compares the score with simpler rules that use the same rollouts. Three common intuitions mislead. The phase in which the
+outcome is decided (gain \GainShare), the phase in which the actions of successful and failed episodes differ most (\GainDivergence), and the phase in which
+the actions react most strongly to the noise (\GainResponse) are often not the phase where a learner can improve the policy. One simple rule
+is almost as good as the score: take the phase in which most failed episodes end (gain \GainFailure, score minus this rule: \ScoreMinusFailure). \todo{comment}
+
+\textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. With 5 trial
+episodes per actor this gains \TrialGainFive{} points, with 20 episodes \TrialGainTwenty, and with 50 episodes \TrialGainFifty. The score reaches \TrialGainScore{} on the
+same test episodes and needs no trial. It therefore saves on the order of a hundred robot episodes, not the adaptation itself.
 
 \subsection{Comparison with other steering interfaces}
 \label{sec:baselines}
