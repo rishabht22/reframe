@@ -13,6 +13,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can_e8000/result.json` | No cell passes |
 | C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | 6ace95e | 101 (rollouts) | completed | `results/c1_*/result.json` | All three predictions hold on all three policies. Gripper share of the raw response 0.98, 0.97, 0.97 |
 | B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | running | `results/b2_can_learner/table.json` | |
+| B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | (this commit) | 100, 101 | registered | `results/b2b_can_ppo/table.json` | |
 
 ## Registration notes
 
@@ -59,3 +60,17 @@ At k = 8, the setting used in the PSS paper, the arm motion kept differs less: 0
 - The setting with the highest mean success AUC is used for **all** interfaces afterwards. Ties within 0.02 go to the DSRL value.
 - Gate G2, unchanged: full steering must gain at least 15 points of success on Can. If no setting reaches it by 100,000 steps, the best
   setting may be continued once to 200,000 steps with new run names. If it still fails, the learner is redesigned.
+
+### B2b (2026-12-22, after seed 100 of B2, before any PPO run in this container)
+
+Run only if B2 fails as described in D-050.
+
+- Full 28-direction steering with mean-shift PPO on Can e5000. Four settings: change per update (KL) 0.01 or 0.03, and 2,048 or 1,024
+  decisions per update. Everything else as in `configs/rl/default.yaml`, except at most 40 actor epochs per update so that the
+  KL target can be reached. Reward: 1 on success, discount 0.99 per step (the first phase's values). Seeds 100 and 101, 100,000 steps.
+- Evaluation on the same 100 episodes at 0, 25,000, 50,000, 75,000 and 100,000 steps.
+- Selection: highest mean success AUC. Ties within 0.02 go to the first phase's setting (0.01; 2,048).
+- Gate G2: for the selected setting, final minus starting success, averaged over the two seeds, is at least 0.15. If not, the selected
+  setting is run once with 200,000 steps under new names. If that fails too, the training comparison is reconsidered.
+- Prediction: the first phase's setting gains 0.10 to 0.25. The larger KL learns faster (higher AUC) with moderate confidence. No prediction
+  for the number of decisions.

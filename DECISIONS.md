@@ -638,3 +638,12 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Reason: a phase method would mostly rediscover when the gripper is active. The new question is narrower, concerns a published method directly, is easy to explain, and is informative whichever way it comes out: gripper timing may be exactly what adaptation needs.
 - Next: repeat the exploratory finding on fresh episodes with the published recipe (experiment C1), then train.
 - Status: active
+
+### D-050: What happens if the soft actor-critic learner fails gate G2
+- Date: 2026-12-22, 13:35 UTC. Written after the four seed-100 runs of B2, while the seed-101 runs were under way with only their untrained starting score seen.
+- Evidence so far: with seed 100, full steering ended below the frozen policy in all four settings (start 0.60; end 0.27, 0.13, 0.45, 0.22). The update equations, discounts and time-limit handling were re-read and no error was found. In the runs with discount 0.9975 and target entropy 0 the critic's mean value rose to +71, although no return can exceed 0 apart from a small entropy bonus. This is overestimation by the critic.
+- Decision: finish and report all eight runs. If every setting ends below its starting success on average over both seeds, skip the optional 200,000-step continuation, because longer training of a learner that makes the policy worse is a poor use of the budget. Then replace the learner by the first phase's PPO (`reframe/steering/ppo.py`), as experiment B2b in `EXPERIMENTS.md`. If one setting does improve on average, follow the B2 rule as registered.
+- Why PPO: its controller starts exactly at the frozen policy, explores with the policy's own noise, and changes by a fixed small amount per update. First-phase records (not re-verifiable here) show full steering going from about 0.45 to 0.63 on this policy in 100,000 steps, over six runs.
+- Consequence for the interface: PPO adds a learned shift to the k chosen coordinates of the noise, `w = eps + U mu(s)`, instead of replacing them. The phase label is no longer an input. This also makes the method simpler to explain.
+- Not claimed: that soft actor-critic cannot work here. DSRL uses larger networks, more updates and a longer budget.
+- Status: active
