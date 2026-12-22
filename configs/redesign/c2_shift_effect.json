@@ -1,0 +1,12 @@
+{
+ "name": "c2_shift_effect",
+ "policies": [
+  {"rollouts": "c1_can", "interfaces": "can_v1"},
+  {"rollouts": "c1_can_e8000", "interfaces": "can_e8000_v1"},
+  {"rollouts": "c1_square", "interfaces": "square_v1"}
+ ],
+ "interfaces": ["raw_k4", "balanced_k4", "gripper_k4", "random_k4", "raw_k2", "balanced_k2", "raw_k8", "balanced_k8", "full_k28"],
+ "shift": 1.0,
+ "shifts_per_state": 8,
+ "seed": 102
+}

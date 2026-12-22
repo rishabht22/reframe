@@ -18,6 +18,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | registered | `results/b4_square_full/table.json` | |
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | registered | `results/b5_can_precise_full/table.json` | |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
+| C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | REG | 102 | registered | `results/c2_shift_effect/result.json` | |
 
 ## Registration notes
 
@@ -125,7 +126,7 @@ Result of B2b (2026-12-22): **gate G2 passed.** Success over the same 100 episod
   the lowest of the four (65%). Reason for the low confidence: near the bin the gripper command flips between decisions even
   where its local response is tiny (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
 
-### B4, B5 and B6 (2026-12-22, 18:45 UTC, while B3 is running; eight of its 15 runs were finished and seen)
+### B4, B5 and B6 (2026-12-22, 18:29 UTC, while B3 is running; eight of its 15 runs were finished and seen)
 
 These runs settle where a comparison of directions can say anything. They use full steering or other baselines only, so none of them
 can favour raw or balanced directions. The learner setting is the one selected in B2b, with no tuning per task.
@@ -150,3 +151,16 @@ highest mean success AUC is used from then on, ties within 0.02 go to 0.1. This 
 The constant-noise search has no setting to tune; 48 candidates, sequential halving, at most 100,000 robot steps.
 - Prediction: the best residual size gains less than full steering (0.19) after 100,000 steps (65%). Constant noise ends between the
   frozen policy and full steering (60%).
+
+### C2 (2026-12-22, before it was computed; B3 still running)
+
+- Purpose: say in physical terms what the directions do. C1 measured shares of a squared response, which is hard to picture and mixes the
+  gripper command with arm motion.
+- States: every decision of the 40 C1 episodes per policy. The training interfaces were built from other episodes (B1).
+- The noise is shifted by one unit in a random direction inside the k steered directions. One unit is typical: in the finished B3 runs the controllers
+  ended with an average KL of 0.3 to 0.5 to the frozen policy's noise, that is, shifts of about 0.8 to 1 unit.
+- Measured: how often the gripper command changes sign within the four actions, and how far the commanded hand translation moves (mm). 95% intervals
+  resample episodes.
+- Predictions at k = 4, each for all three policies: (1) a shift inside the raw directions flips the gripper at least 1.5 times as often as one inside the
+  balanced directions; (2) a shift inside the balanced directions moves the hand at least 1.1 times as far. Moderate confidence (65% and 75%).
+- Descriptive. It decides nothing about the training experiments.
