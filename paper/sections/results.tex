@@ -1,0 +1,64 @@
+\section{Results}
+\label{sec:results}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{conditions.pdf}
+  \caption{Success after steering in one phase or in all phases, for the five conditions. Large markers and lines: mean and 95\%
+  interval over five replicates. Small dots: single replicates. Dashed line: the frozen policy. Numbers at the bottom: how often the steering
+  score selected this phase in five replicates, before any adaptation.}
+  \label{fig:conditions}
+\end{figure*}
+
+\subsection{Is one phase enough?}
+\label{sec:onephase}
+On both benchmark objectives a single phase carries almost all of the possible improvement, and it is a different phase in each task
+(\cref{fig:conditions}). On Can, steering only the grasp raises success from \CanSuccessFrozen\% to \CanSuccessGrasp\%. The other three phases
+alone reach \CanSuccessReach\%, \CanSuccessTransport\% and \CanSuccessPlace\%. On Square the reach phase does this, from
+\SquareSuccessFrozen\% to \SquareSuccessReach\%.
+
+Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone, and only \SquareSuccessAll\% on Square. \todo{P2}
+
+The other objectives show the limits of this result. \todo{fast, precise}
+
+\subsection{Can the right phase be found before adaptation?}
+\label{sec:prediction}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{prediction.pdf}
+  \caption{Finding the phase before adaptation. Left: steering score, computed from rollouts of the frozen policy, against the
+  gain in success that was measured after adaptation. Each point is one phase in one condition, averaged over five replicates. Lines are 95\% intervals.
+  Right: gain of the phase that each rule selects, averaged over the five conditions. The hindsight rule uses the adaptation results of the
+  other replicates.}
+  \label{fig:prediction}
+\end{figure*}
+
+The first primary comparison asks whether the steering score picks a better phase than chance. \todo{P1}
+\Cref{fig:prediction} compares \todo{rules}
+
+\textbf{Trying instead of predicting.} One could also train all four actors and try each on the robot. \todo{trials}
+
+\subsection{Comparison with other steering interfaces}
+\label{sec:baselines}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{baselines.pdf}
+  \caption{Benchmark success of the selected phase and of interfaces that steer the whole episode, after the offline stage. Mean and 95\%
+  interval over five replicates. Dashed line: the frozen policy.}
+  \label{fig:baselines}
+\end{figure}
+\todo{baselines}
+
+\subsection{Online adaptation}
+\label{sec:online}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{online.pdf}
+  \caption{Success during online adaptation, after the offline stage. Lines: mean over five replicates. Shaded: range of the replicates.
+  Dashed line: the frozen policy.}
+  \label{fig:online}
+\end{figure}
+\todo{online}

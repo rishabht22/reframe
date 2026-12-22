@@ -1,0 +1,54 @@
+\section{Analysis and Ablations}
+\label{sec:analysis}
+
+\subsection{What does steering change?}
+\label{sec:physical}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{grasps.pdf}
+  \caption{Where the gripper closes on the object for the first time. Top: success of the frozen policy in five equally large groups of
+  its source episodes. Bottom: distribution of the closing point without steering, with steering in all phases and in the selected phase
+  (500 episodes each).}
+  \label{fig:grasps}
+\end{figure}
+\todo{physical}
+
+\subsection{Why can steering everywhere fail?}
+\label{sec:why}
+\todo{mixed, KL control}
+
+\subsection{How many phases, and which directions?}
+\label{sec:ablations}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{ablations.pdf}
+  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions.}
+  \label{fig:ablations}
+\end{figure}
+\todo{ablations}
+
+\subsection{How much data is needed?}
+\label{sec:data}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{data.pdf}
+  \caption{Success after the offline stage against the number of source episodes. With fewer episodes the phase is also selected
+  from fewer episodes.}
+  \label{fig:data}
+\end{figure}
+\todo{data}
+
+\subsection{Robustness}
+\label{sec:robustness}
+\todo{offsets, thresholds, second policy}
+
+\subsection{Failure cases}
+\label{sec:failures}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{films.pdf}
+  \caption{Single episodes, chosen for illustration.}
+  \label{fig:films}
+\end{figure*}
+\todo{failures}

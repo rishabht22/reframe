@@ -4,9 +4,10 @@
 
 Writes results/grasps.json: for every task, method and replicate the closing point of each traced episode in the object's frame [m], whether the
 object was lifted, and success. The object's x axis points along the handle of the nut. ``source`` relates the closing point to success in the
-source episodes of the frozen policy.
+source episodes of the frozen policy. results/paths.json holds the gripper paths of the first 60 episodes of replicate 1, for a figure.
 """
 import argparse
+import itertools
 import json
 import pickle
 from pathlib import Path
@@ -14,7 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from reframe.steer.analysis import CAN, SQUARE
-from reframe.steer.grasps import closings
+from reframe.steer.grasps import approach, closings
 from reframe.steer.phases import RULES
 from reframe.steer.seeds import runs_root
 
@@ -59,9 +60,17 @@ def main():
                 if f.exists():
                     P, L, S = closings(traced(f))
                     out[name][str(r)]["methods"][m] = dict(point=[None if np.isnan(p[0]) else p.round(4).tolist() for p in P], lifted=L.astype(int).tolist(), success=S.astype(int).tolist())
-    p = Path(__file__).resolve().parents[1] / "results" / "grasps.json"
-    p.write_text(json.dumps(out, separators=(",", ":")) + "\n")
-    print(p, f"{p.stat().st_size / 1e3:.0f} kB")
+    paths = {}
+    for name, (ckpt, axes) in dict(can=(CAN, (0, 2)), square=(SQUARE, (0, 1))).items():                    # side view of the can, top view of the nut
+        for m in a.methods:
+            f = runs_root() / "main" / ckpt / "success" / m / "r1" / "trace.npz"
+            if f.exists():
+                paths.setdefault(name, {})[m] = [dict(path=(1000 * q[:, axes]).round().astype(int).tolist(), closed=c, success=bool(s))
+                                                 for q, c, s in ((*approach(o, ph), s) for o, ph, s in itertools.islice(traced(f), 60))]
+    for n, d in (("grasps", out), ("paths", paths)):
+        p = Path(__file__).resolve().parents[1] / "results" / f"{n}.json"
+        p.write_text(json.dumps(d, separators=(",", ":")) + "\n")
+        print(p, f"{p.stat().st_size / 1e3:.0f} kB")
 
 
 if __name__ == "__main__":

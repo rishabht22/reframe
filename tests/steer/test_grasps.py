@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from reframe.steer.grasps import closings, first_closing
+from reframe.steer.grasps import approach, closings, first_closing
 
 
 def test_closing_point_in_the_object_frame():
@@ -16,5 +16,7 @@ def test_closing_point_in_the_object_frame():
     k, p = first_closing(obs, phase)
     assert k == 3 and np.allclose(p, [0.06, 0.0, 0.01])
     assert first_closing(obs, np.zeros(6, int)) is None                      # closing far from the object does not count
+    path, closed = approach(obs, phase)
+    assert closed and len(path) == 4 and np.allclose(path[-1], p) and not approach(obs, np.zeros(6, int))[1]
     P, L, S = closings([(obs, phase, True), (obs, np.zeros(6, int), False)])
     assert np.isnan(P[1]).all() and L.tolist() == [True, False] and S.tolist() == [True, False]

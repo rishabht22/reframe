@@ -222,6 +222,33 @@ def grasps(S):
     return fig
 
 
+def paths(S):
+    """Gripper paths of the first 60 evaluation episodes of replicate 1, drawn around the object, up to the first closing."""
+    from matplotlib.patches import Rectangle
+    D = json.loads((ROOT / "results" / "paths.json").read_text())
+    fig, axs = plt.subplots(1, 4, figsize=(WIDE, 1.95), width_ratios=[1, 1, 1, 1])
+    good, bad = "#257de0", "#d1495b"
+    panels = [("can", "frozen", "Can: not steered"), ("can", S["prediction"]["picks"]["score"]["can_success"][0], "Can: selected phase"),
+              ("square", "frozen", "Square: not steered"), ("square", S["prediction"]["picks"]["score"]["square_success"][0], "Square: selected phase")]
+    for ax, (task, m, title) in zip(axs, panels):
+        shapes = [(-25, -40, 50, 80)] if task == "can" else [(-43.75, -43.75, 21, 87.5), (22.75, -43.75, 21, 87.5), (-31.25, 22.75, 62.5, 21), (-31.25, -43.75, 62.5, 21), (28.75, -15.9, 50.5, 31.75)]
+        for x, y, w, h in shapes:                          # collision shapes of the simulator model [mm]
+            ax.add_patch(Rectangle((x, y), w, h, fc="#d9dde2", ec="none", zorder=1))
+        for e in sorted(D[task][m], key=lambda e: e["success"]):
+            q, col = np.array(e["path"]), good if e["success"] else bad
+            ax.plot(*q.T, color=col, lw=.5, alpha=.4, zorder=2)
+            if e["closed"]:
+                ax.plot(*q[-1], "o" if e["success"] else "X", ms=3 if e["success"] else 3.6, color=col, mec="white", mew=.3, zorder=4)
+        n = sum(e["success"] for e in D[task][m])
+        ax.set(title=f"{title}\n{n} of {len(D[task][m])} episodes succeed", aspect="equal", xlabel="side view (mm)" if task == "can" else "top view (mm)", **(dict(xlim=(-85, 85), ylim=(-45, 125)) if task == "can" else dict(xlim=(-65, 105), ylim=(-85, 85))))
+        ax.tick_params(length=2)
+    axs[0].set_ylabel("height above can centre (mm)")
+    fig.legend(handles=[Line2D([], [], color=good, marker="o", ms=3.5, lw=.8, label="episode succeeds"), Line2D([], [], color=bad, marker="X", ms=4, lw=.8, label="episode fails")],
+               loc="lower center", ncol=2, bbox_to_anchor=(.5, -.09))
+    fig.subplots_adjust(wspace=.28)
+    return fig
+
+
 def offsets(S):
     """Success when the observed object position is wrong by a constant offset."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.75), sharey=True)
@@ -240,7 +267,7 @@ def offsets(S):
     return fig
 
 
-FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, offsets=offsets)
+FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, paths=paths, offsets=offsets)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

@@ -18,6 +18,13 @@ def first_closing(obs, phase, drop=0.004):
     return int(k[0]), Rotation.from_quat(o[12:16]).as_matrix().T @ (o[EEF] - o[OBJ])
 
 
+def approach(obs, phase, limit=40):
+    """Gripper path in the object's frame [m] up to the first closing (or the first ``limit`` decisions), and whether it closed."""
+    c = first_closing(obs, phase)
+    o = obs[: c[0] + 1 if c else limit]
+    return np.stack([Rotation.from_quat(x[12:16]).as_matrix().T @ (x[EEF] - x[OBJ]) for x in o]), c is not None
+
+
 def closings(episodes):
     """For an iterable of (obs, phase, success): closing point [n, 3] (nan if the gripper never closed at the object), lifted [n], success [n]."""
     P, L, S = [], [], []
