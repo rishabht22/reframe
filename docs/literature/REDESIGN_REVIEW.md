@@ -15,6 +15,8 @@ searched for phase, stage, subspace, gating and critical-state terms. A search c
 | LARBRID, Liang et al., arXiv 2611.07275 (Nov 2026) | Searched; read in the first phase | Better critic representation for noise steering | Orthogonal to the choice of directions |
 | DLSRL, Zhang, Sun, Xiu, arXiv 2609.11270 (Sep 2026) | Searched | Steers the noise and hidden features of the generator | No subspace or phase structure |
 | PEARS, Song et al., arXiv 2610.08784 (Oct 2026) | Searched | DSRL plus force control that switches by contact stage | Stage awareness is in the force controller, not in the noise steering |
+| PhaForce, arXiv 2603.08342 (Mar 2026) | Searched | Imitation-learned force corrections, routed by a learned phase belief into "corrective subspaces" that are defined by hand as motion channels in action space | **Closest precedent for the premise** that different phases need different correction directions. No noise steering, no RL, and the directions are not measured from the frozen policy |
+| Golden tickets, arXiv 2603.15757 (Mar 2026) | Abstract | Replaces the sampled noise by one well-chosen constant vector found by search; improves 46 of 51 tasks | One constant for all states. A cheap baseline that reviewers will ask about |
 | Uncertainty-aware residual RL, Dodeja et al., RA-L, arXiv 2506.17564 | Searched | Residual exploration concentrated where the base policy is uncertain | Decides where to correct, by uncertainty, in action space |
 | DICE-RL, Sun, Song, arXiv 2603.10263 (2026) | Searched | Residual off-policy fine-tuning; reports the largest value gains near contact | Supports the premise that some stages matter more; no phase-specific interface |
 
@@ -23,6 +25,9 @@ searched for phase, stage, subspace, gating and critical-state terms. A search c
 Existing low-dimensional steering uses the same directions in every state. Whether the useful directions change during a
 manipulation task, and whether following that change speeds up learning, has not been measured in any paper found so far.
 The best evidence for the fixed basis comes from one training seed.
+
+Phase-dependent correction directions are **not** new in themselves: PhaForce uses hand-defined ones for force control. We may
+only claim the measured, noise-space version for a frozen diffusion policy, and must cite PhaForce next to the claim.
 
 ## Contribution we can claim if the evidence supports it
 
@@ -35,10 +40,12 @@ PSS raised, and item 3 is still useful.
 
 ## Required baselines
 
-Fixed response-ranked basis (PSS-style), full noise (DSRL-style), random basis, residual actions, frozen policy.
+Fixed response-ranked basis (PSS-style), full noise (DSRL-style), random basis, residual actions, frozen policy. If affordable, a
+constant-noise search (golden-ticket-style).
 
 ## Still to do
 
 - Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
-- Phase-structured residual and skill methods outside noise steering (hierarchical RL, stage-wise residuals).
+- Phase-structured residual and skill methods outside noise steering (hierarchical RL, stage-wise residuals): PhaForce found on
+  2026-12-22; more searches needed.
 - Verify the publication venue of every paper cited in the manuscript.
