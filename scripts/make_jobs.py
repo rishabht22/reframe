@@ -101,10 +101,17 @@ def kl_control():
     return [job(c, o, r, "everywhere_kl03", "full", agent=dict(kl_target=0.3)) for r in REPLICATES for c, o in MAIN]
 
 
+def followup():
+    """Finished runs that are evaluated again with position errors and traced: not steered, all phases, selected phase."""
+    return [f"main/{c}/{o}/{m}/r{r}" for c, o in MAIN for r in REPLICATES for m in ("frozen", "everywhere", ranking(c, o, r)[0])]
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control"])
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "followup"])
     ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
     a = ap.parse_args()
     REPLICATES = tuple(a.replicates)
+    if a.stage == "followup":
+        sys.exit(print(*followup()))
     json.dump(sorted(globals()[a.stage](), key=lambda j: j["config"]["ckpt"] != SQUARE), sys.stdout, indent=0)     # the longest runs first

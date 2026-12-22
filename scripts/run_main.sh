@@ -36,6 +36,7 @@ done
 score $CAN8:precise
 for r in 1 2 3 4 5; do stage kl_control $r; done                          # exploratory, see "Deviations and additions" in RESEARCH_PLAN.md
 python scripts/eval_mixed.py --workers "$WORKERS"
-runs() { for o in "$CAN" "$SQUARE"; do for r in 1 2 3 4 5; do for m in "$@"; do echo "main/$o/success/$m/r$r"; done; done; done; }
-python scripts/eval_robust.py --workers "$WORKERS" --sd 0.01 0.02 --episodes 100 --runs $(runs frozen everywhere reach grasp)
-python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $(runs frozen everywhere reach grasp)
+FOLLOWUP=$(python scripts/make_jobs.py followup)
+# shellcheck disable=SC2086
+python scripts/eval_robust.py --workers "$WORKERS" --sd 0.01 0.02 --episodes 100 --runs $FOLLOWUP
+python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $FOLLOWUP
