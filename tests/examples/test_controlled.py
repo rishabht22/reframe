@@ -1,4 +1,5 @@
 """Closed forms for the phase-2 controlled example. Fast; no robot data."""
+from pathlib import Path
 import math
 
 import torch
@@ -112,7 +113,7 @@ def test_tanh_readout_identity_is_flat_and_step_is_not():
 
 def test_identity_ridge_in_six_dimensions_finishes_near_four():
     import importlib.util
-    path = "/home/rishabh/reframe/scripts/run_p2d_layout.py"
+    path = Path(__file__).resolve().parents[2] / "scripts" / "run_p2d_layout.py"
     spec = importlib.util.spec_from_file_location("run_p2d_layout", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -133,7 +134,7 @@ def test_sign_energy_loss_backpropagates():
 
 def test_max_check_is_enforced():
     import importlib.util
-    path = "/home/rishabh/reframe/scripts/run_controlled_adapt.py"
+    path = Path(__file__).resolve().parents[2] / "scripts" / "run_controlled_adapt.py"
     spec = importlib.util.spec_from_file_location("run_controlled_adapt", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <random>
 #include <vector>
 
 typedef float V __attribute__((vector_size(64), aligned(4), may_alias));
@@ -174,17 +175,20 @@ static void join(Cache& c, const float* s, int ds, const float* z, int k, int B)
   }
 }
 
+constexpr int PHASE_AT = 24;  // position of the phase one-hot in the state features
+
 extern "C" {
 
 struct Hyper {
   int ds, k, da, hidden, layers, batch, squash, aliased;
+  int groups;  // number of temperatures: 1, or one per phase (the phase is the one-hot vector at s[PHASE_AT:])
   float lr, tau, bound, cost_target, alpha_lr, q_max;  // cost_target: KL target ("prior") or minus the target entropy ("squash")
 };
 
 // Learner parameters: one flat array per role, each followed by its two Adam moments. t counts updates.
 struct Params {
   float *pi, *q, *qt, *qa;  // pi: 3 x size, q: 3 x (2 nets), qt: 2 nets, qa: 3 x (2 nets) or null
-  double *log_alpha;        // value, first moment, second moment
+  double *log_alpha;        // [3][groups]: values, first moments, second moments
   long* t;                  // critic updates, actor updates
 };
 
@@ -227,7 +231,9 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   const long Np = np.size(), Nq = nq.size(), Na = na.size();
   static thread_local std::vector<float> z2, cost, y, g, lab, dz;
   z2.resize((size_t)B * h.k), cost.resize(B), y.resize(B), lab.resize(2 * B), dz.resize((size_t)B * h.k);
-  const float alpha = (float)std::exp(P->log_alpha[0]);
+  const int G = h.groups;
+  double mean_alpha = 0;
+  for (int i = 0; i < G; i++) mean_alpha += std::exp(P->log_alpha[i]) / G;
   const double t = (double)(++P->t[0]);
 
   sample(np, P->pi, h, s2, xi1, CP, z2.data(), cost.data());
@@ -275,7 +281,7 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   if (critic_only) {
     double my = 0;
     for (int i = 0; i < B; i++) my += y[i];
-    stats[0] = (float)loss, stats[1] = (float)(my / B), stats[2] = 0, stats[3] = alpha;
+    stats[0] = (float)loss, stats[1] = (float)(my / B), stats[2] = 0, stats[3] = (float)mean_alpha;
     return;
   }
   const double ta = (double)(++P->t[1]);
@@ -298,7 +304,12 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   const int k = h.k, w = h.ds + k;
   const float* out = CP.x[np.L].data();
   CP.g.resize((size_t)B * 2 * k);
+  std::vector<double> gc(G, 0.), gn(G, 0.);  // summed cost and number of samples per temperature
   for (int i = 0; i < B; i++) {
+    int u = 0;
+    if (G > 1) u = (int)(std::max_element(s + (size_t)i * h.ds + PHASE_AT, s + (size_t)i * h.ds + PHASE_AT + G) - (s + (size_t)i * h.ds + PHASE_AT));
+    gc[u] += cost[i], gn[u] += 1;
+    const float alpha = (float)std::exp(P->log_alpha[u]);
     const float *mu = out + (size_t)i * 2 * k, *ls0 = mu + k, *x = xi2 + (size_t)i * k;
     float *gm = CP.g.data() + (size_t)i * 2 * k, *gl = gm + k;
     for (int j = 0; j < k; j++) {
@@ -320,12 +331,38 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   backward(np, P->pi, B, CP, g.data(), false);
   adam(P->pi, g.data(), P->pi + Np, P->pi + 2 * Np, Np, ta, h.lr);
 
-  const double ga = -(mc / B - h.cost_target);
-  double* la = P->log_alpha;
-  la[1] = 0.9 * la[1] + 0.1 * ga;
-  la[2] = 0.999 * la[2] + 0.001 * ga * ga;
-  la[0] -= h.alpha_lr * (la[1] / (1 - std::pow(0.9, ta))) / (std::sqrt(la[2] / (1 - std::pow(0.999, ta))) + 1e-8);
-  stats[0] = (float)loss, stats[1] = (float)(mq / B), stats[2] = (float)(mc / B), stats[3] = alpha;
+  for (int u = 0; u < G; u++) {
+    double &v = P->log_alpha[u], &m1 = P->log_alpha[G + u], &m2 = P->log_alpha[2 * G + u];
+    const double ga = gn[u] ? -(gc[u] / gn[u] - h.cost_target) : 0.;
+    m1 = 0.9 * m1 + 0.1 * ga;
+    m2 = 0.999 * m2 + 0.001 * ga * ga;
+    v -= h.alpha_lr * (m1 / (1 - std::pow(0.9, ta))) / (std::sqrt(m2 / (1 - std::pow(0.999, ta))) + 1e-8);
+  }
+  stats[0] = (float)loss, stats[1] = (float)(mq / B), stats[2] = (float)(mc / B), stats[3] = (float)mean_alpha;
+}
+
+// Least-squares fit of one LayerNorm MLP by AdamW on random mini-batches. X [n, in], y [n]. p: parameters and two Adam moments.
+void mlp_fit(int in, int hidden, int layers, float* p, const float* X, const float* y, long n, int batch, long updates, float lr, float decay,
+             unsigned long seed) {
+  const Net N = make(in, hidden, layers, 1, true);
+  const long np = N.size();
+  std::mt19937_64 rng(seed);
+  std::vector<float> g;
+  std::vector<long> row(batch);
+  C1.x[0].resize((size_t)batch * in);
+  for (long t = 1; t <= updates; t++) {
+    for (int i = 0; i < batch; i++) {
+      row[i] = (long)(rng() % (unsigned long)n);
+      std::memcpy(C1.x[0].data() + (size_t)i * in, X + (size_t)row[i] * in, in * sizeof(float));
+    }
+    const float* v = forward(N, p, batch, C1);
+    C1.g.resize(batch);
+    for (int i = 0; i < batch; i++) C1.g[i] = 2 * (v[i] - y[row[i]]) / batch;
+    g.assign(np, 0.f);
+    backward(N, p, batch, C1, g.data(), false);
+    for (long i = 0; i < np; i++) p[i] *= 1 - lr * decay;
+    adam(p, g.data(), p + np, p + 2 * np, np, (double)t, lr);
+  }
 }
 
 void net_forward(int in, int hidden, int layers, int out, int ln, const float* p, const float* x, int B, float* y) {

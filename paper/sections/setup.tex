@@ -1,3 +1,37 @@
 \section{Experimental Setup}
 \label{sec:setup}
-\todo{after registration}
+
+\textbf{Tasks and policies.} We use two manipulation tasks from robosuite and robomimic \cite{zhu2020robosuite,mandlekar2021robomimic} with a
+simulated Franka Panda arm: \emph{Can}, where the robot moves a can into its bin, and \emph{Square}, where it puts a square nut
+on a peg. The pretrained policies are released checkpoints: a DPPO policy for Can \cite{ren2024dppo} and a DSRL policy for
+Square \cite{wagenmaker2025dsrl}. We chose early checkpoints that solve the tasks in about half of the episodes, so adaptation has
+something to improve. The policies see the pose of the gripper and of the object, not images.
+
+\textbf{Objectives.} Each of the five \emph{conditions} is a task with a binary objective: benchmark success on both tasks (300 steps for
+Can, 400 for Square), success within a shorter time (\emph{fast}: 200 and 250 steps), and for Can a placement within \SI{6}{\centi\metre}
+of the bin centre (\emph{precise}). We always report the benchmark success next to the adapted objective.
+
+\textbf{Data and budget.} Every method starts from the same 1200 source episodes of the frozen policy and makes the same number of gradient
+updates. In the online stage every method collects 40\,000 (Can) or 60\,000 (Square) further robot steps.
+
+\textbf{Replicates.} We repeat everything five times. A replicate has its own source episodes, steering scores, network initialisation,
+training episodes and 200 evaluation episodes. Within a replicate all methods share the source episodes, the initial object positions
+and the policy noise of the evaluation. An untrained actor therefore reproduces the frozen policy episode by episode. We report means and
+95\% Student-$t$ intervals over the five replicates.
+
+\textbf{Compared methods.}
+\begin{itemize}
+  \item \emph{Not steered}: the frozen policy.
+  \item \emph{Selected phase} (ours), each \emph{single phase}, and \emph{all phases}, which is noise steering as usual.
+  \item \emph{DSRL-style}: all phases with the actor of DSRL, a bounded Gaussian with an entropy bonus \cite{wagenmaker2025dsrl}.
+  \item \emph{PSS-style}: all phases, but only the 8 noise directions to which the actions respond most \cite{ni2026pss}, and 8 random
+    directions as its control.
+  \item \emph{Action residual}: a learned correction of the actions, bounded to \residualscale{} of the action range, in all phases.
+\end{itemize}
+The two ``style'' methods are our implementations of the published ideas inside one learner, not the authors' code. This keeps the
+data, the network size and the number of updates equal. We tuned the KL limit, the bound of the DSRL-style actor and the scale of the
+residual on separate development episodes (\cref{app:tuning}).
+
+\textbf{Protocol.} We fixed the runs and the two primary comparisons in the public repository before the first main run. The first asks whether the score finds the
+right phase: the gain of the selected phase minus the mean gain of the other three phases. The second asks whether
+selection helps: the selected phase against all phases. Pilots used other random seeds and do not enter any result.

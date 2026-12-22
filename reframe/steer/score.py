@@ -1,70 +1,79 @@
 """Steering score: how much success would rise if the noise were steered in one phase only, read from the frozen policy's rollouts.
 
-A critic Q(s, a) is fitted to the outcomes of some source episodes. On *other* episodes we ask whether the policy's own noise
-draws that the critic likes were followed by success more often than the ones it dislikes. With
+Critics Q(s, a) are fitted to the outcomes of some source episodes. On *other* episodes we ask whether the policy's own noise
+draws that the critics like were followed by a rise of the expected outcome more often than the ones they dislike. With
 
     A_t = Q(s_t, a_t) - mean over further noise draws of Q(s_t, decode(s_t, w)),
 
 steering that prefers noise in proportion to exp(b A) raises the success rate at the rate
 
-    d success / d b = E[ sum over decisions t in phase p of A_t (G_t - V(s_t)) ]        (policy gradient at b = 0),
+    d success / d b = E[ sum over decisions t in phase p of A_t R_t ]        (policy gradient at b = 0),
 
-where G_t is the observed discounted outcome and V any baseline. The estimate is unbiased for any critic that was fitted on other episodes.
-A useless critic scores zero. We report the first-order gain at a fixed steering strength: b is set so that the mean KL divergence
-to the noise prior is ``kl`` nats per steered decision, b = sqrt(2 kl / mean variance of A).
+where R_t is the outcome of the episode minus any baseline V(s_t). The estimate is unbiased for critics fitted on other episodes, and useless
+critics score zero. Because one outcome is a very noisy judge of one decision, R_t is a generalised advantage estimate (Schulman et al.,
+2016): the changes of V over the following decisions, weighted by (gamma lam)^l. V is fitted on episodes that neither the critics nor
+the scored episode belong to. Otherwise the shared errors of V and Q would look like an effect.
+
+We report the first-order gain at a fixed steering strength: b is set so that the mean KL divergence to the noise prior is ``kl`` nats
+per steered decision, b = sqrt(2 kl / mean variance of A).
 """
 from __future__ import annotations
 
+import ctypes as ct
+
 import numpy as np
-import torch
-from torch import nn
 
 from .phases import N_PHASES
 
 
-def fit(x, y, updates=3000, hidden=128, lr=3e-4, weight_decay=1e-2, batch=256, seed=0):
-    """Least-squares MLP. Returns a function of features [..., d]."""
-    g = torch.Generator().manual_seed(seed)
-    with torch.random.fork_rng(devices=[]):
-        torch.manual_seed(seed)
-        net = nn.Sequential(nn.Linear(x.shape[1], hidden), nn.LayerNorm(hidden), nn.ReLU(), nn.Linear(hidden, hidden), nn.LayerNorm(hidden),
-                            nn.ReLU(), nn.Linear(hidden, 1))
-    x, y = torch.as_tensor(x, dtype=torch.float32), torch.as_tensor(y, dtype=torch.float32)
-    opt = torch.optim.AdamW(net.parameters(), lr=lr, weight_decay=weight_decay)
-    for _ in range(updates):
-        i = torch.randint(len(x), (batch,), generator=g)
-        loss = ((net(x[i]).squeeze(-1) - y[i]) ** 2).mean()
-        opt.zero_grad(); loss.backward(); opt.step()
+def fit(x, y, updates, hidden=128, layers=2, lr=3e-4, decay=1e-2, batch=256, seed=0):
+    """Least-squares MLP with LayerNorm. Returns a function of features [..., d]."""
+    from .fast import _p, lib
+    x, y = np.ascontiguousarray(x, np.float32), np.ascontiguousarray(y, np.float32)
+    rng, dims, d = np.random.default_rng([seed, 7]), [x.shape[1]] + [hidden] * layers + [1], x.shape[1]
+    p = np.concatenate([w for a, o in zip(dims[:-1], dims[1:]) for w in (rng.uniform(-1, 1, a * o) / np.sqrt(a), np.zeros(o))])
+    p = np.concatenate([p, np.zeros(2 * p.size)]).astype(np.float32)
+    lib().mlp_fit(d, hidden, layers, _p(p), _p(x), _p(y), ct.c_long(len(x)), batch, ct.c_long(updates), ct.c_float(lr), ct.c_float(decay), ct.c_ulong(seed))
 
-    @torch.no_grad()
     def f(q):
-        return net(torch.as_tensor(np.asarray(q, np.float32))).squeeze(-1).numpy()
+        q = np.ascontiguousarray(q, np.float32)
+        out = np.empty(q.shape[:-1], np.float32)
+        lib().net_forward(d, hidden, layers, 1, 1, _p(p), _p(q.reshape(-1, d)), out.size, _p(out.reshape(-1)))
+        return out
     return f
 
 
-def advantages(episodes: list, folds=4, updates=3000, value_updates=1500, seed=0) -> None:
-    """Add cross-fitted ``adv`` (A_t), ``var`` (its variance over noise draws) and ``res`` (G_t - V(s_t)) to every episode.
+def advantages(episodes: list, folds=4, critics=4, updates=3000, values=3, value_updates=1500, lam=0.8, gamma=0.99, seed=0) -> None:
+    """Add cross-fitted ``adv`` (A_t), ``var`` (its variance over noise draws) and ``res`` (R_t) to every episode.
 
-    Every episode is a dict with ``s`` [T, ds], ``a`` [T, D] (executed chunks), ``ax`` [T, n, D] (further decoded draws), ``g`` [T]."""
+    Every episode is a dict with ``s`` [T, ds], ``a`` [T, D] (executed chunks), ``ax`` [T, n, D] (further decoded draws), ``y`` (outcome)
+    and ``g`` [T] (outcome discounted to every decision). Fold k is scored with V from fold k + 1 and Q from the remaining folds."""
     fold = np.random.default_rng([seed, 3]).permutation(len(episodes)) % folds
     cat = lambda L, q: np.concatenate([e[q] for e in L])
     for k in range(folds):
-        tr = [e for e, f in zip(episodes, fold) if f != k]
-        s, g = cat(tr, "s"), cat(tr, "g")
-        value = fit(s, g, value_updates, lr=1e-3, seed=seed + 10 * k)
-        critic = fit(np.concatenate([s, cat(tr, "a")], 1), g, updates, seed=seed + 10 * k + 1)
+        ev = [e for e, f in zip(episodes, fold) if f == (k + 1) % folds]
+        eq = [e for e, f in zip(episodes, fold) if f not in (k, (k + 1) % folds)]
+        V = [fit(cat(ev, "s"), cat(ev, "g"), value_updates, lr=1e-3, seed=1000 * seed + 100 * k + m) for m in range(values)]
+        sa, g = np.concatenate([cat(eq, "s"), cat(eq, "a")], 1), cat(eq, "g")
+        Q = [fit(sa, g, updates, seed=1000 * seed + 100 * k + 50 + m) for m in range(critics)]
+        mean = lambda F, x: np.mean([f(x) for f in F], 0)
         for e, f in zip(episodes, fold):
-            if f == k:
-                n = e["ax"].shape[1]
-                q = critic(np.concatenate([np.repeat(e["s"][:, None], n, 1), e["ax"]], 2))
-                e["adv"] = critic(np.concatenate([e["s"], e["a"]], 1)) - q.mean(1)
-                e["var"], e["res"] = q.var(1, ddof=1), e["g"] - value(e["s"])
+            if f != k:
+                continue
+            n = e["ax"].shape[1]
+            q = mean(Q, np.concatenate([np.repeat(e["s"][:, None], n, 1), e["ax"]], 2))
+            e["adv"], e["var"] = mean(Q, np.concatenate([e["s"], e["a"]], 1)) - q.mean(1), q.var(1, ddof=1)
+            v = mean(V, e["s"])
+            r, acc = np.append(gamma * v[1:], e["y"]) - v, 0.0
+            for t in range(len(r) - 1, -1, -1):
+                r[t] = acc = r[t] + gamma * lam * acc
+            e["res"] = r
 
 
 def steering_score(episodes: list, kl=1.0, boot=1000, seed=0) -> dict:
     """First-order gain in success for steering each phase alone, with an episode-bootstrap standard error.
 
-    The bootstrap keeps the critics fixed, and critics of different folds share training episodes, so the error is somewhat too
+    The bootstrap keeps the networks fixed, and networks of different folds share training episodes, so the error is somewhat too
     small. Where it matters we compare independent sets of source rollouts instead."""
     ph = [e["phase"] for e in episodes]
     G = np.stack([np.bincount(p, weights=e["adv"] * e["res"], minlength=N_PHASES) for p, e in zip(ph, episodes)])

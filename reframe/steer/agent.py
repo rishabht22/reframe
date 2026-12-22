@@ -4,7 +4,7 @@ Two actors are available.
 
 * ``prior`` (default): a Gaussian N(mu(s), sigma(s)^2) that starts exactly at the noise prior N(0, I), so the first adapted policy
   is the pretrained policy. The actor maximises Q minus alpha times KL(pi || N(0, I)). ``alpha`` is adjusted so that the mean KL
-  stays near ``kl_target``.
+  stays near ``kl_target``, over all steered decisions or (``phase_alpha``) in every phase.
 * ``squash``: the tanh-squashed SAC actor of DSRL, bounded to [-bound, bound], with the usual entropy temperature.
 
 Two critics are available.
@@ -29,6 +29,10 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .phases import N_PHASES
+
+PHASE_AT = 24                       # position of the phase one-hot vector in the state features
+
 
 @dataclass
 class AgentConfig:
@@ -46,6 +50,7 @@ class AgentConfig:
     target_entropy: float = 0.0     # "squash" actor
     alpha_init: float = 0.01
     alpha_lr: float = 3e-4
+    phase_alpha: bool = False       # one temperature per phase, so that the mean KL reaches ``kl_target`` in every phase
     n_cached: int = 8               # decoded noise samples per visited state ("aliased" critic)
     n_step: int = 1                 # steered decisions between a state and its bootstrap state
     q_max: float = 1.0              # bootstrap values are clipped to [0, q_max]; the return of a 0/1 objective lies in [0, 1]
@@ -147,7 +152,7 @@ class Agent:
             self.qt = Ensemble(2, d_obs + k, cfg.hidden, cfg.layers)
             self.qa = Ensemble(2, d_obs + d_act, cfg.hidden, cfg.layers) if cfg.critic == "aliased" else None
         self.qt.load_state_dict(self.q.state_dict())
-        self.log_alpha = torch.tensor(math.log(cfg.alpha_init), requires_grad=True)
+        self.log_alpha = torch.full((N_PHASES if cfg.phase_alpha else 1,), math.log(cfg.alpha_init), requires_grad=True)
         self.opt_pi = torch.optim.Adam(self.actor.parameters(), cfg.lr)
         qs = list(self.q.parameters()) + (list(self.qa.parameters()) if self.qa is not None else [])
         self.opt_q = torch.optim.Adam(qs, cfg.lr)
@@ -170,6 +175,7 @@ class Agent:
         c = self.cfg
         b = {q: torch.from_numpy(replay.data[q][i]) for q in ("s", "z", "r", "disc", "s2")}
         al = self.log_alpha.exp().detach()
+        u = b["s"][:, PHASE_AT:PHASE_AT + N_PHASES].argmax(1) if c.phase_alpha else torch.zeros(len(b["s"]), dtype=torch.long)
         with torch.no_grad():
             z2, _ = self.actor.sample(b["s2"], torch.from_numpy(xi1))
             y = b["r"] + b["disc"] * self.qt(torch.cat([b["s2"], z2], -1)).min(0).values.clamp(0, c.q_max)
@@ -192,25 +198,26 @@ class Agent:
 
         self.updates += 1
         if critic_only:
-            return dict(loss_q=float(loss_q.detach()), q=float(y.mean()), cost=0.0, alpha=float(al))
+            return dict(loss_q=float(loss_q.detach()), q=float(y.mean()), cost=0.0, alpha=float(al.mean()))
         z, cost = self.actor.sample(b["s"], torch.from_numpy(xi2))
         for p in self.q.parameters():
             p.requires_grad_(False)
         qv = self.q(torch.cat([b["s"], z], -1)).min(0).values
-        loss_pi = (al * cost - qv).mean()
+        loss_pi = (al[u] * cost - qv).mean()
         self.opt_pi.zero_grad(set_to_none=True)
         loss_pi.backward()
         self.opt_pi.step()
         for p in self.q.parameters():
             p.requires_grad_(True)
 
-        mean_cost = float(cost.detach().mean())
+        cost = cost.detach()
+        mean_cost = torch.stack([cost[u == g].mean() if (u == g).any() else torch.tensor(float("nan")) for g in range(len(al))])
         # raise alpha when the policy is too far from the prior ("prior") or not random enough ("squash")
         gap = mean_cost - c.kl_target if c.actor == "prior" else mean_cost + c.target_entropy
         self.opt_a.zero_grad(set_to_none=True)
-        (-self.log_alpha * gap).backward()
+        (-self.log_alpha * torch.nan_to_num(gap)).sum().backward()        # a phase without samples keeps its temperature
         self.opt_a.step()
-        return dict(loss_q=float(loss_q.detach()), q=float(qv.detach().mean()), cost=mean_cost, alpha=float(al))
+        return dict(loss_q=float(loss_q.detach()), q=float(qv.detach().mean()), cost=float(cost.mean()), alpha=float(al.mean()))
 
     def state(self):
         out = dict(actor=self.actor.state_dict(), q=self.q.state_dict(), qt=self.qt.state_dict(), log_alpha=self.log_alpha.detach(),

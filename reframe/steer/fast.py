@@ -9,6 +9,7 @@ import numpy as np
 from reframe.native import build
 
 from .agent import Agent, AgentConfig, Replay, draw
+from .phases import N_PHASES
 
 _F, _D, _L = ct.POINTER(ct.c_float), ct.POINTER(ct.c_double), ct.POINTER(ct.c_long)
 _lib = None
@@ -29,7 +30,7 @@ def _p(a):
 
 
 class _Hyper(ct.Structure):
-    _fields_ = [(n, ct.c_int) for n in ("ds", "k", "da", "hidden", "layers", "batch", "squash", "aliased")] + \
+    _fields_ = [(n, ct.c_int) for n in ("ds", "k", "da", "hidden", "layers", "batch", "squash", "aliased", "groups")] + \
                [(n, ct.c_float) for n in ("lr", "tau", "bound", "cost_target", "alpha_lr", "q_max")]
 
 
@@ -55,9 +56,10 @@ class FastAgent:
         self.arr = dict(pi=pad(pi), q=pad(q), qt=q.astype(np.float32).copy())
         if cfg.critic == "aliased":
             self.arr["qa"] = pad(ens(ref.qa))
-        self.log_alpha, self.t = np.array([np.log(cfg.alpha_init), 0.0, 0.0]), np.zeros(2, np.int64)
+        G = N_PHASES if cfg.phase_alpha else 1
+        self.log_alpha, self.t = np.concatenate([np.full(G, np.log(cfg.alpha_init)), np.zeros(2 * G)]), np.zeros(2, np.int64)
         squash = cfg.actor == "squash"
-        self.hyper = _Hyper(d_obs, k, d_act, cfg.hidden, cfg.layers, cfg.batch, squash, cfg.critic == "aliased", cfg.lr, cfg.tau,
+        self.hyper = _Hyper(d_obs, k, d_act, cfg.hidden, cfg.layers, cfg.batch, squash, cfg.critic == "aliased", G, cfg.lr, cfg.tau,
                             cfg.bound, -cfg.target_entropy if squash else cfg.kl_target, cfg.alpha_lr, cfg.q_max)
 
     @property
