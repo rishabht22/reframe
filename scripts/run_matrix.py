@@ -27,6 +27,11 @@ from reframe.paths import RUNS_ROOT  # noqa: E402
 def jobs(cfg):
     for seed in cfg["seeds"]:
         for m, over in cfg["methods"].items():
+            if over.get("learner") == "ticket":                # constant-noise search: no networks, no learner settings
+                c = cfg["train"]
+                yield f"{m}_s{seed}", dict(learner="ticket", ckpt=c["ckpt"], seed=seed, reward_id=c["reward_id"], job_role=c["job_role"],
+                                           budget_steps=c["budget_steps"], eval_episodes=c["final_eval_episodes"], ddim_steps=c["ddim_steps"])
+                continue
             t = {**cfg["train"], **over, "method": m, "seed": seed}
             if cfg.get("learner") == "ppo":
                 t |= {"learner": "ppo", "interfaces": cfg["interfaces"], "ppo": {**cfg["train"]["ppo"], **over.get("ppo", {})}}
@@ -48,9 +53,23 @@ def child_ppo(train, run_dir):
     return s, m
 
 
+def child_ticket(train, export):
+    import time as _t
+    from reframe.experiments.adapt import code_state
+    from reframe.phase.ticket import ticket_run
+    train.pop("learner")
+    t0, code = _t.time(), code_state()
+    s = ticket_run(**train)
+    s["wall_seconds"] = _t.time() - t0
+    Path(export).parent.mkdir(parents=True, exist_ok=True)
+    Path(export).write_text(json.dumps(dict(summary=s, manifest=dict(code=code, config=train)), indent=1))
+
+
 def child(train, run_dir, export):
     import torch
     torch.set_num_threads(1)
+    if train.get("learner") == "ticket":
+        return child_ticket(train, export)
     if train.get("learner") == "ppo":
         s, m = child_ppo(train, run_dir)
     else:
@@ -100,7 +119,7 @@ def main():
                 if not ok:
                     failed.append(n)
                 s = json.loads((out / f"{n}.json").read_text())["summary"] if ok else {}
-                print(time.strftime("%H:%M:%S"), n, f"done auc {s['success_auc']:.3f} final {s['final_success']:.2f}" if ok else f"FAILED, see {root / n}.log", flush=True)
+                print(time.strftime("%H:%M:%S"), n, f"done auc {s.get('success_auc', float('nan')):.3f} final {s['final_success']:.2f}" if ok else f"FAILED, see {root / n}.log", flush=True)
     sys.exit(f"failed: {failed}" if failed else 0)
 
 
