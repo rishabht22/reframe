@@ -15,9 +15,11 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | done, G2 failed | `results/b2_can_learner/table.json` | Every setting ended below the frozen policy |
 | B2b | Only if B2 fails (D-050): does the first phase's PPO learner improve **full** steering on Can e5000 in 100,000 steps? | `configs/redesign/b2b_can_ppo.json` | 8bc96ef | 100, 101 | done, G2 passed | `results/b2b_can_ppo/table.json` | Yes: 0.46 to 0.65 with KL 0.01 and 1,024 decisions per update |
 | B3 | At k = 4 on Can e5000, which directions adapt the policy fastest: raw, balanced, gripper, random, or all 28? | `configs/redesign/b3_can_interfaces.json` | f31be4e | 100, 101, 102 | completed | `results/b3_can_interfaces/table.json` | Development result: balanced above raw by 0.031 AUC on average, but not in every seed. Balanced and all 28 end highest, random does not learn |
-| B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | registered | `results/b4_square_full/table.json` | |
-| B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | registered | `results/b5_can_precise_full/table.json` | |
+| B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | completed | `results/b4_square_full/table.json` | No: 0.54 at the start, 0.48 after 100,000 steps, 0.43 after 200,000. Square is left out of the training comparison |
+| B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | completed | `results/b5_can_precise_full/table.json` | Yes: the objective rises from 0.40 to 0.68, benchmark success from 0.76 to 0.83. Setting D2 stays |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
+| B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | pending | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
+| B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | pending | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 
 ## Registration notes
@@ -170,6 +172,33 @@ highest mean success AUC is used from then on, ties within 0.02 go to 0.1. This 
 The constant-noise search has no setting to tune; 48 candidates, sequential halving, at most 100,000 robot steps.
 - Prediction: the best residual size gains less than full steering (0.19) after 100,000 steps (65%). Constant noise ends between the
   frozen policy and full steering (60%).
+
+**B4 outcome.** Seeds 100 / 101: start 0.58 / 0.50, after 100,000 steps 0.48 / 0.47 (mean gain -0.07), after 200,000 steps 0.38 / 0.47 (mean gain -0.12).
+By the rule Square stays out of the training comparison and is reported as a task on which this learner did not improve the policy. Both predictions
+held (the second gave a gain a 40% chance). The reason is not established. C2 offers one candidate: a shift of the same size changes this policy's actions about
+half as much as on Can (gripper flips 2.3% against 5 to 6%, hand 4.5 mm against 7 to 8 mm, all directions).
+
+**B5 outcome.** Objective, seeds 100 / 101: 0.34 / 0.45 at the start, 0.69 / 0.67 after 100,000 steps (mean gain 0.29). Benchmark success 0.81 / 0.70 at the start,
+0.84 / 0.81 at the end. Passed, both predictions held. D2 stays as planned.
+
+### B6b and B7 (2026-12-22, 21:46 UTC; B4 and B5 finished, B6 half finished: its seed-100 runs were seen, except the end of size 0.2)
+
+**B6b, a fairer evaluation of the residual baseline.** In B6 the residual controller is evaluated with the noise it explores with, so its untrained score is
+0.41, 0.31 and 0.11 for sizes 0.05, 0.1 and 0.2, where the frozen policy scores 0.50. Steering has no such cost, because its exploration noise is the
+policy's own noise. Residual policies are normally evaluated without exploration noise, so B6 treats this baseline unfairly. This was a design mistake
+of B6, not a result. B6 is finished and reported as registered, but it no longer sets the size.
+- Change: during evaluation the correction is its mean, `scale * mu(s)`. At step 0 this is exactly the frozen policy, on the same episodes and noise as every other method.
+  Training is unchanged.
+- Sizes 0.025, 0.05 and 0.1. Size 0.2 is replaced by 0.025, because with 0.2 only 15% of the training episodes succeed.
+- Rule: the size with the highest mean success AUC, ties within 0.02 go to 0.05, the middle one. It is used in all confirmatory settings.
+- Prediction: the best size gains less than full steering's 0.19 after 100,000 steps (60%).
+
+**B7, a second new objective.** Reward 1 if the can is placed (benchmark success) within 173 steps, which is 8.65 s at 20 Hz, else 0. 173 is the median successful time of the
+frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it meets the deadline in 38.5% of the episodes.
+- Why: Square drops out, so only two settings would be left. A third one narrows the interval of the primary comparison (plan, section 9) and tests a different kind of
+  change, speed instead of position. This objective was already named in the B5 rule as the replacement. Decided before any confirmatory seed was used (D-053).
+- Rule, the same as for B5: a gain of at least 0.10 in the objective after 100,000 steps (mean of two seeds) makes it setting D3. Otherwise there are two settings.
+- Prediction: passes (60%). Benchmark success stays within 0.10 of its start (65%).
 
 ### C2 (2026-12-22, before it was computed; B3 still running)
 

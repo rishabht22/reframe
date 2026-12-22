@@ -667,3 +667,16 @@ Entries above this line belong to the first phase and are not edited. They bind 
   narrows its interval without adding seeds later. Each setting is also reported alone. All rules are in `RESEARCH_PLAN.md`, section 9.
 - Alternative considered: 10 seeds for every method. Rejected, because it would need more than one and a half times the computing for comparisons that carry no main claim.
 - Status: active
+
+### D-053: Square leaves the training comparison; a deadline objective is tried as the third setting; the residual baseline is evaluated without exploration noise
+- Date: 2026-12-22, 21:46 UTC, before any confirmatory seed was used
+- Evidence: B4 failed its rule (full steering lowers Square success from 0.54 to 0.48 in 100,000 steps and to 0.43 in 200,000). B5 passed (precise placement 0.40 to 0.68).
+  B6 showed that the residual baseline loses success to its own exploration noise during evaluation.
+- Decision: (1) no Square training runs in the confirmatory experiment. The negative result and the Square response analysis (C1, C2) stay in the paper. (2) B7 tests a deadline
+  objective on Can e8000 with full steering only. If it passes, it becomes D3. (3) B6b chooses the residual size again, with a noise-free evaluation.
+- Reason: comparing directions says nothing where even full steering cannot learn. Two settings would leave the primary interval at about 0.04 to either side. The third change
+  can only help a competitor of our method.
+- Known bias, to be stated in the paper: both new objectives mostly need different arm motion. If the hypothesis is right they favour the balanced ranking more than
+  benchmark success does, and all training results come from one task family (Can).
+- Alternatives rejected: tuning the learner on Square until it works (open-ended, and only full steering would be tuned); adding seeds instead of a setting (less breadth for the same cost).
+- Status: active
