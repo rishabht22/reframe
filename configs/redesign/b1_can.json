@@ -1,0 +1,26 @@
+{
+ "name": "b1_can",
+ "ckpt": "can_dppo_e5000",
+ "seed": 100,
+ "episodes": 60,
+ "states_per_phase_and_split": 150,
+ "k": [
+  1,
+  2,
+  4,
+  8
+ ],
+ "bootstrap": 2000,
+ "gate_gain": 0.1,
+ "phase_rule": {
+  "target_xy": [
+   0.1975,
+   0.4025
+  ],
+  "rest_z": 0.86,
+  "lift": 0.02,
+  "near": 0.06,
+  "hold": 0.1,
+  "place": 0.12
+ }
+}
