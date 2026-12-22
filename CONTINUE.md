@@ -11,24 +11,20 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - B2 done, gate failed: full steering by soft actor-critic ended below the frozen policy in all four settings.
 - B2b done, gate passed: PPO with KL 0.01 and 1,024 decisions per update took full steering from 0.46 to 0.65 on Can (D-051).
 - C2 done: at the same size of shift, balanced directions move the hand 1.7 to 4.2 times as far; on Can they flip the gripper nearly as often as raw ones.
-- **Running: B3**, raw, balanced, gripper, random (k = 4) and full steering on Can with that setting, seeds 100 to 102.
+- B3 done: at k = 4 on Can, balanced beat raw by 0.031 AUC on average over three seeds (not in every seed), random did not learn.
+- Confirmatory protocol written as plan 0.9 (`RESEARCH_PLAN.md`, section 9; D-052).
+- **Running: B4** (Square, all 28 directions, 200,000 steps), **B5** (Can e8000, precise placement), **B6** (residual sizes and constant noise).
 
 ## Next action
 
-1. B3: `python scripts/run_matrix.py --config configs/redesign/b3_can_interfaces.json --status` shows progress; the same command with
-   `--workers 4` instead of `--status` starts or resumes it. About 42 minutes per run, four at a time. It was stopped once by the
-   two-hour limit and resumed from its checkpoints.
-2. When done: `scripts/summarise_matrix.py --reference raw_k4`, check that `full` with seeds 100 and 101 repeats B2b exactly (seed 100 does),
-   commit `results/b3_can_interfaces`, and apply the four registered consequences in `EXPERIMENTS.md`.
-3. Merge the prepared commits below, run the simulator test, then `scripts/figures/directions.py simulate` (one simulator).
-4. Run B4, B5 and B6, registered in `EXPERIMENTS.md` with configs in `configs/redesign/`.
-5. Freeze plan 1.0, then start the confirmatory seeds 200 to 209. Afterwards `scripts/replay_controllers.py` (written, not run yet) gives
-   robustness to a wrong object position, and hand paths.
-6. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing.
-
-**Prepared but not merged:** two commits in the worktree `../reframe_work/dev` (new objective "place the can near the centre", residual-action
-baseline, constant-noise baseline). They change files under `reframe/`, so cherry-pick them only when no training run is active, then
-run `tests/phase/test_objectives.py` (it needs the simulator). They exist only in this container; if it is gone, write them again.
+1. B4 to B6 share one driver:
+   `python scripts/run_matrix.py --workers 4 --config configs/redesign/b4_square_full.json configs/redesign/b5_can_precise_full.json configs/redesign/b6_can_residual.json`
+   starts or resumes them, `--status` shows progress. It stops after two hours at most; run it again.
+2. Summarise each with `scripts/summarise_matrix.py`, commit, and apply the registered rules in `EXPERIMENTS.md`.
+3. Fill the three open choices into section 9, raise the plan to version 1.0, write the configs `d1`, `d2`, `d3`, commit, then start seeds 200 to 209.
+4. Then stage E: `e1` (k = 2 and 8), `e2` and `e3` with `scripts/replay_controllers.py` (written, not run yet).
+5. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. The figure
+   `paper/figures/directions.pdf` is ready but not yet in the text.
 
 ## Care while training runs
 
