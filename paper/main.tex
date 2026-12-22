@@ -17,7 +17,7 @@ A pretrained diffusion policy can be adapted without changing its weights: a sma
 learning, sets the random noise from which the policy generates its actions. Recent work steers only the few noise directions
 that change the actions most. We show that on three released RoboMimic policies this rule mostly selects directions that open or
 close the gripper, because rare states in which the gripper is about to switch dominate the average. Weighting every state
-equally gives the same number of directions to arm motion instead. \pending{training comparison and its outcome}
+equally picks directions that, for the same size of shift, move the hand \HandRatioLow{} to \HandRatioHigh{} times as far. \pending{training comparison and its outcome}
 \end{abstract}
 
 \section{Introduction}
@@ -42,9 +42,9 @@ goes. We therefore compare the two choices directly.
 Our contributions are:
 \begin{itemize}
 \item a measurement, on three released policies, of what response-ranked noise directions control;
-\item a small change to the ranking, counting every state equally, that gives the same number of directions to arm motion;
-\item a comparison over several training seeds of both rankings, gripper-only and arm-only directions, a random choice and full
-steering. \pending{result in one sentence}
+\item a small change to the ranking, counting every state equally, that gives the controller much more influence on arm motion with the
+same number of directions;
+\item a comparison over several training seeds of both rankings, gripper-only directions, a random choice and full steering. \pending{result in one sentence}
 \end{itemize}
 
 \section{Related Work}
@@ -94,7 +94,8 @@ C_{\text{bal}}=\frac1N\sum_n \frac{R_nR_n^\top}{\operatorname{tr}(R_nR_n^\top)} 
 \end{equation}
 The directions are the $k$ leading eigenvectors. $C_{\text{raw}}$ is the rule of PSS. In $C_{\text{bal}}$ every state has the same
 total weight, so a few states with very large responses cannot decide the result. Two further rankings isolate the two channels:
-\emph{arm-only} and \emph{gripper-only} are balanced rankings that count only the arm or only the gripper entries.
+\emph{arm-only} and \emph{gripper-only} are balanced rankings that count only the arm or only the gripper entries. We do not train with
+arm-only directions, because with $k=4$ on Can (5000) and Square they span almost exactly the same space as the balanced ones.
 
 \subsection{Learning}
 All interfaces use the same learner, proximal policy optimization (PPO)~\cite{schulman2017ppo}. The controller is a small network that
