@@ -22,12 +22,14 @@ def collect(run_dir: Path) -> dict:
     c = cfg["config"]
     ev = [r for r in _rows(run_dir / "eval.jsonl") if r["mode"] == "sample"]
     tr = _rows(run_dir / "train.jsonl")
+    n = np.sum([r["phase"] for r in ev], 0) if ev else np.ones(1)
+    kl = (np.sum([r.get("kl", [0]) for r in ev], 0) / np.maximum(n, 1)).round(3).tolist() if ev else []     # nats per decision, by phase
     num = lambda v: int(v) if isinstance(v, bool) or float(v).is_integer() else round(float(v), 4)
     return dict(ckpt=c["ckpt"], objective=c["objective"], method=run_dir.parent.name, seed=c["seed"], split=c["split"], budget=c["budget"],
                 interface=cfg["interface"], agent=c["agent"], source_episodes=c["source_episodes"], source_steps=cfg["source_steps"],
                 code=cfg["code"], updates=done["updates"], wall_s=round(done["wall_s"]), stats=done["stats"],
                 train={k: [num(r[k]) for r in tr] for k in EPISODE}, train_phase=[r["phase"] for r in tr],
-                eval={k: [num(r[k]) for r in ev] for k in EVAL}, eval_phase=[r["phase"] for r in ev], eval_seeds=[r["seed"] for r in ev])
+                eval={k: [num(r[k]) for r in ev] for k in EVAL}, eval_phase=[r["phase"] for r in ev], kl=kl, eval_seeds=[r["seed"] for r in ev])
 
 
 def save(records: list, path: Path):

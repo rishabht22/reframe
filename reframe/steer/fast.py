@@ -75,6 +75,7 @@ class FastAgent:
         c = self.cfg
         lib().net_forward(self.ds, c.hidden, c.layers, 2 * self.k, 0, _p(self.arr["pi"]), _p(np.ascontiguousarray(s, np.float32)), 1, _p(out))
         mu, ls = out[:self.k].astype(np.float64), np.clip(out[self.k:], -5, 2)
+        self.last_kl = float(0.5 * (mu ** 2 + np.exp(2 * ls) - 1 - 2 * ls).sum())      # distance from the noise prior [nats]
         u = mu if xi is None else mu + np.exp(ls) * xi
         return u if c.actor == "prior" else c.bound * np.tanh(u)
 

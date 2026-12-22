@@ -138,6 +138,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -
         S["cells"][l]["selected"] = {q: describe([x[q]["values"][0] for x in parts]) for q in parts[0] if q != "failures"}
         S["cells"][l]["selected"]["failures"] = {p: describe([x["failures"][p]["values"][0] for x in parts]) for p in PHASES}
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
+    S["kl"] = {LABEL[k]: {m: np.mean([ix[(*k, m, r)]["kl"] for r in reps], 0).round(3).tolist() for m in methods(k)} for k in CONDITIONS}
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
     S["selected_minus_everywhere_all"] = describe(np.mean(ev, 0))
@@ -149,7 +150,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -
             f = lambda q: {m: [q(jx[(*k, m, r)]) for r in reps] for m in ms}
             budget = jx[(*k, ms[0], reps[0])]["budget"]
             w = budget // 6                                # every point of a curve averages the episodes of one sixth of the budget
-            start, end, auc = {m: S["cells"][LABEL[k]][m]["objective"]["values"] for m in ms}, f(eval_rate), f(train_mean)
+            start, end, auc = {m: S["cells"][LABEL[k]].get(m, S["cells"][LABEL[k]]["frozen"])["objective"]["values"] for m in ms}, f(eval_rate), f(train_mean)
             S["online"][LABEL[k]] = dict(
                 final={m: describe(v) for m, v in end.items()}, auc={m: describe(v) for m, v in auc.items()},
                 improvement={m: compare(end[m], start[m]) for m in ms}, against={m: compare(end["selected"], end[m]) for m in ms if m != "selected"},

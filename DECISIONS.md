@@ -52,3 +52,16 @@ almost nothing in the pilot, while steering in reach gave the largest gain. The 
 visible. It does not ask whether the policy's noise can change it or whether a critic can learn how. The steering score asks exactly
 that on held-out source episodes. It was computed for Square before any Square single-phase run with this learner was read, and it
 ordered the four phases correctly. The decision share stays in the paper as an alternative predictor.
+
+**R-013 Less noisy steering score.** With one critic the score on Square depended on the random seed. The final version was chosen on development
+rollouts by its agreement between random splits, not by adaptation results: V and Q come from different episodes (shared errors would
+otherwise look like an effect), four critics and three values are averaged, the outcome is replaced by a generalised advantage estimate
+(lambda 0.8, out of 1, 0.8 and 0 tried), and three random fold assignments are averaged.
+
+**R-014 Two ways to limit the change.** One average KL limit over all phases lets the actor spend it where the critic varies most, which is
+transport and place. "Everywhere" is therefore run twice in the main experiments: with the average limit, as usual, and with the limit in
+every phase. Sets of two and three phases use the limit in every phase, so that adding a phase never takes budget from another one.
+
+**R-015 Baselines.** DSRL-style steering failed offline with the default target entropy and became strong on Can (0.84) with target entropy 18. It
+is run with that value. The action residual cannot learn from source rollouts, which contain no corrected actions, so it is compared in the
+online stage, where its actor starts at zero correction.

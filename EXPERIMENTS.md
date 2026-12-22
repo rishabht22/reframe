@@ -24,3 +24,27 @@ Success rates come from the benchmark's own success check. "Sample" draws from t
 | Pilot D | Offline adaptation: the same learner trained only on 400 source episodes, no new steps, 150 evaluation episodes, 1 seed, KL 1 | Can: full 0.74 (KL 0.3: 0.73), grasp 0.66 (KL 0.3: 0.65), transport 0.52, reach 0.49, place 0.49, reach + grasp 0.67, full with the action critic 0.78. Square (400 episodes): full 0.51 (KL 0.3: 0.57), place 0.49, grasp 0.47, frozen 0.53. Square (1200 episodes): full 0.58, with the action critic 0.56 (KL 0.3: 0.59) | The order matches the decision share |
 | Pilot 6 | Square, full steering, 1200 source episodes, then online steps, both critics, KL 0.3 and 1 | After the offline stage 0.47 to 0.56 (100 episodes). Training success 0.5 to 0.6 during 27k to 45k online steps, no clear trend. Stopped to test the steering score | Full steering gives little on Square at this data size |
 | Pilot E | Steering score (first-order gain at KL 1, dev source rollouts) against single-phase steering, offline stage only, 1 seed, 200 episodes, action critic | Square, 1200 source episodes: score reach +0.24, transport +0.09, place +0.04, grasp +0.03. Measured success reach 0.68, transport 0.61, place 0.56, grasp 0.54. Can, 400 source episodes: score grasp +0.51, place +0.14, transport +0.01, reach +0.01 (pilot D measured grasp best) | The score replaces the decision share as the selection rule (R-012) |
+| Pilot G | Steering score study, dev source rollouts only, no simulation | First version (one critic, returns): Square scores changed with the random seed (reach 0.05 to 0.20, grasp 0.08 to 0.18), so the +0.24 of pilot E was partly luck. With separate episodes for V, four critics and advantage estimates: Square reach 0.13, 0.15, 0.14 and grasp 0.15, 0.08, 0.07 in three splits, Can grasp 0.39, 0.29, 0.37 with all others at most 0.10 | New estimator, three splits averaged (R-013) |
+
+## Tuning runs with the final learner (split `dev`, 1 seed, 200 episodes, offline stage only)
+
+All rows of one task share source rollouts, reset seeds and noise. Not steered: Can 0.41 (fast 0.275, precise 0.205), Square 0.45. Can uses 400
+source episodes, Square 1200.
+
+| Method | Can success | Can fast | Can precise | Square success |
+|---|---|---|---|---|
+| All phases, KL 1 | not run on these seeds (0.81 on others, frozen 0.46 there) | 0.47 | 0.46 | see KL 0.3 |
+| All phases, KL 0.3 / 0.1 | | | | 0.49 / 0.49 |
+| All phases, KL 1 in every phase | 0.71 | | 0.35 | 0.52 (KL 0.3: 0.55) |
+| Reach only | | 0.21 | 0.19 | KL 0.3: 0.59, KL 2: 0.65 |
+| Grasp only | KL 0.3: 0.61, KL 2: 0.72 | 0.32 | 0.28 | |
+| Transport only | | 0.32 | 0.26 | |
+| Place only | | 0.30 | 0.21 | |
+| Reach and grasp, KL 1 in every phase | | | | 0.59 |
+| DSRL-style, target entropy 0 / 12 / 18 | 0.01 / 0.30 / 0.84 | | | 0.17 / not run / 0.46 |
+| PSS-style, 8 directions | 0.59 | | | 0.49 |
+| Action residual, scale 0.03 / 0.1 | 0.40 / 0.24 | | | 0.52 / 0.42 |
+
+What follows for the main runs: KL 1 for all interfaces, DSRL-style with target entropy 18 (the maximum is 19.4), and an action residual only in
+the online stage, because source rollouts contain no corrected actions to learn from. Where all phases share one average KL limit, the actor
+spends most of it in transport and place (for example 3.6 and 3.9 nats against 0.2 in reach and grasp on Can, precise).

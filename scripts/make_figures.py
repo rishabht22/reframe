@@ -73,7 +73,7 @@ def teaser(S):
 def conditions(S):
     """Success under each objective for every single-phase interface."""
     fig, axs = plt.subplots(1, 5, figsize=(WIDE, 1.95), sharey=True)
-    order = ("reach", "grasp", "transport", "place", "everywhere")
+    order = ("reach", "grasp", "transport", "place", "everywhere_phase", "everywhere")
     for ax, (key, name) in zip(axs, TITLE.items()):
         c = S["cells"][key]
         f = 100 * c["frozen"]["objective"]["mean"]
@@ -87,11 +87,11 @@ def conditions(S):
             interval(ax, i, d, col)
             if m in PHASES:
                 ax.text(i, 2, picks.count(m) or "", ha="center", va="bottom", fontsize=7.5, color=INK)
-        ax.set(title=name, xticks=range(5), xlim=(-.5, 4.5), ylim=(0, 100))
-        ax.set_xticklabels([*PHASES, "all"], rotation=40, ha="right", rotation_mode="anchor")
+        ax.set(title=name, xticks=range(6), xlim=(-.5, 5.5), ylim=(0, 100))
+        ax.set_xticklabels([*PHASES, "all, per phase", "all"], rotation=40, ha="right", rotation_mode="anchor")
         grid(ax)
     axs[0].set_ylabel("success under the objective (%)")
-    axs[0].annotate("not steered", (4.5, 100 * S["cells"]["can_success"]["frozen"]["objective"]["mean"]), xytext=(0, -2), textcoords="offset points", ha="right", va="top", fontsize=7)
+    axs[0].annotate("not steered", (5.5, 100 * S["cells"]["can_success"]["frozen"]["objective"]["mean"]), xytext=(0, -2), textcoords="offset points", ha="right", va="top", fontsize=7)
     fig.subplots_adjust(left=.06, right=.995, top=.9, bottom=.24, wspace=.08)
     return fig
 
@@ -144,12 +144,12 @@ def forest(S, rows, keys=("can_success", "square_success"), xlabel="success (%)"
 
 
 def baselines(S):
-    return forest(S, [("selected", "selected phase (ours)"), ("selected_kl0.3", "selected, KL 0.3"), ("everywhere", "all phases"), ("everywhere_kl0.3", "all phases, KL 0.3"),
-                      ("dsrl_style", "DSRL-style"), ("pss_style", "PSS-style, 8 directions"), ("random_k8", "8 random directions"), ("residual", "action residual")])
+    return forest(S, [("selected", "selected phase (ours)"), ("everywhere", "all phases"), ("everywhere_phase", "all phases, limit per phase"),
+                      ("dsrl_style", "DSRL-style"), ("pss_style", "PSS-style, 8 directions"), ("random_k8", "8 random directions")])
 
 
 def ablations(S):
-    return forest(S, [("selected", "best-scored phase (ours)"), ("top2", "two best phases"), ("top3", "three best phases"), ("everywhere", "all four phases"),
+    return forest(S, [("selected", "best-scored phase (ours)"), ("top2", "two best phases"), ("top3", "three best phases"), ("everywhere_phase", "all four phases"),
                       ("pss_style", "one basis for all phases"), ("phase_k8", "one basis per phase"), ("shuffled_k8", "bases of wrong phases"), ("randphase_k8", "random basis per phase")])
 
 
@@ -178,7 +178,7 @@ def data(S):
 def online(S):
     """Success during the online stage: mean and range over the replicates."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.95), sharey=True)
-    style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases"), pss_style=("#008a17", (0, (4, 1.5)), "PSS-style"), residual=(MUTED, (0, (1.5, 1)), "residual"))
+    style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"), residual=(MUTED, (0, (1.5, 1)), "residual"))
     for ax, key in zip(axs, ("can_success", "square_success")):
         o, c = S["online"][key], S["cells"][key]
         ax.axhline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)

@@ -44,6 +44,7 @@ def test_runs_finish_and_are_recorded(setup, tmp_path, itf, agent):
     rec = collect(out)
     assert rec["train"]["steps"][-1] >= 600 and rec["eval"]["steps"] == [0, rec["train"]["steps"][-1]]
     if itf == "grasp":                                    # only grasp decisions reach the learner
+        assert rec["kl"][1] > 0 and rec["kl"][0] == rec["kl"][2] == rec["kl"][3] == 0
         assert (r.replay.data["s"][:r.replay.n, -4:] == [0, 1, 0, 0]).all()
         assert sum(p[1] for p in rec["train_phase"]) < r.replay.n < sum(map(sum, rec["train_phase"])) + 2 * 75
     assert np.isfinite(r.replay.data["s"][:r.replay.n]).all()

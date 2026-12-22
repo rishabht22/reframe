@@ -22,6 +22,8 @@ MAIN = CONDITIONS[:2]                    # baselines, ablations and the online s
 ONLINE = {CAN: 40_000, SQUARE: 60_000}
 AGENT = dict(actor="prior", critic="aliased", hidden=128, layers=2, lr=3e-4, gamma=0.99, batch=256, updates_per_decision=2.0, kl_target=1.0,
              alpha_init=0.2, alpha_lr=3e-3, n_cached=8, n_step=100)
+PHASE = dict(phase_alpha=True)           # the KL limit holds in every phase instead of on average over all steered decisions
+DSRL = dict(actor="squash", bound=1.5, target_entropy=18.0)
 REPLICATES = (1, 2, 3, 4, 5)
 
 
@@ -50,24 +52,15 @@ def job(ckpt, objective, r, method, interface, group="main", agent=None, **kw):
 
 def single():
     J = [job(c, "success", r, "frozen", "full", source="") for r in REPLICATES for c in (CAN, SQUARE)]
-    for c, o in CONDITIONS:
-        for r in REPLICATES:
-            J += [job(c, o, r, "everywhere", "full")] + [job(c, o, r, p, f"gate_{p}") for p in PHASES]
+    for r in REPLICATES:
+        for c, o in CONDITIONS:
+            J += [job(c, o, r, "everywhere", "full"), job(c, o, r, "everywhere_phase", "full", agent=PHASE)] + [job(c, o, r, p, f"gate_{p}") for p in PHASES]
     return J
 
 
 def baselines():
-    J = []
-    for r in REPLICATES:
-        for c, o in MAIN:
-            top = ranking(c, o, r)
-            J += [job(c, o, r, "everywhere_kl0.3", "full", agent=dict(kl_target=0.3)),
-                  job(c, o, r, "selected_kl0.3", gate(top[:1]), agent=dict(kl_target=0.3)),
-                  job(c, o, r, "dsrl_style", "full", agent=dict(actor="squash", bound=1.5, target_entropy=0.0)),
-                  job(c, o, r, "pss_style", "global_k8"),
-                  job(c, o, r, "random_k8", "random_k8"),
-                  job(c, o, r, "residual", "residual")]
-    return J
+    return [j for r in REPLICATES for c, o in MAIN for j in (
+        job(c, o, r, "dsrl_style", "full", agent=DSRL), job(c, o, r, "pss_style", "global_k8"), job(c, o, r, "random_k8", "random_k8"))]
 
 
 def ablations():
@@ -75,7 +68,7 @@ def ablations():
     for r in REPLICATES:
         for c, o in MAIN:
             top = ranking(c, o, r)
-            J += [job(c, o, r, "top2", gate(top[:2])), job(c, o, r, "top3", gate(top[:3])),
+            J += [job(c, o, r, "top2", gate(top[:2]), agent=PHASE), job(c, o, r, "top3", gate(top[:3]), agent=PHASE),
                   job(c, o, r, "phase_k8", "phase_k8"), job(c, o, r, "shuffled_k8", "shuffled_k8"), job(c, o, r, "randphase_k8", "randphase_k8")]
     return J
 
@@ -90,13 +83,20 @@ def online():
     J = []
     for r in REPLICATES:
         for c, o in MAIN:
-            top = ranking(c, o, r)
-            J += [job(c, o, r, m, i, group="online", budget=ONLINE[c], eval_offline=False)
-                  for m, i in (("selected", gate(top[:1])), ("everywhere", "full"), ("pss_style", "global_k8"), ("residual", "residual"))]
+            kw = dict(group="online", budget=ONLINE[c], eval_offline=False)
+            J += [job(c, o, r, "selected", gate(ranking(c, o, r)[:1]), **kw), job(c, o, r, "everywhere", "full", **kw),
+                  job(c, o, r, "dsrl_style", "full", agent=DSRL, **kw),
+                  job(c, o, r, "residual", "residual", critic_updates=10_000, actor_updates=0, **kw)]     # its actor learns only from its own online data
     return J
+
+
+def second_policy():
+    """A better pretrained Can policy with the precise objective."""
+    return [job(CAN8, "success", r, "frozen", "full", source="") for r in REPLICATES] + \
+           [job(CAN8, "precise", r, m, i) for r in REPLICATES for m, i in [("everywhere", "full")] + [(p, f"gate_{p}") for p in PHASES]]
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online"])
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy"])
     json.dump(globals()[ap.parse_args().stage](), sys.stdout, indent=0)

@@ -58,11 +58,11 @@ actor, KL target 1 nat per steered decision. No hyperparameter depends on the ph
 
 | Stage | Methods | Conditions |
 |---|---|---|
-| single | frozen, everywhere, reach, grasp, transport, place | all five |
+| single | frozen, everywhere (KL limit on average over all decisions, the usual setting), everywhere with the KL limit in every phase, reach, grasp, transport, place | all five |
 | baselines | BASELINES | Can success, Square success |
-| ablations | two and three best-scored phases, per-phase directions (k = 8), the same directions given to the wrong phases, random directions per phase | Can success, Square success |
+| ablations | two and three best-scored phases (KL limit in every phase), per-phase directions (k = 8), the same directions given to the wrong phases, random directions per phase | Can success, Square success |
 | data | selected phase (score from the same episodes) and everywhere, from only the first 100 and 300 source episodes | Can success, Square success |
-| online | selected phase, everywhere, response directions (PSS-style), residual. 40k more steps on Can, 60k on Square | Can success, Square success |
+| online | selected phase, everywhere, DSRL-style, action residual. 40k more steps on Can, 60k on Square. The residual's actor learns only from its own online data, because source rollouts contain no corrected actions | Can success, Square success |
 
 "Selected" always means the phase with the highest steering score of that replicate. For the offline stage this is one of the four
 single-phase runs, looked up after the runs.
@@ -74,13 +74,21 @@ single-phase runs, looked up after the runs.
 - P2, selection against steering everywhere: success of the selected phase minus success of steering everywhere, separately for Can
   success and Square success.
 
-**Secondary analyses.** The gain of the phase that each alternative rule would pick (decision share, share of decisions, action response to
-noise, where failed episodes end). Rank correlation between score and gain over the 20 phase-condition pairs. Comparison with each
-baseline. Success against the number of source episodes (100, 300, 1200). Number of phases. Directions. Learning curves of the online stage. Harm to benchmark success under the other
-objectives. Trajectory length and episode length.
+**Secondary analyses.**
+
+- The gain of the phase that each alternative rule would pick: decision share, difference between the actions of successful and failed
+  episodes (the signal of Probabilistic Chunk Masking), where failed episodes end, share of decisions, action response to noise, always the
+  same phase, a random phase, the best phase of the other replicates in hindsight.
+- Trying every phase on the robot instead of scoring: choose the phase by its first 5 to 100 evaluation episodes, measure on the last 100.
+- Rank correlation between score and gain over the 20 phase-condition pairs.
+- Selected phase against each baseline. Everywhere with the limit in every phase against everywhere with the average limit.
+- Success against the number of source episodes (100, 300, 1200). Number of phases. Directions. Learning curves of the online stage.
+- Harm to benchmark success under the other objectives, episode length, path length, placement distance, where failed episodes end, KL by phase.
 
 **Robustness**, registered now, run after the main stages: scores from the first 100, 300 and 600 episodes, scores under
-changed phase thresholds, constant errors on the observed object position at evaluation, a second Can checkpoint (`can_dppo_e8000`, precise).
+changed phase thresholds, constant errors of the
+observed object position at evaluation (normal with 1 and 2 cm standard deviation per horizontal axis, 100 episodes per run, frozen, selected and
+everywhere on Can success and Square success), a second Can checkpoint (`can_dppo_e8000`, precise, frozen, everywhere and single phases).
 
 **Reporting.** Every run is reported, whatever its result. If P1 or P2 fails, the paper says so in the abstract.
 

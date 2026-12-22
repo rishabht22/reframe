@@ -149,10 +149,13 @@ class Runner:
         see = (lambda o: o) if offset is None else (lambda o: shift_object(o, offset))
         obs, t, i, steered, done = self.env.reset(seed), 0, 0, [], False
         ph_n = np.zeros(N_PHASES, int)
-        path, last = 0.0, obs[:3].copy()
+        path, last, kl = 0.0, obs[:3].copy(), np.zeros(N_PHASES)
         while not done:
-            ph_n[int(self.rule(see(obs)))] += 1
+            ph = int(self.rule(see(obs)))
+            ph_n[ph] += 1
             chunk, rec = self.decide(see(obs), i, t, mode, rng, cache=train)
+            if rec is not None and not self.residual:
+                kl[ph] += self.agent.last_kl
             if rec is not None and train:
                 steered.append(rec)
             for u in chunk:
@@ -169,7 +172,7 @@ class Runner:
         if train:
             self.store(steered, i, rew)
         return dict(seed=int(seed), objective=rew, success=bool(r.success), length=t, decisions=i, steered=len(steered) if train else None,
-                    path=round(path, 4), phase=ph_n.tolist(), final_phase=int(self.rule(see(obs))),
+                    path=round(path, 4), phase=ph_n.tolist(), kl=kl.round(3).tolist(), final_phase=int(self.rule(see(obs))),
                     goal_dist=round(float(np.linalg.norm(obs[9:11] - np.asarray(self.rule.goal))), 4))
 
     def evaluate(self, n):
