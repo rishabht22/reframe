@@ -76,12 +76,13 @@ def test_robustness_analyses(data):
     assert d["against"]["everywhere"]["mean"] == pytest.approx(0.1) and d["prediction"]["rules"]["score"]["advantage"]["mean"] == pytest.approx(0.2)
 
 
-def test_closing_distances():
-    point = lambda d: [[0.05 + d, 0.0, 0.0]] * 9 + [None]
-    one = dict(target=[0.05, 0, 0], source=dict(distance_bins=[0, 0.01, 0.02], success=[0.9, 0.1]),
-               methods={m: dict(point=point(d), lifted=[1] * 9 + [0], success=[1] * 10) for m, d in dict(frozen=0.03, everywhere=0.02, grasp=0.01).items()})
+def test_closing_points():
+    point = lambda x, z: [[x, 0.0, z]] * 9 + [None]
+    fifth = dict(centre=[0.01, 0.02, 0.03, 0.04, 0.05], success=[0.9, 0.7, 0.5, 0.3, 0.1], lifted=[1, 1, 0.8, 0.6, 0.5])
+    one = dict(source=dict(height=fifth, along=fifth), methods={m: dict(point=point(x, z), lifted=[1] * 9 + [0], success=[1] * 10)
+                                                               for m, x, z in (("frozen", 0.03, 0.04), ("everywhere", 0.05, 0.02), ("grasp", 0.06, 0.01))})
     d = grasps(dict(can={str(r): one for r in REPS}, square={str(r): one for r in REPS}), dict(can_success=["grasp"] * 5, square_success=["grasp"] * 5), REPS)
-    c, g = d["can_success"], np.array(d["grid"])
-    assert c["median"]["frozen"]["mean"] == pytest.approx(0.03) and c["median"]["selected"]["mean"] == pytest.approx(0.01)
-    assert c["within"]["selected"][0][int(np.argmin(abs(g - 0.012)))] == pytest.approx(0.9) and c["within"]["frozen"][0][int(np.argmin(abs(g - 0.028)))] == 0
-    assert c["source"]["centre"] == pytest.approx([0.005, 0.015]) and c["lifted"]["frozen"]["mean"] == pytest.approx(0.9)
+    c, s = d["can_success"]["methods"], d["square_success"]["methods"]
+    assert c["frozen"]["mean"]["mean"] == pytest.approx(0.04) and c["selected"]["mean"]["mean"] == pytest.approx(0.01)
+    assert s["frozen"]["mean"]["mean"] == pytest.approx(0.03) and s["selected"]["closed"]["mean"] == pytest.approx(0.9)
+    assert [round(x["mean"], 2) for x in d["can_success"]["source"]["success"]] == fifth["success"]

@@ -55,6 +55,6 @@ if __name__ == "__main__":
     if "sensitivity" in S:
         print("\nsame choice of phase with fewer episodes or other thresholds:", S["sensitivity"]["mean"])
     for k, d in S.get("grasps", {}).items():
-        if k != "grid":
-            print(f"\nfirst closing, {k}: median distance from the successful mean [mm]", {m: round(1000 * v["mean"], 1) for m, v in d["median"].items()},
-                  "  lifted", {m: round(v["mean"], 3) for m, v in d["lifted"].items()})
+        print(f"\nfirst closing, {k}, {d['coordinate']} [mm]")
+        for m, v in d["methods"].items():
+            print(f"  {m:12s} mean {1000 * v['mean']['mean']:6.1f}  sd {1000 * v['sd']['mean']:5.1f}  closed {v['closed']['mean']:.3f}  lifted {v['lifted']['mean']:.3f}")

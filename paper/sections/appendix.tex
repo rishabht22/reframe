@@ -36,4 +36,36 @@ $\kappa$ gives $b_p$.
 
 \subsection{Tuning on development episodes}
 \label{app:tuning}
-\todo{table}
+\Cref{tab:tuning} lists the settings that we compared, on development episodes that enter no result. Every entry is one training seed with 200
+evaluation episodes, so differences below about ten points are not meaningful. Each method has one setting for all conditions. The KL limit of
+1 nat comes from earlier pilots and is the same for all interfaces. Neighbouring limits did not change which interface was best. The
+DSRL-style actor failed offline with an entropy target near that of other continuous-control work, and works when it stays close to
+its broadest distribution (the maximum is 19.4). The action residual lost success with the larger bound.
+
+\begin{table}[h]
+  \centering
+  \caption{Tuning runs on development episodes: benchmark success (\%). Chosen settings in bold.}
+  \label{tab:tuning}
+  \footnotesize
+  \begin{tabular}{llcc}
+    \toprule
+    Method & setting & Can & Square \\
+    \midrule
+    not steered & & 41 & 45 \\
+    \midrule
+    one phase & KL 0.3 (grasp / reach) & 61 & 59 \\
+    & KL 2 (grasp / reach) & 72 & 65 \\
+    all phases & KL 0.1 & & 49 \\
+    & KL 0.3 & & 49 \\
+    all phases, limit per phase & KL 0.3 & & 55 \\
+    & \textbf{KL 1} & 71 & 52 \\
+    \midrule
+    DSRL-style & target entropy 0 & 1 & 17 \\
+    & target entropy 12 & 30 & \\
+    & \textbf{target entropy 18} & 84 & 46 \\
+    PSS-style & \textbf{8 directions}, KL 1 & 59 & 49 \\
+    action residual & \textbf{bound 3\%} & 40 & 52 \\
+    & bound 10\% & 24 & 42 \\
+    \bottomrule
+  \end{tabular}
+\end{table}

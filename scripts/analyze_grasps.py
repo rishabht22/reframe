@@ -3,7 +3,8 @@
     python scripts/analyze_grasps.py --methods frozen everywhere reach grasp
 
 Writes results/grasps.json: for every task, method and replicate the closing point of each traced episode in the object's frame [m], whether the
-object was lifted, and success. ``target`` is the mean closing point of the successful source episodes of the same replicate.
+object was lifted, and success. The object's x axis points along the handle of the nut. ``source`` relates the closing point to success in the
+source episodes of the frozen policy.
 """
 import argparse
 import json
@@ -41,14 +42,18 @@ def main():
     for name, ckpt in dict(can=CAN, square=SQUARE).items():
         out[name] = {}
         for r in range(1, 6):
+            if not (runs_root() / "base" / f"{ckpt}_source_r{10 + r}_1200.pkl").exists():
+                continue
             P, L, S = closings(source(ckpt, r))
             ok = np.isfinite(P[:, 0])
-            t = P[ok & S].mean(0)
-            d = np.linalg.norm(P[ok] - t, axis=1)
-            q = np.quantile(d, np.linspace(0, 1, 6))
-            out[name][str(r)] = dict(target=t.round(4).tolist(), source=dict(
-                distance_bins=q.round(4).tolist(), success=[round(float(S[ok][(d >= x) & (d <= y)].mean()), 4) for x, y in zip(q[:-1], q[1:])],
-                lifted=[round(float(L[ok][(d >= x) & (d <= y)].mean()), 4) for x, y in zip(q[:-1], q[1:])]), methods={})
+            value = dict(along=P[ok, 0], across=P[ok, 1], height=P[ok, 2], horizontal=np.hypot(P[ok, 0], P[ok, 1]))
+            fifth = {}
+            for c, v in value.items():                     # success of the source episodes in five equal groups along every coordinate
+                q = np.quantile(v, np.linspace(0, 1, 6))
+                g = np.clip(np.searchsorted(q, v, side="right") - 1, 0, 4)
+                fifth[c] = dict(edges=q.round(4).tolist(), centre=[round(float(np.median(v[g == i])), 4) for i in range(5)],
+                                success=[round(float(S[ok][g == i].mean()), 4) for i in range(5)], lifted=[round(float(L[ok][g == i].mean()), 4) for i in range(5)])
+            out[name][str(r)] = dict(source=fifth, never_closed=round(float(1 - ok.mean()), 4), methods={})
             for m in a.methods:
                 f = runs_root() / "main" / ckpt / "success" / m / f"r{r}" / "trace.npz"
                 if f.exists():

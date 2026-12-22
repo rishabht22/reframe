@@ -178,26 +178,22 @@ def mixed(ix, extra, cells, reps) -> dict:
 
 
 def grasps(G: dict, picks, reps) -> dict:
-    """Distance between the first closing point and the mean closing point of successful source episodes, in the object's frame [m]."""
-    grid = np.round(np.arange(0, 0.0601, 0.002), 3)
-    out = dict(grid=grid.tolist())
-    for k in MAIN:
+    """Where the gripper closes for the first time, in the object's frame [m]: height above the centre of the can, position along the handle of
+    the nut. These are the coordinates that separate success and failure of the frozen policy best."""
+    out = {}
+    for k, (coordinate, axis) in zip(MAIN, (("height", 2), ("along", 0))):
         g = G[k[0].split("_")[0]]
         ok = [str(r) for r in reps if str(r) in g and "frozen" in g[str(r)]["methods"]]
         name = dict(frozen={r: "frozen" for r in ok}, everywhere={r: "everywhere" for r in ok}, selected={r: picks[LABEL[k]][reps.index(int(r))] for r in ok})
-        D, far, near = {}, {}, {}
+        o = out[LABEL[k]] = dict(replicates=len(ok), coordinate=coordinate, methods={})
         for m, v in name.items():
-            D[m], far[m], near[m] = [], [], []
-            for r in ok:
-                e = g[r]["methods"][v[r]]
-                d = np.array([np.inf if p is None else np.linalg.norm(np.subtract(p, g[r]["target"])) for p in e["point"]])
-                D[m].append((d[:, None] <= grid).mean(0).round(4).tolist())           # share of episodes that closed within every distance
-                far[m].append(float(np.median(d[np.isfinite(d)])))
-                near[m].append(float(np.mean(np.array(e["lifted"]) > 0)))
-        src = [g[r]["source"] for r in ok]
-        out[LABEL[k]] = dict(replicates=len(ok), within=D, median={m: describe(v) for m, v in far.items()}, lifted={m: describe(v) for m, v in near.items()},
-                             source=dict(centre=np.mean([np.add(s["distance_bins"][1:], s["distance_bins"][:-1]) / 2 for s in src], 0).tolist(),
-                                         success=[describe(v) for v in np.transpose([s["success"] for s in src])]))
+            E = [g[r]["methods"][v[r]] for r in ok if v[r] in g[r]["methods"]]
+            x = [np.array([p[axis] for p in e["point"] if p is not None]) for e in E]
+            o["methods"][m] = dict(values=[v.round(4).tolist() for v in x], mean=describe([v.mean() for v in x]), sd=describe([v.std() for v in x]),
+                                   closed=describe([np.mean([p is not None for p in e["point"]]) for e in E]), lifted=describe([np.mean(e["lifted"]) for e in E]))
+        src = [g[r]["source"][coordinate] for r in ok]
+        o["source"] = dict(centre=np.mean([s["centre"] for s in src], 0).tolist(), success=[describe(v) for v in np.transpose([s["success"] for s in src])],
+                           lifted=[describe(v) for v in np.transpose([s["lifted"] for s in src])])
     return out
 
 

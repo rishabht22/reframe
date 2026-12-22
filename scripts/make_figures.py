@@ -198,26 +198,27 @@ def online(S):
 
 
 def grasps(S):
-    """Where the gripper closes. Left: how success of the frozen policy depends on it. Right: what steering changes."""
-    fig, axs = plt.subplots(2, 2, figsize=(COL, 2.9), sharey="col")
-    x = 1000 * np.array(S["grasps"]["grid"])
-    for (a, b), key in zip(axs, ("can_success", "square_success")):
-        g = S["grasps"][key]
+    """Where the gripper closes. Top: success of the frozen policy depends on it. Bottom: what steering changes."""
+    fig, axs = plt.subplots(2, 2, figsize=(COL, 2.55), sharex="col", height_ratios=[1, 1.15])
+    span = dict(can_success=(-20, 90, 7.5), square_success=(-10, 100, 7.5))
+    for (a, b), key, lab in zip(axs.T, ("can_success", "square_success"), ("height above can centre (mm)", "position along handle (mm)")):
+        g, (lo, hi, w) = S["grasps"][key], span[key]
         c = 1000 * np.array(g["source"]["centre"])
         a.plot(c, [100 * d["mean"] for d in g["source"]["success"]], color=FROZEN, lw=1.4, zorder=2)
         for q, d in zip(c, g["source"]["success"]):
             interval(a, q, {k: 100 * v for k, v in d.items() if k != "values"}, FROZEN, size=4)
-        for m, col, lab in (("frozen", FROZEN, "not steered"), ("everywhere", EVERY, "all phases"), ("selected", COLOR["grasp"], "selected")):
-            Y = 100 * np.array(g["within"][m])
-            b.plot(x, Y.mean(0), color=col, lw=1.6, ls=(0, (4, 2)) if m == "frozen" else "-", label=lab, zorder=3)
-            b.fill_between(x, Y.min(0), Y.max(0), color=col, alpha=.12, lw=0, zorder=2)
-        a.set(xlim=(0, None), ylim=(0, 100), ylabel=f"{key.split('_')[0].capitalize()}\nsuccess (%)")
-        b.set(xlim=(0, 60), ylim=(0, 100), ylabel="closed within (%)")
+        edges = np.arange(lo, hi + w, w)
+        for m, col, l in (("frozen", FROZEN, "not steered"), ("everywhere", EVERY, "all phases"), ("selected", COLOR["grasp"], "selected")):
+            h = np.mean([np.histogram(np.clip(1000 * np.array(v), lo, hi), edges)[0] / len(v) for v in g["methods"][m]["values"]], 0)
+            b.plot((edges[1:] + edges[:-1]) / 2, 100 * h, color=col, lw=1.6, ls=(0, (4, 2)) if m == "frozen" else "-", label=l, zorder=3)
+        a.set(title=TITLE[key].split(",")[0], ylim=(0, 100), xlim=(lo, hi))
+        b.set(ylim=(0, None), xlabel=lab)
         grid(a); grid(b)
-    axs[1, 0].set_xlabel("distance of closing point (mm)")
-    axs[1, 1].set_xlabel("distance (mm)")
-    axs[0, 1].legend(loc="lower right", handlelength=1.6, labelspacing=.2)
-    fig.subplots_adjust(wspace=.42, hspace=.28)
+    axs[0, 0].set_ylabel("success (%)")
+    axs[1, 0].set_ylabel("episodes (%)")
+    axs[1, 1].legend(loc="upper left", handlelength=1.2, labelspacing=.2, borderaxespad=0, handletextpad=.4)
+    fig.subplots_adjust(wspace=.22, hspace=.14)
+    fig.align_ylabels(axs[:, 0])
     return fig
 
 
