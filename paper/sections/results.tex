@@ -54,7 +54,9 @@ every replicate (counts in \cref{fig:conditions}). Over all 20 pairs of phase an
 \Cref{fig:prediction} (right) compares the score with simpler rules that use the same rollouts. Three common intuitions mislead. The phase in which the
 outcome is decided (gain \GainShare), the phase in which the actions of successful and failed episodes differ most (\GainDivergence), and the phase in which
 the actions react most strongly to the noise (\GainResponse) are often not the phase where a learner can improve the policy. One simple rule
-is almost as good as the score: take the phase in which most failed episodes end (gain \GainFailure, score minus this rule: \ScoreMinusFailure). \todo{comment}
+is almost as good as the score: take the phase in which most failed episodes end (gain \GainFailure, score minus this rule: \ScoreMinusFailure). The two agree except on the harder objectives. On Square with the time limit most failed
+episodes end while the robot is placing the nut, but the lost time can be recovered earlier, in the reach. Looking at where failures end
+is thus a good first guess that needs no learning, and the score improves on it where the end of a failure is not its cause.
 
 \textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. With 5 trial
 episodes per actor this gains \TrialGainFive{} points, with 20 episodes \TrialGainTwenty, and with 50 episodes \TrialGainFifty. The score reaches \TrialGainScore{} on the
