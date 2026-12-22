@@ -4,6 +4,15 @@
 \subsection{What does steering change?}
 \label{sec:physical}
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.96\textwidth]{paths.pdf}
+  \caption{Paths of the gripper around the object until it closes for the first time, in the first 60 evaluation episodes of replicate 1. Both
+  policies see the same initial positions and the same noise. Gray: the can from the side and the nut from above. The frozen policy often closes at
+  the rim of the can or beside the handle of the nut. Illustrative, aggregate numbers are in \cref{fig:grasps}.}
+  \label{fig:paths}
+\end{figure*}
+
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{grasps.pdf}
@@ -12,7 +21,17 @@
   (500 episodes each).}
   \label{fig:grasps}
 \end{figure}
-\todo{physical}
+The effect of steering can be seen in the motion of the robot. We replayed 100 evaluation episodes per replicate and recorded where the
+gripper closes on the object for the first time (\cref{fig:paths,fig:grasps}).
+
+On Can the frozen policy closes too early. On average the gripper is \CloseCanSuccessFrozen{} mm above the centre of the can at that moment, which is the
+height of its rim, and the higher it closes the less often it succeeds. The actor in the grasp phase lets the gripper descend
+further, to \CloseCanSuccessSelected{} mm. The robot then lifts the can in \LiftedCanSuccessSelected\% of the episodes instead of
+\LiftedCanSuccessFrozen\%.
+
+On Square the gripper has to close on the handle of the nut, whose middle is 54 mm from the centre of the nut. The frozen policy hits it on average,
+but with a standard deviation of \CloseSdSquareSuccessFrozen{} mm along the handle, and closings near the ring of the nut usually fail. Steering
+the reach phase reduces the deviation to \CloseSdSquareSuccessSelected{} mm. \todo{why reach and not grasp}
 
 \subsection{Why can steering everywhere fail?}
 \label{sec:why}

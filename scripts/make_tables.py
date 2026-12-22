@@ -70,7 +70,7 @@ def macros(S) -> dict:
     word = dict(can_success="CanSuccess", can_fast="CanFast", can_precise="CanPrecise", square_success="SquareSuccess", square_fast="SquareFast")
     short = {**{p: p.capitalize() for p in PHASES}, "frozen": "Frozen", "selected": "Selected", "everywhere": "All", "everywhere_phase": "AllPhase", "dsrl_style": "Dsrl",
              "pss_style": "Pss", "random_k8": "Random", "top2": "TopTwo", "top3": "TopThree", "phase_k8": "PhaseDir", "shuffled_k8": "WrongDir", "randphase_k8": "RandPhaseDir",
-             "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
+             "everywhere_kl03": "AllLowKl", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
     interval = lambda d: f"{points(d)} points (95\\% interval {100 * d['lo']:.0f} to {100 * d['hi']:.0f})".replace("+", "")
     for k in CONDITIONS:
         for m, c in S["cells"][k].items():
@@ -92,6 +92,40 @@ def macros(S) -> dict:
             M[f"Auc{word[k]}{short[m]}"] = pct(o["auc"][m])
     for n, d in S["trials"].items():
         M["TrialGain" + {"score": "Score", "5": "Five", "10": "Ten", "20": "Twenty", "50": "Fifty", "100": "Hundred"}[n]] = pct(d, 1)
+    plain = lambda d, f=100, n=0: f"{f * d['mean']:.{n}f}"
+    for k, a in S["additivity"].items():
+        M[f"SumGain{word[k]}"], M[f"AllGain{word[k]}"] = points(a["sum"]).replace("+", ""), points(a["everywhere"]).replace("+", "")
+    for k in ("can_success", "square_success"):
+        for m in ("frozen", "selected", "everywhere"):
+            c = S["cells"][k][m]
+            M[f"Lifted{word[k]}{short[m]}"] = pct(c["lifted"])
+            M[f"Steps{word[k]}{short[m]}"] = plain(c["steps_success"], 1)
+            if "grasps" in S:
+                g = S["grasps"][k]["methods"][m]
+                M[f"Close{word[k]}{short[m]}"], M[f"CloseSd{word[k]}{short[m]}"] = plain(g["mean"], 1000), plain(g["sd"], 1000)
+                M[f"Closed{word[k]}{short[m]}"] = pct(g["closed"])
+    for k, d in S.get("offsets", {}).items():
+        for m, v in d["rate"].items():
+            for sd, n in (("0", "Zero"), ("0.01", "One"), ("0.02", "Two")):
+                M[f"Offset{n}{word[k]}{short[m]}"] = pct(v[sd])
+    for k, d in S.get("mixed", {}).items():
+        for m, v in d.items():
+            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated")[m]
+            M[word[k] + n] = pct(v)
+            for q, x in v["minus"].items():
+                M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)
+    if "sensitivity" in S:
+        for g, vs in S["sensitivity"]["mean"].items():
+            for v, x in vs.items():
+                M["Same" + {"100": "NA", "300": "NB", "600": "NC", "near_08": "NearSmall", "near_12": "NearLarge", "lift_10": "LiftSmall", "lift_25": "LiftLarge",
+                            "goal_small": "GoalSmall", "goal_large": "GoalLarge"}[v]] = f"{100 * x:.0f}"
+        M["SameRuleMin"] = f"{100 * min(S['sensitivity']['mean']['rule'].values()):.0f}"
+    if "second_policy" in S:
+        d = S["second_policy"]
+        for m, c in dict(d["cells"], selected=d["selected"]).items():
+            M[f"Second{short[m]}"], M[f"Second{short[m]}Bench"] = pct(c["objective"]), pct(c["success"])
+        M["SecondAdvantage"] = interval(d["prediction"]["rules"]["score"]["advantage"])
+        M["SecondDiffAll"], M["SecondDiffFrozen"] = interval(d["against"]["everywhere"]), interval(d["against"]["frozen"])
     M["runs"] = str(S["runs"])
     M["residualscale"] = "3\\%"
     return M
