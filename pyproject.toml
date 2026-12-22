@@ -13,7 +13,7 @@ dependencies = ["numpy", "torch"]
 include = ["reframe*"]
 
 [tool.setuptools.package-data]
-"reframe.envs" = ["env_meta/*.json"]
+"reframe.envs" = ["env_meta/*.json", "fast_osc.cpp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
