@@ -79,7 +79,9 @@ def macros(S) -> dict:
         for m, d in S["against"][k].items():
             M[f"Diff{word[k]}{short[m]}"] = interval(d)
             M[f"Wins{word[k]}{short[m]}"] = str(d["wins"])
-    for r, n in dict(score="Score", share="Share", divergence="Divergence", failure="Failure", time="Time", response="Response", hindsight="Hindsight").items():
+    for r, n in dict(score="Score", share="Share", divergence="Divergence", failure="Failure", time="Time", response="Response", hindsight="Hindsight", always_grasp="AlwaysGrasp", always_reach="AlwaysReach").items():
+        M[f"ScoreMinus{n}"] = interval(P["rules"][r]["score_minus"])
+        M[f"Best{n}"] = f"{100 * P['rules'][r]['best']:.0f}"
         M[f"Gain{n}"] = pct(P["rules"][r]["gain"], 1)
         M[f"Advantage{n}"] = interval(P["rules"][r]["advantage"])
         if "spearman" in P["rules"][r]:

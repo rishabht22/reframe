@@ -42,6 +42,7 @@ def test_primary_analyses_recover_the_known_effect(data):
     assert P["rules"]["score"]["advantage"]["mean"] == pytest.approx(0.3, abs=0.01) and P["rules"]["score"]["best"] == 1
     assert P["rules"]["share"]["advantage"]["mean"] == pytest.approx(-0.1, abs=0.01)
     assert P["rules"]["hindsight"]["advantage"]["mean"] == pytest.approx(0.3, abs=0.01)
+    assert P["rules"]["share"]["score_minus"]["mean"] == pytest.approx(0.3, abs=0.01) and P["rules"]["score"]["score_minus"]["mean"] == 0
     assert P["picks"]["score"]["can_precise"] == ["transport"] * 5
     assert P["any_phase_gain"]["mean"] == pytest.approx(0.075 + 0.03, abs=0.01)
     assert S["trials"]["score"]["mean"] > S["trials"]["100"]["mean"] - 0.03 and S["trials"]["100"]["mean"] > S["trials"]["5"]["mean"]

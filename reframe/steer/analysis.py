@@ -92,6 +92,8 @@ def prediction(ix, scores, conds, reps) -> dict:
     out["picks"]["hindsight"] = {LABEL[k]: [PHASES[i] for i in v] for k, v in loo.items()}
     for i, p in enumerate(PHASES):
         out["rules"][f"always_{p}"] = measure({k: np.full(len(reps), i) for k in conds})
+    for d in out["rules"].values():                        # paired by replicate: gain of the score's phase minus gain of this rule's phase
+        d["score_minus"] = compare(out["rules"]["score"]["gain"]["values"], d["gain"]["values"])
     out["any_phase_gain"] = describe(np.mean([g.mean(1) for g in G.values()], 0))
     return out
 
