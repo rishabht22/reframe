@@ -58,3 +58,6 @@ if __name__ == "__main__":
         print(f"\nfirst closing, {k}, {d['coordinate']} [mm]")
         for m, v in d["methods"].items():
             print(f"  {m:12s} mean {1000 * v['mean']['mean']:6.1f}  sd {1000 * v['sd']['mean']:5.1f}  closed {v['closed']['mean']:.3f}  lifted {v['lifted']['mean']:.3f}")
+    print("\nsum of the four single-phase gains against steering all phases")
+    for k, d in S["additivity"].items():
+        print(f"  {k:16s} sum {show(d['sum'])}   all {show(d['everywhere'])}" + (f"   limit per phase {show(d['everywhere_phase'])}" if d["everywhere_phase"] else ""))

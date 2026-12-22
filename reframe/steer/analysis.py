@@ -118,9 +118,11 @@ def outcomes(ix, cond, method, reps) -> dict:
     end = [last(r, "final_phase").astype(int) for r in R]
     lifted = lambda r: np.mean([sum(p[2:]) > 0 for p, s in zip(r["eval_phase"], r["eval"]["steps"]) if s == max(r["eval"]["steps"])])
     mean = lambda x, m: float(np.mean(x[m])) if m.any() else np.nan
+    phase = [last(dict(eval=dict(steps=r["eval"]["steps"], phase=r["eval_phase"])), "phase") for r in R]                      # [episode, phase] decisions
     return dict(objective=describe([y.mean() for y in ob]), success=describe([s.mean() for s in ok]), lifted=describe([lifted(r) for r in R]),
                 steps_success=describe([mean(last(r, "length"), s) for r, s in zip(R, ok)]), path_success=describe([mean(last(r, "path"), s) for r, s in zip(R, ok)]),
                 dist_success=describe([mean(last(r, "goal_dist"), s) for r, s in zip(R, ok)]),
+                decisions_success={p: describe([mean(n[:, i], s) for n, s in zip(phase, ok)]) for i, p in enumerate(PHASES)},
                 failures={p: describe([np.mean((e == i) & ~s) for e, s in zip(end, ok)]) for i, p in enumerate(PHASES)})
 
 
@@ -208,12 +210,16 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         pick = S["prediction"]["picks"]["score"][l]
         sel = np.array([eval_rate(ix[(*k, p, r)]) for p, r in zip(pick, reps)])
         parts = [outcomes(ix, k, p, [r]) for p, r in zip(pick, reps)]
-        S["cells"][l]["selected"] = {q: describe([x[q]["values"][0] for x in parts]) for q in parts[0] if q != "failures"}
-        S["cells"][l]["selected"]["failures"] = {p: describe([x["failures"][p]["values"][0] for x in parts]) for p in PHASES}
+        nested = ("failures", "decisions_success")
+        S["cells"][l]["selected"] = {q: {p: describe([x[q][p]["values"][0] for x in parts]) for p in PHASES} if q in nested else
+                                     describe([x[q]["values"][0] for x in parts]) for q in parts[0]}
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
     S["kl"] = {LABEL[k]: {m: np.mean([ix[(*k, m, r)]["kl"] for r in reps], 0).round(3).tolist() for m in methods(k)} for k in CONDITIONS}
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
+    S["additivity"] = {LABEL[k]: dict(sum=describe(gains(ix, k, PHASES, reps).sum(1)), everywhere=describe(gains(ix, k, ["everywhere"], reps)[:, 0]),
+                                      everywhere_phase=describe(gains(ix, k, ["everywhere_phase"], reps)[:, 0]) if "everywhere_phase" in methods(k) else None)
+                       for k in CONDITIONS}                # do the gains of the four phases add up when all are steered at once?
     S["selected_minus_everywhere_all"] = describe(np.mean(ev, 0))
     if all("first_episodes" in scores[LABEL[k]][str(r)] for k in CONDITIONS for r in reps):
         S["sensitivity"] = sensitivity(scores, CONDITIONS, reps)
