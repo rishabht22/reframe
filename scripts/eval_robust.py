@@ -16,7 +16,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 def work(job):
     import numpy as np
     from reframe.steer.seeds import runs_root
-    from reframe.steer.train import load_run
+    from reframe.steer.train import load_run, replay
     run, sds, n = job
     out = runs_root() / run
     todo = [sd for sd in sds if not (out / f"offset_{sd}.jsonl").exists()]
@@ -27,7 +27,7 @@ def work(job):
         rows = []
         for s in r.eval_seeds[:n]:
             d = np.append(sd * np.random.default_rng([s, 12]).standard_normal(2), 0.0)
-            rows.append(dict(sd=sd, offset=d[:2].round(5).tolist(), **r.episode(s, np.random.default_rng([s, 11]), offset=d)))
+            rows.append(dict(sd=sd, offset=d[:2].round(5).tolist(), **replay(r, s, offset=d)))
         tmp = out / f"offset_{sd}.tmp"
         tmp.write_text("".join(json.dumps(x) + "\n" for x in rows))
         tmp.rename(out / f"offset_{sd}.jsonl")

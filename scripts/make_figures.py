@@ -111,7 +111,7 @@ def prediction(S):
     grid(a, "both")
     h = [Line2D([], [], color=COLOR[p], lw=3, label=p) for p in PHASES] + [Line2D([], [], color=MUTED, marker=m, lw=0, ms=5, label=TITLE[k]) for k, m in shape.items()]
     a.legend(handles=h, ncol=1, loc="center left", bbox_to_anchor=(1.0, .5), handlelength=1.1, labelspacing=.25, borderaxespad=.3)
-    rows = [("hindsight", "best phase in hindsight"), ("score", "steering score (ours)"), ("share", "where the outcome is decided"), ("failure", "where failures end"), ("divergence", "actions differ most (PCM-style)"),
+    rows = [("hindsight", "best phase in hindsight"), ("score", "steering score (ours)"), ("share", "outcome is decided"), ("failure", "where failures end"), ("divergence", "actions differ (PCM-style)"),
             ("time", "most decisions"), ("response", "largest action response"), ("always_grasp", "always grasp"), ("always_reach", "always reach")]
     for i, (k, lab) in enumerate(rows):
         d = {q: 100 * v for q, v in P["rules"][k]["gain"].items() if q != "values"}
@@ -122,7 +122,7 @@ def prediction(S):
     b.set(yticks=[-i for i in range(len(rows))], yticklabels=[l for _, l in rows], ylim=(-len(rows) + .4, .9), xlabel="gain in success of the chosen phase (points)")
     grid(b, "x")
     b.tick_params(axis="y", length=0)
-    fig.subplots_adjust(left=.095, right=.985, top=.97, bottom=.17, wspace=1.02)
+    fig.subplots_adjust(left=.075, right=.985, top=.93, bottom=.17, wspace=1.06)
     return fig
 
 

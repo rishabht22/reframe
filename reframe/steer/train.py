@@ -141,10 +141,10 @@ class Runner:
         self.source_steps = int(sum(min(e["length"], self.obj.max_steps) for e in eps))
 
     # ------------------------------------------------------------------------------------------------ episodes
-    def episode(self, seed, rng, mode=False, train=False, offset=None) -> dict:
+    def episode(self, seed, rng, mode=False, train=False, offset=None, hook=None) -> dict:
         """One episode. Training episodes end at the objective's time limit. Evaluation episodes run to the benchmark's limit, so that
         success on the original task stays visible under every objective. ``offset`` [3] is a constant error of the observed object
-        position (phase rule, actor and policy see it)."""
+        position (phase rule, actor and policy see it). ``hook(t, obs, phase, noise_kl)`` is called at every decision and at the end."""
         self.env.max_episode_steps = self.obj.max_steps if train else self.pol.max_steps
         see = (lambda o: o) if offset is None else (lambda o: shift_object(o, offset))
         obs, t, i, steered, done = self.env.reset(seed), 0, 0, [], False
@@ -154,8 +154,10 @@ class Runner:
             ph = int(self.rule(see(obs)))
             ph_n[ph] += 1
             chunk, rec = self.decide(see(obs), i, t, mode, rng, cache=train)
-            if rec is not None and not self.residual:
-                kl[ph] += self.agent.last_kl
+            step_kl = self.agent.last_kl if rec is not None and not self.residual else 0.0
+            kl[ph] += step_kl
+            if hook:
+                hook(t, obs, ph, step_kl)
             if rec is not None and train:
                 steered.append(rec)
             for u in chunk:
@@ -168,6 +170,8 @@ class Runner:
                     break
             obs = r.obs
             i += 1
+        if hook:
+            hook(t, obs, int(self.rule(see(obs))), 0.0)
         rew = self.obj.reward(self.task, obs, bool(r.success and t <= self.obj.max_steps))
         if train:
             self.store(steered, i, rew)
@@ -179,10 +183,7 @@ class Runner:
         if not n:
             return
         for mode in (False, True) if self.cfg.eval_mean else (False,):
-            rows = []
-            for j in range(n):
-                rng = np.random.default_rng([self.eval_seeds[j], 11])
-                rows.append(self.episode(self.eval_seeds[j], rng, mode=mode))
+            rows = [replay(self, s, mode=mode) for s in self.eval_seeds[:n]]
             self.log("eval.jsonl", [dict(steps=self.steps, mode="mean" if mode else "sample", **r) for r in rows])
 
     # ------------------------------------------------------------------------------------------------ bookkeeping
@@ -269,6 +270,11 @@ def load_run(out: Path) -> Runner:
     pi = np.load(out / "actor.npz")["pi"]
     r.agent.arr["pi"][:pi.size] = pi
     return r
+
+
+def replay(r: Runner, seed, **kw) -> dict:
+    """The evaluation episode of a run with this seed, with the same noise."""
+    return r.episode(seed, np.random.default_rng([seed, 11]), **kw)
 
 
 def code_version() -> dict:
