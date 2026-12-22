@@ -1,0 +1,273 @@
+{
+ "summary": {
+  "config": {
+   "ckpt": "can_dppo_e5000",
+   "method": "full_g990_hm05",
+   "interface": "interfaces/can_v1/full_k28.npz",
+   "seed": 100,
+   "reward_id": "success_original",
+   "job_role": "train",
+   "reward_shift": -1.0,
+   "budget_steps": 100000,
+   "warmup_steps": 10000,
+   "eval_every": 20000,
+   "eval_episodes": 50,
+   "final_eval_episodes": 100,
+   "updates_per_decision": 5,
+   "batch": 256,
+   "hidden": 256,
+   "layers": 2,
+   "lr": 0.0003,
+   "tau": 0.005,
+   "gamma": 0.99,
+   "target_entropy_per_dim": -0.5,
+   "init_alpha": 0.1,
+   "checkpoint_every": 10000
+  },
+  "k": 28,
+  "steps": 100050,
+  "episodes": 368,
+  "wall_seconds": {
+   "simulate": 1358.9351172447205,
+   "learn": 1745.0351843833923,
+   "evaluate": 1222.0721673965454
+  },
+  "success_auc": 0.2332038935326005,
+  "final_success": 0.13,
+  "start_success": 0.6,
+  "evals": [
+   {
+    "steps": 0,
+    "n": 50,
+    "success": 0.6,
+    "wilson95": [
+     0.46181437747589366,
+     0.7239161026974346
+    ],
+    "mean_length": 239.64,
+    "outcomes": "11011111011111110001100001010111110110010001100110",
+    "failures": {
+     "approach": 12,
+     "grasp": 2,
+     "transport": 2,
+     "place": 4
+    }
+   },
+   {
+    "steps": 20036,
+    "n": 50,
+    "success": 0.24,
+    "wilson95": [
+     0.14297391396991727,
+     0.37412683757942916
+    ],
+    "mean_length": 280.44,
+    "outcomes": "00010000010000000000110001000010001000100101011000",
+    "failures": {
+     "approach": 11,
+     "grasp": 18,
+     "transport": 8,
+     "place": 1
+    }
+   },
+   {
+    "steps": 40051,
+    "n": 50,
+    "success": 0.06,
+    "wilson95": [
+     0.020614970348973985,
+     0.1621709168883817
+    ],
+    "mean_length": 294.06,
+    "outcomes": "00100000000000000000000100001000000000000000000000",
+    "failures": {
+     "approach": 21,
+     "grasp": 23,
+     "transport": 3,
+     "place": 0
+    }
+   },
+   {
+    "steps": 60001,
+    "n": 50,
+    "success": 0.28,
+    "wilson95": [
+     0.1747417066591123,
+     0.41665123695956563
+    ],
+    "mean_length": 265.94,
+    "outcomes": "01010011001001000100100000000110000000001000011010",
+    "failures": {
+     "approach": 13,
+     "grasp": 18,
+     "transport": 2,
+     "place": 3
+    }
+   },
+   {
+    "steps": 80127,
+    "n": 50,
+    "success": 0.22,
+    "wilson95": [
+     0.1275391597021442,
+     0.3524154958125367
+    ],
+    "mean_length": 266.28,
+    "outcomes": "01100100000001000000000000001010100100010011000000",
+    "failures": {
+     "approach": 23,
+     "grasp": 11,
+     "transport": 4,
+     "place": 1
+    }
+   },
+   {
+    "steps": 100050,
+    "n": 100,
+    "success": 0.13,
+    "wilson95": [
+     0.0775716742724051,
+     0.20980351440076425
+    ],
+    "mean_length": 285.32,
+    "outcomes": "0010000000000010000000010000000100100001000000000001000010010000000000000100000000100000000100001000",
+    "failures": {
+     "approach": 43,
+     "grasp": 38,
+     "transport": 4,
+     "place": 2
+    }
+   }
+  ],
+  "actor_parameters": 87352
+ },
+ "manifest": {
+  "config": {
+   "ckpt": "can_dppo_e5000",
+   "method": "full_g990_hm05",
+   "interface": "interfaces/can_v1/full_k28.npz",
+   "seed": 100,
+   "reward_id": "success_original",
+   "job_role": "train",
+   "reward_shift": -1.0,
+   "budget_steps": 100000,
+   "warmup_steps": 10000,
+   "eval_every": 20000,
+   "eval_episodes": 50,
+   "final_eval_episodes": 100,
+   "updates_per_decision": 5,
+   "batch": 256,
+   "hidden": 256,
+   "layers": 2,
+   "lr": 0.0003,
+   "tau": 0.005,
+   "gamma": 0.99,
+   "target_entropy_per_dim": -0.5,
+   "init_alpha": 0.1,
+   "checkpoint_every": 10000
+  },
+  "interface": {
+   "sha256": "c82dd377983a3d377b12bd102edf175723a0b5b49ef9a88779966d50932dffad",
+   "k": 28,
+   "kind": "full"
+  },
+  "code": {
+   "commit": "6ace95e8800b2d78359c052ba893baaff1f46c96",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "versions": {
+   "python": "3.11.18",
+   "numpy": "1.26.4",
+   "torch": "2.4.0+cu121",
+   "robosuite": "1.4.1",
+   "mujoco": "3.1.6",
+   "scipy": "1.13.1",
+   "yaml": "6.0.5"
+  },
+  "generator": {
+   "spec": {
+    "obs_dim": 23,
+    "action_dim": 7,
+    "horizon": 4,
+    "cond_steps": 1,
+    "time_dim": 16,
+    "mlp_dims": [
+     512,
+     512,
+     512
+    ],
+    "cond_mlp_dims": null,
+    "residual_style": true,
+    "denoising_steps": 20,
+    "ddim_steps": 8,
+    "denoised_clip": 1.0,
+    "final_action_clip": null,
+    "randn_clip": 3.0,
+    "weights": "ema"
+   },
+   "checkpoint": "can_state_5000.pt",
+   "checkpoint_sha256": "61851045e6b516807826e3bda4270c9e4a086023f2dd85af00eadb59d9b98a1b",
+   "normalization": "normalization.npz",
+   "normalization_sha256": "a4bb04c498625bfad0ee6faae21674c0a06879cd9f9614bbd2da41a7d0dc1c1a",
+   "epoch": 5000
+  },
+  "reward": {
+   "id": "success_original",
+   "role": "train",
+   "definition": "1 at the step the benchmark success holds, else 0",
+   "source": "local source objective (not a registry entry)"
+  },
+  "seeds": {
+   "version": 2,
+   "entropy": [
+    100,
+    1031447806
+   ],
+   "target_id": "redesign-v1|can_dppo_e5000|success_original",
+   "streams": {
+    "environment": {
+     "spawn_key_prefix": [
+      0
+     ]
+    },
+    "evaluation": {
+     "spawn_key_prefix": [
+      1
+     ]
+    },
+    "policy_noise": {
+     "spawn_key_prefix": [
+      2
+     ]
+    },
+    "network_init": {
+     "spawn_key_prefix": [
+      3
+     ]
+    },
+    "minibatch": {
+     "spawn_key_prefix": [
+      4
+     ]
+    },
+    "map_init": {
+     "spawn_key_prefix": [
+      5
+     ]
+    },
+    "probe_noise": {
+     "spawn_key_prefix": [
+      6
+     ]
+    },
+    "continuation": {
+     "spawn_key_prefix": [
+      7
+     ]
+    }
+   },
+   "note": "stream i = Generator(PCG64(SeedSequence(entropy, spawn_key=(i, *index)))); shared across methods"
+  }
+ }
+}
