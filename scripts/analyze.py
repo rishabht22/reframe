@@ -2,7 +2,7 @@
 
     python scripts/analyze.py
 
-Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/extra.json (if present) and results/scores.json.
+Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/extra.json, results/grasps.json (if present) and results/scores.json.
 """
 import json
 from pathlib import Path
@@ -13,9 +13,10 @@ from reframe.steer.results import load
 R = Path(__file__).resolve().parents[1] / "results"
 
 if __name__ == "__main__":
-    online, extra = R / "online.jsonl.gz", R / "extra.json"
-    S = summary(load(R / "main.jsonl.gz"), json.loads((R / "scores.json").read_text()), load(online) if online.exists() else [],
-                extra=json.loads(extra.read_text()) if extra.exists() else None)
+    online = R / "online.jsonl.gz"
+    read = lambda n: json.loads((R / n).read_text()) if (R / n).exists() else None
+    S = summary(load(R / "main.jsonl.gz"), read("scores.json"), load(online) if online.exists() else [],
+                extra=read("extra.json"), closing=read("grasps.json"))
 
     def tidy(x):
         if isinstance(x, dict):
@@ -53,3 +54,7 @@ if __name__ == "__main__":
             print(f"  {m:20s} {show(c)}   minus frozen {show(c['minus']['frozen'])}   minus selected {show(c['minus']['selected'])}")
     if "sensitivity" in S:
         print("\nsame choice of phase with fewer episodes or other thresholds:", S["sensitivity"]["mean"])
+    for k, d in S.get("grasps", {}).items():
+        if k != "grid":
+            print(f"\nfirst closing, {k}: median distance from the successful mean [mm]", {m: round(1000 * v["mean"], 1) for m, v in d["median"].items()},
+                  "  lifted", {m: round(v["mean"], 3) for m, v in d["lifted"].items()})

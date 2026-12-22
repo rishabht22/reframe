@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, index, mixed, offsets, relabel, second_policy, sensitivity, summary
+from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, grasps, index, mixed, offsets, relabel, second_policy, sensitivity, summary
 from reframe.steer.phases import PHASES
 
 BEST = dict(can_success=1, can_fast=1, can_precise=2, square_success=0, square_fast=0)
@@ -74,3 +74,14 @@ def test_robustness_analyses(data):
     more += [record(CAN8, "precise", m, r, x, rng) for r in REPS for m, x in dict(everywhere=0.8, reach=0.7, grasp=0.9, transport=0.7, place=0.7).items()]
     d = second_policy(index(more), {"can8_precise": scores["can_fast"]}, REPS)
     assert d["against"]["everywhere"]["mean"] == pytest.approx(0.1) and d["prediction"]["rules"]["score"]["advantage"]["mean"] == pytest.approx(0.2)
+
+
+def test_closing_distances():
+    point = lambda d: [[0.05 + d, 0.0, 0.0]] * 9 + [None]
+    one = dict(target=[0.05, 0, 0], source=dict(distance_bins=[0, 0.01, 0.02], success=[0.9, 0.1]),
+               methods={m: dict(point=point(d), lifted=[1] * 9 + [0], success=[1] * 10) for m, d in dict(frozen=0.03, everywhere=0.02, grasp=0.01).items()})
+    d = grasps(dict(can={str(r): one for r in REPS}, square={str(r): one for r in REPS}), dict(can_success=["grasp"] * 5, square_success=["grasp"] * 5), REPS)
+    c, g = d["can_success"], np.array(d["grid"])
+    assert c["median"]["frozen"]["mean"] == pytest.approx(0.03) and c["median"]["selected"]["mean"] == pytest.approx(0.01)
+    assert c["within"]["selected"][0][int(np.argmin(abs(g - 0.012)))] == pytest.approx(0.9) and c["within"]["frozen"][0][int(np.argmin(abs(g - 0.028)))] == 0
+    assert c["source"]["centre"] == pytest.approx([0.005, 0.015]) and c["lifted"]["frozen"]["mean"] == pytest.approx(0.9)

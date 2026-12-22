@@ -59,10 +59,13 @@ def teaser(S):
             hi = 100 * min(d["hi"], 1)
             ax.plot([i, i], [100 * max(d["lo"], 0), hi], color=INK, lw=.9, zorder=3)
             ax.text(i, hi + 2, f"{100 * d['mean']:.0f}%", va="bottom", ha="center", zorder=5, bbox=dict(fc="white", ec="none", pad=.6))
-        for m, col, lab, side in (("frozen", FROZEN, "not\nsteered", 0), ("everywhere", EVERY, "all\nphases", 1)):
-            v = 100 * c[m]["objective"]["mean"]
-            ax.axhline(v, color=col, lw=1.1, ls=(0, (4, 2)) if m == "frozen" else "-", zorder=1.5)
-            ax.annotate(lab, (3.5, v), xytext=(3, 0), textcoords="offset points", ha="left", va="center", fontsize=7, color=INK)
+        level = {m: 100 * c[m]["objective"]["mean"] for m in ("frozen", "everywhere")}
+        mid, up = sum(level.values()) / 2, 1 if level["everywhere"] >= level["frozen"] else -1
+        half = max(abs(level["everywhere"] - level["frozen"]) / 2, 14)                     # keep the two labels apart
+        for m, col, lab, side in (("frozen", FROZEN, "not\nsteered", -up), ("everywhere", EVERY, "all\nphases", up)):
+            ax.axhline(level[m], color=col, lw=1.1, ls=(0, (4, 2)) if m == "frozen" else "-", zorder=1.5)
+            ax.annotate(lab, (3.5, level[m]), xytext=(3.62, mid + side * half), ha="left", va="center", fontsize=7, color=INK, annotation_clip=False,
+                        arrowprops=dict(arrowstyle="-", color=col, lw=.7, shrinkA=0, shrinkB=0))
         ax.set(xlim=(-.5, 3.5), ylim=(0, 100), xticks=[], yticks=[0, 50, 100])
         ax.set_ylabel("success (%)" if key == "can_success" else "", labelpad=1)
         ax.set_xlabel(name, labelpad=3)
@@ -194,7 +197,49 @@ def online(S):
     return fig
 
 
-FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online)
+def grasps(S):
+    """Where the gripper closes. Left: how success of the frozen policy depends on it. Right: what steering changes."""
+    fig, axs = plt.subplots(2, 2, figsize=(COL, 2.9), sharey="col")
+    x = 1000 * np.array(S["grasps"]["grid"])
+    for (a, b), key in zip(axs, ("can_success", "square_success")):
+        g = S["grasps"][key]
+        c = 1000 * np.array(g["source"]["centre"])
+        a.plot(c, [100 * d["mean"] for d in g["source"]["success"]], color=FROZEN, lw=1.4, zorder=2)
+        for q, d in zip(c, g["source"]["success"]):
+            interval(a, q, {k: 100 * v for k, v in d.items() if k != "values"}, FROZEN, size=4)
+        for m, col, lab in (("frozen", FROZEN, "not steered"), ("everywhere", EVERY, "all phases"), ("selected", COLOR["grasp"], "selected")):
+            Y = 100 * np.array(g["within"][m])
+            b.plot(x, Y.mean(0), color=col, lw=1.6, ls=(0, (4, 2)) if m == "frozen" else "-", label=lab, zorder=3)
+            b.fill_between(x, Y.min(0), Y.max(0), color=col, alpha=.12, lw=0, zorder=2)
+        a.set(xlim=(0, None), ylim=(0, 100), ylabel=f"{key.split('_')[0].capitalize()}\nsuccess (%)")
+        b.set(xlim=(0, 60), ylim=(0, 100), ylabel="closed within (%)")
+        grid(a); grid(b)
+    axs[1, 0].set_xlabel("distance of closing point (mm)")
+    axs[1, 1].set_xlabel("distance (mm)")
+    axs[0, 1].legend(loc="lower right", handlelength=1.6, labelspacing=.2)
+    fig.subplots_adjust(wspace=.42, hspace=.28)
+    return fig
+
+
+def offsets(S):
+    """Success when the observed object position is wrong by a constant offset."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 1.75), sharey=True)
+    for ax, key in zip(axs, ("can_success", "square_success")):
+        R = S["offsets"][key]["rate"]
+        sds = sorted(R["frozen"], key=float)
+        x = np.array([1000 * float(s) for s in sds])
+        for j, (m, col, lab) in enumerate((("frozen", FROZEN, "not steered"), ("everywhere", EVERY, "all phases"), ("selected", COLOR["grasp"], "selected"))):
+            ax.plot(x + .5 * (j - 1), [100 * R[m][s]["mean"] for s in sds], color=col, lw=1.6, ls=(0, (4, 2)) if m == "frozen" else "-", label=lab, zorder=3)
+            for a, s in zip(x + .5 * (j - 1), sds):
+                interval(ax, a, {k: 100 * v for k, v in R[m][s].items() if k != "values"}, col)
+        ax.set(title=TITLE[key], xticks=x, xlabel="position error, s.d. (mm)", ylim=(0, 100))
+        grid(ax)
+    axs[0].set_ylabel("success (%)")
+    axs[1].legend(loc="upper right", handlelength=1.6, labelspacing=.2)
+    return fig
+
+
+FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, offsets=offsets)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

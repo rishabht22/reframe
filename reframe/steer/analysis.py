@@ -177,7 +177,31 @@ def mixed(ix, extra, cells, reps) -> dict:
     return out
 
 
-def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None) -> dict:
+def grasps(G: dict, picks, reps) -> dict:
+    """Distance between the first closing point and the mean closing point of successful source episodes, in the object's frame [m]."""
+    grid = np.round(np.arange(0, 0.0601, 0.002), 3)
+    out = dict(grid=grid.tolist())
+    for k in MAIN:
+        g = G[k[0].split("_")[0]]
+        ok = [str(r) for r in reps if str(r) in g and "frozen" in g[str(r)]["methods"]]
+        name = dict(frozen={r: "frozen" for r in ok}, everywhere={r: "everywhere" for r in ok}, selected={r: picks[LABEL[k]][reps.index(int(r))] for r in ok})
+        D, far, near = {}, {}, {}
+        for m, v in name.items():
+            D[m], far[m], near[m] = [], [], []
+            for r in ok:
+                e = g[r]["methods"][v[r]]
+                d = np.array([np.inf if p is None else np.linalg.norm(np.subtract(p, g[r]["target"])) for p in e["point"]])
+                D[m].append((d[:, None] <= grid).mean(0).round(4).tolist())           # share of episodes that closed within every distance
+                far[m].append(float(np.median(d[np.isfinite(d)])))
+                near[m].append(float(np.mean(np.array(e["lifted"]) > 0)))
+        src = [g[r]["source"] for r in ok]
+        out[LABEL[k]] = dict(replicates=len(ok), within=D, median={m: describe(v) for m, v in far.items()}, lifted={m: describe(v) for m, v in near.items()},
+                             source=dict(centre=np.mean([np.add(s["distance_bins"][1:], s["distance_bins"][:-1]) / 2 for s in src], 0).tolist(),
+                                         success=[describe(v) for v in np.transpose([s["success"] for s in src])]))
+    return out
+
+
+def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None, closing: dict | None = None) -> dict:
     ix = index(main)
     methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
     S = dict(replicates=len(reps), runs=sum(bool(r["source_episodes"]) and r["updates"] > 0 for r in [*main, *online]), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
@@ -202,6 +226,8 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
     if extra:
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
         S["mixed"] = mixed(ix, extra, S["cells"], reps)
+    if closing:
+        S["grasps"] = grasps(closing, S["prediction"]["picks"]["score"], reps)
     if online:
         jx = index(online)
         S["online"] = {}
