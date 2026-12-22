@@ -170,7 +170,7 @@ def offsets(ix, extra, picks, reps) -> dict:
 def mixed(ix, extra, cells, reps) -> dict:
     """Trained actors taken apart and put together (exploratory)."""
     out = {}
-    for k in MAIN:
+    for k in CONDITIONS:
         E = {m: [float(np.mean(v[str(r)])) for r in reps] for m, v in extra.get("mixed", {}).get(LABEL[k], {}).items() if all(str(r) in v for r in reps)}
         ref = {m: cells[LABEL[k]][m]["objective"]["values"] for m in ("frozen", "everywhere", "everywhere_phase", "selected") if m in cells[LABEL[k]]}
         out[LABEL[k]] = {m: dict(describe(v), minus={q: compare(v, w) for q, w in ref.items()}) for m, v in E.items()}

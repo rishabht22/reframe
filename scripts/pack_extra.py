@@ -7,18 +7,18 @@ For every condition, method and replicate it keeps the outcome of each episode, 
 import json
 from pathlib import Path
 
-from reframe.steer.analysis import LABEL, MAIN
+from reframe.steer.analysis import CONDITIONS, LABEL
 from reframe.steer.seeds import runs_root
 
 
 def outcomes(path):
     with open(path) as f:
-        return [int(json.loads(l)["success"]) for l in f]
+        return [int(json.loads(l)["objective"]) for l in f]
 
 
 def main():
     out = dict(offset={}, mixed={})
-    for ckpt, objective in MAIN:
+    for ckpt, objective in CONDITIONS:
         for kind, root, pattern in (("offset", "main", "offset_*.jsonl"), ("mixed", "mixed", "eval.jsonl")):
             for f in sorted((runs_root() / root / ckpt / objective).glob(f"*/r?/{pattern}")):
                 method, r = f.parts[-3], f.parts[-2][1:]
