@@ -11,19 +11,50 @@ import numpy as np
 import torch
 
 
+GRIPPER = 6          # last of the 7 action entries; the simulator uses only its sign
+
+
 @torch.no_grad()
-def response_grams(gen, obs, noise, delta: float = 0.05, batch: int = 2048) -> np.ndarray:
-    """obs [N, ds] raw, noise [N, D] -> G [N, D, D] (float64), by central differences."""
+def responses(gen, obs, noise, delta: float = 0.05, forward: bool = False, batch: int = 2048) -> np.ndarray:
+    """obs [N, ds] raw, noise [N, D] -> R [N, D, H * da] (float64) for the normalised action chunk.
+
+    Central differences by default; ``forward`` uses f(w + d e_i) - f(w), the recipe of the PSS paper."""
     obs = torch.as_tensor(np.asarray(obs), dtype=torch.float32)
     w = torch.as_tensor(np.asarray(noise), dtype=torch.float32)
     N, D = w.shape
     step = delta * torch.eye(D)
-    x = torch.cat([w[:, None] + step, w[:, None] - step], dim=1).reshape(2 * N * D, D)
-    s = gen.normalize_obs(obs).repeat_interleave(2 * D, 0)
-    f = torch.cat([gen.decode_normalized(s[i:i + batch], x[i:i + batch]).flatten(1) for i in range(0, x.shape[0], batch)])
-    f = f.reshape(N, 2, D, -1).to(torch.float64)
-    R = (f[:, 0] - f[:, 1]) / (2 * delta)
-    return torch.einsum("nia,nja->nij", R, R).numpy()
+    x = torch.cat([w[:, None] + step, w[:, None] if forward else w[:, None] - step], dim=1)
+    m = x.shape[1]
+    x, s = x.reshape(N * m, D), gen.normalize_obs(obs).repeat_interleave(m, 0)
+    f = torch.cat([gen.decode_normalized(s[i:i + batch], x[i:i + batch]).flatten(1) for i in range(0, len(x), batch)])
+    f = f.reshape(N, m, -1).to(torch.float64)
+    return ((f[:, :D] - f[:, D:]) / (delta if forward else 2 * delta)).numpy()
+
+
+def response_grams(gen, obs, noise, delta: float = 0.05, batch: int = 2048) -> np.ndarray:
+    """[N, D, D]: G = R R^T for every state."""
+    R = responses(gen, obs, noise, delta, batch=batch)
+    return np.einsum("nia,nja->nij", R, R)
+
+
+def ranking_matrix(R, kind: str, action_dim: int = 7) -> np.ndarray:
+    """The matrix whose top eigenvectors define an interface, from responses R [N, D, H * action_dim].
+
+    raw       mean of G over states (the PSS rule): states and channels with large responses dominate
+    balanced  every state counts equally: G is divided by its trace before averaging
+    arm       as ``balanced``, but only the six arm-motion entries of the chunk are counted
+    gripper   as ``balanced``, but only the gripper entries are counted
+    """
+    grip = np.arange(R.shape[2]) % action_dim == GRIPPER
+    R = R[:, :, {"arm": ~grip, "gripper": grip}.get(kind, slice(None))]
+    G = np.einsum("nia,nja->nij", R, R)
+    if kind == "raw":
+        return G.mean(0)
+    if kind not in ("balanced", "arm", "gripper"):
+        raise ValueError(kind)
+    tr = np.einsum("nii->n", G)
+    ok = tr > 1e-12
+    return (G[ok] / tr[ok, None, None]).mean(0)
 
 
 def top_basis(C, k: int) -> np.ndarray:
