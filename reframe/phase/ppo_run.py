@@ -18,6 +18,7 @@ from reframe.experiments.stats import normalized_auc
 from .interface import SteeringInterface
 from .labels import PHASES, phase_labels
 
+OBJECT = slice(9, 12)                                      # object position within the 23 observation entries
 LOG_KEYS = ("steps", "train_ep_success", "kl_update", "prior_kl_new", "n_actor_steps", "kl_epoch_cap_hit", "explained_var", "clip_fraction")
 
 
@@ -57,6 +58,8 @@ def summarise_run(run_dir, cfg: AdaptConfig, k: int, rule=None) -> dict:
         if rule is not None:
             last = [PHASES[int(phase_labels(r["final_obs"], rule)[0])] for r in rows]
             row["failures"] = {p: sum(not r["success"] and q == p for r, q in zip(rows, last)) for p in PHASES}
+            if not evals or e["train_steps"] >= cfg.budget_steps:   # before and after training: enough to redraw where and when episodes ended
+                row |= dict(lengths=[r["length"] for r in rows], object_end=[np.round(r["final_obs"][OBJECT], 4).tolist() for r in rows])
         evals.append(row)
     man = json.loads((run_dir / "manifest.json").read_text())
     extra = {}
