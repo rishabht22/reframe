@@ -39,10 +39,12 @@ def analyse(spec, load) -> dict:
         diff = lambda a, b, metric: {k: value(a, metric)[k] - value(b, metric)[k] for k in seeds(a) if k in seeds(b)}
         ours, ref = spec["ours"], spec["reference"]
         d = diff(ours, ref, x)
-        row = dict(metric=x, difference=dict(per_seed=d, **t_interval(list(d.values()))), final_difference=t_interval(list(diff(ours, ref, FINAL[x]).values())), methods={})
+        start = {k: load(cfg["name"], ours, k)["start" + FINAL[x][5:]] for k in seeds(ours)}      # the frozen policy, on the same episodes
+        row = dict(metric=x, start=t_interval(list(start.values())), difference=dict(per_seed=d, **t_interval(list(d.values()))), final_difference=t_interval(list(diff(ours, ref, FINAL[x]).values())), methods={})
         for m in cfg["methods"]:
             auc, fin = value(m, x), value(m, FINAL[x])
-            r = dict(final=dict(per_seed=fin, **t_interval(list(fin.values()))))
+            gain = {k: fin[k] - start[k] for k in fin}
+            r = dict(final=dict(per_seed=fin, **t_interval(list(fin.values()))), gain=dict(per_seed=gain, **t_interval(list(gain.values()))))
             if None not in auc.values():                            # a constant-noise search has no learning curve
                 r["auc"] = dict(per_seed=auc, **t_interval(list(auc.values())))
             if m != ours and m in spec["others"]:
@@ -78,7 +80,7 @@ def main():
     for n, row in r["settings"].items():
         print(f"{n}: {row['metric']} {f(row['difference'])}; final {f(row['final_difference'])}")
         for m, q in row["methods"].items():
-            print(f"   {m:16s} auc {q['auc']['mean']:.3f}" if "auc" in q else f"   {m:16s} auc   -  ", f"final {q['final']['mean']:.3f}",
+            print(f"   {m:16s} auc {q['auc']['mean']:.3f}" if "auc" in q else f"   {m:16s} auc   -  ", f"final {q['final']['mean']:.3f} gain {f(q['gain'])}",
                   f"ours minus this: auc {f(q['ours_minus_this_auc'])}" if "ours_minus_this_auc" in q else "")
 
 

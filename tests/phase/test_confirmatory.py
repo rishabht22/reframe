@@ -17,7 +17,7 @@ def spec(seeds_b=None):
 
 def loader(effect):
     noise = np.random.default_rng(0).normal(0, 0.01, (2, 4))
-    return lambda name, m, k: dict(success_auc=0.5 + (effect if m == "bal" else 0) + (noise["ab".index(name), k] if m == "bal" else 0), final_success=0.6)
+    return lambda name, m, k: dict(success_auc=0.5 + (effect if m == "bal" else 0) + (noise["ab".index(name), k] if m == "bal" else 0), final_success=0.6, start_success=0.5)
 
 
 def test_t_interval_matches_a_known_case():
@@ -32,6 +32,7 @@ def test_verdict_and_pooling(effect, verdict):
     assert r["primary"]["per_seed"] == pytest.approx({k: (a[k] + b[k]) / 2 for k in a}) and r["primary"]["n"] == 4
     assert r["primary"]["verdict"] == verdict
     assert r["settings"]["A"]["methods"]["full"]["ours_minus_this_auc"]["n"] == 3
+    assert r["settings"]["A"]["methods"]["full"]["gain"]["mean"] == pytest.approx(0.1) and r["settings"]["A"]["methods"]["full"]["gain"]["n"] == 3
 
 
 def test_settings_must_share_seeds():

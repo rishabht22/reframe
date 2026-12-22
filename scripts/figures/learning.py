@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Learning curves and per-seed differences, from the committed per-run files in results/<experiment>/.
+"""Learning curves, from the committed per-run files in results/<experiment>/.
 
   python scripts/figures/learning.py --spec configs/redesign/figure_<name>.json
 
@@ -30,7 +30,7 @@ def curves(panel):
     out = {}
     for name, method in panel["methods"].items():
         rows = []
-        for s in cfg["seeds"]:
+        for s in cfg["methods"][method].get("seeds", cfg["seeds"]):
             ev = json.loads((REPO / "results" / cfg["name"] / f"{method}_s{s}.json").read_text())["summary"]["evals"]
             rows.append(np.interp(grid, [e["steps"] for e in ev], [100 * e[panel["metric"]] for e in ev]))
         out[name] = (grid / 1000, np.array(rows))
