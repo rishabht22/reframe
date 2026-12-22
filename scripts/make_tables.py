@@ -43,9 +43,9 @@ def main_table(S):
 
 def behaviour_table(S):
     """What the adapted policies do, on the two benchmark objectives."""
-    lines = [("success (\\%)", lambda c: pct(c["success"])), ("object lifted (\\%)", lambda c: pct(c["lifted"])),
+    lines = [("object lifted (\\%)", lambda c: pct(c["lifted"])), ("\\ldots{} of these near the goal (\\%)", lambda c: pct(c["carried"])),
+             ("\\ldots{} of these successful (\\%)", lambda c: pct(c["placed"])), ("success (\\%)", lambda c: pct(c["success"])),
              ("steps, successful episodes", lambda c: f"{c['steps_success']['mean']:.0f}"), ("gripper path, successful (m)", lambda c: f"{c['path_success']['mean']:.2f}")]
-    lines += [(f"failed in {p} (\\%)", lambda c, p=p: pct(c["failures"][p])) for p in PHASES]
     ms = ("frozen", "selected", "everywhere")
     rows = [[lab, *(f(S["cells"][k][m]) for k in ("can_success", "square_success") for m in ms)] for lab, f in lines]
     head = "& \\multicolumn{3}{c}{Can} & \\multicolumn{3}{c}{Square} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n"
@@ -99,6 +99,7 @@ def macros(S) -> dict:
         for m in ("frozen", "selected", "everywhere"):
             c = S["cells"][k][m]
             M[f"Lifted{word[k]}{short[m]}"] = pct(c["lifted"])
+            M[f"Carried{word[k]}{short[m]}"], M[f"Placed{word[k]}{short[m]}"] = pct(c["carried"]), pct(c["placed"])
             M[f"Steps{word[k]}{short[m]}"] = plain(c["steps_success"], 1)
             if "grasps" in S:
                 g = S["grasps"][k]["methods"][m]

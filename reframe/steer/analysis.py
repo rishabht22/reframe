@@ -116,10 +116,12 @@ def outcomes(ix, cond, method, reps) -> dict:
     ob = [relabel(r, o) if method == "frozen" else last(r, "objective") for r in R]
     ok = [last(r, "success") > 0 for r in R]
     end = [last(r, "final_phase").astype(int) for r in R]
-    lifted = lambda r: np.mean([sum(p[2:]) > 0 for p, s in zip(r["eval_phase"], r["eval"]["steps"]) if s == max(r["eval"]["steps"])])
     mean = lambda x, m: float(np.mean(x[m])) if m.any() else np.nan
     phase = [last(dict(eval=dict(steps=r["eval"]["steps"], phase=r["eval_phase"])), "phase") for r in R]                      # [episode, phase] decisions
-    return dict(objective=describe([y.mean() for y in ob]), success=describe([s.mean() for s in ok]), lifted=describe([lifted(r) for r in R]),
+    lift = [(n[:, 2:].sum(1) > 0) | s for n, s in zip(phase, ok)]                                  # the object left the table
+    zone = [(n[:, 3] > 0) | s for n, s in zip(phase, ok)]                                          # and came near the goal
+    return dict(objective=describe([y.mean() for y in ob]), success=describe([s.mean() for s in ok]), lifted=describe([x.mean() for x in lift]),
+                zone=describe([x.mean() for x in zone]), carried=describe([mean(z, x) for z, x in zip(zone, lift)]), placed=describe([mean(s, z) for s, z in zip(ok, zone)]),
                 steps_success=describe([mean(last(r, "length"), s) for r, s in zip(R, ok)]), path_success=describe([mean(last(r, "path"), s) for r, s in zip(R, ok)]),
                 dist_success=describe([mean(last(r, "goal_dist"), s) for r, s in zip(R, ok)]),
                 decisions_success={p: describe([mean(n[:, i], s) for n, s in zip(phase, ok)]) for i, p in enumerate(PHASES)},
