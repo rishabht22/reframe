@@ -1,3 +1,11 @@
 \begin{abstract}
-\todo{abstract}
+A pretrained diffusion policy can be adapted without changing its weights by choosing its input noise instead of drawing it at random.
+Existing methods steer the noise during the whole episode. We ask in which phase of a manipulation task this steering pays off, and whether the phase can be found
+in advance. We split two simulated pick-and-place tasks into reach, grasp, transport and place, and train a small noise actor for one phase at a
+time or for all phases, with the same data and the same number of updates. For benchmark success a single phase is enough, and it is a different one in each
+task: steering only the grasp raises success on Can from \CanSuccessFrozen\% to \CanSuccessGrasp\%, and steering only the reach raises it on Square from
+\SquareSuccessFrozen\% to \SquareSuccessReach\%. Steering all phases gives \CanSuccessAll\% and \SquareSuccessAll\%. A \emph{steering score}, computed from
+recorded rollouts of the frozen policy without new robot interaction, \todo{prediction result}. One phase is not always enough. When the
+robot must also be fast or precise on Can, the gains of the phases add up and steering all of them is better. The effect is physical: on Can the actor
+does not find new motions, it makes a deep, centred grasp common that the policy already knew. All results are means over five independent replicates of a registered protocol.
 \end{abstract}
