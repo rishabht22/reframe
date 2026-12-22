@@ -113,3 +113,14 @@ def test_reloaded_run_repeats_its_evaluation_and_offsets_move_only_the_object(se
     o = shift_object(obs, d)
     assert np.allclose(o[9:12] - obs[9:12], d) and np.isclose(np.linalg.norm(o[16:19] - obs[16:19]), np.linalg.norm(d))
     assert np.array_equal(np.delete(o, [9, 10, 11, 16, 17, 18]), np.delete(obs, [9, 10, 11, 16, 17, 18]))
+
+
+@pytest.mark.slow
+def test_evaluation_runs_to_the_benchmark_limit_and_training_to_the_objective_limit(setup, tmp_path):
+    r = Runner(replace(setup("full"), objective="fast"), tmp_path / "f" / "s0")
+    ev = [r.episode(s, np.random.default_rng(s)) for s in range(8)]
+    tr = [r.episode(s, np.random.default_rng(s), train=True) for s in range(8)]
+    assert max(e["length"] for e in ev) > 200 and max(e["length"] for e in tr) == 200
+    for a, b in zip(ev, tr):                               # the same noise gives the same first 200 steps, hence the same outcome
+        assert a["objective"] == b["objective"] == float(a["success"] and a["length"] <= 200)
+        assert not (b["success"] and not a["success"])

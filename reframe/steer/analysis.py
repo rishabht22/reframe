@@ -1,0 +1,145 @@
+"""The registered analyses. Every number in the paper comes from ``summary``.
+
+The replicate is the unit of analysis. Inputs are the packed runs (results/*.jsonl.gz) and the packed scores (results/scores.json).
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from .objectives import OBJECTIVES
+from .phases import PHASES
+from .results import curve, eval_rate, sign_flip_p, t_interval, train_mean
+
+CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"
+CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "success"), (SQUARE, "fast")]
+MAIN = [(CAN, "success"), (SQUARE, "success")]
+LABEL = {(CAN, "success"): "can_success", (CAN, "fast"): "can_fast", (CAN, "precise"): "can_precise", (SQUARE, "success"): "square_success",
+         (SQUARE, "fast"): "square_fast", (CAN8, "precise"): "can8_precise", (CAN8, "success"): "can8_success"}
+RULES = ("score", "share", "time", "response", "failure")      # ways to choose a phase before adaptation
+
+
+def index(records) -> dict:
+    return {(r["ckpt"], r["objective"], r["method"], r["seed"]): r for r in records}
+
+
+def relabel(frozen: dict, objective: str) -> np.ndarray:
+    """Outcomes of the frozen policy's evaluation episodes under any objective: the same episodes, only judged differently."""
+    task = frozen["ckpt"].split("_")[0]
+    o, e = OBJECTIVES[task][objective], frozen["eval"]
+    ok = np.array(e["success"], bool) & (np.array(e["length"]) <= o.max_steps)
+    if o.kind == "centered":
+        ok &= np.array(e["goal_dist"]) < o.tol
+    return ok.astype(float)
+
+
+def last(r, key) -> np.ndarray:
+    s = np.array(r["eval"]["steps"])
+    return np.array(r["eval"][key], float)[s == s.max()]
+
+
+def describe(x) -> dict:
+    """Mean and 95% t interval over replicates, and the replicate values."""
+    m, lo, hi = t_interval(x)
+    return dict(mean=float(m), lo=float(lo), hi=float(hi), values=[round(float(v), 5) for v in x])
+
+
+def compare(a, b) -> dict:
+    """Paired difference a - b over replicates."""
+    d = np.asarray(a, float) - np.asarray(b, float)
+    return dict(**describe(d), p=sign_flip_p(d), wins=int((d > 0).sum()), n=len(d))
+
+
+def spearman(x, y) -> float:
+    from scipy.stats import spearmanr
+    return float(spearmanr(x, y).statistic)
+
+
+def predictor(scores: dict, rule: str) -> np.ndarray:
+    return np.array(dict(score=scores["steering"]["score"], share=scores["main"]["share"], time=scores["time"], response=scores["response"],
+                         failure=scores["failure"])[rule])
+
+
+def gains(ix, cond, methods, reps) -> np.ndarray:
+    """Success minus the frozen policy's success on the same episodes: [replicate, method]."""
+    c, o = cond
+    return np.array([[eval_rate(ix[c, o, m, r]) - relabel(ix[c, "success", "frozen", r], o).mean() for m in methods] for r in reps])
+
+
+def prediction(ix, scores, conds, reps) -> dict:
+    """P1 and its alternatives: gain of the phase that a rule picks, minus the mean gain of the other three phases."""
+    G = {k: gains(ix, k, PHASES, reps) for k in conds}
+    out = dict(phase_gain={LABEL[k]: {p: describe(g[:, i]) for i, p in enumerate(PHASES)} for k, g in G.items()}, rules={}, picks={})
+
+    def measure(pick):                                     # pick[k]: chosen phase per replicate
+        adv = {k: np.array([g[r, pick[k][r]] - np.delete(g[r], pick[k][r]).mean() for r in range(len(reps))]) for k, g in G.items()}
+        gain = {k: g[np.arange(len(reps)), pick[k]] for k, g in G.items()}
+        return dict(advantage=describe(np.mean(list(adv.values()), 0)), gain=describe(np.mean(list(gain.values()), 0)),
+                    p=sign_flip_p(np.mean(list(adv.values()), 0)),
+                    by_condition={LABEL[k]: dict(advantage=describe(adv[k]), gain=describe(gain[k])) for k in conds},
+                    best=float(np.mean([pick[k][r] == G[k].mean(0).argmax() for k in conds for r in range(len(reps))])))
+    for rule in RULES:
+        S = {k: np.array([predictor(scores[LABEL[k]][str(r)], rule) for r in reps]) for k in conds}
+        pick = {k: s.argmax(1) for k, s in S.items()}
+        out["rules"][rule] = dict(measure(pick), spearman=spearman(np.ravel([S[k].mean(0) for k in conds]), np.ravel([G[k].mean(0) for k in conds])),
+                                  spearman_runs=spearman(np.ravel([S[k] for k in conds]), np.ravel([G[k] for k in conds])))
+        out["picks"][rule] = {LABEL[k]: [PHASES[i] for i in pick[k]] for k in conds}
+        if rule == "score":
+            out["score"] = {LABEL[k]: {p: describe(S[k][:, i]) for i, p in enumerate(PHASES)} for k in conds}
+    # the best phase, chosen on the other replicates (an unbiased ceiling), and a fixed phase for everything
+    loo = {k: np.array([np.delete(g, r, 0).mean(0).argmax() for r in range(len(reps))]) for k, g in G.items()}
+    out["rules"]["hindsight"] = measure(loo)
+    out["picks"]["hindsight"] = {LABEL[k]: [PHASES[i] for i in v] for k, v in loo.items()}
+    for i, p in enumerate(PHASES):
+        out["rules"][f"always_{p}"] = measure({k: np.full(len(reps), i) for k in conds})
+    out["any_phase_gain"] = describe(np.mean([g.mean(1) for g in G.values()], 0))
+    return out
+
+
+def outcomes(ix, cond, method, reps) -> dict:
+    """What an adapted policy does: objective, benchmark success, time and path of successes, and where failed episodes end."""
+    c, o = cond
+    R = [ix[c, "success" if method == "frozen" else o, method, r] for r in reps]
+    ob = [relabel(r, o) if method == "frozen" else last(r, "objective") for r in R]
+    ok = [last(r, "success") > 0 for r in R]
+    end = [last(r, "final_phase").astype(int) for r in R]
+    lifted = lambda r: np.mean([sum(p[2:]) > 0 for p, s in zip(r["eval_phase"], r["eval"]["steps"]) if s == max(r["eval"]["steps"])])
+    mean = lambda x, m: float(np.mean(x[m])) if m.any() else np.nan
+    return dict(objective=describe([y.mean() for y in ob]), success=describe([s.mean() for s in ok]), lifted=describe([lifted(r) for r in R]),
+                steps_success=describe([mean(last(r, "length"), s) for r, s in zip(R, ok)]), path_success=describe([mean(last(r, "path"), s) for r, s in zip(R, ok)]),
+                dist_success=describe([mean(last(r, "goal_dist"), s) for r, s in zip(R, ok)]),
+                failures={p: describe([np.mean((e == i) & ~s) for e, s in zip(end, ok)]) for i, p in enumerate(PHASES)})
+
+
+def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -> dict:
+    ix = index(main)
+    methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
+    S = dict(replicates=len(reps), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
+    for k in CONDITIONS:
+        S["cells"][LABEL[k]] = {m: outcomes(ix, k, m, reps) for m in dict.fromkeys(["frozen", *methods(k)])}
+    for k in CONDITIONS:                                   # the phase with the highest score against every other method, paired by replicate
+        l = LABEL[k]
+        pick = S["prediction"]["picks"]["score"][l]
+        sel = np.array([eval_rate(ix[(*k, p, r)]) for p, r in zip(pick, reps)])
+        parts = [outcomes(ix, k, p, [r]) for p, r in zip(pick, reps)]
+        S["cells"][l]["selected"] = {q: describe([x[q]["values"][0] for x in parts]) for q in parts[0] if q != "failures"}
+        S["cells"][l]["selected"]["failures"] = {p: describe([x["failures"][p]["values"][0] for x in parts]) for p in PHASES}
+        S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
+    ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
+    S["selected_minus_everywhere_all"] = describe(np.mean(ev, 0))
+    if online:
+        jx = index(online)
+        S["online"] = {}
+        for k in MAIN:
+            ms = [m for m in dict.fromkeys(r["method"] for r in online) if all((*k, m, r) in jx for r in reps)]
+            f = lambda q: {m: [q(jx[(*k, m, r)]) for r in reps] for m in ms}
+            budget = jx[(*k, ms[0], reps[0])]["budget"]
+            w = budget // 6                                # every point of a curve averages the episodes of one sixth of the budget
+            start, end, auc = {m: S["cells"][LABEL[k]][m]["objective"]["values"] for m in ms}, f(eval_rate), f(train_mean)
+            S["online"][LABEL[k]] = dict(
+                final={m: describe(v) for m, v in end.items()}, auc={m: describe(v) for m, v in auc.items()},
+                improvement={m: compare(end[m], start[m]) for m in ms}, against={m: compare(end["selected"], end[m]) for m in ms if m != "selected"},
+                against_auc={m: compare(auc["selected"], auc[m]) for m in ms if m != "selected"},
+                curves=dict(steps=(g := [w * i for i in range(1, budget // w + 1)]),
+                            **{m: [np.round(curve(jx[(*k, m, r)], g, w), 4).tolist() for r in reps] for m in ms}),
+                episodes={m: float(np.mean([len(jx[(*k, m, r)]["train"]["steps"]) for r in reps])) for m in ms})
+    return S

@@ -1,0 +1,211 @@
+"""Draw every result figure of the paper from results/summary.json.
+
+    python scripts/make_figures.py [--out paper/figures] [NAME ...]
+"""
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PHASES = ("reach", "grasp", "transport", "place")
+COLOR = dict(reach="#257de0", grasp="#f47230", transport="#00b894", place="#f2a600")
+INK, MUTED, GRID, FROZEN, EVERY, SELECT = "#1f2328", "#5b6470", "#e3e6ea", "#5b6470", "#6a4ce2", "#1f2328"
+TITLE = dict(can_success="Can, success", can_fast="Can, fast", can_precise="Can, precise", square_success="Square, success", square_fast="Square, fast")
+COL, WIDE = 3.45, 7.1                                       # column and page width in inches
+plt.rcParams.update({"font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
+                     "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5, "axes.edgecolor": MUTED, "axes.linewidth": .6, "text.color": INK,
+                     "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "xtick.major.width": .6, "ytick.major.width": .6, "axes.spines.top": False,
+                     "axes.spines.right": False, "pdf.fonttype": 42, "axes.axisbelow": True, "legend.frameon": False})
+
+
+def grid(ax, axis="y"):
+    ax.grid(axis=axis, color=GRID, lw=.6)
+    ax.tick_params(length=2)
+
+
+def interval(ax, x, d, color, marker="o", size=4.5, vertical=True, **kw):
+    lo, hi = max(d["lo"], 0) if kw.pop("clip", False) else d["lo"], d["hi"]
+    a, b = ([x, x], [lo, hi]) if vertical else ([lo, hi], [x, x])
+    ax.plot(a, b, color=color, lw=1.4, solid_capstyle="round", zorder=3)
+    p = (x, d["mean"]) if vertical else (d["mean"], x)
+    ax.plot(*p, marker, color=color, ms=size, mec="white", mew=.7, zorder=4, **kw)
+
+
+def teaser(S):
+    """The four phases of both tasks, with the success rate after steering in that phase only."""
+    fig = plt.figure(figsize=(WIDE, 2.25))
+    outer = fig.add_gridspec(1, 2, wspace=.16, left=.055, right=.955, top=.93, bottom=.09)
+    for g, (key, name) in zip(outer, (("can_success", "Can: put the can into its bin"), ("square_success", "Square: put the nut on the peg"))):
+        inner = g.subgridspec(2, 4, height_ratios=[1.12, 1], hspace=.04, wspace=.05)
+        for i, p in enumerate(PHASES):
+            ax = fig.add_subplot(inner[0, i])
+            ax.imshow(plt.imread(ROOT / f"paper/figures/frames/{key.split('_')[0]}_{p}.jpg"))
+            ax.set_xticks([]); ax.set_yticks([])
+            for s in ax.spines.values():
+                s.set(visible=True, color=COLOR[p], linewidth=1.6)
+            ax.set_title(p, pad=2.5)
+        ax = fig.add_subplot(inner[1, :])
+        c = S["cells"][key]
+        for i, p in enumerate(PHASES):
+            d = c[p]["objective"]
+            ax.bar(i, 100 * d["mean"], width=.5, color=COLOR[p], zorder=2)
+            hi = 100 * min(d["hi"], 1)
+            ax.plot([i, i], [100 * max(d["lo"], 0), hi], color=INK, lw=.9, zorder=3)
+            ax.text(i, hi + 2, f"{100 * d['mean']:.0f}%", va="bottom", ha="center", zorder=5, bbox=dict(fc="white", ec="none", pad=.6))
+        for m, col, lab, side in (("frozen", FROZEN, "not\nsteered", 0), ("everywhere", EVERY, "all\nphases", 1)):
+            v = 100 * c[m]["objective"]["mean"]
+            ax.axhline(v, color=col, lw=1.1, ls=(0, (4, 2)) if m == "frozen" else "-", zorder=1.5)
+            ax.annotate(lab, (3.5, v), xytext=(3, 0), textcoords="offset points", ha="left", va="center", fontsize=7, color=INK)
+        ax.set(xlim=(-.5, 3.5), ylim=(0, 100), xticks=[], yticks=[0, 50, 100])
+        ax.set_ylabel("success (%)" if key == "can_success" else "", labelpad=1)
+        ax.set_xlabel(name, labelpad=3)
+        grid(ax)
+    return fig
+
+
+def conditions(S):
+    """Success under each objective for every single-phase interface."""
+    fig, axs = plt.subplots(1, 5, figsize=(WIDE, 1.95), sharey=True)
+    order = ("reach", "grasp", "transport", "place", "everywhere")
+    for ax, (key, name) in zip(axs, TITLE.items()):
+        c = S["cells"][key]
+        f = 100 * c["frozen"]["objective"]["mean"]
+        ax.axhline(f, color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
+        picks = S["prediction"]["picks"]["score"][key]
+        for i, m in enumerate(order):
+            d = {k: 100 * v for k, v in c[m]["objective"].items() if k != "values"}
+            col = COLOR.get(m, EVERY)
+            v = 100 * np.array(c[m]["objective"]["values"])
+            ax.plot(np.full(len(v), i) + np.linspace(-.17, .17, len(v)), v, "o", ms=2.2, color=col, alpha=.45, mew=0, zorder=2)
+            interval(ax, i, d, col)
+            if m in PHASES:
+                ax.text(i, 2, picks.count(m) or "", ha="center", va="bottom", fontsize=7.5, color=INK)
+        ax.set(title=name, xticks=range(5), xlim=(-.5, 4.5), ylim=(0, 100))
+        ax.set_xticklabels([*PHASES, "all"], rotation=40, ha="right", rotation_mode="anchor")
+        grid(ax)
+    axs[0].set_ylabel("success under the objective (%)")
+    axs[0].annotate("not steered", (4.5, 100 * S["cells"]["can_success"]["frozen"]["objective"]["mean"]), xytext=(0, -2), textcoords="offset points", ha="right", va="top", fontsize=7)
+    fig.subplots_adjust(left=.06, right=.995, top=.9, bottom=.24, wspace=.08)
+    return fig
+
+
+def prediction(S):
+    """Steering score before adaptation against the measured gain, and how the rules for choosing a phase compare."""
+    P = S["prediction"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDE, 2.3), width_ratios=[1.15, 1])
+    shape = dict(can_success="o", can_fast="v", can_precise="D", square_success="s", square_fast="P")
+    for key, mk in shape.items():
+        for p in PHASES:
+            x, y = P["score"][key][p]["mean"], P["phase_gain"][key][p]
+            a.plot([x, x], [100 * y["lo"], 100 * y["hi"]], color=COLOR[p], lw=.7, alpha=.45, zorder=2)
+            a.plot(x, 100 * y["mean"], mk, color=COLOR[p], ms=5.5, mec="white", mew=.6, zorder=3)
+    a.axhline(0, color=MUTED, lw=.6); a.axvline(0, color=MUTED, lw=.6)
+    a.set(xlabel="steering score (before adaptation)", ylabel="gain after adaptation (points)")
+    grid(a, "both")
+    h = [Line2D([], [], color=COLOR[p], lw=3, label=p) for p in PHASES] + [Line2D([], [], color=MUTED, marker=m, lw=0, ms=5, label=TITLE[k]) for k, m in shape.items()]
+    a.legend(handles=h, ncol=1, loc="center left", bbox_to_anchor=(1.0, .5), handlelength=1.1, labelspacing=.25, borderaxespad=.3)
+    rows = [("hindsight", "best phase in hindsight"), ("score", "steering score (ours)"), ("share", "where the outcome is decided"), ("failure", "where failures end"),
+            ("time", "most decisions"), ("response", "largest action response"), ("always_grasp", "always grasp"), ("always_reach", "always reach")]
+    for i, (k, lab) in enumerate(rows):
+        d = {q: 100 * v for q, v in P["rules"][k]["gain"].items() if q != "values"}
+        interval(b, -i, d, COLOR["grasp"] if k == "score" else MUTED, vertical=False)
+    m = 100 * P["any_phase_gain"]["mean"]
+    b.axvline(m, color=MUTED, lw=1, ls=(0, (4, 2)), zorder=1)
+    b.annotate("random phase", (m, .6), xytext=(2, 0), textcoords="offset points", fontsize=7, va="bottom", ha="left")
+    b.set(yticks=[-i for i in range(len(rows))], yticklabels=[l for _, l in rows], ylim=(-len(rows) + .4, .9), xlabel="gain in success of the chosen phase (points)")
+    grid(b, "x")
+    b.tick_params(axis="y", length=0)
+    fig.subplots_adjust(left=.095, right=.985, top=.97, bottom=.17, wspace=1.02)
+    return fig
+
+
+def forest(S, rows, keys=("can_success", "square_success"), xlabel="success (%)", height=None):
+    fig, axs = plt.subplots(1, 2, figsize=(COL, height or .21 * len(rows) + .62), sharey=True)
+    for ax, key in zip(axs, keys):
+        c = S["cells"][key]
+        ax.axvline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
+        for i, (m, _) in enumerate(rows):
+            if m not in c:
+                continue
+            d = {k: 100 * v for k, v in c[m]["objective"].items() if k != "values"}
+            col = COLOR["grasp"] if m.startswith("selected") else EVERY if m.startswith("everywhere") else MUTED
+            interval(ax, -i, d, col, vertical=False)
+        ax.set(title=TITLE[key], yticks=[-i for i in range(len(rows))], yticklabels=[l for _, l in rows], ylim=(-len(rows) + .4, .6), xlabel=xlabel)
+        grid(ax, "x")
+        ax.tick_params(axis="y", length=0)
+    return fig
+
+
+def baselines(S):
+    return forest(S, [("selected", "selected phase (ours)"), ("selected_kl0.3", "selected, KL 0.3"), ("everywhere", "all phases"), ("everywhere_kl0.3", "all phases, KL 0.3"),
+                      ("dsrl_style", "DSRL-style"), ("pss_style", "PSS-style, 8 directions"), ("random_k8", "8 random directions"), ("residual", "action residual")])
+
+
+def ablations(S):
+    return forest(S, [("selected", "best-scored phase (ours)"), ("top2", "two best phases"), ("top3", "three best phases"), ("everywhere", "all four phases"),
+                      ("pss_style", "one basis for all phases"), ("phase_k8", "one basis per phase"), ("shuffled_k8", "bases of wrong phases"), ("randphase_k8", "random basis per phase")])
+
+
+def data(S):
+    """Success against the number of source episodes, and learning curves of the online stage."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 1.85), sharey=True)
+    for ax, key in zip(axs, ("can_success", "square_success")):
+        c = S["cells"][key]
+        n = (100, 300, 1200)
+        ax.axhline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
+        for j, (m, col, lab) in enumerate((("selected", COLOR["grasp"], "selected phase"), ("everywhere", EVERY, "all phases"))):
+            D = [c[m if k == 1200 else f"{m}_n{k}"]["objective"] for k in n]
+            x = np.array(n) * (1.05 if j else 1 / 1.05)
+            ax.plot(x, [100 * d["mean"] for d in D], color=col, lw=1.6, zorder=3, label=lab)
+            for a, d in zip(x, D):
+                interval(ax, a, {k: 100 * v for k, v in d.items() if k != "values"}, col)
+        ax.set_xscale("log")
+        ax.minorticks_off()
+        ax.set(title=TITLE[key], xticks=n, xticklabels=n, xlabel="source episodes", ylim=(0, 100))
+        grid(ax)
+    axs[0].set_ylabel("success (%)")
+    axs[0].legend(loc="lower right", handlelength=1.4)
+    return fig
+
+
+def online(S):
+    """Success during the online stage: mean and range over the replicates."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 1.95), sharey=True)
+    style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases"), pss_style=("#008a17", (0, (4, 1.5)), "PSS-style"), residual=(MUTED, (0, (1.5, 1)), "residual"))
+    for ax, key in zip(axs, ("can_success", "square_success")):
+        o, c = S["online"][key], S["cells"][key]
+        ax.axhline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
+        for m, (col, ls, lab) in style.items():
+            g, Y = np.array(o["curves"]["steps"]) / 1000, 100 * np.array(o["curves"][m])
+            ax.plot(g, np.nanmean(Y, 0), color=col, ls=ls, lw=1.6, label=lab, zorder=3)
+            if m in ("selected", "everywhere"):
+                ax.fill_between(g, np.nanmin(Y, 0), np.nanmax(Y, 0), color=col, alpha=.13, lw=0, zorder=2)
+        ax.set(title=TITLE[key], xlabel="online steps (thousands)", ylim=(0, 100))
+        grid(ax)
+    axs[0].set_ylabel("success (%)")
+    axs[0].legend(loc="lower right", handlelength=1.8, labelspacing=.2)
+    return fig
+
+
+FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online)
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("names", nargs="*", default=list(FIGURES))
+    ap.add_argument("--summary", type=Path, default=ROOT / "results" / "summary.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "paper" / "figures")
+    a = ap.parse_args()
+    S = json.loads(a.summary.read_text())
+    for n in a.names:
+        fig = FIGURES[n](S)
+        tight = {} if n in ("teaser", "conditions", "prediction") else dict(bbox_inches="tight", pad_inches=.01)
+        fig.savefig(a.out / f"{n}.pdf", metadata=dict(CreationDate=None), **tight)
+        plt.close(fig)
+        print(n)

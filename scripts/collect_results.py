@@ -23,5 +23,5 @@ out = Path(__file__).resolve().parents[1] / "results" / f"{a.name}.jsonl.gz"
 save(rec, out)
 print(len(rec), "runs ->", out, f"{out.stat().st_size / 1e6:.2f} MB")
 for r in rec:
-    print(f"{r['ckpt']:26s} {r['objective']:8s} {r['method']:26s} s{r['seed']} offline {eval_rate(r, 0):.3f} "
-          + (f"online {eval_rate(r):.3f} train mean {train_mean(r):.2f} " if r["budget"] else "") + f"success {eval_rate(r, key='success'):.3f} {r['wall_s']}s")
+    print(f"{r['ckpt']:26s} {r['objective']:8s} {r['method']:26s} r{r['seed']} objective {eval_rate(r):.3f} success {eval_rate(r, key='success'):.3f} "
+          + (f"train mean {train_mean(r):.2f} " if r["budget"] else "") + f"{r['wall_s']}s")

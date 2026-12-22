@@ -29,10 +29,11 @@ def source(ckpt, r):
     return f"source_r{10 + r}_{SOURCE[ckpt]}"
 
 
-def ranking(ckpt, objective, r) -> list:
-    """Phases of this replicate from the highest to the lowest steering score."""
+def ranking(ckpt, objective, r, episodes=None) -> list:
+    """Phases of this replicate from the highest to the lowest steering score, computed from all or the first ``episodes`` source episodes."""
     d = json.loads((runs_root() / "scores" / f"{ckpt}_{objective}_{source(ckpt, r)}.json").read_text())
-    return [PHASES[i] for i in np.argsort(d["steering"]["score"])[::-1]]
+    s = d["steering"]["score"] if episodes is None else d["first_episodes"][str(episodes)]["steering"]
+    return [PHASES[i] for i in np.argsort(s)[::-1]]
 
 
 def gate(phases) -> str:
@@ -79,6 +80,12 @@ def ablations():
     return J
 
 
+def data():
+    """The same methods with fewer source episodes. The phase is selected from the same few episodes."""
+    return [job(c, o, r, f"{m}_n{n}", i, source_episodes=n) for r in REPLICATES for c, o in MAIN for n in (100, 300)
+            for m, i in (("selected", gate(ranking(c, o, r, n)[:1])), ("everywhere", "full"))]
+
+
 def online():
     J = []
     for r in REPLICATES:
@@ -91,5 +98,5 @@ def online():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "online"])
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online"])
     json.dump(globals()[ap.parse_args().stage](), sys.stdout, indent=0)

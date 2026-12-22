@@ -76,7 +76,7 @@ def main():
             X = [dict(e) for e in X]
             advantages(X)
             return dict(steering=steering_score(X, boot=2)["score"].round(4).tolist(), share=share(X, P, seeds=1)["share"])
-        out["first_episodes"] = {n: both(X[:n], P[:n]) for n in (100, 200, 400, 800) if n < len(X)}
+        out["first_episodes"] = {n: both(X[:n], P[:n]) for n in (100, 300, 600) if n < len(X)}
         out["rule"] = {}
         for name, kw in dict(near_08=dict(near=0.08), near_12=dict(near=0.12), lift_10=dict(lift=0.010), lift_25=dict(lift=0.025),
                              goal_small=dict(goal_radius=rule.goal_radius - 0.03), goal_large=dict(goal_radius=rule.goal_radius + 0.03)).items():

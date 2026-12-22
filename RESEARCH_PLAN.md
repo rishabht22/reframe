@@ -61,6 +61,7 @@ actor, KL target 1 nat per steered decision. No hyperparameter depends on the ph
 | single | frozen, everywhere, reach, grasp, transport, place | all five |
 | baselines | BASELINES | Can success, Square success |
 | ablations | two and three best-scored phases, per-phase directions (k = 8), the same directions given to the wrong phases, random directions per phase | Can success, Square success |
+| data | selected phase (score from the same episodes) and everywhere, from only the first 100 and 300 source episodes | Can success, Square success |
 | online | selected phase, everywhere, response directions (PSS-style), residual. 40k more steps on Can, 60k on Square | Can success, Square success |
 
 "Selected" always means the phase with the highest steering score of that replicate. For the offline stage this is one of the four
@@ -75,12 +76,11 @@ single-phase runs, looked up after the runs.
 
 **Secondary analyses.** The gain of the phase that each alternative rule would pick (decision share, share of decisions, action response to
 noise, where failed episodes end). Rank correlation between score and gain over the 20 phase-condition pairs. Comparison with each
-baseline. Number of phases. Directions. Learning curves of the online stage. Harm to benchmark success under the other
+baseline. Success against the number of source episodes (100, 300, 1200). Number of phases. Directions. Learning curves of the online stage. Harm to benchmark success under the other
 objectives. Trajectory length and episode length.
 
-**Robustness**, registered now, run after the main stages: scores from the first 100, 200, 400 and 800 episodes, adaptation
-of the selected phase and of all phases from the first 400 and 100 source episodes, scores under changed phase thresholds,
-noise on the observed object position at evaluation, a second Can checkpoint (`can_dppo_e8000`, precise).
+**Robustness**, registered now, run after the main stages: scores from the first 100, 300 and 600 episodes, scores under
+changed phase thresholds, constant errors on the observed object position at evaluation, a second Can checkpoint (`can_dppo_e8000`, precise).
 
 **Reporting.** Every run is reported, whatever its result. If P1 or P2 fails, the paper says so in the abstract.
 

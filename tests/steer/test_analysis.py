@@ -1,0 +1,55 @@
+"""The registered analysis on synthetic runs with a known best phase."""
+import numpy as np
+import pytest
+
+from reframe.steer.analysis import CONDITIONS, LABEL, MAIN, relabel, summary
+from reframe.steer.phases import PHASES
+
+BEST = dict(can_success=1, can_fast=1, can_precise=2, square_success=0, square_fast=0)
+REPS, N = (1, 2, 3, 4, 5), 400
+
+
+def record(ckpt, objective, method, seed, rate, rng, online=False):
+    y = (np.arange(N) < rate * N).astype(float)
+    ev = dict(steps=[0] * N, objective=y.tolist(), success=y.tolist(), length=[150] * N, final_phase=[0] * N, goal_dist=[0.01] * N, path=[1.0] * N)
+    tr = dict(steps=[100, 200], objective=[rate, rate], success=[1, 1], length=[100, 100], final_phase=[3, 3]) if online else {}
+    return dict(ckpt=ckpt, objective=objective, method=method, seed=seed, eval=ev, eval_phase=[[10, 10, 5, 5]] * N, train=tr, budget=200)
+
+
+@pytest.fixture(scope="module")
+def data():
+    rng = np.random.default_rng(0)
+    main, scores, online = [], {}, []
+    for (c, o) in CONDITIONS:
+        l = LABEL[c, o]
+        scores[l] = {}
+        for r in REPS:
+            if o == "success":
+                main.append(record(c, o, "frozen", r, 0.4, rng))
+            gain = np.where(np.arange(4) == BEST[l], 0.3, 0.0) + 0.01 * r
+            main += [record(c, o, p, r, 0.4 + g, rng) for p, g in zip(PHASES, gain)] + [record(c, o, "everywhere", r, 0.6, rng)]
+            wrong = np.roll(gain, 1)
+            scores[l][str(r)] = dict(steering=dict(score=gain.tolist()), main=dict(share=wrong.tolist()), time=[.25] * 4, response=gain.tolist(), failure=wrong.tolist())
+            if (c, o) in MAIN:
+                online += [record(c, o, m, r, 0.8, rng, True) for m in ("selected", "everywhere")]
+    return main, scores, online
+
+
+def test_primary_analyses_recover_the_known_effect(data):
+    S = summary(*data)
+    P = S["prediction"]
+    assert P["rules"]["score"]["advantage"]["mean"] == pytest.approx(0.3, abs=0.01) and P["rules"]["score"]["best"] == 1
+    assert P["rules"]["share"]["advantage"]["mean"] == pytest.approx(-0.1, abs=0.01)
+    assert P["rules"]["hindsight"]["advantage"]["mean"] == pytest.approx(0.3, abs=0.01)
+    assert P["picks"]["score"]["can_precise"] == ["transport"] * 5
+    assert P["any_phase_gain"]["mean"] == pytest.approx(0.075 + 0.03, abs=0.01)
+    d = S["against"]["can_success"]["everywhere"]
+    assert d["mean"] == pytest.approx(0.13, abs=0.01) and d["wins"] == 5 and d["p"] == pytest.approx(2 / 32)
+    assert S["online"]["can_success"]["improvement"]["everywhere"]["mean"] == pytest.approx(0.2, abs=0.01)
+
+
+def test_frozen_episodes_are_judged_under_every_objective():
+    r = dict(ckpt="can_dppo_e5000", eval=dict(success=[1, 1, 1, 0], length=[150, 250, 150, 300], goal_dist=[0.01, 0.02, 0.1, 0.0]))
+    assert relabel(r, "success").tolist() == [1, 1, 1, 0]
+    assert relabel(r, "fast").tolist() == [1, 0, 1, 0]
+    assert relabel(r, "precise").tolist() == [1, 1, 0, 0]

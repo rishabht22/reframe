@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 EPISODE = ("steps", "objective", "success", "length", "final_phase")        # kept for every training episode
-EVAL = ("steps", "objective", "success", "length", "final_phase", "goal_dist")   # kept for every evaluation episode
+EVAL = ("steps", "objective", "success", "length", "final_phase", "goal_dist", "path")   # kept for every evaluation episode
 
 
 def _rows(path):
@@ -27,7 +27,7 @@ def collect(run_dir: Path) -> dict:
                 interface=cfg["interface"], agent=c["agent"], source_episodes=c["source_episodes"], source_steps=cfg["source_steps"],
                 code=cfg["code"], updates=done["updates"], wall_s=round(done["wall_s"]), stats=done["stats"],
                 train={k: [num(r[k]) for r in tr] for k in EPISODE}, train_phase=[r["phase"] for r in tr],
-                eval={k: [num(r[k]) for r in ev] for k in EVAL}, eval_seeds=[r["seed"] for r in ev])
+                eval={k: [num(r[k]) for r in ev] for k in EVAL}, eval_phase=[r["phase"] for r in ev], eval_seeds=[r["seed"] for r in ev])
 
 
 def save(records: list, path: Path):

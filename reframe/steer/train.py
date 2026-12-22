@@ -69,7 +69,7 @@ class Runner:
         """What the actor and critic see: normalised observation, elapsed time, and the phase as a one-hot vector."""
         ph = np.zeros(N_PHASES, np.float32)
         ph[int(self.rule(obs))] = 1
-        return np.concatenate([self.pol.normalize(obs), [t / self.obj.max_steps], ph]).astype(np.float32)
+        return np.concatenate([self.pol.normalize(obs), [min(t / self.obj.max_steps, 1.0)], ph]).astype(np.float32)
 
     def store(self, steered: list, n_decisions: int, reward: float):
         """Turn the steered decisions of one finished episode into transitions that span ``n_step`` steered decisions."""
@@ -142,7 +142,10 @@ class Runner:
 
     # ------------------------------------------------------------------------------------------------ episodes
     def episode(self, seed, rng, mode=False, train=False, offset=None) -> dict:
-        """One episode. ``offset`` [3] is a constant error of the observed object position (phase rule, actor and policy see it)."""
+        """One episode. Training episodes end at the objective's time limit. Evaluation episodes run to the benchmark's limit, so that
+        success on the original task stays visible under every objective. ``offset`` [3] is a constant error of the observed object
+        position (phase rule, actor and policy see it)."""
+        self.env.max_episode_steps = self.obj.max_steps if train else self.pol.max_steps
         see = (lambda o: o) if offset is None else (lambda o: shift_object(o, offset))
         obs, t, i, steered, done = self.env.reset(seed), 0, 0, [], False
         ph_n = np.zeros(N_PHASES, int)
@@ -162,7 +165,7 @@ class Runner:
                     break
             obs = r.obs
             i += 1
-        rew = self.obj.reward(self.task, obs, r.success)
+        rew = self.obj.reward(self.task, obs, bool(r.success and t <= self.obj.max_steps))
         if train:
             self.store(steered, i, rew)
         return dict(seed=int(seed), objective=rew, success=bool(r.success), length=t, decisions=i, steered=len(steered) if train else None,
