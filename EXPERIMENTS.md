@@ -19,7 +19,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | completed | `results/b5_can_precise_full/table.json` | Yes: the objective rises from 0.40 to 0.68, benchmark success from 0.76 to 0.83. Setting D2 stays |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | completed | `results/b6_can_residual/table.json` | No size improved the policy when evaluated with its exploration noise (0.05 is least harmful; see B6b). Constant noise reached 0.69 on average, about level with full steering |
 | B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
-| B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
+| B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | completed | `results/b7_can_fast_full/table.json` | Yes: the objective rises from 0.34 to 0.51, benchmark success stays (0.82, 0.80). It becomes setting D3 |
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
@@ -215,6 +215,9 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
 - The residual prediction held (no size gained). The constant-noise prediction **failed**: it ended slightly above full steering, not between the two.
 - One residual run (0.2, seed 100) stopped at a resume, because another run was writing the shared basis file at that moment. It was resumed from its checkpoint
   with unchanged code and finished. The file is now written in one step.
+
+**B7 outcome.** Objective, seeds 100 / 101: 0.32 / 0.35 at the start, 0.44 / 0.57 after 100,000 steps (mean gain 0.17). Benchmark success 0.78 / 0.85 at the start,
+0.73 / 0.87 at the end. The median time of a successful episode fell from 176 / 178 to 161 / 162 steps. Passed, so it becomes D3. Both predictions held.
 
 ### B8 (2026-12-22, 22:30 UTC; seven of the eight B6 runs seen)
 
