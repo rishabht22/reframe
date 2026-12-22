@@ -331,6 +331,62 @@
    "status": "verified"
   },
   {
+   "id": "DevStartCanA",
+   "text": "Can (5000), benchmark success: score of the frozen policy, percent, two development seeds",
+   "value": "46",
+   "source": "results/b2b_can_ppo/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevEndCanA",
+   "text": "Can (5000), benchmark success: score after 100,000 steps of full steering, percent, two development seeds",
+   "value": "65",
+   "source": "results/b2b_can_ppo/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevStartCanB",
+   "text": "Can (8000), precise placement: score of the frozen policy, percent, two development seeds",
+   "value": "40",
+   "source": "results/b5_can_precise_full/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevEndCanB",
+   "text": "Can (8000), precise placement: score after 100,000 steps of full steering, percent, two development seeds",
+   "value": "68",
+   "source": "results/b5_can_precise_full/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SquareFullStart",
+   "text": "Square: success of full steering, percent, two development seeds (before training)",
+   "value": "54.0",
+   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SquareFullMid",
+   "text": "Square: success of full steering, percent, two development seeds (after 100,000 steps)",
+   "value": "47.5",
+   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SquareFullEnd",
+   "text": "Square: success of full steering, percent, two development seeds (after 200,000 steps)",
+   "value": "42.5",
+   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "FlipRawCanA",
    "text": "Can (5000): decisions with a gripper flip after a one-unit shift in the raw directions, percent, k = 4",
    "value": "14",

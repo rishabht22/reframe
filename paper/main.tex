@@ -207,6 +207,12 @@ respect (\FlipBalCanA\% against \FlipRawCanA\%, and \FlipBalCanB\% against \Flip
 arm motion and give up little control of the gripper. At $k=8$ the two rankings are alike in both numbers, within \ShiftEightDiff\%.
 
 \section{Does the Choice Matter for Learning?}
+\textbf{Where steering learns at all.} Comparing directions is informative only where some form of steering improves the policy. During development we
+therefore trained with all 28 directions first, with two seeds per case. In 100,000 robot steps the success of Can (5000) rose from \DevStartCanA\% to \DevEndCanA\%, and
+precise placement with Can (8000) from \DevStartCanB\% to \DevEndCanB\%. On Square, success fell instead, from \SquareFullStart\% to \SquareFullMid\% after 100,000 steps and
+\SquareFullEnd\% after 200,000. By a rule fixed beforehand, Square was then left out of the comparison. We do not know why it failed. One possible reason is that the same shift of
+the noise changes the actions of the Square policy only about half as much (Fig.~\ref{fig:shift}, all 28 directions).
+
 \pending{main comparison, ablations, robustness and failure analysis}
 
 \section{Limitations}
