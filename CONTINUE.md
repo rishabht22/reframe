@@ -15,17 +15,18 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - Confirmatory protocol written as plan 0.9 (`RESEARCH_PLAN.md`, section 9; D-052).
 - B4 done: full steering does not improve Square (0.54 to 0.43 in 200,000 steps), so Square has no training comparison (D-053).
 - B5 done: full steering improves precise placement with Can e8000 (0.40 to 0.68). It is setting D2.
-- **Running: B6** (residual sizes and constant noise). Size 0.2, seed 100, stopped because another run was writing a shared file; its checkpoint is intact.
-- Registered, not started: **B6b** (residual size again, evaluated without exploration noise) and **B7** (deadline objective, possible setting D3).
+- B6 done: residual actions did not improve the policy at any size (scored with their exploration noise, which B6b corrects). A constant noise vector found by search
+  reached 0.69 on Can e5000, level with full steering. It is a strong baseline.
+- **Running: B7** (deadline objective, possible setting D3) and **B8** (B3 controllers with and without random noise). First B8 result: without noise the policy fails
+  almost always, because it stops at the can with the gripper open.
+- Registered, not started: **B6b** (residual size again, evaluated without exploration noise) and **C3** (which part of the noise the frozen policy needs).
 
 ## Next action
 
-1. Finish B6 with the code it started with: `python scripts/run_matrix.py --workers 4 --config configs/redesign/b6_can_residual.json` (run it again until all
-   eight runs are done; never start it twice at once).
-2. Only then bring in the two waiting commits (deadline objective, noise-free residual evaluation, one-step file writes, more detail in summaries). They are on a
-   detached worktree of this container and must not touch `reframe/` while B6 can still resume. If the container is gone, write them again
-   from the B6b and B7 notes in `EXPERIMENTS.md`.
-3. Run B7 and B6b together, summarise with `scripts/summarise_matrix.py`, commit, apply their rules.
+1. Finish B7 and B8 (`scripts/run_matrix.py --config configs/redesign/b7_can_fast_full.json`, `scripts/replay_controllers.py --config configs/redesign/b8_noise_free.json`); then
+   run B6b with `scripts/run_matrix.py` and C3 with `scripts/noise_parts.py`. At most four simulator processes together.
+2. Summarise, commit, apply the registered rules in `EXPERIMENTS.md`.
+3. From now on do not edit `reframe/` until the confirmatory runs are finished: a resume is refused if the imported code has changed.
 4. Fill the open choices into section 9, raise the plan to version 1.0, write the configs `d1`, `d2`, `d3` and `confirmatory.json`, commit, start seeds 200 to 209.
 5. Then stage E: `e1` (k = 2 and 8), `e2` and `e3` with `scripts/replay_controllers.py` (written, not run yet).
 6. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Figures of the main results:
