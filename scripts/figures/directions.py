@@ -80,21 +80,29 @@ def simulate():
         print(f"{r['moment']:15s} {r['case']:16s} hand {d:5.1f} mm from frozen, opening {r['gripper_opening_mm']:5.1f} mm, object z {r['object'][2]:.3f}")
 
 
+def gripper_state(mm):
+    """Openings seen in the data: about 80 mm fully open, 49 mm around the can, 2 mm closed on nothing."""
+    return "open" if mm > 70 else "holds the can" if mm > 30 else "closed, empty"
+
+
 def plot():
     from style import PAGE, plt
     f, info = np.load(OUT)["frames"], json.loads(INFO.read_text())["cases"]
     n = len(CASES)
-    fig, axes = plt.subplots(len(MOMENTS), n, figsize=(PAGE, 3.0), gridspec_kw=dict(wspace=0.03, hspace=0.03))
+    fig, axes = plt.subplots(len(MOMENTS), n, figsize=(PAGE, 2.75), gridspec_kw=dict(wspace=0.03, hspace=0.04))
     for i, (ax, img, r) in enumerate(zip(axes.ravel(), f, info)):
-        ax.imshow(img[150:750, 150:750]); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        x = 150 if i < n else 300                                                # the arm is farther right in the second row
+        ax.imshow(img[180:720, x:x + 600]); ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
         ax.spines[:].set_visible(False)
+        d = 1000 * np.linalg.norm(np.subtract(r["hand"][-1], info[i - i % n]["hand"][-1]))
+        ax.text(0.03, 0.03, f"gripper {gripper_state(r['gripper_opening_mm'])}" + (f"\nhand {d:.0f} mm away" if i % n else ""), transform=ax.transAxes, fontsize=6,
+                va="bottom", bbox=dict(facecolor="white", edgecolor="none", pad=1.5, alpha=0.85))
         if i < n:
             ax.set_title(CASES[i][0], loc="left")
         if i % n == 0:
             ax.set_ylabel(r["moment"])
     out = REPO / "paper/figures/directions.pdf"
     fig.savefig(out); print(out)
-
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

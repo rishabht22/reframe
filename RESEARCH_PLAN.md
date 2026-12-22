@@ -1,8 +1,8 @@
 # Research plan
 
-Version 0.2, 2026-12-22. **Provisional.** Version 0.1 asked whether steering directions should depend on the task phase; B1
-answered that mostly negatively and pointed to the gripper instead (D-049). Version 1.0 will be the registered confirmatory
-protocol (stage C). Changes are recorded in `DECISIONS.md`.
+Version 0.9, 2026-12-22. Section 9 is the confirmatory protocol. It was written after B3 and before any result of B4, B5 or B6. Three
+choices are open and follow from the registered rules of those experiments. Version 1.0 fills them in and is committed before any
+confirmatory seed is used. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are recorded in `DECISIONS.md`.
 
 ## 1. What the first phase leaves us
 
@@ -93,3 +93,55 @@ building an interface is reported separately and in the total.
 Measured on 2026-12-22 with random actions: four simulator processes give about 390 environment steps per second together,
 so at most 1.4 million steps per hour, before learning and evaluation. The experiment matrix is sized from measured cost and
 seed-to-seed variability at the end of stage B.
+
+## 9. Confirmatory protocol
+
+### Settings
+
+| Setting | Frozen policy | Objective | Status of the objective | Budget |
+|---|---|---|---|---|
+| D1 | Can, 5000 epochs | benchmark success | development used it (B2, B3) | 100,000 steps |
+| D2 | Can, 8000 epochs | precise placement | held out: directions, learner and sizes were chosen without it; only full steering is tried first (B5) | 100,000 steps |
+| D3 | Square | benchmark success | only full steering is tried first (B4) | set by B4 |
+
+Open until B4 to B6 report: whether D3 is included and with which budget (B4), whether the objective of D2 stays (B5), and the size of the residual
+corrections (B6).
+
+### Methods
+
+| Method | Seeds | Note |
+|---|---|---|
+| balanced, k = 4 (ours) | 200 to 209 | |
+| raw, k = 4 (PSS-style) | 200 to 209 | PSS ranking rule, our learner |
+| gripper-only, random, k = 4 | 200 to 204 | controls |
+| all 28 directions | 200 to 204 | strongest simple alternative |
+| residual actions | 200 to 204 | D1 and D2 only |
+| constant noise (golden-ticket-style, small budget) | 200 to 204 | D1 and D2 only |
+| frozen policy | all | the score at step 0, on the same episodes |
+
+All learned methods share the learner, its setting (D-051), networks, reward, budget, reset seeds and evaluation episodes. Nothing is tuned per setting
+or per method, except one size for the residual baseline. Directions come from 30 source rollouts of each frozen policy (512 states), before any reward is seen.
+
+### Measurements
+
+- Evaluation on the same 100 episodes at the start and after every 25,000 steps.
+- **Primary metric:** area under the success curve over the budget (0 to 1); in D2 under the curve of the objective.
+- **Primary comparison:** D = balanced minus raw, paired by seed. Per seed, D is averaged over the settings; the estimate is the mean over the 10 seeds
+  with a 95% t interval. H2 is supported if the interval lies above zero, contradicted if it lies below, and unresolved otherwise. The expected half-width
+  is about 0.03 with three settings (standard deviation 0.072 in B3) and 0.04 with two.
+- Secondary: D for each setting; final success or objective; balanced against all 28, gripper-only, random, residual and constant noise (5 seeds each, intervals,
+  no claim of significance); in D2 the benchmark success; completion time; where failures happen.
+- Every run is reported. A run that crashes is resumed or restarted with the same seed, and this is noted. No seeds are added.
+
+### Stage E, after D1
+
+| ID | Question | Runs |
+|---|---|---|
+| E1 | Does the difference between raw and balanced shrink as k grows (H4)? k = 2 and 8 on D1; C2 predicts a larger difference at 2 and none at 8 | 2 rankings, 2 sizes, seeds 200 to 204 |
+| E2 | Do adapted controllers tolerate a wrong object position (10 and 20 mm)? Final controllers of D1, no training | frozen, raw, balanced, full; seeds 200 to 204; 100 episodes each |
+| E3 | Which failures does adaptation remove, and how does the behaviour change? Paths and end states of D1 and D2 | replays, no training |
+
+Predictions: H2 supported (55%); D positive in D1 (65%), D2 (65%) and D3 (55%); random is lowest among the k = 4 interfaces in every setting where full steering
+improves (80%); balanced is within 0.05 AUC of all 28 directions (70%); the raw-balanced difference at k = 8 is within 0.03 (65%).
+
+Cost: 45 runs per setting at about 42 minutes, four at a time, is about 8 hours for D1 and for D2. Stage E adds about 4 hours.

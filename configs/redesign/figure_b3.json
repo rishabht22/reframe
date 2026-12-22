@@ -1,0 +1,3 @@
+{"ylabel": "Success (%)", "out": "artifacts/figures/b3.pdf",
+ "panels": [{"title": "Can, 5000 epochs (3 seeds)", "config": "configs/redesign/b3_can_interfaces.json", "metric": "success",
+  "methods": {"raw": "raw_k4", "balanced": "balanced_k4", "full": "full", "random": "random_k4"}}]}

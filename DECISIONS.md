@@ -658,3 +658,12 @@ Entries above this line belong to the first phase and are not edited. They bind 
   0.997 on Can and 0.9995 on Square, computed from the saved interfaces before any training). H3 is reworded accordingly: raw should
   behave like gripper-only steering.
 - Status: active
+
+### D-052: Design of the confirmatory experiment, before B4 to B6 report
+- Date: 2026-12-22, 20:00 UTC
+- Evidence: B3. The paired difference between balanced and raw varies a lot between seeds (standard deviation 0.072 in AUC), so one task cannot resolve an
+  effect of 0.03 with an affordable number of seeds.
+- Decision: 10 seeds for balanced and raw, 5 for every other method. The primary estimate averages the difference over the settings for each seed, which
+  narrows its interval without adding seeds later. Each setting is also reported alone. All rules are in `RESEARCH_PLAN.md`, section 9.
+- Alternative considered: 10 seeds for every method. Rejected, because it would add about 45% more computing for comparisons that carry no main claim.
+- Status: active
