@@ -6,6 +6,8 @@
 Config: {"name", "train": {TrainConfig fields}, "methods": {method: {overrides}}, "seeds": [...]}.  Runs are ordered seed by
 seed, so an interrupted matrix has complete seeds.  Working files go to artifacts/runs/steer/<name>/<method>_s<seed>; when a
 run ends, its summary and manifest are written to results/<name>/ for committing.  Start the same command again to resume.
+With "learner": "ppo" the fields of "train" are those of AdaptConfig, and "basis" names an interface of the folder "interfaces"
+("raw_k4"; null = all noise directions).
 """
 import argparse
 import json
@@ -25,19 +27,38 @@ from reframe.paths import RUNS_ROOT  # noqa: E402
 def jobs(cfg):
     for seed in cfg["seeds"]:
         for m, over in cfg["methods"].items():
-            yield f"{m}_s{seed}", {**cfg["train"], **over, "method": m, "seed": seed}
+            t = {**cfg["train"], **over, "method": m, "seed": seed}
+            if cfg.get("learner") == "ppo":
+                t |= {"learner": "ppo", "interfaces": cfg["interfaces"], "ppo": {**cfg["train"]["ppo"], **over.get("ppo", {})}}
+            yield f"{m}_s{seed}", t
+
+
+def child_ppo(train, run_dir):
+    from reframe.paths import ROOT
+    from reframe.phase.interface import SteeringInterface
+    from reframe.phase.ppo_run import fixed_basis, run_ppo
+    train.pop("learner")
+    folder, basis = train.pop("interfaces"), train.pop("basis")
+    if basis:
+        train["U_path"] = fixed_basis(ROOT / "interfaces" / folder / f"{basis}.npz", ROOT / "bases" / folder / f"{basis}.npy")
+    s, m = run_ppo(train, run_dir, SteeringInterface.load(ROOT / "interfaces" / folder / "full_k28.npz").rule)
+    m["config"]["U_path"] = m["steering"]["U_file"] = f"interfaces/{folder}/{basis}.npz" if basis else "identity"
+    return s, m
 
 
 def child(train, run_dir, export):
     import torch
     torch.set_num_threads(1)
-    from reframe.paths import ROOT
-    from reframe.phase.train import SteeringRun, TrainConfig
-    train["interface"] = str(ROOT / "interfaces" / train["interface"])
-    s = SteeringRun(TrainConfig(**train), run_dir).run()
-    m = json.loads((Path(run_dir) / "manifest.json").read_text())
-    for d in (s["config"], m["config"]):
-        d["interface"] = str(Path(d["interface"]).relative_to(ROOT))
+    if train.get("learner") == "ppo":
+        s, m = child_ppo(train, run_dir)
+    else:
+        from reframe.paths import ROOT
+        from reframe.phase.train import SteeringRun, TrainConfig
+        train["interface"] = str(ROOT / "interfaces" / train["interface"])
+        s = SteeringRun(TrainConfig(**train), run_dir).run()
+        m = json.loads((Path(run_dir) / "manifest.json").read_text())
+        for d in (s["config"], m["config"]):
+            d["interface"] = str(Path(d["interface"]).relative_to(ROOT))
     for k in ("checkpoint", "normalization"):
         m["generator"][k] = Path(m["generator"][k]).name
     Path(export).parent.mkdir(parents=True, exist_ok=True)
@@ -56,9 +77,10 @@ def main():
     todo = [(n, t) for n, t in jobs(cfg) if not (out / f"{n}.json").exists()]
     if a.status:
         for n, t in jobs(cfg):
-            f, e = out / f"{n}.json", root / n / "evals.jsonl"
+            f, e = out / f"{n}.json", root / n / ("eval_summary.jsonl" if cfg.get("learner") == "ppo" else "evals.jsonl")
             ev = [json.loads(x) for x in e.read_text().splitlines()] if e.exists() else []
-            print(f"{n:28s} {'done' if f.exists() else 'open':5s}", " ".join(f"{r['steps'] // 1000}k:{r['success']:.2f}" for r in ev))
+            print(f"{n:28s} {'done' if f.exists() else 'open':5s}",
+                  " ".join(f"{r.get('train_steps', r.get('steps')) // 1000}k:{r.get('rate', r.get('success')):.2f}" for r in ev))
         return
     root.mkdir(parents=True, exist_ok=True)
     running, failed = {}, []

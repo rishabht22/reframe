@@ -785,7 +785,8 @@ class AdaptRun:
                     e = slot_ep.pop(s)
                     recs.append(dict(update=self.update_idx, eval_label=label, train_steps=self.steps, episode=e,
                                      seed=self.streams.int_seed("evaluation", e, 0), success=bool(a["succ"]),
-                                     ret=a["ret"], length=a["len"], decisions=a["nd"], prior_kl_mean=a["pk"] / a["nd"]))
+                                     ret=a["ret"], length=a["len"], decisions=a["nd"], prior_kl_mean=a["pk"] / a["nd"],
+                                     final_obs=np.asarray(tr.obs, dtype=float).tolist()))
                     if queue:
                         e2, seed = start(s)
                         resets[s] = seed
