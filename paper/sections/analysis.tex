@@ -24,17 +24,16 @@
 The effect of steering can be seen in the motion of the robot. We replayed 100 evaluation episodes per replicate and recorded where the
 gripper closes on the object for the first time (\cref{fig:paths,fig:grasps}).
 
-On Can the frozen policy closes too early. On average the gripper is \CloseCanSuccessFrozen{} mm above the centre of the can at that moment, which is the
-height of its rim, and the higher it closes the less often it succeeds. The actor in the grasp phase lets the gripper descend
-further, to \CloseCanSuccessSelected{} mm. The robot then lifts the can in \LiftedCanSuccessSelected\% of the episodes instead of
-\LiftedCanSuccessFrozen\%, and it loses fewer cans on the way: \CarriedCanSuccessSelected\% instead of \CarriedCanSuccessFrozen\% of the lifted cans arrive near
-the goal (\cref{tab:behaviour}). A better grasp thus repairs failures that become visible only two phases later.
+On Can the frozen policy closes too early. On average the gripper is \CloseCanSuccessFrozen{} mm above the centre of the can at that moment, close to the
+height of its rim (40 mm). The actor in the grasp phase lets the gripper descend further, to \CloseCanSuccessSelected{} mm. We call a
+closing \emph{well placed} if the gripper centre is inside the outline of the can and at least 10 mm below the rim. This holds in
+\HeldCanSuccessFrozen\% of the episodes without steering and in \HeldCanSuccessSelected\% with it, and well-placed closings lead to success equally
+often in both cases (\HeldOkCanSuccessFrozen\% and \HeldOkCanSuccessSelected\%). Steering thus does not teach the robot anything new. It makes a grasp common that
+the policy already knew. This also pays later in the episode: \CarriedCanSuccessSelected\% instead of \CarriedCanSuccessFrozen\% of the lifted cans arrive
+near the goal, because fewer slip out on the way (\cref{tab:behaviour}).
 
-On Square the gripper has to close on the handle of the nut, whose middle is 54 mm from the centre of the nut. The frozen policy hits it on average,
-but with a standard deviation of \CloseSdSquareSuccessFrozen{} mm along the handle, and closings near the ring of the nut usually fail. Steering
-the reach phase reduces the deviation to \CloseSdSquareSuccessSelected{} mm. A nut that is held at the
-handle is also easier to put on the peg: \PlacedSquareSuccessSelected\% instead of \PlacedSquareSuccessFrozen\% of the nuts that arrive near the peg end
-up on it. \todo{why reach and not grasp}
+On Square the gripper has to close on the handle of the nut. The frozen policy does so in \HeldSquareSuccessFrozen\% of the episodes, and with steering in the
+reach phase in \HeldSquareSuccessSelected\%. \todo{why reach and not grasp; everywhere}
 
 \begin{table}[t]
   \centering
