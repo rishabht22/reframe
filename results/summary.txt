@@ -1,0 +1,86 @@
+P1, gain of the selected phase minus the mean of the others:  +11.1 [  +8.1,  +14.1] p 0.0625
+
+can_success   selected: grasp grasp grasp grasp grasp
+  frozen                +44.7 [ +41.2,  +48.2]   benchmark  44.7   selected minus this  +30.1 [ +25.1,  +35.1]
+  everywhere            +77.0 [ +70.7,  +83.3]   benchmark  77.0   selected minus this   -2.2 [  -7.2,   +2.8]
+  everywhere_phase      +72.9 [ +61.6,  +84.2]   benchmark  72.9   selected minus this   +1.9 [  -5.6,   +9.4]
+  grasp                 +74.8 [ +70.0,  +79.6]   benchmark  74.8   selected minus this   +0.0 [  +0.0,   +0.0]
+  place                 +47.5 [ +44.8,  +50.2]   benchmark  47.5   selected minus this  +27.3 [ +24.1,  +30.5]
+  reach                 +53.5 [ +50.7,  +56.3]   benchmark  53.5   selected minus this  +21.3 [ +17.9,  +24.7]
+  transport             +49.0 [ +46.1,  +51.9]   benchmark  49.0   selected minus this  +25.8 [ +21.8,  +29.8]
+  selected              +74.8 [ +70.0,  +79.6]   benchmark  74.8
+
+can_fast   selected: grasp grasp grasp grasp grasp
+  frozen                +27.0 [ +24.5,  +29.5]   benchmark  44.7   selected minus this  +19.1 [ +12.7,  +25.5]
+  everywhere            +62.2 [ +56.2,  +68.2]   benchmark  68.9   selected minus this  -16.1 [ -22.5,   -9.7]
+  everywhere_phase      +62.9 [ +56.7,  +69.1]   benchmark  70.5   selected minus this  -16.8 [ -23.4,  -10.2]
+  grasp                 +46.1 [ +37.7,  +54.5]   benchmark  64.0   selected minus this   +0.0 [  +0.0,   +0.0]
+  place                 +33.7 [ +29.6,  +37.8]   benchmark  46.6   selected minus this  +12.4 [  +7.0,  +17.8]
+  reach                 +31.7 [ +28.2,  +35.2]   benchmark  44.9   selected minus this  +14.4 [  +8.4,  +20.4]
+  transport             +34.1 [ +30.3,  +37.9]   benchmark  47.6   selected minus this  +12.0 [  +6.9,  +17.1]
+  selected              +46.1 [ +37.7,  +54.5]   benchmark  64.0
+
+can_precise   selected: place grasp grasp transport grasp
+  frozen                +18.1 [ +15.7,  +20.5]   benchmark  44.7   selected minus this  +12.9 [  +4.9,  +20.9]
+  everywhere            +49.3 [ +41.6,  +57.0]   benchmark  61.9   selected minus this  -18.3 [ -28.5,   -8.1]
+  everywhere_phase      +36.4 [ +16.5,  +56.3]   benchmark  46.1   selected minus this   -5.4 [ -23.9,  +13.1]
+  grasp                 +32.1 [ +20.9,  +43.3]   benchmark  60.0   selected minus this   -1.1 [  -6.5,   +4.3]
+  place                 +28.0 [ +23.8,  +32.2]   benchmark  46.0   selected minus this   +3.0 [  -7.3,  +13.3]
+  reach                 +23.4 [ +19.1,  +27.7]   benchmark  47.8   selected minus this   +7.6 [  -0.4,  +15.6]
+  transport             +26.1 [ +23.0,  +29.2]   benchmark  47.4   selected minus this   +4.9 [  -3.2,  +13.0]
+  selected              +31.0 [ +20.9,  +41.1]   benchmark  54.5
+
+square_success   selected: reach reach reach reach reach
+  frozen                +54.8 [ +49.6,  +60.0]   benchmark  54.8   selected minus this  +11.3 [  +6.9,  +15.7]
+  everywhere            +52.7 [ +47.9,  +57.5]   benchmark  52.7   selected minus this  +13.4 [ +10.0,  +16.8]
+  everywhere_phase      +54.1 [ +46.2,  +62.0]   benchmark  54.1   selected minus this  +12.0 [  +5.1,  +18.9]
+  grasp                 +57.0 [ +53.7,  +60.3]   benchmark  57.0   selected minus this   +9.1 [  +6.2,  +12.0]
+  place                 +56.2 [ +50.2,  +62.2]   benchmark  56.2   selected minus this   +9.9 [  +5.5,  +14.3]
+  reach                 +66.1 [ +62.6,  +69.6]   benchmark  66.1   selected minus this   +0.0 [  +0.0,   +0.0]
+  transport             +56.4 [ +51.5,  +61.3]   benchmark  56.4   selected minus this   +9.7 [  +5.2,  +14.2]
+  selected              +66.1 [ +62.6,  +69.6]   benchmark  66.1
+
+square_fast   selected: reach place reach reach reach
+  frozen                +36.3 [ +33.9,  +38.7]   benchmark  54.8   selected minus this   +5.5 [  +2.3,   +8.7]
+  everywhere            +40.6 [ +33.1,  +48.1]   benchmark  44.9   selected minus this   +1.2 [  -7.8,  +10.2]
+  everywhere_phase      +40.1 [ +26.3,  +53.9]   benchmark  47.8   selected minus this   +1.7 [ -12.9,  +16.3]
+  grasp                 +38.9 [ +37.9,  +39.9]   benchmark  55.5   selected minus this   +2.9 [  -0.6,   +6.4]
+  place                 +37.3 [ +33.6,  +41.0]   benchmark  52.1   selected minus this   +4.5 [  -0.7,   +9.7]
+  reach                 +44.3 [ +38.6,  +50.0]   benchmark  60.9   selected minus this   -2.5 [  -9.4,   +4.4]
+  transport             +36.3 [ +32.6,  +40.0]   benchmark  55.7   selected minus this   +5.5 [  +1.0,  +10.0]
+  selected              +41.8 [ +39.2,  +44.4]   benchmark  59.1
+
+rules for choosing a phase: gain
+  score               +15.8 [ +14.0,  +17.6]  minus others  +11.1 [  +8.1,  +14.1]  rank correlation 0.77
+  share               +12.3 [ +10.3,  +14.3]  minus others   +6.5 [  +4.7,   +8.2]  rank correlation 0.29
+  divergence           +7.1 [  +4.9,   +9.4]  minus others   -0.4 [  -3.4,   +2.6]  rank correlation 0.43
+  failure             +14.9 [ +12.8,  +17.1]  minus others  +10.0 [  +7.3,  +12.7]  rank correlation 0.55
+  time                +13.6 [ +11.4,  +15.8]  minus others   +8.2 [  +5.4,  +11.0]  rank correlation 0.41
+  response            +12.4 [  +6.4,  +18.4]  minus others   +6.6 [  -0.9,  +14.1]  rank correlation 0.46
+  hindsight           +16.5 [ +15.0,  +18.0]  minus others  +12.1 [ +10.6,  +13.6]
+  always_reach         +7.6 [  +6.0,   +9.3]  minus others   +0.2 [  -1.7,   +2.1]
+  always_grasp        +13.6 [ +11.4,  +15.8]  minus others   +8.2 [  +5.4,  +11.0]
+  always_transport     +4.2 [  +3.2,   +5.2]  minus others   -4.3 [  -4.9,   -3.7]
+  always_place         +4.4 [  +2.9,   +5.8]  minus others   -4.1 [  -5.1,   -3.1]
+
+same choice of phase with fewer episodes or other thresholds: {'first_episodes': {'100': 0.36, '300': 0.64, '600': 0.8}, 'rule': {'near_08': 0.8, 'near_12': 0.9199999999999999, 'lift_10': 0.96, 'lift_25': 0.9199999999999999, 'goal_small': 0.96, 'goal_large': 0.9199999999999999}}
+
+first closing, can_success, height [mm]
+  frozen       mean   38.8  sd  18.2  closed 0.994  lifted 0.686  well placed 0.258  success if so 0.852, if not 0.302
+  everywhere   mean   20.0  sd  14.7  closed 0.996  lifted 0.876  well placed 0.702  success if so 0.874, if not 0.476
+  selected     mean   20.3  sd  15.1  closed 0.992  lifted 0.886  well placed 0.712  success if so 0.865, if not 0.402
+  grasp        mean   20.3  sd  15.1  closed 0.992  lifted 0.886  well placed 0.712  success if so 0.865, if not 0.402
+
+first closing, square_success, along [mm]
+  frozen       mean   53.1  sd  26.6  closed 0.938  lifted 0.844  well placed 0.634  success if so 0.741, if not 0.222
+  everywhere   mean   60.7  sd  23.8  closed 0.972  lifted 0.886  well placed 0.644  success if so 0.675, if not 0.273
+  selected     mean   61.9  sd  17.2  closed 0.976  lifted 0.902  well placed 0.770  success if so 0.766, if not 0.395
+  reach        mean   61.9  sd  17.2  closed 0.976  lifted 0.902  well placed 0.770  success if so 0.766, if not 0.395
+  grasp        mean   54.7  sd  26.9  closed 0.940  lifted 0.860  well placed 0.632  success if so 0.754, if not 0.281
+
+sum of the four single-phase gains against steering all phases
+  can_success      sum  +46.0 [ +34.3,  +57.7]   all  +32.3 [ +28.7,  +35.9]   limit per phase  +28.2 [ +18.6,  +37.8]
+  can_fast         sum  +37.6 [ +27.4,  +47.8]   all  +35.2 [ +31.4,  +39.0]   limit per phase  +35.9 [ +31.7,  +40.1]
+  can_precise      sum  +37.2 [ +25.3,  +49.1]   all  +31.2 [ +23.3,  +39.1]   limit per phase  +18.3 [  -1.6,  +38.2]
+  square_success   sum  +16.5 [  +7.4,  +25.6]   all   -2.1 [  -5.5,   +1.3]   limit per phase   -0.7 [  -5.9,   +4.5]
+  square_fast      sum  +11.6 [  +3.7,  +19.5]   all   +4.3 [  -1.9,  +10.5]   limit per phase   +3.8 [  -8.5,  +16.1]

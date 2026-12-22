@@ -17,7 +17,7 @@ def main() -> int:
     bad = 0
     for c in json.loads((ROOT / "claim_manifest.json").read_text())["claims"]:
         missing = [f for f in c["evidence"] if not (ROOT / f).exists()]
-        ok = not missing and all(eval(e, {"S": S, "min": min, "max": max, "abs": abs, "all": all, "any": any, "len": len, "sum": sum}) for e in c.get("checks", []))
+        ok = not missing and all(eval(e, {"S": S, "min": min, "max": max, "abs": abs, "all": all, "any": any, "len": len, "sum": sum, "set": set}) for e in c.get("checks", []))
         bad += not ok
         print("ok  " if ok else "FAIL", c["id"], c["claim"], f"(missing {missing})" if missing else "")
     return bad
