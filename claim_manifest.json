@@ -1,0 +1,5 @@
+{
+  "schema": "Each claim: id, text, value, source (committed file), command (recomputes it), status (verified | historical-unverified).",
+  "legacy_manifest": "docs/legacy/claim_manifest.json",
+  "claims": []
+}

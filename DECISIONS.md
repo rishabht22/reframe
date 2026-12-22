@@ -596,3 +596,36 @@ Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every dep
 - PDF reference: p.15 (do not force a paper when the picture is inconsistent)
 - Deviation from the PDF: no new one. D-041 remains the owner's authorization for the later phase.
 - Status: active
+
+---
+
+# Redesigned project (from 2026-12-22)
+
+Entries above this line belong to the first phase and are not edited. They bind new work only where an entry below says so.
+"PDF" there means `docs/legacy/REFRAME_Research_Proposal.pdf`.
+
+### D-045: The project is redesigned as an experimental robotics study
+- Date: 2026-12-22
+- Decision: `REFRAME_REDESIGN.md` replaces the research proposal as the binding specification. The first phase's tracking documents moved unchanged to `docs/legacy/`.
+- Reason: owner's instruction. The nonlinear map did not improve robot adaptation, and the project had become more mathematical than the owner wants.
+- Consequences: the first phase's results, decisions and sealed test splits stay as they are. Its hypotheses, stop rules and venue no longer bind.
+- Status: active
+
+### D-046: CPU-only cloud execution
+- Date: 2026-12-22
+- Decision: all new work runs on the CPUs of the cloud container. The lab rules (D-001, D-002, D-014, D-015, D-021, D-027, D-040, D-044) do not apply. Large files live under `REFRAME_ROOT`, by default `artifacts/`. Compact results are committed under `results/`, because the container is temporary.
+- Reason: owner's instructions ("continue with all on cpu"). There is no GPU.
+- Consequences: about 390 simulator steps per second in total limits the matrix. The plan prefers few tasks, enough seeds and a sample-efficient learner.
+- Status: active
+
+### D-047: Phase-conditioned steering is the working hypothesis, with a cheap test first
+- Date: 2026-12-22, before any new experiment
+- Decision: start from the owner's suggested direction. Before any training, measure whether the influential noise directions differ between task phases (gate G1 in `RESEARCH_PLAN.md`). If the gate or the literature check fails, choose one of the listed alternatives.
+- Reason: PSS reports that 8 fixed directions already keep at least 97.9% of these policies' response, so the advantage may exist only at smaller dimensions or not at all. The test needs rollouts and policy evaluations only.
+- Status: active
+
+### D-048: Fix the learner before comparing interfaces
+- Date: 2026-12-22, before any new experiment
+- Decision: learner, step budget and hyperparameters are chosen with full 28-direction steering on development seeds, before any reduced interface is trained.
+- Reason: in the first phase the learning curves on Can e8000 and Square were nearly flat, so agreement between methods there says little. Tuning on the full baseline avoids favouring the proposed method.
+- Status: active

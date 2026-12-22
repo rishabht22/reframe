@@ -1,0 +1,34 @@
+# Progress
+
+Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS.md`.
+
+## Log
+
+### 2026-12-22
+
+- The owner redesigned the project. The specification is saved verbatim in `REFRAME_REDESIGN.md` (D-045).
+- Cloud container: 4 CPU cores (Xeon, 2.3 GHz), 15 GB RAM, no GPU, no access to the lab file server.
+- CPU environment built from PyPI: Python 3.11.18, torch 2.4.0, MuJoCo 3.1.6, robosuite 1.4.1 (`scripts/setup_cloud.sh`).
+  Headless rendering of Can works with OSMesa.
+- Large-file paths now come from `REFRAME_ROOT` (`reframe/paths.py`).
+- Tests: the environment, steering, reward, seeding, runner and example tests pass. Tests that load a released checkpoint
+  cannot run yet, and parity tests against the DPPO and DSRL code need clones that are not here.
+- `test_cap_mode_is_bit_identical_to_before` stored weight hashes from the lab CPU. Here the same update agrees to 4e-6
+  relative, so the test now compares numbers when the hashes differ.
+- Simulator speed with random actions: 87 to 109 steps/s for each of four parallel processes, about 390 in total.
+- The released checkpoints could not be downloaded: `drive.google.com` is blocked by the network policy.
+- Web searches found no paper that conditions a noise-steering subspace on the task phase. This is a first pass from search
+  results only; no paper has been read for the redesign yet.
+
+## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
+
+| # | Criterion | Status |
+|---|---|---|
+| 1 | Research question established and justified | provisional |
+| 2 | Contribution checked against the literature | started |
+| 3-4 | Method implemented, tests pass | not started (existing infrastructure ported) |
+| 5-9 | Robot experiments, baselines, protocol, uncertainty, ablations | not started |
+| 10-11 | Resources, limitations, reproducible numbers | not started |
+| 12-15 | Manuscript, figures, compilation | not started; `paper/` still holds the old draft |
+| 16 | Reproducible setup and experiment instructions | setup done, experiments not |
+| 17-18 | Skeptical review, issues addressed | not started |
