@@ -122,7 +122,19 @@ original scale.
 We use released diffusion policies for the RoboMimic tasks Can and Square~\cite{mandlekar2021robomimic,ren2024dppo,wagenmaker2025dsrl},
 simulated in robosuite~\cite{zhu2020robosuite}. In Can the robot moves a can into its bin; in Square it places a square nut on a
 peg. We use two training stages of the Can policy, 5000 and 8000 epochs. Without adaptation the policies succeed in
-\BaseCanA\%, \BaseCanB\% and \BaseSquare\% of 200 episodes. \pending{training budget, seeds, evaluation protocol}
+\BaseCanA\%, \BaseCanB\% and \BaseSquare\% of 200 episodes.
+
+\textbf{Objectives.} The first objective is the benchmark success that the policies were trained for. The second is new to them: the can must be
+inside the middle half of its bin compartment when the task first succeeds. The directions were ranked without knowledge of either objective.
+
+\textbf{Methods.} We compare balanced and raw rankings with $k=4$; gripper-only and random directions, also with $k=4$; and steering all 28 directions. Two baselines
+do without noise directions. \emph{Residual actions} add a learned correction to the actions of the frozen policy, with the same learner. \emph{Constant noise}, in the style of golden
+tickets~\cite{patil2026ticket}, replaces the random noise by the best of 48 fixed vectors, found by repeatedly dropping the worse half.
+
+\textbf{Protocol.} \pending{final budgets, seeds and settings, after the last development runs.} Each run is evaluated on the same 100 episodes before training and after every 25,000 robot steps, and all
+methods with the same seed share their training resets, evaluation episodes and evaluation noise. Our main measure is the area under the success curve (AUC), which rewards both fast and lasting
+improvement. The unit of replication is the training seed. We fixed the hypotheses, the analysis and the number of seeds in the project repository before the final runs, and used
+other seeds during development.
 
 \section{What Do Ranked Directions Control?}
 For each policy we rolled out 40 new episodes. Even episodes supplied the states for the rankings and odd episodes the test
