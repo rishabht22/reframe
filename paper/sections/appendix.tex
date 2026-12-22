@@ -23,6 +23,17 @@ The critics and value functions of the score have the same size as those of the 
 0.01. In fold $k$ of four, $V$ (mean of three networks) is fitted on fold $k+1$, $Q$ (mean of four networks) on the other two folds, and
 fold $k$ is scored. We repeat this for three random fold assignments and average.
 
+\emph{Why the score is a first-order gain.} Let steering in phase $p$ prefer noise in proportion to $p_b(w \mid s) \propto \mathcal{N}(w; 0, I)
+\exp\!\big(b A(s, w)\big)$, where $A(s, w)$ is the advantage of \cref{eq:advantage} for the chunk $\pi(s, w)$. For $b = 0$ this is the frozen
+policy. The policy gradient theorem gives
+\begin{equation}
+  \frac{d}{db} \Pr(\text{success}) \Big|_{b=0} = \mathbb{E}\Big[\sum_{t:\,\mathrm{phase}(s_t) = p} A_t \big(G_t - V(s_t)\big)\Big]
+\end{equation}
+for any function $V$, where $G_t$ is the outcome of the episode, because $A$ has mean zero over the noise. This holds for every critic that
+was fitted on other episodes, also for a poor one. Discounting and the advantage estimate $R_t$ replace $G_t - V(s_t)$ by a less noisy and
+slightly biased quantity. For small $b$ the KL divergence between $p_b$ and the prior is $b^2 \operatorname{Var}(A)/2$. Setting its mean to
+$\kappa$ gives $b_p$.
+
 \subsection{Tuning on development episodes}
 \label{app:tuning}
 \todo{table}
