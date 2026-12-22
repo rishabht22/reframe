@@ -8,7 +8,7 @@ Success rates come from the benchmark's own success check. "Sample" draws from t
 | Policy | Success | Fast | Precise |
 |---|---|---|---|
 | Can, `can_dppo_e5000` | 167/400 (41.8%) | 27.0% (200 steps) | see `reframe/steer/objectives.py` (6 cm) |
-| Square, `square_dsrl_td100_e3000` | 191/400 (47.8%) | 29.5% (250 steps) | not used |
+| Square, `square_dsrl_td100_e3000` | 191/400 (47.8%), further sets 196/400 and 210/400 | 29.5% (250 steps) | not used |
 
 ## Pilots (split `dev`, never used for claims)
 
@@ -21,4 +21,5 @@ Success rates come from the benchmark's own success check. "Sample" draws from t
 | Pilot 5 | Can and Square seed 0, KL 0.1 and 0.3, n = 15, 60k steps, 100 evaluation episodes | Can 0.54 (KL 0.1) and 0.69 (KL 0.3). Square stopped before its evaluation, training success 0.5 to 0.6 | KL 0.1 is too small |
 | Pilot B, first try | Single phases on Can and Square, KL 0.5, n = 100, 40k steps | Stopped after the first four runs at about 25k steps. Training success near the start level for place-only, 0.55 to 0.6 for grasp-only on Can | Replaced by the cheaper offline pilots below |
 | Pilot C | Value-guided choice among K decoded noise samples, value model from 400 source episodes, 100 episodes | Can: frozen 0.46, K = 4 0.58, K = 16 0.48, K = 16 in grasp only 0.40. Square: frozen 0.59, K = 8 0.33 | Dropped, it exploits errors of the value model |
-| Pilot D | Offline adaptation: the same learner trained only on 400 source episodes, no new steps, 150 evaluation episodes, 1 seed, KL 1 | Can: full 0.74 (KL 0.3: 0.73), grasp 0.66 (KL 0.3: 0.65), transport 0.52, reach 0.49, place 0.49, reach + grasp 0.67. Square: running | The order matches the decision share |
+| Pilot D | Offline adaptation: the same learner trained only on 400 source episodes, no new steps, 150 evaluation episodes, 1 seed, KL 1 | Can: full 0.74 (KL 0.3: 0.73), grasp 0.66 (KL 0.3: 0.65), transport 0.52, reach 0.49, place 0.49, reach + grasp 0.67, full with the action critic 0.78. Square (400 episodes): full 0.51 (KL 0.3: 0.57), place 0.49, grasp 0.47, frozen 0.53. Square (1200 episodes): full 0.58, with the action critic 0.56 (KL 0.3: 0.59) | The order matches the decision share |
+| Pilot 6 | Square, full steering, 1200 source episodes, then 100k online steps, both critics, KL 0.3 and 1 | running | |

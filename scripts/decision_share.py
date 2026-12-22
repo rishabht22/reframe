@@ -2,7 +2,7 @@
 
     python scripts/decision_share.py --ckpt can_dppo_e5000 --objective success
 
-Reads the source rollouts and writes $REFRAME_RUNS/share/<ckpt>_<objective>.json. No simulation, no adaptation run is read.
+Reads the source rollouts and writes $REFRAME_RUNS/share/<ckpt>_<objective>_<source>.json. No simulation, no adaptation run is read.
 """
 import argparse
 import json
@@ -50,19 +50,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--objective", required=True)
+    ap.add_argument("--source", default="source_400", help="which source file, e.g. source_r1_400")
     ap.add_argument("--quick", action="store_true", help="only the main estimate")
     a = ap.parse_args()
     pol = Policy(a.ckpt)
     obj, rule = OBJECTIVES[pol.task][a.objective], RULES[pol.task]
-    with open(runs_root() / "base" / f"{a.ckpt}_source_400.pkl", "rb") as f:
+    with open(runs_root() / "base" / f"{a.ckpt}_{a.source}.pkl", "rb") as f:
         eps = pickle.load(f)
     X, P = table(eps, pol, obj, rule)
     allp = np.concatenate(P)
     time_share = np.bincount(allp, minlength=N_PHASES) / len(allp)
+    fail = np.bincount([p[-1] for p, e in zip(P, X) if not e["y"]], minlength=N_PHASES)          # where failed episodes end
     resp = json.loads((runs_root() / "itf" / a.ckpt / "report_k8.json").read_text())["response"]
     r = time_share * np.sqrt(resp)
     out = dict(ckpt=a.ckpt, objective=a.objective, phases=PHASES, episodes=len(eps), rate=float(np.mean([e["y"] for e in X])),
-               main=share(X, P, boot=1000), time=time_share.round(4).tolist(), response=(r / r.sum()).round(4).tolist())
+               main=share(X, P, boot=1000), time=time_share.round(4).tolist(), response=(r / r.sum()).round(4).tolist(),
+               failure=(fail / fail.sum()).round(4).tolist())
     if not a.quick:
         out["fewer_episodes"] = {n: [share(X[i * n:(i + 1) * n], P[i * n:(i + 1) * n], seeds=1)["share"] for i in range(min(4, len(X) // n))]
                                  for n in (50, 100, 200)}
@@ -73,11 +76,11 @@ def main():
             out["rule"][name] = share(Xr, Pr, seeds=1)["share"]
     d = runs_root() / "share"
     d.mkdir(exist_ok=True)
-    (d / f"{a.ckpt}_{a.objective}.json").write_text(json.dumps(out, indent=1))
+    (d / f"{a.ckpt}_{a.objective}_{a.source}.json").write_text(json.dumps(out, indent=1))
     m = out["main"]
     print(f"{a.ckpt} {a.objective}: rate {out['rate']:.3f}, Brier {m['brier']:.3f} (constant {m['brier_constant']:.3f})")
     for p in range(N_PHASES):
-        print(f"  {PHASES[p]:10s} share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}")
+        print(f"  {PHASES[p]:10s} share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}  failures end here {out['failure'][p]:.2f}")
 
 
 if __name__ == "__main__":
