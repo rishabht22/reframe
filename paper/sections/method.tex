@@ -25,28 +25,30 @@ that misses the object and moves away is in the reach phase again.
 The frozen policy draws new noise at every decision, so its own rollouts already contain many small experiments: some noise draws were
 followed by success and others were not. We use them in two steps.
 
-\textbf{Fit.} On a part of the source episodes we fit a critic $Q(s, a)$ that predicts the outcome from the observation and the executed
-chunk, and a baseline $V(s)$ that sees only the observation.
+\textbf{Fit.} On one part of the source episodes we fit critics $Q(s, a)$ that predict the outcome from the observation and the executed
+chunk. On a second part we fit a value function $V(s)$ that sees only the observation.
 
-\textbf{Test.} On the \emph{other} episodes we compute for every decision how much the critic prefers the executed chunk to chunks from
-fresh noise,
+\textbf{Test.} On a third part we compute for every decision how much the critics prefer the executed chunk to chunks from fresh noise,
 \begin{equation}
   A_t = Q(s_t, a_t) - \tfrac{1}{n} \textstyle\sum_{i=1}^{n} Q\big(s_t, \pi(s_t, w_i)\big), \quad w_i \sim \mathcal{N}(0, I),
   \label{eq:advantage}
 \end{equation}
-and check whether preferred chunks were really followed by better outcomes. The steering score of phase $p$ is
+and check whether preferred chunks were really followed by a better course of the episode. We measure the course by $R_t$, the rise of $V$ over
+the decisions after $t$, where later decisions count less and the final value is the outcome itself (the generalised advantage estimate
+\cite{schulman2016gae} with $\lambda = 0.8$). The steering score of phase $p$ is
 \begin{equation}
-  S_p = b_p\, \mathbb{E}\Big[ \sum_{t:\,\mathrm{phase}(s_t) = p} A_t \big(G_t - V(s_t)\big) \Big],
+  S_p = b_p\, \mathbb{E}\Big[ \sum_{t:\,\mathrm{phase}(s_t) = p} A_t\, R_t \Big],
   \label{eq:score}
 \end{equation}
-where $G_t$ is the discounted outcome of the episode and the expectation is an average over held-out episodes. By the policy gradient theorem, the
-expectation is the rate at which success rises if the noise in phase $p$ is shifted toward what the critic prefers. The factor
-$b_p = \sqrt{2\kappa / \operatorname{mean}_t \operatorname{Var}(Q)}$ sets the size of that shift to $\kappa = 1$ nat per decision, the same limit that
-we later give the actor. $S_p$ is therefore a first-order prediction of the gain in success.
+where the expectation is an average over the tested episodes. By the policy gradient theorem, the expectation is the rate at which success
+rises if the noise in phase $p$ is shifted toward what the critics prefer. The factor $b_p = \sqrt{2\kappa / \operatorname{mean}_t
+\operatorname{Var}(Q)}$ sets the size of that shift to $\kappa = 1$ nat per decision, the same limit that we later give the actor. $S_p$ is
+therefore a first-order prediction of the gain in success.
 
 The score is high only if three things hold: the noise changes the action in this phase, the change matters for the outcome, and a
 critic can learn which change is good from the available data. A useless critic scores zero, because it is tested on episodes that it
-has not seen. We rotate the roles of the episodes in four folds. The score needs success labels but no new robot interaction, no expert and no
+has not seen, and $V$ comes from separate episodes so that shared errors of $V$ and $Q$ cannot pass for an effect. The parts rotate
+over four folds, and we average four critics and three random splits. The score needs success labels but no new robot interaction, no expert and no
 adapted policy. We select the phase with the highest score.
 
 \subsection{Steering only in the selected phase}

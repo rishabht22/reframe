@@ -1,0 +1,28 @@
+\appendix
+
+\subsection{Phase rule}
+\label{app:rule}
+The rule uses the positions of the gripper and the object from the observation and three constants per task: the height of the resting
+object, the goal position and the goal radius. The order of the tests is: gripper farther than \SI{10}{\centi\metre} from the object:
+reach. Object less than \SI{1.5}{\centi\metre} above its resting height: grasp. Object within the goal radius (\SI{13}{\centi\metre} for
+Can, \SI{10}{\centi\metre} for Square): place. Otherwise: transport.
+
+\subsection{Learner}
+\label{app:learner}
+Actor and critics are networks with two hidden layers of 128 units, trained with Adam (learning rate $3 \cdot 10^{-4}$, batch size 256) and
+a discount of 0.99 per decision. The critics use layer normalisation, and the actor uses the minimum of two. They also see the elapsed
+time and the phase. The critic target is the discounted outcome of the whole episode, because one-step targets failed in the pilots.
+Every method makes 5000 critic updates and then 5000 updates of critic and actor on the source episodes. The online stage adds two
+updates per new decision. The temperature $\alpha$ of \cref{eq:actor} starts at 0.2 and follows the KL limit with a learning rate of
+$3 \cdot 10^{-3}$. For the distilled critic we decode eight further noise draws at every source decision once and share them between
+methods and with the steering score.
+
+\subsection{Steering score}
+\label{app:score}
+The critics and value functions of the score have the same size as those of the learner, with 3000 and 1500 updates and a weight decay of
+0.01. In fold $k$ of four, $V$ (mean of three networks) is fitted on fold $k+1$, $Q$ (mean of four networks) on the other two folds, and
+fold $k$ is scored. We repeat this for three random fold assignments and average.
+
+\subsection{Tuning on development episodes}
+\label{app:tuning}
+\todo{table}

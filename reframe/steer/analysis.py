@@ -15,7 +15,7 @@ CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "succe
 MAIN = [(CAN, "success"), (SQUARE, "success")]
 LABEL = {(CAN, "success"): "can_success", (CAN, "fast"): "can_fast", (CAN, "precise"): "can_precise", (SQUARE, "success"): "square_success",
          (SQUARE, "fast"): "square_fast", (CAN8, "precise"): "can8_precise", (CAN8, "success"): "can8_success"}
-RULES = ("score", "share", "time", "response", "failure")      # ways to choose a phase before adaptation
+RULES = ("score", "share", "divergence", "failure", "time", "response")      # ways to choose a phase before adaptation
 
 
 def index(records) -> dict:
@@ -56,7 +56,7 @@ def spearman(x, y) -> float:
 
 def predictor(scores: dict, rule: str) -> np.ndarray:
     return np.array(dict(score=scores["steering"]["score"], share=scores["main"]["share"], time=scores["time"], response=scores["response"],
-                         failure=scores["failure"])[rule])
+                         failure=scores["failure"], divergence=scores["divergence"])[rule])
 
 
 def gains(ix, cond, methods, reps) -> np.ndarray:

@@ -2,8 +2,9 @@
 
     python scripts/phase_scores.py --ckpt can_dppo_e5000 --objective success --source source_r11_400
 
-For every phase it reports the steering score, the decision share and three simple alternatives: the share of decisions, the action
-response to noise, and where failed episodes end. Writes $REFRAME_RUNS/scores/<ckpt>_<objective>_<source>.json. No simulation, and no
+For every phase it reports the steering score, the decision share and four simple alternatives: the share of decisions, the action
+response to noise, where failed episodes end, and how far the mean actions of successful and failed episodes differ (the phase signal of
+Probabilistic Chunk Masking, arXiv 2605.16154). Writes $REFRAME_RUNS/scores/<ckpt>_<objective>_<source>.json. No simulation, and no
 adaptation run is read.
 """
 import argparse
@@ -68,9 +69,11 @@ def main():
     fail = np.bincount([p[-1] for p, e in zip(P, X) if not e["y"]], minlength=N_PHASES)          # where failed episodes end
     resp = json.loads((runs_root() / "itf" / a.ckpt / a.source / "report_k8.json").read_text())["response"]
     r = time_share * np.sqrt(resp)
+    act, won = np.concatenate([e["a"] for e in X]), np.concatenate([np.full(len(e["a"]), bool(e["y"])) for e in X])
+    div = [float(np.linalg.norm(act[(allp == p) & won].mean(0) - act[(allp == p) & ~won].mean(0))) for p in range(N_PHASES)]
     out = dict(ckpt=a.ckpt, objective=a.objective, phases=PHASES, episodes=len(eps), rate=float(np.mean([e["y"] for e in X])),
                main=share(X, P, boot=1000), time=time_share.round(4).tolist(), response=(r / r.sum()).round(4).tolist(),
-               failure=(fail / fail.sum()).round(4).tolist())
+               failure=(fail / fail.sum()).round(4).tolist(), divergence=np.round(div, 4).tolist())
     if not a.quick:
         def both(X, P):
             return dict(steering=steering_score(X, repeats=1, boot=2)["score"].round(4).tolist(), share=share(X, P, seeds=1)["share"])
@@ -87,7 +90,7 @@ def main():
     m = out["main"]
     print(f"{a.ckpt} {a.objective}: rate {out['rate']:.3f}, Brier {m['brier']:.3f} (constant {m['brier_constant']:.3f})")
     for p in range(N_PHASES):
-        print(f"  {PHASES[p]:10s} steering score {r['score'][p]:+.2f} (se {r['se'][p]:.2f})  decision share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}  failures end here {out['failure'][p]:.2f}")
+        print(f"  {PHASES[p]:10s} steering score {r['score'][p]:+.2f} (se {r['se'][p]:.2f})  decision share {m['share'][p]:.2f} [{m['ci'][0][p]:.2f}, {m['ci'][1][p]:.2f}]  time {time_share[p]:.2f}  response {out['response'][p]:.2f}  failures end here {out['failure'][p]:.2f}  divergence {div[p]:.2f}")
 
 
 if __name__ == "__main__":

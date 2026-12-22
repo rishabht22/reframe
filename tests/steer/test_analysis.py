@@ -30,7 +30,7 @@ def data():
             gain = np.where(np.arange(4) == BEST[l], 0.3, 0.0) + 0.01 * r
             main += [record(c, o, p, r, 0.4 + g, rng) for p, g in zip(PHASES, gain)] + [record(c, o, "everywhere", r, 0.6, rng)]
             wrong = np.roll(gain, 1)
-            scores[l][str(r)] = dict(steering=dict(score=gain.tolist()), main=dict(share=wrong.tolist()), time=[.25] * 4, response=gain.tolist(), failure=wrong.tolist())
+            scores[l][str(r)] = dict(steering=dict(score=gain.tolist()), main=dict(share=wrong.tolist()), time=[.25] * 4, response=gain.tolist(), failure=wrong.tolist(), divergence=wrong.tolist())
             if (c, o) in MAIN:
                 online += [record(c, o, m, r, 0.8, rng, True) for m in ("selected", "everywhere")]
     return main, scores, online
