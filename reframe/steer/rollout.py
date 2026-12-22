@@ -33,15 +33,17 @@ class Policy:
         return ((a.reshape(len(a), self.H, self.da) + 1) / 2 * (self.ahi - self.alo) + self.alo).astype(np.float64)
 
 
-def run_episode(env: FastLowdimEnv, pol: Policy, seed: int, noise) -> dict:
-    """One episode. ``noise(t, obs)`` returns the D-dimensional noise of decision t."""
+def base_episode(env: FastLowdimEnv, pol: Policy, seed: int, n_extra: int = 0) -> dict:
+    """One episode of the frozen policy with its own Gaussian noise. ``n_extra`` further noise draws are decoded at every decision
+    and stored (``wx``, ``ax``): they show what else the policy could have done there and cost no robot steps."""
+    rng, rng_x = np.random.default_rng([seed, 7]), np.random.default_rng([seed, 8])
     obs = env.reset(seed)
     O, W, A, S = [obs], [], [], []
     done = False
     while not done:
-        w = np.asarray(noise(len(W), obs))
+        w = np.concatenate([rng.normal(size=(1, pol.D)), rng_x.normal(size=(n_extra, pol.D))])
         a, chunk = pol.decode(obs, w)
-        W.append(w); A.append(a[0]); S.append(len(O) - 1)
+        W.append(w); A.append(a); S.append(len(O) - 1)
         for u in chunk[0]:
             r = env.step(u)
             obs = r.obs
@@ -49,13 +51,9 @@ def run_episode(env: FastLowdimEnv, pol: Policy, seed: int, noise) -> dict:
             done = r.terminated or r.truncated
             if done:
                 break
-    return dict(obs=np.array(O, np.float32), w=np.array(W, np.float32), a=np.array(A, np.float32), start=np.array(S),
-                success=bool(r.success), length=len(O) - 1, seed=seed)
-
-
-def base_episode(env, pol, seed) -> dict:
-    rng = np.random.default_rng([seed, 7])
-    return run_episode(env, pol, seed, lambda t, o: rng.normal(size=pol.D))
+    W, A = np.array(W, np.float32), np.array(A, np.float32)
+    out = dict(obs=np.array(O, np.float32), w=W[:, 0], a=A[:, 0], start=np.array(S), success=bool(r.success), length=len(O) - 1, seed=seed)
+    return {**out, "wx": W[:, 1:], "ax": A[:, 1:]} if n_extra else out
 
 
 def make_env(pol: Policy, **kw) -> FastLowdimEnv:

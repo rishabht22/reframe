@@ -23,7 +23,7 @@ def setup(tmp_path_factory):
     pol = Policy(CKPT)
     env = make_env(pol)
     with open(d / "source.pkl", "wb") as f:
-        pickle.dump([base_episode(env, pol, s) for s in (10_000_000, 10_000_001)], f)
+        pickle.dump([base_episode(env, pol, s, 8) for s in (10_000_000, 10_000_001)], f)
     save_interface(d / "full.npz", full(28, 4))
     save_interface(d / "grasp.npz", full(28, 4, [0, 1, 0, 0]))
     save_interface(d / "residual.npz", ResidualInterface("residual", 0.1, [1, 1, 1, 1]))
@@ -82,3 +82,13 @@ def test_interrupted_run_continues_exactly(setup, tmp_path):
     assert (a / "eval.jsonl").read_text() == (b / "eval.jsonl").read_text()
     assert np.array_equal(np.load(a / "actor.npz")["pi"], np.load(b / "actor.npz")["pi"])
     assert json.loads((a / "done.json").read_text())["updates"] == json.loads((b / "done.json").read_text())["updates"]
+
+
+def test_stored_draws_equal_fresh_decoding(setup):
+    from reframe.steer.rollout import Policy
+    c = setup("full")
+    with open(c.source, "rb") as f:
+        e = pickle.load(f)[0]
+    pol = Policy(CKPT)
+    a, _ = pol.decode(e["obs"][e["start"][3]], np.concatenate([e["w"][3:4], e["wx"][3]]))
+    np.testing.assert_allclose(a, np.concatenate([e["a"][3:4], e["ax"][3]]), atol=1e-5)

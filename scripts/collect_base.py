@@ -18,10 +18,10 @@ def work(job):
     import torch
     torch.set_num_threads(1)
     from reframe.steer.rollout import Policy, base_episode, make_env
-    ckpt, seeds = job
+    ckpt, seeds, extra = job
     pol = Policy(ckpt)
     env = make_env(pol)
-    return [base_episode(env, pol, s) for s in seeds]
+    return [base_episode(env, pol, s, extra) for s in seeds]
 
 
 def main():
@@ -31,6 +31,7 @@ def main():
     ap.add_argument("--split", required=True)
     ap.add_argument("--episodes", type=int, required=True)
     ap.add_argument("--run-seed", type=int, default=0, help="independent set of source episodes")
+    ap.add_argument("--extra", type=int, default=8, help="further noise draws decoded and stored at every decision")
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     tag = f"_r{a.run_seed}" if a.run_seed else ""
@@ -40,7 +41,7 @@ def main():
     seeds = episode_seeds(a.split, a.episodes, a.run_seed)
     t = time.time()
     with mp.get_context("spawn").Pool(a.workers) as pool:
-        eps = sum(pool.map(work, [(a.ckpt, seeds[i::a.workers]) for i in range(a.workers)]), [])
+        eps = sum(pool.map(work, [(a.ckpt, seeds[i::a.workers], a.extra) for i in range(a.workers)]), [])
     eps.sort(key=lambda e: e["seed"])
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp")

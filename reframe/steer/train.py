@@ -83,8 +83,8 @@ class Runner:
             self.replay.add(s=d["s"], z=d["z"], a=d["a"], r=r, disc=disc, s2=s2, zc=d["zc"], ac=d["ac"])
 
     def decide(self, obs, i, t, mode, rng, cache=True, past=None):
-        """Action chunk and (if this phase is steered) the record of decision ``i`` at low-level step ``t``. ``past`` holds the noise
-        and the normalised chunk of a recorded decision of the frozen policy."""
+        """Action chunk and (if this phase is steered) the record of decision ``i`` at low-level step ``t``. ``past`` holds the
+        noise and the chunk of a recorded decision of the frozen policy, and optionally the further decoded draws."""
         ph = int(self.rule(obs))
         on = bool(self.itf.active[ph])
         eps = rng.standard_normal(self.pol.D)
@@ -96,9 +96,12 @@ class Runner:
             w = past[0].astype(np.float64)
         else:
             w = self.itf.compose(self.agent.act(s, None if mode else xi), ph, eps) if on else eps
-        extra = self.rng_cache.standard_normal((self.cfg.agent.n_cached, self.pol.D)) if (cache and on and self.agent.hyper.aliased) else None
-        if past is not None and extra is None:
+        n = self.cfg.agent.n_cached
+        extra = self.rng_cache.standard_normal((n, self.pol.D)) if (cache and on and self.agent.hyper.aliased) else None
+        if past is not None and (extra is None or len(past) == 4):
             a, chunk = past[1][None], [None]
+            if extra is not None:
+                extra, a = past[2][:n].astype(np.float64), np.concatenate([a, past[3][:n]])
         else:
             a, chunk = self.pol.decode(obs, w if extra is None else np.concatenate([w[None], extra]))
         rec = None
@@ -128,7 +131,7 @@ class Runner:
             ok = e["success"] and e["length"] <= T
             r = self.obj.reward(self.task, e["obs"][-1], ok)
             starts = [t for t in e["start"] if t < T]
-            recs = [self.decide(e["obs"][t], i, t, False, self.rng_cache, past=(e["w"][i], e["a"][i]))[1] for i, t in enumerate(starts)]
+            recs = [self.decide(e["obs"][t], i, t, False, self.rng_cache, past=tuple(e[q][i] for q in ("w", "a", "wx", "ax") if q in e))[1] for i, t in enumerate(starts)]
             self.store([d for d in recs if d is not None], len(starts), r)
         self.source_steps = int(sum(min(e["length"], self.obj.max_steps) for e in eps))
 
