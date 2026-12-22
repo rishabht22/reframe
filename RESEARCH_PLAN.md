@@ -27,7 +27,7 @@ whole episodes with one fixed interface. The study is feasible on four CPU cores
 |---|---|---|---|
 | A, B | Pilots: make the learner work, find the predictor, tune the baselines | dev | done, all runs in `EXPERIMENTS.md` |
 | C | Fix the protocol below and commit it before any main run | none | registered (this commit) |
-| D | Main runs, baselines, ablations, online stage, robustness | main | open |
+| D | Main runs, baselines, ablations, online stage, robustness | main | single-phase stage complete, the others running |
 
 ## Registered protocol
 

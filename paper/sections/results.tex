@@ -18,13 +18,19 @@ alone reach \CanSuccessReach\%, \CanSuccessTransport\% and \CanSuccessPlace\%. O
 \SquareSuccessFrozen\% to \SquareSuccessReach\%.
 
 Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone, and only \SquareSuccessAll\% on Square, where it
-gains nothing over the frozen policy. \todo{P2 with the selected phase}
+gains nothing over the frozen policy. The second primary comparison takes the phase that the steering score selected in each replicate, which was the grasp on
+Can and the reach on Square every time. On Can the selected phase minus all phases is \DiffCanSuccessAll. On Square it is
+\DiffSquareSuccessAll. Steering less is therefore never worse here by more than a few points, and on Square it is the only thing that works.
 
 The stricter objectives show where one phase is not enough. To place the can within 200 steps, or within \SI{6}{\centi\metre} of the bin centre,
 the robot has to do several things better, and the gains of the single phases are small. On Can they add up: the four single-phase gains sum to
 \SumGainCanFast{} points for the fast objective, and steering all phases gains \AllGainCanFast. For the precise objective these numbers are
-\SumGainCanPrecise{} and \AllGainCanPrecise. For benchmark success on Can they are \SumGainCanSuccess{} and \AllGainCanSuccess, so there the phases repair partly
+\SumGainCanPrecise{} and \AllGainCanPrecise. Steering all phases beats the selected phase on both objectives (selected minus all: \DiffCanFastAll{} and
+\DiffCanPreciseAll). For benchmark success on Can they are \SumGainCanSuccess{} and \AllGainCanSuccess, so there the phases repair partly
 the same failures. On Square the sum is \SumGainSquareSuccess, but steering all phases realises only \AllGainSquareSuccess. We come back to this in \cref{sec:why}.
+
+Steering for a new objective can also harm the original one. When the policy is adapted to finish Square within 250 steps, the benchmark success, which allows
+400 steps, falls from \SquareSuccessFrozen\% to \SquareFastAllBench\% with all phases steered, but is \SquareFastSelectedBench\% with the selected phase.
 
 \subsection{Can the right phase be found before adaptation?}
 \label{sec:prediction}
