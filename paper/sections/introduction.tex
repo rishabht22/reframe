@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Robots learn manipulation skills from demonstrations with diffusion policies \cite{chi2023diffusion}, but the result often succeeds only
+part of the time, or it solves the task in another way than the user wants. Retraining a large policy is expensive and can destroy what it
+already does well. A light alternative is to keep the policy frozen and to \emph{steer its noise}. A diffusion policy turns random
+noise into actions, and different noise gives different actions. A small actor that chooses the noise can therefore select better
+behaviour among the motions that the policy already knows \cite{wagenmaker2025dsrl}.
+
+Existing methods steer the noise from the beginning of an episode to its end. Yet a manipulation task consists of phases that differ a lot. While
+the arm moves toward an object, many motions are equally good. When the gripper closes, a centimetre decides between success and
+failure. The learner does not know this. It sees one success or failure at the end of about eighty decisions and has to find out which of them
+mattered. Every steered decision that did not matter is a chance to learn something wrong from this weak signal, and to move the policy
+away from behaviour that worked.
+
+This paper asks whether the physical phases of a task tell us \emph{where} to steer. We split pick-and-place tasks into reach, grasp, transport
+and place, steer the noise of a frozen policy in one phase at a time, and compare with steering everywhere (\cref{fig:teaser}). We also ask
+whether the right phase can be found \emph{before} any adaptation. The frozen policy draws new noise at every decision, so its own recorded
+rollouts already contain thousands of small experiments with the noise. Our \emph{steering score} reads from them how much success a
+learner could gain in each phase.
+
+\todo{results paragraph}
+
+\noindent Our contributions are:
+\begin{itemize}
+  \item the first study, to our knowledge, of phase-selective noise steering for frozen diffusion policies: which phases are worth steering,
+    how many, and whether they need different steering directions;
+  \item a steering score that ranks the phases from recorded rollouts of the frozen policy, without new robot interaction, an expert or labels
+    other than success;
+  \item an evaluation with \todo{runs} adaptation runs on two robosuite tasks under five objectives, with five independent
+    repetitions, a registered protocol and comparisons with steering everywhere, with published noise interfaces and with action residuals.
+\end{itemize}

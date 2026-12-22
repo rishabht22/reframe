@@ -23,7 +23,7 @@ def main():
     ap.add_argument("--k", type=int, default=8)
     ap.add_argument("--states", type=int, default=64, help="states per response matrix")
     ap.add_argument("--source", required=True, help="which source file, e.g. source_r11_400")
-    ap.add_argument("--residual-scale", type=float, default=0.1)
+    ap.add_argument("--residual-scale", type=float, default=0.03)
     ap.add_argument("--seed", type=int, default=0, help="for the sampled states and the random bases")
     a = ap.parse_args()
     out = runs_root() / "itf" / a.ckpt / a.source

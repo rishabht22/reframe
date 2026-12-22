@@ -45,6 +45,9 @@ source episodes, Square 1200.
 | PSS-style, 8 directions | 0.59 | | | 0.49 |
 | Action residual, scale 0.03 / 0.1 | 0.40 / 0.24 | | | 0.52 / 0.42 |
 
+Online pilots (pilot I, Can success, seed 0, 40k steps after the offline stage): training success of steering everywhere stayed between 0.7 and 0.9.
+Action residuals with scale 0.03 and 0.1 stayed near the frozen rate (0.3 to 0.55 per 30 episodes), 0.03 slightly better.
+
 What follows for the main runs: KL 1 for all interfaces, DSRL-style with target entropy 18 (the maximum is 19.4), and an action residual only in
 the online stage, because source rollouts contain no corrected actions to learn from. Where all phases share one average KL limit, the actor
 spends most of it in transport and place (for example 3.6 and 3.9 nats against 0.2 in reach and grasp on Can, precise).

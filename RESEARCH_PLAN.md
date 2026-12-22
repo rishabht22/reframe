@@ -26,7 +26,7 @@ whole episodes with one fixed interface. The study is feasible on four CPU cores
 | Stage | Purpose | Data split | Status |
 |---|---|---|---|
 | A, B | Pilots: make the learner work, find the predictor, tune the baselines | dev | done, all runs in `EXPERIMENTS.md` |
-| C | Fix the protocol below and commit it before any main run | none | PROTOCOL_STATUS |
+| C | Fix the protocol below and commit it before any main run | none | registered (this commit) |
 | D | Main runs, baselines, ablations, online stage, robustness | main | open |
 
 ## Registered protocol
@@ -59,10 +59,10 @@ actor, KL target 1 nat per steered decision. No hyperparameter depends on the ph
 | Stage | Methods | Conditions |
 |---|---|---|
 | single | frozen, everywhere (KL limit on average over all decisions, the usual setting), everywhere with the KL limit in every phase, reach, grasp, transport, place | all five |
-| baselines | BASELINES | Can success, Square success |
+| baselines | DSRL-style (bound 1.5, target entropy 18), response directions (PSS-style, k = 8), random directions (k = 8) | Can success, Square success |
 | ablations | two and three best-scored phases (KL limit in every phase), per-phase directions (k = 8), the same directions given to the wrong phases, random directions per phase | Can success, Square success |
 | data | selected phase (score from the same episodes) and everywhere, from only the first 100 and 300 source episodes | Can success, Square success |
-| online | selected phase, everywhere, DSRL-style, action residual. 40k more steps on Can, 60k on Square. The residual's actor learns only from its own online data, because source rollouts contain no corrected actions | Can success, Square success |
+| online | selected phase, everywhere, DSRL-style, action residual. 40k more steps on Can, 60k on Square. The residual's actor learns only from its own online data, because source rollouts contain no corrected actions. Residual scale 0.03 | Can success, Square success |
 
 "Selected" always means the phase with the highest steering score of that replicate. For the offline stage this is one of the four
 single-phase runs, looked up after the runs.
