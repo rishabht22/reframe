@@ -313,6 +313,22 @@
    "source": "results/c1_can/episode.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "SacDropLow",
+   "text": "Can (5000), soft actor-critic, all 28 directions: smallest loss of success among four settings, points, two seeds",
+   "value": "17",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacDropHigh",
+   "text": "Can (5000), soft actor-critic, all 28 directions: largest loss of success among four settings, points, two seeds",
+   "value": "38",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

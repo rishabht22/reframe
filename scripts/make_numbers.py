@@ -47,6 +47,12 @@ def claims():
     add("EpGripHigh", f"{grip.max():.0f}", "Can (5000), example episode: largest gripper response", src)
     add("EpSpikes", str(int((grip > arm).sum())), "Can (5000), example episode: decisions where the gripper response exceeds the arm response", src)
     add("EpDecisions", str(len(grip)), "Can (5000), example episode: number of decisions", src)
+    src = "results/b2_can_learner/table.json"
+    t = json.loads((REPO / src).read_text())["methods"]
+    mean = lambda d: sum(d.values()) / len(d)
+    drop = [100 * (mean(m["start_success"]) - m["final_success"]["mean"]) for m in t.values()]
+    add("SacDropLow", f"{min(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: smallest loss of success among four settings, points, two seeds", src)
+    add("SacDropHigh", f"{max(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: largest loss of success among four settings, points, two seeds", src)
     return out
 
 

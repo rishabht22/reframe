@@ -63,18 +63,26 @@ phases, by hand and in action space~\cite{wang2026phaforce}.
 actions~\cite{dodeja2025residual,sun2026dice}.
 
 \section{Method}
+\begin{figure*}[t]
+\centering
+\input{figures/method}
+\caption{Method. Top: noise directions are ranked once, from rollouts of the frozen policy. Bottom: during adaptation a small controller
+shifts the noise along the chosen directions. The diffusion policy is never changed.}
+\label{fig:method}
+\end{figure*}
 \subsection{Steering a few directions}
 At observation $s$ the frozen policy $f$ turns noise $w\sim\mathcal{N}(0,I)$ with $D=28$ entries into four actions of seven
 numbers each: six for the motion of the arm and one for the gripper. We generate actions with the deterministic DDIM
 sampler~\cite{song2021ddim}, so the noise alone decides which actions the policy proposes in a given state.
 
-Let the columns of $U\in\mathbb{R}^{D\times k}$ be $k$ orthonormal noise directions. A small actor outputs $z\in[-1,1]^k$, and the
-policy receives
+Let the columns of $U\in\mathbb{R}^{D\times k}$ be $k$ orthonormal noise directions. A small controller $\mu$ looks at the state and
+outputs $k$ numbers. They shift the noise along these directions:
 \begin{equation}
-w = b\,Uz + (I-UU^\top)\,\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I),
+w = \epsilon + U\mu(s),\qquad \epsilon\sim\mathcal{N}(0,I).
 \label{eq:steer}
 \end{equation}
-with $b=1.5$. The actor sets $k$ coordinates; all others keep their original random noise. With $k=D$ the actor sets the whole vector.
+Only $\mu$ is trained. With $\mu=0$ the robot behaves exactly like the frozen policy, so this is where training starts. With $k=D$ all
+noise directions can be steered. Fig.~\ref{fig:method} shows the whole method.
 
 \subsection{Choosing the directions}
 We roll out the frozen policy and draw states $s_1,\dots,s_N$ from these rollouts. For each state, $R_n$ contains the change of the
@@ -89,8 +97,16 @@ total weight, so a few states with very large responses cannot decide the result
 \emph{arm-only} and \emph{gripper-only} are balanced rankings that count only the arm or only the gripper entries.
 
 \subsection{Learning}
-All interfaces are trained with the same soft actor-critic learner~\cite{haarnoja2018sac}. It receives the policy's observation and a
-label of the current phase of the task. The reward is $-1$ per step until success. \pending{final settings after learner selection}
+All interfaces use the same learner, proximal policy optimization (PPO)~\cite{schulman2017ppo}. The controller is a small network that
+receives the same state as the policy. The random part of the noise, $\epsilon$, provides the exploration. The reward is 1 when the
+task succeeds and 0 otherwise. After each batch of robot data the controller may change only by a fixed amount, measured as the
+Kullback--Leibler divergence between the old and the new noise distribution. This amount is the same for every choice of directions,
+so no interface gains an advantage by taking larger steps. \pending{final settings after learner selection}
+
+We first tried soft actor-critic~\cite{haarnoja2018sac}, the learner used by DSRL, with a smaller network and fewer updates than in that
+work to fit our computing budget. With all 28 directions it made the Can policy worse in each of four settings, by \SacDropLow{} to
+\SacDropHigh{} points of success after 100,000 steps (two seeds each). We therefore did not use it. This says nothing about DSRL at its
+original scale.
 
 \section{Setup}
 We use released diffusion policies for the RoboMimic tasks Can and Square~\cite{mandlekar2021robomimic,ren2024dppo,wagenmaker2025dsrl},
