@@ -168,6 +168,23 @@ setting used by PSS, the difference in arm response is small: \ArmRawEightCanA{}
 \ArmRawEightCanB{} against \ArmBalEightCanB{}, and \ArmRawEightSquare{} against \ArmBalEightSquare{}. The choice of ranking should
 therefore matter mainly when very few directions are steered.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/shift_effect.pdf}
+\caption{What a shift of one unit does when it is confined to four directions (or spread over all 28). At the same size of shift, balanced
+directions move the hand much farther. On Can they also flip the gripper nearly as often as raw directions; on Square they rarely do. Bars are 95\%
+intervals over 40 episodes.}
+\label{fig:shift}
+\end{figure*}
+
+These shares describe very small changes of the noise. We also asked what a shift of realistic size does. At every state we shifted the noise by one unit
+in a random direction within the four steered ones, which is about as far as our trained controllers go, and compared the
+actions (Fig.~\ref{fig:shift}). With balanced directions the commanded hand motion over the next four steps changes by \HandBalCanA, \HandBalCanB{} and
+\HandBalSquare~mm on the three policies, with raw directions by \HandRawCanA, \HandRawCanB{} and \HandRawSquare~mm. On Square, balanced directions leave the gripper alone:
+the command flips in \FlipBalSquare\% of the decisions, against \FlipRawSquare\% for raw directions. On Can, against our prediction, the two hardly differ in this
+respect (\FlipBalCanA\% against \FlipRawCanA\%, and \FlipBalCanB\% against \FlipRawCanB\%). There, balanced directions gain
+arm motion and give up little control of the gripper. At $k=8$ the two rankings are alike in both numbers, within \ShiftEightDiff\%.
+
 \section{Does the Choice Matter for Learning?}
 \pending{main comparison, ablations, robustness and failure analysis}
 

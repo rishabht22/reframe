@@ -329,6 +329,126 @@
    "source": "results/b2_can_learner/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "FlipRawCanA",
+   "text": "Can (5000): decisions with a gripper flip after a one-unit shift in the raw directions, percent, k = 4",
+   "value": "14",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandRawCanA",
+   "text": "Can (5000): change of commanded hand motion after a one-unit shift in the raw directions, mm, k = 4",
+   "value": "8",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FlipBalCanA",
+   "text": "Can (5000): decisions with a gripper flip after a one-unit shift in the balanced directions, percent, k = 4",
+   "value": "13",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandBalCanA",
+   "text": "Can (5000): change of commanded hand motion after a one-unit shift in the balanced directions, mm, k = 4",
+   "value": "21",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FlipRawCanB",
+   "text": "Can (8000): decisions with a gripper flip after a one-unit shift in the raw directions, percent, k = 4",
+   "value": "10",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandRawCanB",
+   "text": "Can (8000): change of commanded hand motion after a one-unit shift in the raw directions, mm, k = 4",
+   "value": "5",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FlipBalCanB",
+   "text": "Can (8000): decisions with a gripper flip after a one-unit shift in the balanced directions, percent, k = 4",
+   "value": "10",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandBalCanB",
+   "text": "Can (8000): change of commanded hand motion after a one-unit shift in the balanced directions, mm, k = 4",
+   "value": "19",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FlipRawSquare",
+   "text": "Square: decisions with a gripper flip after a one-unit shift in the raw directions, percent, k = 4",
+   "value": "5",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandRawSquare",
+   "text": "Square: change of commanded hand motion after a one-unit shift in the raw directions, mm, k = 4",
+   "value": "7",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FlipBalSquare",
+   "text": "Square: decisions with a gripper flip after a one-unit shift in the balanced directions, percent, k = 4",
+   "value": "1",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandBalSquare",
+   "text": "Square: change of commanded hand motion after a one-unit shift in the balanced directions, mm, k = 4",
+   "value": "11",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandRatioLow",
+   "text": "Smallest ratio over policies, hand motion balanced / raw, k = 4",
+   "value": "1.7",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HandRatioHigh",
+   "text": "Largest ratio over policies, hand motion balanced / raw, k = 4",
+   "value": "4.2",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftEightDiff",
+   "text": "Largest relative difference between balanced and raw at k = 8 in either number, any policy, percent",
+   "value": "11",
+   "source": "results/c2_shift_effect/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

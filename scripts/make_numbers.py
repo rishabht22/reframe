@@ -53,6 +53,19 @@ def claims():
     drop = [100 * (mean(m["start_success"]) - m["final_success"]["mean"]) for m in t.values()]
     add("SacDropLow", f"{min(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: smallest loss of success among four settings, points, two seeds", src)
     add("SacDropHigh", f"{max(drop):.0f}", "Can (5000), soft actor-critic, all 28 directions: largest loss of success among four settings, points, two seeds", src)
+    src = "results/c2_shift_effect/result.json"
+    d = json.loads((REPO / src).read_text())["policies"]
+    ratio, full = [], []
+    for tag, run, _, name in POLICIES:
+        r = d[run]["interfaces"]
+        for kind, kd in (("Raw", "raw"), ("Bal", "balanced")):
+            add(f"Flip{kind}{tag}", f"{100 * r[kd + '_k4']['flip']['mean']:.0f}", f"{name}: decisions with a gripper flip after a one-unit shift in the {kd} directions, percent, k = 4", src)
+            add(f"Hand{kind}{tag}", f"{r[kd + '_k4']['arm_mm']['mean']:.0f}", f"{name}: change of commanded hand motion after a one-unit shift in the {kd} directions, mm, k = 4", src)
+        ratio.append(r["balanced_k4"]["arm_mm"]["mean"] / r["raw_k4"]["arm_mm"]["mean"])
+        full.append(max(abs(r["balanced_k8"][x]["mean"] / r["raw_k8"][x]["mean"] - 1) for x in ("arm_mm", "flip")))
+    add("HandRatioLow", f"{min(ratio):.1f}", "Smallest ratio over policies, hand motion balanced / raw, k = 4", src)
+    add("HandRatioHigh", f"{max(ratio):.1f}", "Largest ratio over policies, hand motion balanced / raw, k = 4", src)
+    add("ShiftEightDiff", f"{100 * max(full):.0f}", "Largest relative difference between balanced and raw at k = 8 in either number, any policy, percent", src)
     return out
 
 
