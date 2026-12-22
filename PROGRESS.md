@@ -70,3 +70,11 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 | 12-15 | Manuscript, figures, compilation | draft compiles; results, robot figures and conclusion missing |
 | 16 | Reproducible setup and experiment instructions | setup done, experiments not |
 | 17-18 | Skeptical review, issues addressed | not started |
+- C2 (policy evaluations only): for a one-unit shift inside four directions, balanced directions move the commanded hand 21, 19 and 11 mm, raw
+  directions 8, 5 and 7 mm (Can 5000, Can 8000, Square). The gripper flips about equally often on Can and less often on Square. One of two predictions failed.
+- B3 finished, 15 runs: mean AUC 0.525 raw, 0.556 balanced, 0.552 gripper-only, 0.446 random, 0.534 all 28. Two repeated runs were identical to B2b.
+- The new objective, the residual baseline and the constant-noise baseline are merged; all 35 tests in `tests/phase` pass, one of them on real Can episodes.
+- Audit of the PPO learner (stage A, read in the code): only executed training steps count toward the budget; an episode that ends by the time limit
+  bootstraps from the critic, one that ends in success does not; advantages are cut at episode ends; evaluation uses its own reset and noise streams. All
+  planned resets for seeds 200 to 209 were checked in advance: no repeats and no overlap between training and evaluation, for D1, D2 and D3.
+- Confirmatory protocol written before B4 to B6 reported (D-052). B4, B5 and B6 started at 19:43 UTC.

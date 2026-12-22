@@ -4,7 +4,7 @@
   python scripts/run_matrix.py --config configs/redesign/<name>.json [more configs] [--workers 4] [--status]
 
 Config: {"name", "train": {TrainConfig fields}, "methods": {method: {overrides}}, "seeds": [...]}.  Runs are ordered seed by
-seed, so an interrupted matrix has complete seeds.  Working files go to artifacts/runs/steer/<name>/<method>_s<seed>; when a
+seed, so an interrupted matrix has complete seeds; a method may name fewer "seeds" of its own.  Working files go to artifacts/runs/steer/<name>/<method>_s<seed>; when a
 run ends, its summary and manifest are written to results/<name>/ for committing.  Start the same command again to resume.
 With "learner": "ppo" the fields of "train" are those of AdaptConfig, and "basis" names an interface of the folder "interfaces"
 ("raw_k4"; null = all noise directions).
@@ -27,6 +27,9 @@ from reframe.paths import RUNS_ROOT  # noqa: E402
 def jobs(cfg):
     for seed in cfg["seeds"]:
         for m, over in cfg["methods"].items():
+            over = dict(over)
+            if seed not in over.pop("seeds", cfg["seeds"]):
+                continue
             if over.get("learner") == "ticket":                # constant-noise search: no networks, no learner settings
                 c = cfg["train"]
                 yield f"{m}_s{seed}", dict(learner="ticket", ckpt=c["ckpt"], seed=seed, reward_id=c["reward_id"], job_role=c["job_role"],

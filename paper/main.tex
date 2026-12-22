@@ -21,10 +21,18 @@ equally picks directions that, for the same size of shift, move the hand \HandRa
 \end{abstract}
 
 \section{Introduction}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/directions.pdf}
+\caption{Two moments of a real Can episode, each continued for 0.8~s by the frozen policy with its noise shifted by two units along a single direction:
+the first direction of the published ranking (raw) or of ours (balanced). Distances are to the hand of the unshifted policy at the end. Just before the grasp, both
+directions decide whether the robot gets the can. While it carries the can, the balanced direction moves the hand farther.}
+\label{fig:directions}
+\end{figure*}
 Diffusion policies learn manipulation skills from demonstrations~\cite{chi2023diffusion}, but they are trained to imitate, not to
 succeed. Improving such a policy by reinforcement learning usually means updating a large network. \emph{Noise steering} avoids
 this. The policy turns random noise into a short sequence of actions, so a small controller that sets the noise can change the
-behavior while the policy stays frozen~\cite{wagenmaker2025dsrl}.
+behavior while the policy stays frozen~\cite{wagenmaker2025dsrl}. Fig.~\ref{fig:directions} shows how much a single noise direction can change.
 
 The noise has many coordinates, and a controller that sets all of them has to explore a large space. Principal steering subspaces
 (PSS)~\cite{ni2026pss} therefore control only the few directions that change the generated actions most, on average over states. This

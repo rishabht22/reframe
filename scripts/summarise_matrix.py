@@ -24,7 +24,7 @@ METRICS = ("success_auc", "final_success", "objective_auc", "final_objective")  
 def summarise(cfg, folder, reference=None):
     runs, missing = {}, []
     for m in cfg["methods"]:
-        for s in cfg["seeds"]:
+        for s in cfg["methods"][m].get("seeds", cfg["seeds"]):
             f = folder / f"{m}_s{s}.json"
             if f.exists():
                 runs.setdefault(m, {})[s] = json.loads(f.read_text())["summary"]
