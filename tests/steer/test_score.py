@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from reframe.steer.phases import N_PHASES
-from reframe.steer.score import advantages, steering_score
+from reframe.steer.score import steering_score
 
 
 def world(n, decisive, effect=0.15, seed=0):
@@ -23,8 +23,7 @@ def world(n, decisive, effect=0.15, seed=0):
 @pytest.mark.parametrize("decisive", [1, 3])
 def test_score_picks_the_decisive_phase_and_predicts_the_gain(decisive):
     E = world(1500, decisive)
-    advantages(E, critics=2, updates=600, values=2, value_updates=600, gamma=1.0)
-    r = steering_score(E, kl=0.5)
+    r = steering_score(E, kl=0.5, repeats=2, critics=2, updates=600, values=2, value_updates=600, gamma=1.0)
     true = 2 * 0.15 * np.sqrt(2 * 0.5)                               # KL 0.5 allows a mean shift of 1
     assert r["score"].argmax() == decisive and r["lo"][decisive] > 0
     assert 0.5 * true < r["score"][decisive] < 1.3 * true            # an imperfect critic loses some of it
@@ -34,8 +33,7 @@ def test_score_picks_the_decisive_phase_and_predicts_the_gain(decisive):
 
 def test_no_effect_scores_zero():
     E = world(600, 0, effect=0.0)
-    advantages(E, critics=2, updates=500, values=1, value_updates=300)
-    r = steering_score(E)
+    r = steering_score(E, repeats=1, critics=2, updates=500, values=1, value_updates=300)
     assert (np.abs(r["score"]) < 5 * r["se"]).all()
 
 

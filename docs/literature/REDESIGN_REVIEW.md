@@ -38,6 +38,23 @@ full text; (S) means only the search listing was seen. Where a page's authors or
 | AWLS, Tang et al., arXiv 2610.27736 | Offline noise shaping of a one-step policy, picks checkpoints by decoder sensitivity to noise | Decoder sensitivity is one of the simple phase predictors to compare with |
 | DS-GRPO, Huang et al., arXiv 2612.30695 | Group-relative updates of the noise policy, scored against demonstrations in action space | Whole episode, no phases |
 
+## Second search (2026-12-22, afternoon)
+
+Queries: phase-aware noise steering, when to steer a pretrained policy, offline noise actors, which phase matters for RL fine-tuning, critical
+decisions and noise selection, critical phase detection. Abstracts were read on arxiv.org. (R) means that a fetch tool extracted facts
+from the full text.
+
+| Paper | What it does | Relation |
+|---|---|---|
+| Probabilistic Chunk Masking, Bagaria et al., arXiv 2605.16154 (R) | GRPO fine-tuning (LoRA) of a VLA. Computes gradients mainly in phases where successful and failed rollouts differ in their actions. Five phases from a gripper rule. Training only the top phase reached 43% against 78% for random masking | Closest work on *where to learn*. Saves gradient compute, adapts weights, measures during training. Not about steering a frozen policy. Its signal is a further phase predictor to compare with |
+| DreamAvoid, Fan et al., arXiv 2605.11750 (R) | A trigger trained on labelled onsets starts sampling and a learned world model in critical phases of a frozen VLA | Test-time selection, labels needed, no comparison with acting everywhere |
+| Self-Supervised Critical Phase Detection, anonymous project page, 2026 (R) | Plans to learn a per-step criticality score from demonstrations and to concentrate RL there | No results yet on the page. Shows that the general question is active |
+| ReGuide, Lin et al., arXiv 2606.28939 | Guided rollouts with phase-specific latent targets | Test-time guidance and self-training |
+| CANDO, Gao et al., arXiv 2611.04543 | Noise-space and action-space residuals with gated execution | Whole episode, gate from a conservative value |
+| Golden Ticket, Patil et al., arXiv 2603.15757 | One constant noise vector chosen per task | Whole episode |
+| Noise-space attribution, Wang, arXiv 2603.11642 | Shows that the preferred noise direction can reverse between contexts of the same task | Supports looking at phases separately |
+| SteerGenPO, Wang et al., arXiv 2606.16572 | A latent actor makes a generative policy deterministic | Whole episode |
+
 ## Gap
 
 Noise steering is always applied over the whole episode with one interface. Work that selects phases does so for action residuals
@@ -46,6 +63,7 @@ diffusion policy, (a) in which manipulation phase steering helps, (b) whether th
 policy's own rollouts, or (c) whether each phase needs its own steering directions. PSS names (c) as future work.
 
 This is a modest gap. The claim must stay "for noise steering of frozen diffusion policies on these tasks". The general idea that
-some states or phases matter more is not new, and Enwerem et al. and Critical-State RL must be cited as the closest work.
+some states or phases matter more is not new, and Enwerem et al., Probabilistic Chunk Masking and Critical-State RL must be cited as the
+closest work.
 
-Searches were run on 2026-12-22 and a new search is needed before the paper is final.
+Two rounds of searches were run on 2026-12-22.

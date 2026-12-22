@@ -70,18 +70,24 @@ def advantages(episodes: list, folds=4, critics=4, updates=3000, values=3, value
             e["res"] = r
 
 
-def steering_score(episodes: list, kl=1.0, boot=1000, seed=0) -> dict:
-    """First-order gain in success for steering each phase alone, with an episode-bootstrap standard error.
+def contributions(episodes: list, kl=1.0) -> np.ndarray:
+    """What every episode adds to the score of every phase, [episodes, phases], after ``advantages``."""
+    count = lambda q: np.stack([np.bincount(e["phase"], weights=q(e), minlength=N_PHASES) for e in episodes])
+    n, var = count(lambda e: None).sum(0), count(lambda e: e["var"]).sum(0)
+    return np.sqrt(2 * kl * n / np.maximum(var, 1e-12)) * count(lambda e: e["adv"] * e["res"])
+
+
+def steering_score(episodes: list, kl=1.0, repeats=3, boot=1000, seed=0, **kw) -> dict:
+    """First-order gain in success for steering each phase alone, averaged over ``repeats`` random fold assignments, with an
+    episode-bootstrap standard error.
 
     The bootstrap keeps the networks fixed, and networks of different folds share training episodes, so the error is somewhat too
     small. Where it matters we compare independent sets of source rollouts instead."""
-    ph = [e["phase"] for e in episodes]
-    G = np.stack([np.bincount(p, weights=e["adv"] * e["res"], minlength=N_PHASES) for p, e in zip(ph, episodes)])
-    V = np.stack([np.bincount(p, weights=e["var"], minlength=N_PHASES) for p, e in zip(ph, episodes)])
-    n = np.stack([np.bincount(p, minlength=N_PHASES) for p in ph])
-    b = lambda i: np.sqrt(2 * kl * n[i].sum(0) / np.maximum(V[i].sum(0), 1e-12))
-    gain = lambda i: b(i) * G[i].mean(0)
+    parts = []
+    for r in range(repeats):
+        advantages(episodes, seed=10 * seed + r, **kw)
+        parts.append(contributions(episodes, kl))
+    C = np.mean(parts, 0)
     rng = np.random.default_rng([seed, 4])
-    B = np.stack([gain(rng.integers(len(G), size=len(G))) for _ in range(boot)])
-    g = gain(np.arange(len(G)))
-    return dict(score=g, se=B.std(0), lo=np.quantile(B, 0.025, 0), hi=np.quantile(B, 0.975, 0))
+    B = np.stack([C[rng.integers(len(C), size=len(C))].mean(0) for _ in range(boot)])
+    return dict(score=C.mean(0), se=B.std(0), lo=np.quantile(B, 0.025, 0), hi=np.quantile(B, 0.975, 0), repeats=np.stack([p.mean(0) for p in parts]))

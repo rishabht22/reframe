@@ -11,6 +11,7 @@ REPS, N = (1, 2, 3, 4, 5), 400
 
 def record(ckpt, objective, method, seed, rate, rng, online=False):
     y = (np.arange(N) < rate * N).astype(float)
+    y = rng.permutation(y)
     ev = dict(steps=[0] * N, objective=y.tolist(), success=y.tolist(), length=[150] * N, final_phase=[0] * N, goal_dist=[0.01] * N, path=[1.0] * N)
     tr = dict(steps=[100, 200], objective=[rate, rate], success=[1, 1], length=[100, 100], final_phase=[3, 3]) if online else {}
     return dict(ckpt=ckpt, objective=objective, method=method, seed=seed, eval=ev, eval_phase=[[10, 10, 5, 5]] * N, train=tr, budget=200)
@@ -43,6 +44,7 @@ def test_primary_analyses_recover_the_known_effect(data):
     assert P["rules"]["hindsight"]["advantage"]["mean"] == pytest.approx(0.3, abs=0.01)
     assert P["picks"]["score"]["can_precise"] == ["transport"] * 5
     assert P["any_phase_gain"]["mean"] == pytest.approx(0.075 + 0.03, abs=0.01)
+    assert S["trials"]["score"]["mean"] > S["trials"]["100"]["mean"] - 0.03 and S["trials"]["100"]["mean"] > S["trials"]["5"]["mean"]
     d = S["against"]["can_success"]["everywhere"]
     assert d["mean"] == pytest.approx(0.13, abs=0.01) and d["wins"] == 5 and d["p"] == pytest.approx(2 / 32)
     assert S["online"]["can_success"]["improvement"]["everywhere"]["mean"] == pytest.approx(0.2, abs=0.01)

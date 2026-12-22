@@ -50,7 +50,7 @@ def main():
     from reframe.steer.objectives import OBJECTIVES
     from reframe.steer.phases import N_PHASES, PHASES, RULES
     from reframe.steer.rollout import Policy
-    from reframe.steer.score import advantages, steering_score
+    from reframe.steer.score import steering_score
     from reframe.steer.seeds import runs_root
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--ckpt", required=True)
@@ -73,15 +73,12 @@ def main():
                failure=(fail / fail.sum()).round(4).tolist())
     if not a.quick:
         def both(X, P):
-            X = [dict(e) for e in X]
-            advantages(X)
-            return dict(steering=steering_score(X, boot=2)["score"].round(4).tolist(), share=share(X, P, seeds=1)["share"])
+            return dict(steering=steering_score(X, repeats=1, boot=2)["score"].round(4).tolist(), share=share(X, P, seeds=1)["share"])
         out["first_episodes"] = {n: both(X[:n], P[:n]) for n in (100, 300, 600) if n < len(X)}
         out["rule"] = {}
         for name, kw in dict(near_08=dict(near=0.08), near_12=dict(near=0.12), lift_10=dict(lift=0.010), lift_25=dict(lift=0.025),
                              goal_small=dict(goal_radius=rule.goal_radius - 0.03), goal_large=dict(goal_radius=rule.goal_radius + 0.03)).items():
             out["rule"][name] = both(*table(eps, pol, obj, replace(rule, **kw)))
-    advantages(X)
     r = steering_score(X)
     out["steering"] = {k: v.round(4).tolist() for k, v in r.items()}
     d = runs_root() / "scores"

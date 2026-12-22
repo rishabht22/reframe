@@ -95,6 +95,20 @@ def prediction(ix, scores, conds, reps) -> dict:
     return out
 
 
+def trials(ix, picks, conds, reps, sizes=(5, 10, 20, 50, 100)) -> dict:
+    """The alternative to a score: train all four actors, try each on the robot for n episodes and keep the best. The choice uses the
+    first n evaluation episodes. Gains are measured on the last 100, which the choice has not seen, also for the score's pick."""
+    Y = {k: np.array([[last(ix[(*k, p, r)], "objective") for p in PHASES] for r in reps]) for k in conds}            # [replicate, phase, episode]
+    base = {k: np.array([relabel(ix[k[0], "success", "frozen", r], k[1])[-100:].mean() for r in reps]) for k in conds}
+    test = {k: y[:, :, -100:].mean(2) - base[k][:, None] for k, y in Y.items()}
+    rows = np.arange(len(reps))
+    out = dict(score=describe(np.mean([test[k][rows, [PHASES.index(p) for p in picks[LABEL[k]]]] for k in conds], 0)))
+    for n in sizes:                                        # ties are split evenly: average over all phases with the best success
+        w = {k: (m := y[:, :, :n].mean(2)) == m.max(1, keepdims=True) for k, y in Y.items()}
+        out[str(n)] = describe(np.mean([(w[k] * test[k]).sum(1) / w[k].sum(1) for k in conds], 0))
+    return out
+
+
 def outcomes(ix, cond, method, reps) -> dict:
     """What an adapted policy does: objective, benchmark success, time and path of successes, and where failed episodes end."""
     c, o = cond
@@ -124,6 +138,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5)) -
         S["cells"][l]["selected"] = {q: describe([x[q]["values"][0] for x in parts]) for q in parts[0] if q != "failures"}
         S["cells"][l]["selected"]["failures"] = {p: describe([x["failures"][p]["values"][0] for x in parts]) for p in PHASES}
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
+    S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
     S["selected_minus_everywhere_all"] = describe(np.mean(ev, 0))
     if online:
