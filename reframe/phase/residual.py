@@ -4,8 +4,9 @@
 
 ``eps`` stays the policy's own random noise.  Only ``r`` is learned, by the same PPO learner with the same networks, reward and
 step size as every steering interface.  To reuse that code, the wrapper presents ``[eps, r]`` as one longer noise vector and
-``residual_basis`` lets the learner shift only its second half.  Unlike noise steering, the untrained controller is not exactly the
-frozen policy: ``r`` has to be random for the learner to explore, so it adds jitter of size ``scale`` to every action.
+``residual_basis`` lets the learner shift only its second half.  ``r`` has to be random during training for the learner to explore,
+which adds jitter of size ``scale`` to every action.  Evaluation uses the mean correction, r = mu(s), so before training the evaluated
+controller is exactly the frozen policy (``AdaptRun._eval_noise``).
 """
 from __future__ import annotations
 

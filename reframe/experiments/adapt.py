@@ -756,6 +756,13 @@ class AdaptRun:
         return stats
 
     # ------------------------------------------------------------------ evaluation
+    def _eval_noise(self, stream):
+        """The policy's own random noise.  A residual controller is evaluated without its extra exploration noise."""
+        if self.cfg.residual_scale is None:
+            return stream.randn(self.D)
+        d = self.D // 2
+        return torch.cat([stream.randn(d), torch.zeros(d)])
+
     def evaluate(self, n_episodes: int, label: str) -> dict:
         t0 = time.perf_counter()
         N = self.N
@@ -779,7 +786,7 @@ class AdaptRun:
         while slot_ep:
             act = sorted(slot_ep)
             ob = np.stack([obs[s] for s in act])
-            eps = torch.stack([noise[s].randn(self.D) for s in act])
+            eps = torch.stack([self._eval_noise(noise[s]) for s in act])
             obs_n, mu, ls, y, logp, chunks = self._act(ob, eps)
             pk = kl_to_prior(mu, ls).cpu().numpy()
             res = self.vec.call("step", {s: chunks[i] for i, s in enumerate(act)})

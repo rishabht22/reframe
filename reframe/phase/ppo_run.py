@@ -7,6 +7,7 @@ interrupted runs and writes the same compact summary as ``SteeringRun``.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,21 +21,27 @@ from .labels import PHASES, phase_labels
 LOG_KEYS = ("steps", "train_ep_success", "kl_update", "prior_kl_new", "n_actor_steps", "kl_epoch_cap_hit", "explained_var", "clip_fraction")
 
 
+def _save(out_file, U) -> str:
+    """Write in one step: several runs share this file and may start at the same moment."""
+    out = Path(out_file)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = out.with_name(f"{out.stem}.{os.getpid()}.tmp.npy")
+    np.save(tmp, U)
+    os.replace(tmp, out)
+    return str(out)
+
+
 def fixed_basis(interface_file, out_file) -> str:
     """Save the single [D, k] matrix of an interface that uses the same directions in every phase."""
     U = SteeringInterface.load(interface_file).U
     if np.abs(U - U[:1]).max() > 0:
         raise ValueError(f"{interface_file} changes with the phase; this learner uses one fixed basis")
-    Path(out_file).parent.mkdir(parents=True, exist_ok=True)
-    np.save(out_file, U[0])
-    return str(out_file)
+    return _save(out_file, U[0])
 
 
 def residual_basis_file(out_file, d: int = 28) -> str:
     from .residual import residual_basis
-    Path(out_file).parent.mkdir(parents=True, exist_ok=True)
-    np.save(out_file, residual_basis(d))
-    return str(out_file)
+    return _save(out_file, residual_basis(d))
 
 
 def summarise_run(run_dir, cfg: AdaptConfig, k: int, rule=None) -> dict:

@@ -1,4 +1,6 @@
 """The PPO learner inside the matrix: learns, resumes to the same result, and refuses phase-dependent bases."""
+import json
+
 import numpy as np
 import pytest
 
@@ -40,3 +42,20 @@ def test_fixed_basis(tmp_path):
     assert np.array_equal(np.load(ppo_run.fixed_basis(tmp_path / "fixed.npz", tmp_path / "u.npy")), U[0])
     with pytest.raises(ValueError):
         ppo_run.fixed_basis(tmp_path / "phase.npz", tmp_path / "v.npy")
+
+
+def test_untrained_residual_controller_is_evaluated_as_the_frozen_policy(tmp_path):
+    from reframe.phase.residual import ResidualGenerator
+
+    class Base(ToyGenerator):
+        def decode_normalized(self, s, x): return self.decode(s, x)
+        def unnormalize_action(self, a): return a
+        def decode(self, s, x): return super().decode(s, x).clamp(-1.0, 1.0)
+
+    ev = []
+    for name, extra, gen in (("frozen", {}, Base()),
+                             ("residual", dict(residual_scale=0.1, U_path=ppo_run.residual_basis_file(tmp_path / "u.npy", 4)), ResidualGenerator(Base(), 0.1))):
+        assert ppo_run.run_ppo(dict(TRAIN) | extra, tmp_path / name, generator=gen, max_updates=1) is None
+        rows = [json.loads(x) for x in (tmp_path / name / "eval_episodes.jsonl").read_text().splitlines()]
+        ev.append([(r["seed"], r["ret"]) for r in rows if r["update"] == 0])
+    assert len(ev[0]) == 8 and ev[0] == ev[1]

@@ -1,8 +1,8 @@
 """New manipulation objectives for a policy that was trained on the original task.
 
 Every objective is sparse: reward 1 at the moment the simulator first reports task success, if an extra condition also holds at that
-moment, else 0.  The episode ends there either way, so a can released far from the centre of its bin is a finished episode
-without reward.  Success on the original task is always recorded too.
+moment, else 0.  The episode ends there either way, so a can released far from the centre of its bin, or too late, is a finished
+episode without reward.  Success on the original task is always recorded too.
 """
 from __future__ import annotations
 
@@ -36,4 +36,9 @@ class CanPrecise(SparseObjective):
     id, split, kind, params = "can_precise", "test", "tight_region", dict(shrink=0.5)
 
 
-OBJECTIVES = {c.id: (c.split, c) for c in (CanPrecise,)}
+class CanFast(SparseObjective):
+    """Succeed within 173 steps (8.65 s), the median successful time of the frozen Can e8000 policy (results/base_success)."""
+    id, split, kind, params = "can_fast", "test", "deadline", dict(steps=173)
+
+
+OBJECTIVES = {c.id: (c.split, c) for c in (CanPrecise, CanFast)}

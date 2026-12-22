@@ -47,3 +47,16 @@ def test_can_precise_on_real_episodes():
         assert total == float(res.success and near) and fn.t == env.t
         seen.add((res.success, near))
     assert {(True, True), (True, False)} <= seen            # both outcomes occurred, so the test is not empty
+
+
+def test_can_fast_deadline(monkeypatch):
+    from types import SimpleNamespace as NS
+
+    from reframe.phase import objectives
+    monkeypatch.setattr(objectives, "read_raw", lambda env: NS(obj_pos=np.zeros(3), target_pos=np.zeros(3)))
+    monkeypatch.setattr(objectives, "task_constants", lambda env: {})
+    for steps, want in ((1, 1.0), (173, 1.0), (174, 0.0)):
+        fn = get_reward("can_fast", "test")
+        fn.reset(None)
+        r = [fn.step(None, None, NS(success=t == steps)) for t in range(1, steps + 1)]
+        assert r[-1] == want and sum(r[:-1]) == 0
