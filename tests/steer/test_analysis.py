@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, confirmation, grasps, index, mixed, offsets, relabel, second_policy, sensitivity, summary
+from reframe.steer.analysis import CAN8, CONDITIONS, LABEL, MAIN, budgets, confirmation, grasps, index, mixed, offsets, relabel, second_policy, sensitivity, summary
 from reframe.steer.phases import PHASES
 
 BEST = dict(can_success=1, can_fast=1, can_precise=2, square_success=0, square_fast=0)
@@ -72,6 +72,21 @@ def test_follow_up_compares_composed_actors_on_new_replicates(data):
     assert d["replicates"] == list(reps) and d["picks"]["can_precise"] == ["transport"] * 6
     assert {m: round(c["mean"], 6) for m, c in {**d["primary"], **d["secondary"]}.items()} == dict(everywhere_x4=0.2, selected=0.15, everywhere=0.05, frozen=0.25)
     assert d["primary"]["selected"]["p"] == 2 / 64 and d["against"]["square_fast"]["everywhere"]["wins"] == 6
+
+
+def test_update_budgets_are_compared_at_equal_totals(data):
+    main, scores, _ = data
+    rng = np.random.default_rng(3)
+    more = [record(c, o, m, r, x, rng) for c, o in MAIN for r in REPS
+            for m, x in (("everywhere_quarter", 0.3), ("everywhere_x4", 0.8), (f"{PHASES[BEST[LABEL[c, o]]]}_x4", 0.7), ("dsrl_style", 0.5), ("dsrl_style_x4", 0.6))]
+    ones = lambda k: {str(r): [1] * k + [0] * (10 - k) for r in REPS}
+    extra = dict(mixed={LABEL[k]: dict(selected_quarter=ones(4), composed=ones(9)) for k in MAIN})       # composed_quarter is missing
+    picks = {LABEL[k]: [PHASES[BEST[LABEL[k]]]] * 5 for k in MAIN}
+    d = budgets(index(main + more), extra, picks, REPS)["square_success"]
+    rate = {m: {n: round(v["mean"], 2) for n, v in x.items()} for m, x in d["rate"].items()}
+    assert rate["everywhere"] == {"2500": 0.3, "10000": 0.6, "40000": 0.8} and rate["composed"] == {"40000": 0.9} and rate["dsrl_style"] == {"10000": 0.5, "40000": 0.6}
+    assert d["minus_everywhere"]["selected"]["40000"]["mean"] == pytest.approx(-0.1) and d["minus_everywhere"]["selected"]["2500"]["mean"] == pytest.approx(0.1)
+    assert d["more"]["everywhere"]["mean"] == pytest.approx(0.2) and "composed" not in d["more"]
 
 
 def test_robustness_analyses(data):

@@ -178,6 +178,29 @@ def data(S):
     return fig
 
 
+def budget(S):
+    """Success against the number of gradient updates."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 2.05), sharey=True)
+    style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases, one actor"),
+                 composed=(COLOR["transport"], "-", "all phases, one actor each"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"))
+    n = [2500, 10_000, 40_000]
+    for ax, key in zip(axs, ("can_success", "square_success")):
+        b = S["budget"][key]["rate"]
+        ax.axhline(100 * S["cells"][key]["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
+        for j, (m, (col, ls, lab)) in enumerate(style.items()):
+            x = np.array([int(k) for k in b[m]]) * 1.1 ** (j - 1.5)
+            ax.plot(x, [100 * d["mean"] for d in b[m].values()], color=col, ls=ls, lw=1.6, zorder=3, label=lab)
+            for a, d in zip(x, b[m].values()):
+                interval(ax, a, {k: 100 * d[k] for k in ("mean", "lo", "hi")}, col, size=4)
+        ax.set_xscale("log")
+        ax.minorticks_off()
+        ax.set(title=TITLE[key], xticks=n, xticklabels=["2.5k", "10k", "40k"], xlabel="gradient updates", ylim=(20, 100), xlim=(1700, 60_000))
+        grid(ax)
+    axs[0].set_ylabel("success (%)")
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, bbox_to_anchor=(.53, 1.16), handlelength=1.6, columnspacing=1.2)
+    return fig
+
+
 def online(S):
     """Success during the online stage: mean and range over the replicates."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.95), sharey=True)
@@ -299,7 +322,7 @@ def offsets(S):
     return fig
 
 
-FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, data=data, online=online, grasps=grasps, paths=paths, films=films, offsets=offsets)
+FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, budget=budget, data=data, online=online, grasps=grasps, paths=paths, films=films, offsets=offsets)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

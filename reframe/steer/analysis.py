@@ -184,6 +184,25 @@ def mixed(ix, extra, cells, reps) -> dict:
     return out
 
 
+def budgets(ix, extra, picks, reps) -> dict:
+    """Success against the total number of gradient updates (exploratory). Composed actors count the updates of all four actors."""
+    out = {}
+    for k in MAIN:
+        l, E = LABEL[k], extra.get("mixed", {}).get(LABEL[k], {})
+        run = lambda name: [eval_rate(ix[(*k, n, r)]) if (*k, n, r) in ix else np.nan for n, r in zip(name, reps)]
+        put = lambda m: [float(np.mean(E[m][str(r)])) if str(r) in E.get(m, {}) else np.nan for r in reps]
+        same = lambda m: run([m] * len(reps))
+        rate = dict(selected={2500: put("selected_quarter"), 10_000: run(picks[l]), 40_000: run([f"{p}_x4" for p in picks[l]])},
+                    everywhere={2500: same("everywhere_quarter"), 10_000: same("everywhere"), 40_000: same("everywhere_x4")},
+                    dsrl_style={10_000: same("dsrl_style"), 40_000: same("dsrl_style_x4")},
+                    composed={10_000: put("composed_quarter"), 40_000: put("composed")})
+        rate = {m: {str(n): v for n, v in d.items() if not np.isnan(v).any()} for m, d in rate.items()}
+        out[l] = dict(rate={m: {n: describe(v) for n, v in d.items()} for m, d in rate.items()},
+                      minus_everywhere={m: {n: compare(v, rate["everywhere"][n]) for n, v in d.items() if n in rate["everywhere"]} for m, d in rate.items() if m != "everywhere"},
+                      more={m: compare(d["40000"], d["10000"]) for m, d in rate.items() if {"10000", "40000"} <= set(d)})
+    return out
+
+
 def confirmation(records, extra, scores) -> dict:
     """The registered follow-up on new replicates: four separately trained actors used together (composed) against the best-scored phase alone and
     against one actor for all phases with the same and with four times the updates. The two primary comparisons average over the conditions."""
@@ -261,6 +280,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
     if extra:
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
         S["mixed"] = mixed(ix, extra, S["cells"], reps)
+        S["budget"] = budgets(ix, extra, S["prediction"]["picks"]["score"], reps)
     if confirm:
         S["confirm"] = confirmation(confirm, extra, scores)
     if closing:
