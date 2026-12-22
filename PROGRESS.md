@@ -33,13 +33,20 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   a per-seed summary, all tested on toy problems. One gradient step costs about 13 ms of CPU (2 layers of 256, batch 256).
 - LaTeX with IEEEtran is installed in this container; a robotics venue is the target, so the ICML style is not needed.
 
+- B1 (phase-specific directions): gate passed on Square's transport phase only, prediction missed. The cause is that the gripper
+  command dominates the response everywhere else. The question was changed (D-049).
+- C1 (40 fresh episodes per policy): the gripper holds 97 to 98% of the raw response on all three policies. A raw-ranked basis of four
+  directions keeps 0.45 to 0.53 of the arm motion, a balanced one 0.63 to 0.73. At k = 8 the gap is 0.04 to 0.07.
+- The training runner works on the real simulator, including resume (short run, not a result).
+- B2 (learner selection) started.
+
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
 | # | Criterion | Status |
 |---|---|---|
-| 1 | Research question established and justified | provisional |
+| 1 | Research question established and justified | provisional, changed once on evidence (D-049) |
 | 2 | Contribution checked against the literature | started |
-| 3-4 | Method implemented, tests pass | code written, toy tests pass, not yet run on a robot task |
+| 3-4 | Method implemented, tests pass | code written, tests pass, first training runs under way |
 | 5-9 | Robot experiments, baselines, protocol, uncertainty, ablations | not started |
 | 10-11 | Resources, limitations, reproducible numbers | not started |
 | 12-15 | Manuscript, figures, compilation | not started; `paper/` still holds the old draft |

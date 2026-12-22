@@ -11,8 +11,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B1-can | Do the influential noise directions differ between phases? Can e5000 | `configs/redesign/b1_can.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can/result.json` | No cell passes; gains at most 0.008 |
 | B1-square | The same, Square td100 | `configs/redesign/b1_square.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_square/result.json` | Passes in transport only (k = 1, 2, 4). Explained by the gripper channel, see D-049 |
 | B1-can-e8000 | The same, second Can checkpoint | `configs/redesign/b1_can_e8000.json` | 3a3f92a | 100 (rollouts) | completed | `results/b1_can_e8000/result.json` | No cell passes |
-| C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | the commit that adds this row | 101 (rollouts) | registered | `results/c1_*/result.json` | |
-| B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | the commit that adds this row | 100, 101 | registered | `results/b2_can_learner/table.json` | |
+| C1 | Do response-ranked directions control the gripper or the arm? Can e5000, Can e8000, Square td100 | `configs/redesign/c1_*.json` | 6ace95e | 101 (rollouts) | completed | `results/c1_*/result.json` | All three predictions hold on all three policies. Gripper share of the raw response 0.98, 0.97, 0.97 |
+| B2 | Which learner settings let **full** 28-direction steering improve Can e5000 in 100,000 steps? | `configs/redesign/b2_can_learner.json` | 6ace95e | 100, 101 | running | `results/b2_can_learner/table.json` | |
 
 ## Registration notes
 
@@ -41,6 +41,16 @@ check of the same rollouts traced the result to the gripper channel (D-049), so 
   well across probe sets than balanced bases at k = 4.
 - Reading: if (1) or (2) fails on two of the three policies, the finding is reported as not general and the training comparison is
   reconsidered.
+
+**C1 outcome.** Mean over 20 probe sets, k = 4:
+
+| Policy | Gripper share of raw response | Arm motion kept, raw / balanced | Overlap between probe sets, raw / balanced |
+|---|---|---|---|
+| Can e5000 | 0.981 | 0.53 / 0.72 | 0.71 / 0.95 |
+| Can e8000 | 0.974 | 0.45 / 0.73 | 0.69 / 0.97 |
+| Square td100 | 0.975 | 0.48 / 0.63 | 0.70 / 0.87 |
+
+At k = 8, the setting used in the PSS paper, the arm motion kept differs less: 0.80 / 0.87, 0.82 / 0.89, 0.76 / 0.80.
 
 ### B2 (2026-12-22, before any training run on a robot task)
 
