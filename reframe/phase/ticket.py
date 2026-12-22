@@ -53,7 +53,7 @@ def ticket_run(ckpt: str, seed: int, reward_id: str = "success_original", job_ro
     best, log, steps = halving(W, lambda w, e: episode(w, streams.int_seed("map_init", SEARCH, e))[:2], episodes_per_round, budget_steps)
     ev = [episode(W[best], streams.int_seed("evaluation", e, 0)) for e in range(eval_episodes)]     # initial states of the learned methods
     out = dict(steps=steps, final_success=float(np.mean([r[2] for r in ev])), outcomes="".join("1" if r[2] else "0" for r in ev), rounds=log,
-               noise=np.round(W[best], 4).tolist(), eval_episodes=eval_episodes, final_obs=[np.round(r[3], 4).tolist() for r in ev])
+               noise=np.round(W[best], 4).tolist(), eval_episodes=eval_episodes, lengths=[r[1] for r in ev], final_obs=[np.round(r[3], 4).tolist() for r in ev])
     if reward_id != "success_original":
         out |= dict(final_objective=float(np.mean([r[0] > 0.5 for r in ev])), objective_outcomes="".join("1" if r[0] > 0.5 else "0" for r in ev))
     return out
