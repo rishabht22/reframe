@@ -9,11 +9,11 @@ searched for phase, stage, subspace, gating and critical-state terms. A search c
 | Paper | Depth | What it does | What it leaves open for us |
 |---|---|---|---|
 | PSS, Ni, Zhao, Song, arXiv 2609.33765 (Sep 2026) | Read | SAC steers the 8 noise directions with the largest average effect on the action chunk. One fixed basis per task and checkpoint. RoboMimic Lift, Can, Square | One training seed per condition. Basis averaged over all states. The conclusion names multi-seed evaluation and "state-adaptive response bases" as future work |
-| LoRN, Liu et al., arXiv 2611.23628 (Nov 2026) | Searched | A small actor steers through a fixed random projection; aimed at very high-dimensional noise | Fixed projection, no state or phase dependence found |
-| LP-DS, Simsir, Oguz, ICML 2026, arXiv 2606.01151 | Searched | Learns a state-conditioned residual on the noise with a trust region | Steers all dimensions; no subspace |
+| LoRN, Liu et al., arXiv 2611.23628 (Nov 2026) | Main text read | A small actor steers through a fixed random projection and keeps the size of the noise constant; aimed at very high-dimensional noise. On RoboMimic it steers all 28 directions | Its "PSS-related control" uses a random projection and, by its own words, not PSS's selection of directions. Nobody there asks what the selected directions do |
+| LP-DS, Simsir, Oguz, ICML 2026, arXiv 2606.01151 | Method and main results read | Learns a shift that is added to the sampled noise, `w = eps + Delta(s, eps)`, and limits its average size. **Our controller has the same form, with the shift restricted to k directions; credit it** | Steers all dimensions; no subspace |
 | DSRL, Wagenmaker et al., CoRL 2025, arXiv 2506.15799 | Searched; methods read in the first phase | SAC over the full noise of a frozen policy | The full-dimensional baseline |
 | LARBRID, Liang et al., arXiv 2611.07275 (Nov 2026) | Searched; read in the first phase | Better critic representation for noise steering | Orthogonal to the choice of directions |
-| DLSRL, Zhang, Sun, Xiu, arXiv 2609.11270 (Sep 2026) | Searched | Steers the noise and hidden features of the generator | No subspace or phase structure |
+| DLSRL, Zhang, Sun, Xiu, arXiv 2609.11270 (Sep 2026) | Method read | Steers the noise and hidden features of the generator | No subspace or phase structure |
 | PEARS, Song et al., arXiv 2610.08784 (Oct 2026) | Searched | DSRL plus force control that switches by contact stage | Stage awareness is in the force controller, not in the noise steering |
 | PhaForce, arXiv 2603.08342 (Mar 2026) | Searched | Imitation-learned force corrections, routed by a learned phase belief into "corrective subspaces" that are defined by hand as motion channels in action space | **Closest precedent for the premise** that different phases need different correction directions. No noise steering, no RL, and the directions are not measured from the frozen policy |
 | Golden tickets, Patil et al., arXiv 2603.15757 (Mar 2026) | Abstract and analysis section | Replaces the sampled noise by one well-chosen constant vector found by search; improves 46 of 51 tasks. **An ablation on one Can policy searches only the gripper noise dimensions**: it "rises very quickly but plateaus below" the full search | One constant for all states, one policy for the gripper ablation, no learned state-dependent controller and no comparison with arm directions. Must be cited next to our question |
@@ -55,7 +55,10 @@ reports real-robot failures from opening the gripper too early or too late, whic
 
 ## Still to do
 
-- Read LoRN, LP-DS and DLSRL in full. Check papers that cite PSS.
+- Check papers that cite PSS again before submission.
+- Training budgets in this literature are much larger than ours: DLSRL trains for 2 to 2.5 million steps on Lift, Can and Square, LoRN for about
+  1.6 million on Can and 3.6 to 4 million on Square, both on GPUs. Our runs of about 100,000 steps show early adaptation only. The paper
+  must say so.
 - Phase-structured residual and skill methods outside noise steering (hierarchical RL, stage-wise residuals): PhaForce found on
   2026-12-22.
 - Verify the publication venue of every paper cited in the manuscript.

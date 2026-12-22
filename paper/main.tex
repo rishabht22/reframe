@@ -49,8 +49,8 @@ steering. \pending{result in one sentence}
 
 \section{Related Work}
 \textbf{Steering a frozen policy through its noise.} DSRL trains a soft actor-critic agent whose action is the full noise
-vector~\cite{wagenmaker2025dsrl}. LP-DS learns a correction of the sampled noise whose average size is limited~\cite{simsir2026lpds}. LoRN steers very large
-noise vectors through a fixed random projection~\cite{liu2026lorn}. PSS replaces the random choice by a ranking of directions by
+vector~\cite{wagenmaker2025dsrl}. LP-DS adds a learned shift to the sampled noise and limits its average size~\cite{simsir2026lpds}; our controller has the same form but shifts
+only a few directions. LoRN steers very large noise vectors through a fixed random projection~\cite{liu2026lorn}. PSS replaces the random choice by a ranking of directions by
 their effect on the action~\cite{ni2026pss}; its comparison uses one training seed per condition. We study what that ranking selects.
 
 \textbf{Gripper and arm.} Chen et al.\ observe that the noise-to-action map of vision-language-action models is most sensitive
@@ -76,7 +76,7 @@ numbers each: six for the motion of the arm and one for the gripper. We generate
 sampler~\cite{song2021ddim}, so the noise alone decides which actions the policy proposes in a given state.
 
 Let the columns of $U\in\mathbb{R}^{D\times k}$ be $k$ orthonormal noise directions. A small controller $\mu$ looks at the state and
-outputs $k$ numbers. They shift the noise along these directions:
+outputs $k$ numbers. As in LP-DS~\cite{simsir2026lpds}, they are added to the sampled noise, here only along the chosen directions:
 \begin{equation}
 w = \epsilon + U\mu(s),\qquad \epsilon\sim\mathcal{N}(0,I).
 \label{eq:steer}
@@ -101,7 +101,8 @@ All interfaces use the same learner, proximal policy optimization (PPO)~\cite{sc
 receives the same state as the policy. The random part of the noise, $\epsilon$, provides the exploration. The reward is 1 when the
 task succeeds and 0 otherwise. After each batch of robot data the controller may change only by a fixed amount, measured as the
 Kullback--Leibler divergence between the old and the new noise distribution. This amount is the same for every choice of directions,
-so no interface gains an advantage by taking larger steps. \pending{final settings after learner selection}
+so no interface gains an advantage by taking larger steps. We chose the size of this change (a divergence of 0.01) and the amount of robot data
+per update (1{,}024 decisions) with full steering on Can, two seeds for each of four settings, and then used them for every interface.
 
 We first tried soft actor-critic~\cite{haarnoja2018sac}, the learner used by DSRL, with a smaller network and fewer updates than in that
 work to fit our computing budget. With all 28 directions it made the Can policy worse in each of four settings, by \SacDropLow{} to
@@ -171,7 +172,8 @@ therefore matter mainly when very few directions are steered.
 \pending{main comparison, ablations, robustness and failure analysis}
 
 \section{Limitations}
-All experiments are in simulation, with low-dimensional observations and two tasks. The gripper in the simulator is binary; with
+All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains
+for one to four million steps on these tasks~\cite{liu2026lorn}, so we study early adaptation, not the final performance of noise steering. The gripper in the simulator is binary; with
 a gripper that uses the size of its command, the raw ranking may be more meaningful. The response is measured at one step size.
 \pending{limitations of the training study}
 
