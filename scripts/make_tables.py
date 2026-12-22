@@ -70,7 +70,7 @@ def macros(S) -> dict:
     word = dict(can_success="CanSuccess", can_fast="CanFast", can_precise="CanPrecise", square_success="SquareSuccess", square_fast="SquareFast")
     short = {**{p: p.capitalize() for p in PHASES}, "frozen": "Frozen", "selected": "Selected", "everywhere": "All", "everywhere_phase": "AllPhase", "dsrl_style": "Dsrl",
              "pss_style": "Pss", "random_k8": "Random", "top2": "TopTwo", "top3": "TopThree", "phase_k8": "PhaseDir", "shuffled_k8": "WrongDir", "randphase_k8": "RandPhaseDir",
-             "everywhere_kl03": "AllLowKl", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
+             "everywhere_kl03": "AllLowKl", "everywhere_x4": "AllLong", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
     interval = lambda d: f"{points(d)} points (95\\% interval {100 * d['lo']:.0f} to {100 * d['hi']:.0f})".replace("+", "")
     for k in CONDITIONS:
         for m, c in S["cells"][k].items():
@@ -113,7 +113,7 @@ def macros(S) -> dict:
                 M[f"Offset{n}{word[k]}{short[m]}"] = pct(v[sd])
     for k, d in S.get("mixed", {}).items():
         for m, v in d.items():
-            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated")[m]
+            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter")[m]
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)

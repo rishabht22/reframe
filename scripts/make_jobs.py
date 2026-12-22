@@ -101,6 +101,17 @@ def kl_control():
     return [job(c, o, r, "everywhere_kl03", "full", agent=dict(kl_target=0.3)) for r in REPLICATES for c, o in MAIN]
 
 
+def compose_control():
+    """Not in the registered protocol: is it the number of updates that makes separately trained actors better? One actor for all phases with four
+    times the updates (the total of four single-phase runs), and single-phase actors with a quarter of the updates."""
+    J = []
+    for r in REPLICATES:
+        for c, o in MAIN:
+            J += [job(c, o, r, "everywhere_x4", "full", critic_updates=20_000, actor_updates=20_000)]
+            J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
+    return J
+
+
 def followup():
     """Finished runs that are evaluated again with position errors and traced: not steered, all phases, selected phase."""
     return [f"main/{c}/{o}/{m}/r{r}" for c, o in MAIN for r in REPLICATES for m in ("frozen", "everywhere", ranking(c, o, r)[0])]
@@ -108,7 +119,7 @@ def followup():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "followup"])
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "compose_control", "followup"])
     ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
     a = ap.parse_args()
     REPLICATES = tuple(a.replicates)

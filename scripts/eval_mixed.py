@@ -4,6 +4,8 @@
 
   composed           four actors, each trained alone in one phase, each used in its own phase (all conditions)
   composed_top2      the same with the two phases of the highest score (Can success and Square success)
+  composed_quarter   composed, but every actor was trained with a quarter of the updates (Can success and Square success, needs the runs of
+                     make_jobs.py compose_control)
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
 
 They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and
@@ -47,7 +49,8 @@ def work(job):
     if name == "everywhere_gated":
         run = load_run(runs / "everywhere_phase" / f"r{r}")
     else:
-        parts = {p: load_run(runs / p / f"r{r}") for p in on}
+        part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name == "composed_quarter" else runs / p / f"r{r}"
+        parts = {p: load_run(part(p)) for p in on}
         run = load_run(runs / "everywhere_phase" / f"r{r}")
         run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})
     run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
@@ -65,8 +68,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--replicates", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--names", nargs="+", default=["composed", "composed_top2", "everywhere_gated"])
     a = ap.parse_args()
-    names = lambda k: ("composed", "composed_top2", "everywhere_gated") if k in MAIN else ("composed",)
+    names = lambda k: [n for n in a.names if k in MAIN or n == "composed"]
     jobs = [(c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in CONDITIONS[::-1] for n in names((c, o))]
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(work, jobs):
