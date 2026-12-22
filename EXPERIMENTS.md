@@ -22,6 +22,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | registered | `results/b8_noise_free/` | |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
+| C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | pending | 103 | registered | `results/c3_noise_parts/table.json` | |
 
 ## Registration notes
 
@@ -226,6 +227,17 @@ sampled as in training and once with `eps = 0`.
 - Consequence, fixed now: the primary measure of the confirmatory experiment stays as planned, with sampled noise. If removing the noise changes the mean score of the frozen policy or of the
   controllers by 0.05 or more in either direction, the final controllers of the confirmatory experiment are also evaluated without noise, as a secondary result
   for every method, and the frozen policy without noise becomes an extra baseline.
+
+### C3 (2026-12-22, 22:47 UTC; nine of the 24 B8 replays seen)
+
+The first B8 replays (Can e5000) show that the policy almost never succeeds without noise (4 of 100 episodes, against 49 with it). In the recorded paths the hand moves
+to the can and then stays there with the gripper open. So the noise seems to trigger the grasp. C3 tests this directly on all three frozen policies, with new episodes.
+- Conditions, 200 episodes each, the same initial states and the same sampled noise: all of the noise; none; only its part inside the 4 gripper-only, raw, balanced or
+  random directions; everything except the 4 gripper-only or the 4 balanced directions. The directions are the training interfaces, built before.
+- Measured: share of episodes in which the object is ever lifted by 2 cm, and success. 95% Wilson intervals.
+- Predictions, for each of the two Can policies: (1) without noise the object is lifted in fewer than 20% of the episodes (85%); (2) noise in the 4 gripper-only directions brings
+  back at least half of the lifts lost without noise (60%); (3) noise in 4 random directions brings back less than half (60%). For Square: (1) holds as well (55%).
+- Descriptive. It decides nothing about the training experiments and is meant to explain what steering a direction can achieve.
 
 ### C2 (2026-12-22, before it was computed; B3 still running)
 
