@@ -11,6 +11,8 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
+
 REPO = Path(__file__).resolve().parents[1]
 POLICIES = (("CanA", "c1_can", "can_dppo_e5000", "Can (5000)"), ("CanB", "c1_can_e8000", "can_dppo_e8000", "Can (8000)"),
             ("Square", "c1_square", "square_dsrl_td100_e3000", "Square"))
@@ -36,6 +38,15 @@ def claims():
                 c = r["table"][kd][k]
                 add(f"Arm{kind}{kn}{tag}", f"{c['arm']['mean']:.2f}", f"{name}: arm response kept by the {kd} basis, k = {k}, mean over 20 probe sets", src)
                 add(f"Rep{kind}{kn}{tag}", f"{c['repeat']['mean']:.2f}", f"{name}: overlap of {kd} bases from different probe sets, k = {k}", src)
+    src = "results/c1_can/episode.json"
+    e = json.loads((REPO / src).read_text())
+    arm, grip = np.array(e["arm"]), np.array(e["gripper"])
+    add("EpArmLow", f"{arm.min():.1f}", "Can (5000), example episode: smallest arm response", src)
+    add("EpArmHigh", f"{arm.max():.1f}", "Can (5000), example episode: largest arm response", src)
+    add("EpGripMedian", f"{np.median(grip):.2f}", "Can (5000), example episode: median gripper response", src)
+    add("EpGripHigh", f"{grip.max():.0f}", "Can (5000), example episode: largest gripper response", src)
+    add("EpSpikes", str(int((grip > arm).sum())), "Can (5000), example episode: decisions where the gripper response exceeds the arm response", src)
+    add("EpDecisions", str(len(grip)), "Can (5000), example episode: number of decisions", src)
     return out
 
 

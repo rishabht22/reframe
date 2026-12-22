@@ -1,5 +1,6 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
 \input{numbers}
 % Marks text that waits for an experiment. The paper is not finished while any of these remain.
@@ -101,6 +102,14 @@ peg. We use two training stages of the Can policy, 5000 and 8000 epochs. Without
 For each policy we rolled out 40 new episodes. Even episodes supplied the states for the rankings and odd episodes the test
 states. Following PSS, each ranking used 64 states. We repeated this for 20 independent sets of states.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/episode.pdf}
+\caption{One successful Can episode of the frozen policy. The noise moves the arm by a similar amount all the time. It barely affects the
+gripper, except in a few states where the gripper is about to open or close. The vertical axis is logarithmic. Panels a--d show the marked steps.}
+\label{fig:episode}
+\end{figure*}
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/channel_response.pdf}
@@ -128,7 +137,11 @@ Square & \GripShareSquare\% & \ArmRawFourSquare & \ArmBalFourSquare & \RepRawFou
 \end{tabular}
 \end{table}
 
-The gripper is one of seven action channels, but it accounts for \GripShareCanA\%, \GripShareCanB\% and \GripShareSquare\% of the raw
+Fig.~\ref{fig:episode} shows the effect in one episode, the first successful one we recorded. The response of the arm stays between
+\EpArmLow{} and \EpArmHigh{} throughout. The response of the gripper has a median of only \EpGripMedian, but it exceeds that of the arm in
+\EpSpikes{} of \EpDecisions{} decisions and reaches \EpGripHigh{}.
+
+The same holds on average. The gripper is one of seven action channels, but it accounts for \GripShareCanA\%, \GripShareCanB\% and \GripShareSquare\% of the raw
 response. One tenth of the states holds \TopTenthCanA\%, \TopTenthCanB\% and \TopTenthSquare\% of it. The size of these responses has
 little physical meaning, because the simulated gripper uses only the sign of its command.
 

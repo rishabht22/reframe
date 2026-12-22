@@ -7,7 +7,8 @@
 
 The episode is the first successful one of experiment C1, not a hand-picked one.  Frames are taken at fixed events: the first
 decision, the largest gripper response before the object is lifted, the middle of transport, and the largest gripper response
-over the target.  ``render`` stops with an error unless the replay reproduces the recorded observations.
+over the target.  ``render`` stops with an error unless the replay reproduces the recorded observations.  It replays without a
+camera and renders the saved simulator states afterwards, because creating a camera context changes the physics in the last digit.
 """
 import argparse
 import json
@@ -52,7 +53,7 @@ def measure(cfg, dst):
     print("episode", ep, "frames at decisions", events, [PHASES[phase[i]] for i in events])
 
 
-def render(cfg, src, camera, size=(480, 480)):
+def render(cfg, src, camera, size=(800, 800), keep=0.70):
     from robosuite.utils.binding_utils import MjRenderContextOffscreen
 
     from reframe.envs import RobomimicLowdimEnv
@@ -61,18 +62,24 @@ def render(cfg, src, camera, size=(480, 480)):
     ep, obs, w, _ = load(cfg)
     gen = load_generator(cfg["ckpt"], ddim_steps=8)
     env = RobomimicLowdimEnv(task_of(cfg["ckpt"]), max_episode_steps=max_episode_steps(cfg["ckpt"]))
-    o, frames = env.reset(int(rng_for(cfg["seed"], 0, ep).integers(2 ** 32))), []
-    ctx = MjRenderContextOffscreen(env.env.sim, device_id=-1)
-    env.env.sim.add_render_context(ctx)
+    o, states, sim = env.reset(int(rng_for(cfg["seed"], 0, ep).integers(2 ** 32))), [], env.env.sim
     for i in range(len(obs)):
-        if np.abs(o - obs[i]).max() > 1e-9:
+        if not np.array_equal(o, obs[i]):
             sys.exit(f"replay differs from the recorded episode at decision {i}")
         if i in m["frames"]:
-            frames.append(env.env.sim.render(camera_name=camera, width=size[0], height=size[1])[::-1].copy())
+            states.append(sim.get_state().flatten())
         for a in gen.decode(o[None], w[i][None])[0].numpy():
             o = env.step(a).obs
             if env.done:
                 break
+    ctx = MjRenderContextOffscreen(sim, device_id=-1)
+    ctx.vopt.geomgroup[0], ctx.vopt.geomgroup[1] = 0, 1                      # visual surfaces, not collision shapes
+    sim.add_render_context(ctx)
+    frames = []
+    for x in states:
+        sim.set_state_from_flattened(x)
+        sim.forward()
+        frames.append(sim.render(camera_name=camera, width=size[0], height=size[1])[::-1][:int(keep * size[1])].copy())
     out = ROOT / "figures" / f"{cfg['name']}_{camera}.npz"
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out, frames=np.stack(frames))
@@ -87,12 +94,12 @@ def plot(cfg, src, camera, dst):
     n, ev = len(m["arm"]), m["frames"]
     t = 4 * np.arange(n)
     fig = plt.figure(figsize=(PAGE, 3.1))
-    gs = fig.add_gridspec(2, 4, height_ratios=(1.45, 1), hspace=0.12, wspace=0.04)
-    for j, (i, name) in enumerate(zip(ev, ("start", "about to grasp", "carrying", "about to release"))):
+    gs = fig.add_gridspec(2, 4, height_ratios=(1.45, 1), hspace=0.06, wspace=0.04)
+    for j, name in enumerate(("start", "about to grasp", "carrying", "at the bin")):
         ax = fig.add_subplot(gs[0, j]); ax.set_axis_off()
         if frames is not None:
             ax.imshow(frames[j])
-        ax.set_title(f"{'abcd'[j]}  {name}, step {4 * i}", loc="left", pad=3)
+        ax.set_title(f"{'abcd'[j]}  {name}", loc="left", pad=3)
     ax = fig.add_subplot(gs[1, :])
     ax.semilogy(t, m["gripper"], color=CHANNEL["gripper"], marker="o", ms=2.5, lw=1.1, label="gripper")
     ax.semilogy(t, m["arm"], color=CHANNEL["arm"], marker="s", ms=2.5, lw=1.1, label="arm")

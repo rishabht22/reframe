@@ -265,6 +265,54 @@
    "source": "results/c1_square/result.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "EpArmLow",
+   "text": "Can (5000), example episode: smallest arm response",
+   "value": "0.2",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EpArmHigh",
+   "text": "Can (5000), example episode: largest arm response",
+   "value": "1.6",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EpGripMedian",
+   "text": "Can (5000), example episode: median gripper response",
+   "value": "0.02",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EpGripHigh",
+   "text": "Can (5000), example episode: largest gripper response",
+   "value": "29",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EpSpikes",
+   "text": "Can (5000), example episode: decisions where the gripper response exceeds the arm response",
+   "value": "7",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EpDecisions",
+   "text": "Can (5000), example episode: number of decisions",
+   "value": "59",
+   "source": "results/c1_can/episode.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

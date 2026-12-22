@@ -16,17 +16,20 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 1. B2: `python scripts/run_matrix.py --config configs/redesign/b2_can_learner.json --status` shows progress; the same command
    without `--status` starts or resumes it. When done: `python scripts/summarise_matrix.py --config ...`, commit
    `results/b2_can_learner`, apply D-050.
-2. If B2 fails: before starting B2b, one short run on the real simulator to check that the PPO adapter resumes and exports correctly
-   (so far tested on the toy problem only). Then `run_matrix.py --config configs/redesign/b2b_can_ppo.json`, and gate G2.
+2. If B2 fails: `python scripts/run_matrix.py --config configs/redesign/b2b_can_ppo.json --workers 4`, then gate G2. The PPO adapter was
+   checked on the real simulator: a stopped and resumed run gives the same result as an uninterrupted one. About 40 minutes per run.
 3. B3, to be registered first: raw, balanced, arm, gripper, random and full steering on Can at k = 4, development seeds. Take into account
    that near the bin the gripper command flips between decisions even where its local response is tiny
    (`results/c1_can/episode.json`), so the balanced ranking may leave out noise that matters.
 4. Literature gate passed with a narrowed claim (`docs/literature/REDESIGN_REVIEW.md`). The manuscript draft is in `paper/`; build it with
    `make -C paper`. Red "Pending" marks show what is missing.
-5. Episode figure: when a simulator slot is free, `scripts/figures/episode.py render`, then `plot` (config `c1_can.json`).
+5. Figures done: `episode.pdf` (in the paper), `method.tex` (add it to the paper once the learner is settled; it shows the PPO form).
 6. Then freeze plan 1.0 and start the confirmatory seeds.
 
 ## Care while training runs
+
+Creating a camera context changes the physics in the last digit, so never render inside a run that is measured. Replay first, save the
+states, render afterwards (`scripts/figures/episode.py`). The training driver stops after two hours; start it again to resume.
 
 Four training runs use all cores and about 2.5 GB. Run other heavy work with `nice` and a memory cap, for example
 `(ulimit -v 9000000; nice -n 15 python -m pytest -q tests/transforms)`. No extra simulator processes.
