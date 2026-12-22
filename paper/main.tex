@@ -1,0 +1,154 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,xcolor}
+\usepackage[hidelinks]{hyperref}
+\input{numbers}
+% Marks text that waits for an experiment. The paper is not finished while any of these remain.
+\newcommand{\pending}[1]{\textcolor{red}{[Pending: #1]}}
+
+\title{Gripper or Arm? Choosing a Few Noise Directions\\ to Steer a Frozen Diffusion Policy}
+\author{\IEEEauthorblockN{Anonymous Author(s)}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A pretrained diffusion policy can be adapted without changing its weights: a small controller, trained by reinforcement
+learning, sets the random noise from which the policy generates its actions. Recent work steers only the few noise directions
+that change the actions most. We show that on three released RoboMimic policies this rule mostly selects directions that open or
+close the gripper, because rare states in which the gripper is about to switch dominate the average. Weighting every state
+equally gives the same number of directions to arm motion instead. \pending{training comparison and its outcome}
+\end{abstract}
+
+\section{Introduction}
+Diffusion policies learn manipulation skills from demonstrations~\cite{chi2023diffusion}, but they are trained to imitate, not to
+succeed. Improving such a policy by reinforcement learning usually means updating a large network. \emph{Noise steering} avoids
+this. The policy turns random noise into a short sequence of actions, so a small controller that sets the noise can change the
+behavior while the policy stays frozen~\cite{wagenmaker2025dsrl}.
+
+The noise has many coordinates, and a controller that sets all of them has to explore a large space. Principal steering subspaces
+(PSS)~\cite{ni2026pss} therefore control only the few directions that change the generated actions most, on average over states. This
+is sensible if a large change of the action is a useful change. We ask what these directions do on a real manipulation policy.
+
+The answer is that they mostly operate the gripper. In most states a small change of the noise barely affects the gripper command.
+In a few states, just before a grasp or a release, the same change flips it between open and closed. These states dominate the
+average, and the first directions are spent on them. That sensitivity peaks at gripper switches is known~\cite{chen2026simple}; its
+consequence for choosing steering directions has, to our knowledge, not been examined.
+
+Whether this is good or bad is not obvious. Diffusion policies on real robots have been reported to fail by opening the gripper too
+early or too late~\cite{yang2024equibot}, so steering the gripper may be exactly what is needed. On the other hand, a controller that can only time the gripper cannot correct where the arm
+goes. We therefore compare the two choices directly.
+
+Our contributions are:
+\begin{itemize}
+\item a measurement, on three released policies, of what response-ranked noise directions control;
+\item a small change to the ranking, counting every state equally, that gives the same number of directions to arm motion;
+\item a comparison over several training seeds of both rankings, gripper-only and arm-only directions, a random choice and full
+steering. \pending{result in one sentence}
+\end{itemize}
+
+\section{Related Work}
+\textbf{Steering a frozen policy through its noise.} DSRL trains a soft actor-critic agent whose action is the full noise
+vector~\cite{wagenmaker2025dsrl}. LP-DS learns a correction of the sampled noise whose average size is limited~\cite{simsir2026lpds}. LoRN steers very large
+noise vectors through a fixed random projection~\cite{liu2026lorn}. PSS replaces the random choice by a ranking of directions by
+their effect on the action~\cite{ni2026pss}; its comparison uses one training seed per condition. We study what that ranking selects.
+
+\textbf{Gripper and arm.} Chen et al.\ observe that the noise-to-action map of vision-language-action models is most sensitive
+near gripper transitions~\cite{chen2026simple}. Patil et al.\ search for one constant noise vector and report, for one Can policy,
+that searching only the gripper coordinates improves quickly but levels off below a full search~\cite{patil2026ticket}. We compare gripper
+and arm directions for a learned, state-dependent controller. PhaForce assigns different correction directions to different task
+phases, by hand and in action space~\cite{wang2026phaforce}.
+
+\textbf{Other ways to adapt.} The policy itself can be updated~\cite{ren2024dppo}, or a second policy can add a correction to its
+actions~\cite{dodeja2025residual,sun2026dice}.
+
+\section{Method}
+\subsection{Steering a few directions}
+At observation $s$ the frozen policy $f$ turns noise $w\sim\mathcal{N}(0,I)$ with $D=28$ entries into four actions of seven
+numbers each: six for the motion of the arm and one for the gripper. We generate actions with the deterministic DDIM
+sampler~\cite{song2021ddim}, so the noise alone decides which actions the policy proposes in a given state.
+
+Let the columns of $U\in\mathbb{R}^{D\times k}$ be $k$ orthonormal noise directions. A small actor outputs $z\in[-1,1]^k$, and the
+policy receives
+\begin{equation}
+w = b\,Uz + (I-UU^\top)\,\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I),
+\label{eq:steer}
+\end{equation}
+with $b=1.5$. The actor sets $k$ coordinates; all others keep their original random noise. With $k=D$ the actor sets the whole vector.
+
+\subsection{Choosing the directions}
+We roll out the frozen policy and draw states $s_1,\dots,s_N$ from these rollouts. For each state, $R_n$ contains the change of the
+normalized actions when one noise entry is increased by $0.05$, divided by $0.05$. The two rankings differ only in how states are
+averaged:
+\begin{equation}
+C_{\text{raw}}=\frac1N\sum_n R_nR_n^\top,\qquad
+C_{\text{bal}}=\frac1N\sum_n \frac{R_nR_n^\top}{\operatorname{tr}(R_nR_n^\top)} .
+\end{equation}
+The directions are the $k$ leading eigenvectors. $C_{\text{raw}}$ is the rule of PSS. In $C_{\text{bal}}$ every state has the same
+total weight, so a few states with very large responses cannot decide the result. Two further rankings isolate the two channels:
+\emph{arm-only} and \emph{gripper-only} are balanced rankings that count only the arm or only the gripper entries.
+
+\subsection{Learning}
+All interfaces are trained with the same soft actor-critic learner~\cite{haarnoja2018sac}. It receives the policy's observation and a
+label of the current phase of the task. The reward is $-1$ per step until success. \pending{final settings after learner selection}
+
+\section{Setup}
+We use released diffusion policies for the RoboMimic tasks Can and Square~\cite{mandlekar2021robomimic,ren2024dppo,wagenmaker2025dsrl},
+simulated in robosuite~\cite{zhu2020robosuite}. In Can the robot moves a can into its bin; in Square it places a square nut on a
+peg. We use two training stages of the Can policy, 5000 and 8000 epochs. Without adaptation the policies succeed in
+\BaseCanA\%, \BaseCanB\% and \BaseSquare\% of 200 episodes. \pending{training budget, seeds, evaluation protocol}
+
+\section{What Do Ranked Directions Control?}
+For each policy we rolled out 40 new episodes. Even episodes supplied the states for the rankings and odd episodes the test
+states. Following PSS, each ranking used 64 states. We repeated this for 20 independent sets of states.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/channel_response.pdf}
+\caption{Share of the arm response (top) and gripper response (bottom) that $k$ steered directions keep on held-out states. Lines are
+means over 20 sets of 64 probe states; bands span the lowest and highest set. The raw ranking spends its first directions on the
+gripper.}
+\label{fig:channel}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Raw and balanced rankings with $k=4$. Overlap compares the directions found from different sets of 64 states; 1 means the same
+subspace.}
+\label{tab:channel}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+& Gripper share of & \multicolumn{2}{c}{Arm response kept} & \multicolumn{2}{c}{Overlap} \\
+Policy & raw response & raw & balanced & raw & balanced \\
+\midrule
+Can (5000) & \GripShareCanA\% & \ArmRawFourCanA & \ArmBalFourCanA & \RepRawFourCanA & \RepBalFourCanA \\
+Can (8000) & \GripShareCanB\% & \ArmRawFourCanB & \ArmBalFourCanB & \RepRawFourCanB & \RepBalFourCanB \\
+Square & \GripShareSquare\% & \ArmRawFourSquare & \ArmBalFourSquare & \RepRawFourSquare & \RepBalFourSquare \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The gripper is one of seven action channels, but it accounts for \GripShareCanA\%, \GripShareCanB\% and \GripShareSquare\% of the raw
+response. One tenth of the states holds \TopTenthCanA\%, \TopTenthCanB\% and \TopTenthSquare\% of it. The size of these responses has
+little physical meaning, because the simulated gripper uses only the sign of its command.
+
+As a result, four raw directions keep about half of the arm response, and four balanced directions keep clearly more
+(Table~\ref{tab:channel}, Fig.~\ref{fig:channel}). The raw ranking also depends more on which states were sampled. At $k=8$, the
+setting used by PSS, the difference in arm response is small: \ArmRawEightCanA{} against \ArmBalEightCanA{},
+\ArmRawEightCanB{} against \ArmBalEightCanB{}, and \ArmRawEightSquare{} against \ArmBalEightSquare{}. The choice of ranking should
+therefore matter mainly when very few directions are steered.
+
+\section{Does the Choice Matter for Learning?}
+\pending{main comparison, ablations, robustness and failure analysis}
+
+\section{Limitations}
+All experiments are in simulation, with low-dimensional observations and two tasks. The gripper in the simulator is binary; with
+a gripper that uses the size of its command, the raw ranking may be more meaningful. The response is measured at one step size.
+\pending{limitations of the training study}
+
+\section{Conclusion}
+\pending{conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

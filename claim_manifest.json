@@ -1,5 +1,270 @@
 {
-  "schema": "Each claim: id, text, value, source (committed file), command (recomputes it), status (verified | historical-unverified).",
-  "legacy_manifest": "docs/legacy/claim_manifest.json",
-  "claims": []
+ "schema": "Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status (verified | historical-unverified).",
+ "legacy_manifest": "docs/legacy/claim_manifest.json",
+ "claims": [
+  {
+   "id": "BaseCanA",
+   "text": "Can (5000): success of the frozen policy in percent, 200 episodes",
+   "value": "47.5",
+   "source": "results/base_success/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GripShareCanA",
+   "text": "Can (5000): gripper share of the raw response in percent",
+   "value": "98",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TopTenthCanA",
+   "text": "Can (5000): share of the raw response held by the top tenth of states, percent",
+   "value": "99",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawFourCanA",
+   "text": "Can (5000): arm response kept by the raw basis, k = 4, mean over 20 probe sets",
+   "value": "0.53",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawFourCanA",
+   "text": "Can (5000): overlap of raw bases from different probe sets, k = 4",
+   "value": "0.71",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalFourCanA",
+   "text": "Can (5000): arm response kept by the balanced basis, k = 4, mean over 20 probe sets",
+   "value": "0.72",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalFourCanA",
+   "text": "Can (5000): overlap of balanced bases from different probe sets, k = 4",
+   "value": "0.95",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawEightCanA",
+   "text": "Can (5000): arm response kept by the raw basis, k = 8, mean over 20 probe sets",
+   "value": "0.80",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawEightCanA",
+   "text": "Can (5000): overlap of raw bases from different probe sets, k = 8",
+   "value": "0.79",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalEightCanA",
+   "text": "Can (5000): arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
+   "value": "0.87",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalEightCanA",
+   "text": "Can (5000): overlap of balanced bases from different probe sets, k = 8",
+   "value": "0.88",
+   "source": "results/c1_can/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BaseCanB",
+   "text": "Can (8000): success of the frozen policy in percent, 200 episodes",
+   "value": "75.5",
+   "source": "results/base_success/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GripShareCanB",
+   "text": "Can (8000): gripper share of the raw response in percent",
+   "value": "97",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TopTenthCanB",
+   "text": "Can (8000): share of the raw response held by the top tenth of states, percent",
+   "value": "98",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawFourCanB",
+   "text": "Can (8000): arm response kept by the raw basis, k = 4, mean over 20 probe sets",
+   "value": "0.45",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawFourCanB",
+   "text": "Can (8000): overlap of raw bases from different probe sets, k = 4",
+   "value": "0.69",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalFourCanB",
+   "text": "Can (8000): arm response kept by the balanced basis, k = 4, mean over 20 probe sets",
+   "value": "0.73",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalFourCanB",
+   "text": "Can (8000): overlap of balanced bases from different probe sets, k = 4",
+   "value": "0.97",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawEightCanB",
+   "text": "Can (8000): arm response kept by the raw basis, k = 8, mean over 20 probe sets",
+   "value": "0.82",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawEightCanB",
+   "text": "Can (8000): overlap of raw bases from different probe sets, k = 8",
+   "value": "0.80",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalEightCanB",
+   "text": "Can (8000): arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
+   "value": "0.89",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalEightCanB",
+   "text": "Can (8000): overlap of balanced bases from different probe sets, k = 8",
+   "value": "0.93",
+   "source": "results/c1_can_e8000/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BaseSquare",
+   "text": "Square: success of the frozen policy in percent, 200 episodes",
+   "value": "49.0",
+   "source": "results/base_success/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GripShareSquare",
+   "text": "Square: gripper share of the raw response in percent",
+   "value": "98",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TopTenthSquare",
+   "text": "Square: share of the raw response held by the top tenth of states, percent",
+   "value": "98",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawFourSquare",
+   "text": "Square: arm response kept by the raw basis, k = 4, mean over 20 probe sets",
+   "value": "0.48",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawFourSquare",
+   "text": "Square: overlap of raw bases from different probe sets, k = 4",
+   "value": "0.70",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalFourSquare",
+   "text": "Square: arm response kept by the balanced basis, k = 4, mean over 20 probe sets",
+   "value": "0.63",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalFourSquare",
+   "text": "Square: overlap of balanced bases from different probe sets, k = 4",
+   "value": "0.87",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmRawEightSquare",
+   "text": "Square: arm response kept by the raw basis, k = 8, mean over 20 probe sets",
+   "value": "0.76",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepRawEightSquare",
+   "text": "Square: overlap of raw bases from different probe sets, k = 8",
+   "value": "0.80",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ArmBalEightSquare",
+   "text": "Square: arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
+   "value": "0.80",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "RepBalEightSquare",
+   "text": "Square: overlap of balanced bases from different probe sets, k = 8",
+   "value": "0.95",
+   "source": "results/c1_square/result.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  }
+ ]
 }
