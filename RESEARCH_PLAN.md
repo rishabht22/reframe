@@ -92,6 +92,12 @@ everywhere on Can success and Square success), a second Can checkpoint (`can_dpp
 
 **Reporting.** Every run is reported, whatever its result. If P1 or P2 fails, the paper says so in the abstract.
 
-## Deviations
+## Deviations and additions
 
-None so far.
+No registered run or analysis was changed so far. Exploratory additions, decided after the single-phase runs of replicate 1 had been seen
+(2026-12-22) and labelled as such in the paper:
+
+- Closing points: where the gripper closes on the object for the first time, with and without steering (`scripts/analyze_grasps.py`).
+- Mixed actors: single-phase actors used together, and the actor trained everywhere used in one phase only (`scripts/eval_mixed.py`). They
+  test whether steering everywhere fails because of the training or because of what it does in the other phases.
+- KL control: steering everywhere with a limit of 0.3 nats, about the total KL per episode of steering one phase (`make_jobs.py kl_control`).

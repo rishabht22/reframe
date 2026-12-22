@@ -96,9 +96,14 @@ def second_policy():
            [job(CAN8, "precise", r, m, i) for r in REPLICATES for m, i in [("everywhere", "full")] + [(p, f"gate_{p}") for p in PHASES]]
 
 
+def kl_control():
+    """Not in the registered protocol (added after replicate 1): steering everywhere with about the total KL of steering in one phase."""
+    return [job(c, o, r, "everywhere_kl03", "full", agent=dict(kl_target=0.3)) for r in REPLICATES for c, o in MAIN]
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy"])
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control"])
     ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
     a = ap.parse_args()
     REPLICATES = tuple(a.replicates)
