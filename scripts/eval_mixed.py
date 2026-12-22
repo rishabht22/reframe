@@ -1,0 +1,73 @@
+"""Take trained actors apart and put them together, without further training. Exploratory analysis, added after the protocol was registered.
+
+    python scripts/eval_mixed.py --replicates 1 2 3 4 5
+
+For Can success and Square success:
+  everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase
+  composed           four actors, each trained alone in one phase, each used in its own phase
+  composed_top2      the same with the two phases of the highest score
+
+They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and
+noise are those of the main runs. Writes eval.jsonl and done.json to mixed/<ckpt>/success/<name>/r<replicate>.
+"""
+import argparse
+import json
+import multiprocessing as mp
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
+
+class ByPhase:
+    """One agent per phase."""
+
+    def __init__(self, agents: dict):
+        self.agents, self.last_kl = agents, 0.0
+
+    def __getattr__(self, name):
+        return getattr(next(iter(self.agents.values())), name)
+
+    def act(self, s, xi):
+        import numpy as np
+        a = self.agents[int(np.argmax(s[24:28]))]
+        out = a.act(s, xi)
+        self.last_kl = a.last_kl
+        return out
+
+
+def work(job):
+    import numpy as np
+    from reframe.steer.phases import PHASES
+    from reframe.steer.seeds import runs_root
+    from reframe.steer.train import load_run, replay
+    ckpt, r, name, ranked = job
+    out, runs = runs_root() / "mixed" / ckpt / "success" / name / f"r{r}", runs_root() / "main" / ckpt / "success"
+    if (out / "done.json").exists():
+        return job, "exists"
+    on = ranked[:1] if name == "everywhere_gated" else ranked[:2] if name == "composed_top2" else ranked
+    if name == "everywhere_gated":
+        run = load_run(runs / "everywhere_phase" / f"r{r}")
+    else:
+        parts = {p: load_run(runs / p / f"r{r}") for p in on}
+        run = load_run(runs / "everywhere_phase" / f"r{r}")
+        run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})
+    run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
+    rows = [dict(steps=0, mode="sample", **replay(run, s)) for s in run.eval_seeds]
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "eval.jsonl").write_text("".join(json.dumps(x) + "\\n" for x in rows))
+    (out / "done.json").write_text(json.dumps(dict(success=float(np.mean([x["success"] for x in rows])), phases=on)))
+    return job, np.mean([x["success"] for x in rows])
+
+
+if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from make_jobs import MAIN, ranking
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--replicates", type=int, nargs="+", default=[1, 2, 3, 4, 5])
+    ap.add_argument("--workers", type=int, default=4)
+    a = ap.parse_args()
+    jobs = [(c, r, n, ranking(c, o, r)) for r in a.replicates for c, o in MAIN[::-1] for n in ("everywhere_gated", "composed", "composed_top2")]
+    with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
+        for r in pool.imap_unordered(work, jobs):
+            print(*r, flush=True)
