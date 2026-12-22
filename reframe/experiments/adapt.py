@@ -42,6 +42,7 @@ import torch
 
 from reframe.envs.chunk import ChunkTransition
 from reframe.paths import RUNS_ROOT as _RUNS_ROOT
+from reframe.phase.objectives import OBJECTIVES
 from reframe.steering.networks import build_networks
 from reframe.steering.policy import LatentSteering, file_sha256, gaussian_logp, kl_to_prior, load_steering
 from reframe.steering.ppo import PPO, PPOConfig, compute_gae
@@ -102,6 +103,7 @@ class SuccessRewardStub:
 
 
 _STUB_IDS = {"success_original": ("train", SuccessRewardStub)}
+_STUB_IDS |= OBJECTIVES                                 # the redesign's objectives, reframe/phase/objectives.py
 _ALLOWED = {"train": {"train"}, "validation": {"train", "validation"}, "test": {"train", "validation", "test"}}
 
 
@@ -392,6 +394,7 @@ class AdaptConfig:
     backend: str = "proc"
     env_factory: str = "reframe.experiments.adapt:make_robomimic_env"
     generator_factory: str = "reframe.experiments.adapt:load_registry_generator"
+    residual_scale: Optional[float] = None  # set only for the residual-action baseline (reframe/phase/residual.py)
     ppo: PPOConfig = field(default_factory=PPOConfig)
 
     def to_dict(self) -> dict:
@@ -435,7 +438,11 @@ def load_config(path=None, overrides=()) -> AdaptConfig:
 
 def load_registry_generator(cfg: AdaptConfig):
     from reframe.generators import load_generator
-    return load_generator(cfg.ckpt, ddim_steps=cfg.ddim_steps, device=cfg.device)
+    g = load_generator(cfg.ckpt, ddim_steps=cfg.ddim_steps, device=cfg.device)
+    if cfg.residual_scale is None:
+        return g
+    from reframe.phase.residual import ResidualGenerator
+    return ResidualGenerator(g, cfg.residual_scale)
 
 
 def env_kwargs_for(cfg: AdaptConfig, gen) -> dict:

@@ -36,13 +36,15 @@ def jobs(cfg):
 def child_ppo(train, run_dir):
     from reframe.paths import ROOT
     from reframe.phase.interface import SteeringInterface
-    from reframe.phase.ppo_run import fixed_basis, run_ppo
+    from reframe.phase.ppo_run import fixed_basis, residual_basis_file, run_ppo
     train.pop("learner")
     folder, basis = train.pop("interfaces"), train.pop("basis")
-    if basis:
+    if train.get("residual_scale"):
+        train["U_path"] = residual_basis_file(ROOT / "bases" / "residual.npy")
+    elif basis:
         train["U_path"] = fixed_basis(ROOT / "interfaces" / folder / f"{basis}.npz", ROOT / "bases" / folder / f"{basis}.npy")
     s, m = run_ppo(train, run_dir, SteeringInterface.load(ROOT / "interfaces" / folder / "full_k28.npz").rule)
-    m["config"]["U_path"] = m["steering"]["U_file"] = f"interfaces/{folder}/{basis}.npz" if basis else "identity"
+    m["config"]["U_path"] = m["steering"]["U_file"] = f"interfaces/{folder}/{basis}.npz" if basis else "residual actions" if train.get("residual_scale") else "identity"
     return s, m
 
 

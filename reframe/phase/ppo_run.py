@@ -30,6 +30,13 @@ def fixed_basis(interface_file, out_file) -> str:
     return str(out_file)
 
 
+def residual_basis_file(out_file, d: int = 28) -> str:
+    from .residual import residual_basis
+    Path(out_file).parent.mkdir(parents=True, exist_ok=True)
+    np.save(out_file, residual_basis(d))
+    return str(out_file)
+
+
 def summarise_run(run_dir, cfg: AdaptConfig, k: int, rule=None) -> dict:
     run_dir = Path(run_dir)
     episodes, evals = _read_jsonl(run_dir / "eval_episodes.jsonl"), []
@@ -37,14 +44,21 @@ def summarise_run(run_dir, cfg: AdaptConfig, k: int, rule=None) -> dict:
         rows = [r for r in episodes if r["update"] == e["update"]]
         row = dict(steps=e["train_steps"], n=e["n"], success=e["rate"], wilson95=e["wilson95"], mean_length=e["mean_length"],
                    outcomes="".join("1" if r["success"] else "0" for r in rows))
+        if cfg.reward_id != "success_original":                 # sparse objective: return 1 exactly when it is met
+            met = [r["ret"] > 0.5 for r in rows]
+            row |= dict(objective=sum(met) / len(met), objective_outcomes="".join("1" if m else "0" for m in met))
         if rule is not None:
             last = [PHASES[int(phase_labels(r["final_obs"], rule)[0])] for r in rows]
             row["failures"] = {p: sum(not r["success"] and q == p for r, q in zip(rows, last)) for p in PHASES}
         evals.append(row)
     man = json.loads((run_dir / "manifest.json").read_text())
+    extra = {}
+    if "objective" in evals[0]:
+        extra = dict(objective_auc=normalized_auc([e["steps"] for e in evals], [e["objective"] for e in evals], cfg.budget_steps, 0.0, 1.0),
+                     final_objective=evals[-1]["objective"], start_objective=evals[0]["objective"])
     return dict(k=k, steps=man["training_low_level_steps"], episodes=man["episodes_done"], wall_seconds=man["wall_s_training_loop"],
                 success_auc=normalized_auc([e["steps"] for e in evals], [e["success"] for e in evals], cfg.budget_steps, 0.0, 1.0),
-                final_success=evals[-1]["success"], start_success=evals[0]["success"], evals=evals,
+                final_success=evals[-1]["success"], start_success=evals[0]["success"], **extra, evals=evals,
                 updates=[{q: r[q] for q in LOG_KEYS} for r in _read_jsonl(run_dir / "train_log.jsonl")])
 
 
