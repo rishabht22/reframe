@@ -30,7 +30,7 @@ def _p(a):
 
 class _Hyper(ct.Structure):
     _fields_ = [(n, ct.c_int) for n in ("ds", "k", "da", "hidden", "layers", "batch", "squash", "aliased")] + \
-               [(n, ct.c_float) for n in ("lr", "tau", "bound", "cost_target", "alpha_lr")]
+               [(n, ct.c_float) for n in ("lr", "tau", "bound", "cost_target", "alpha_lr", "q_max")]
 
 
 class _Params(ct.Structure):
@@ -55,10 +55,10 @@ class FastAgent:
         self.arr = dict(pi=pad(pi), q=pad(q), qt=q.astype(np.float32).copy())
         if cfg.critic == "aliased":
             self.arr["qa"] = pad(ens(ref.qa))
-        self.log_alpha, self.t = np.array([np.log(cfg.alpha_init), 0.0, 0.0]), np.zeros(1, np.int64)
+        self.log_alpha, self.t = np.array([np.log(cfg.alpha_init), 0.0, 0.0]), np.zeros(2, np.int64)
         squash = cfg.actor == "squash"
         self.hyper = _Hyper(d_obs, k, d_act, cfg.hidden, cfg.layers, cfg.batch, squash, cfg.critic == "aliased", cfg.lr, cfg.tau,
-                            cfg.bound, -cfg.target_entropy if squash else cfg.kl_target, cfg.alpha_lr)
+                            cfg.bound, -cfg.target_entropy if squash else cfg.kl_target, cfg.alpha_lr, cfg.q_max)
 
     @property
     def updates(self): return int(self.t[0])
@@ -85,14 +85,14 @@ class FastAgent:
             lib().net_forward(x.shape[1], c.hidden, c.layers, 1, 1, _p(self.arr["q"][m * n:]), _p(x), len(x), _p(out[m]))
         return out.min(0)
 
-    def update(self, replay: Replay, rng: np.random.Generator) -> dict:
-        return self.step(replay, *draw(replay, rng, self.cfg, self.k))
+    def update(self, replay: Replay, rng: np.random.Generator, critic_only=False) -> dict:
+        return self.step(replay, *draw(replay, rng, self.cfg, self.k), critic_only)
 
-    def step(self, replay, i, j, xi1, xi2) -> dict:
+    def step(self, replay, i, j, xi1, xi2, critic_only=False) -> dict:
         d, st = replay.data, np.empty(4, np.float32)
         al = self.cfg.critic == "aliased"
         rows = [d[q][i] for q in ("s", "z", "a", "r", "disc", "s2")] + [d[q][i, j] if al else xi1 for q in ("zc", "ac")]
-        lib().learner_step(ct.byref(self.hyper), ct.byref(self._params()), *(_p(v) for v in rows), _p(xi1), _p(xi2), _p(st))
+        lib().learner_step(ct.byref(self.hyper), ct.byref(self._params()), *(_p(v) for v in rows), _p(xi1), _p(xi2), int(critic_only), _p(st))
         return dict(zip(("loss_q", "q", "cost", "alpha"), st.tolist()))
 
     def state(self):

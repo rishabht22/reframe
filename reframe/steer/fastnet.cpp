@@ -178,14 +178,14 @@ extern "C" {
 
 struct Hyper {
   int ds, k, da, hidden, layers, batch, squash, aliased;
-  float lr, tau, bound, cost_target, alpha_lr;  // cost_target: KL target ("prior") or minus the target entropy ("squash")
+  float lr, tau, bound, cost_target, alpha_lr, q_max;  // cost_target: KL target ("prior") or minus the target entropy ("squash")
 };
 
 // Learner parameters: one flat array per role, each followed by its two Adam moments. t counts updates.
 struct Params {
   float *pi, *q, *qt, *qa;  // pi: 3 x size, q: 3 x (2 nets), qt: 2 nets, qa: 3 x (2 nets) or null
   double *log_alpha;        // value, first moment, second moment
-  long* t;
+  long* t;                  // critic updates, actor updates
 };
 
 long net_size(int in, int hidden, int layers, int out) { return make(in, hidden, layers, out, false).size(); }
@@ -219,7 +219,7 @@ static void sample(const Net& n, const float* p, const Hyper& h, const float* s,
 // One gradient step. s, a, r, disc, s2: batch. z: noise used. zc, ac: decoded extra sample per state (aliased critic only).
 // xi1, xi2: standard normal draws [batch, k]. stats: loss_q, mean Q, mean cost, alpha.
 void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, const float* a, const float* r, const float* disc,
-                  const float* s2, const float* zc, const float* ac, const float* xi1, const float* xi2, float* stats) {
+                  const float* s2, const float* zc, const float* ac, const float* xi1, const float* xi2, int critic_only, float* stats) {
   const Hyper& h = *hp;
   const int B = h.batch;
   const Net np = make(h.ds, h.hidden, h.layers, 2 * h.k, false), nq = make(h.ds + h.k, h.hidden, h.layers, 1, true),
@@ -228,7 +228,7 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   static thread_local std::vector<float> z2, cost, y, g, lab, dz;
   z2.resize((size_t)B * h.k), cost.resize(B), y.resize(B), lab.resize(2 * B), dz.resize((size_t)B * h.k);
   const float alpha = (float)std::exp(P->log_alpha[0]);
-  const double t = (double)(++*P->t);
+  const double t = (double)(++P->t[0]);
 
   sample(np, P->pi, h, s2, xi1, CP, z2.data(), cost.data());
   for (int m = 0; m < 2; m++) {
@@ -236,7 +236,7 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
     const float* v = forward(nq, P->qt + m * Nq, B, C1);
     for (int i = 0; i < B; i++) y[i] = m ? std::min(y[i], v[i]) : v[i];
   }
-  for (int i = 0; i < B; i++) y[i] = r[i] + disc[i] * y[i];
+  for (int i = 0; i < B; i++) y[i] = r[i] + disc[i] * std::min(h.q_max, std::max(0.f, y[i]));
 
   double loss = 0;
   for (int m = 0; m < 2; m++) {
@@ -271,6 +271,14 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
     adam(q, g.data(), P->q + 2 * Nq + m * Nq, P->q + 4 * Nq + m * Nq, Nq, t, h.lr);
   }
   for (long i = 0; i < 2 * Nq; i++) P->qt[i] += h.tau * (P->q[i] - P->qt[i]);
+
+  if (critic_only) {
+    double my = 0;
+    for (int i = 0; i < B; i++) my += y[i];
+    stats[0] = (float)loss, stats[1] = (float)(my / B), stats[2] = 0, stats[3] = alpha;
+    return;
+  }
+  const double ta = (double)(++P->t[1]);
 
   // actor: minimise alpha * cost - min(Q1, Q2)
   sample(np, P->pi, h, s, xi2, CP, z2.data(), cost.data());
@@ -310,13 +318,13 @@ void learner_step(const Hyper* hp, Params* P, const float* s, const float* z, co
   }
   g.assign(Np, 0.f);
   backward(np, P->pi, B, CP, g.data(), false);
-  adam(P->pi, g.data(), P->pi + Np, P->pi + 2 * Np, Np, t, h.lr);
+  adam(P->pi, g.data(), P->pi + Np, P->pi + 2 * Np, Np, ta, h.lr);
 
   const double ga = -(mc / B - h.cost_target);
   double* la = P->log_alpha;
   la[1] = 0.9 * la[1] + 0.1 * ga;
   la[2] = 0.999 * la[2] + 0.001 * ga * ga;
-  la[0] -= h.alpha_lr * (la[1] / (1 - std::pow(0.9, t))) / (std::sqrt(la[2] / (1 - std::pow(0.999, t))) + 1e-8);
+  la[0] -= h.alpha_lr * (la[1] / (1 - std::pow(0.9, ta))) / (std::sqrt(la[2] / (1 - std::pow(0.999, ta))) + 1e-8);
   stats[0] = (float)loss, stats[1] = (float)(mq / B), stats[2] = (float)(mc / B), stats[3] = alpha;
 }
 

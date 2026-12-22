@@ -30,6 +30,6 @@ class Objective:
 
 
 OBJECTIVES = {
-    "can": {"success": Objective("success", 300)},
-    "square": {"success": Objective("success", 400)},
+    "can": {"success": Objective("success", 300), "fast": Objective("fast", 200), "precise": Objective("precise", 300, "centered", 0.06)},
+    "square": {"success": Objective("success", 400), "fast": Objective("fast", 250)},
 }

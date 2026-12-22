@@ -26,8 +26,11 @@ class Policy:
         """obs [ds] or [B, ds] and noise [B, D] -> (normalised chunk [B, D], environment chunk [B, H, da])."""
         w = np.atleast_2d(np.asarray(w, np.float32))
         a = self._decode(np.broadcast_to(self.normalize(obs), (len(w), self.lo.size)), w)
-        env = (a.reshape(len(w), self.H, self.da) + 1) / 2 * (self.ahi - self.alo) + self.alo
-        return a, env.astype(np.float64)
+        return a, self.to_env(a)
+
+    def to_env(self, a):
+        """Normalised chunks [B, D] -> environment chunks [B, H, da]."""
+        return ((a.reshape(len(a), self.H, self.da) + 1) / 2 * (self.ahi - self.alo) + self.alo).astype(np.float64)
 
 
 def run_episode(env: FastLowdimEnv, pol: Policy, seed: int, noise) -> dict:

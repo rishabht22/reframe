@@ -47,6 +47,8 @@ class AgentConfig:
     alpha_init: float = 0.01
     alpha_lr: float = 3e-4
     n_cached: int = 8               # decoded noise samples per visited state ("aliased" critic)
+    n_step: int = 1                 # steered decisions between a state and its bootstrap state
+    q_max: float = 1.0              # bootstrap values are clipped to [0, q_max]; the return of a 0/1 objective lies in [0, 1]
 
 
 class Ensemble(nn.Module):
@@ -159,17 +161,18 @@ class Agent:
             z = self.actor.mode(s) if xi is None else self.actor.sample(s, torch.as_tensor(xi, dtype=torch.float32)[None])[0]
         return z[0].numpy().astype(np.float64)
 
-    def update(self, replay: Replay, rng: np.random.Generator) -> dict:
-        return self.step(replay, *draw(replay, rng, self.cfg, self.k))
+    def update(self, replay: Replay, rng: np.random.Generator, critic_only=False) -> dict:
+        return self.step(replay, *draw(replay, rng, self.cfg, self.k), critic_only)
 
-    def step(self, replay, i, j, xi1, xi2) -> dict:
-        """One gradient step on rows ``i`` with cached samples ``j`` and the given standard normal draws."""
+    def step(self, replay, i, j, xi1, xi2, critic_only=False) -> dict:
+        """One gradient step on rows ``i`` with cached samples ``j`` and the given standard normal draws. With ``critic_only``
+        the actor and alpha stay fixed, which evaluates the current policy."""
         c = self.cfg
         b = {q: torch.from_numpy(replay.data[q][i]) for q in ("s", "z", "r", "disc", "s2")}
         al = self.log_alpha.exp().detach()
         with torch.no_grad():
             z2, _ = self.actor.sample(b["s2"], torch.from_numpy(xi1))
-            y = b["r"] + b["disc"] * self.qt(torch.cat([b["s2"], z2], -1)).min(0).values
+            y = b["r"] + b["disc"] * self.qt(torch.cat([b["s2"], z2], -1)).min(0).values.clamp(0, c.q_max)
         if self.qa is None:
             loss_q = F.mse_loss(self.q(torch.cat([b["s"], b["z"]], -1)), y.expand(2, -1)) * 2
         else:
@@ -187,6 +190,9 @@ class Agent:
         with torch.no_grad():
             torch._foreach_lerp_(list(self.qt.parameters()), list(self.q.parameters()), c.tau)
 
+        self.updates += 1
+        if critic_only:
+            return dict(loss_q=float(loss_q.detach()), q=float(y.mean()), cost=0.0, alpha=float(al))
         z, cost = self.actor.sample(b["s"], torch.from_numpy(xi2))
         for p in self.q.parameters():
             p.requires_grad_(False)
@@ -204,7 +210,6 @@ class Agent:
         self.opt_a.zero_grad(set_to_none=True)
         (-self.log_alpha * gap).backward()
         self.opt_a.step()
-        self.updates += 1
         return dict(loss_q=float(loss_q.detach()), q=float(qv.detach().mean()), cost=mean_cost, alpha=float(al))
 
     def state(self):

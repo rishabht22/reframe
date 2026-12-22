@@ -24,9 +24,9 @@ def _replay(k, n=300, da=6, seed=0):
 def test_same_parameters_as_reference(actor, critic, hidden, layers, k):
     cfg = AgentConfig(actor=actor, critic=critic, hidden=hidden, layers=layers, batch=37, lr=1e-3, alpha_lr=1e-2, n_cached=3)
     ref, fast, rep, rng = Agent(5, k, 6, cfg, 1), FastAgent(5, k, 6, cfg, 1), _replay(k), np.random.default_rng(2)
-    for _ in range(30):
+    for n in range(30):
         d = draw(rep, rng, cfg, k)
-        a, b = ref.step(rep, *d), fast.step(rep, *d)
+        a, b = ref.step(rep, *d, critic_only=n < 5), fast.step(rep, *d, critic_only=n < 5)
         for key in a:
             assert b[key] == pytest.approx(a[key], rel=2e-3, abs=1e-4)
     q = np.concatenate([_flat([W[m] for W in ref.q.W], [v[m] for v in ref.q.b]) for m in range(2)])

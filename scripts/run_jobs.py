@@ -8,6 +8,8 @@ import argparse
 import json
 import multiprocessing as mp
 import os
+import signal
+import sys
 import traceback
 from pathlib import Path
 
@@ -39,6 +41,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     jobs = json.loads(a.jobs.read_text())
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))       # leaves the pool context, which stops the workers
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for name, status in pool.imap_unordered(work, jobs):
             print(name, status, flush=True)

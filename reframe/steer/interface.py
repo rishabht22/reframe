@@ -57,6 +57,43 @@ class SteeringInterface:
         return dict(name=self.name, k=self.k, D=self.D, active=self.active.astype(int).tolist(), sha256=h)
 
 
+@dataclass
+class ResidualInterface:
+    """Residual RL baseline: the actor adds a correction to the frozen policy's action chunk and never touches its noise.
+
+    normalised chunk = clip(decode(s, eps) + scale * z, -1, 1). The actor and the critic also see the proposed chunk.
+    """
+    name: str
+    scale: float
+    active: np.ndarray           # [P] bool
+    D: int = 28
+
+    def __post_init__(self):
+        self.active = np.asarray(self.active, dtype=bool)
+
+    @property
+    def k(self): return self.D
+    @property
+    def n_phases(self): return len(self.active)
+
+    def manifest(self) -> dict:
+        return dict(name=self.name, kind="residual", scale=self.scale, k=self.k, D=self.D, active=self.active.astype(int).tolist())
+
+
+def save_interface(path, itf):
+    if isinstance(itf, ResidualInterface):
+        np.savez(path, name=itf.name, scale=itf.scale, active=itf.active, D=itf.D)
+    else:
+        np.savez(path, name=itf.name, bases=itf.bases, active=itf.active)
+
+
+def load_interface(path):
+    d = np.load(path)
+    if "scale" in d:
+        return ResidualInterface(str(d["name"]), float(d["scale"]), d["active"], int(d["D"]))
+    return SteeringInterface(str(d["name"]), d["bases"], d["active"])
+
+
 def full(D: int, n_phases: int, active=None) -> SteeringInterface:
     """All D noise directions, i.e. ordinary noise steering when every phase is active."""
     act = np.ones(n_phases, bool) if active is None else active

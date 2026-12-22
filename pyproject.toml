@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "reframe"
 version = "0.0.1"
-description = "REFRAME: reward-aware latent-noise steering of frozen generative policies"
+description = "REFRAME: adapting frozen diffusion policies by steering their noise in selected manipulation phases"
 requires-python = ">=3.11"
 dependencies = ["numpy", "torch"]
 
@@ -14,6 +14,7 @@ include = ["reframe*"]
 
 [tool.setuptools.package-data]
 "reframe.envs" = ["env_meta/*.json", "fast_osc.cpp"]
+"reframe.steer" = ["fastnet.cpp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

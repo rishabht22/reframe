@@ -17,7 +17,7 @@ import numpy as np
 
 from .agent import AgentConfig, Replay
 from .fast import FastAgent
-from .interface import SteeringInterface
+from .interface import ResidualInterface, load_interface
 from .objectives import OBJECTIVES
 from .phases import N_PHASES, RULES
 from .rollout import Policy
@@ -33,20 +33,12 @@ class RunConfig:
     budget: int = 100_000                # low-level training steps
     source: str = ""                     # pickled base rollouts that fill the replay buffer
     source_episodes: int = 100
+    critic_updates: int = 5000           # critic-only gradient steps on the source rollouts before adaptation
     eval_every: int = 20_000
     eval_episodes: int = 40
     final_episodes: int = 100
     split: str = "dev"                   # "dev" (pilots) or "main" (registered runs): disjoint reset seeds
     agent: AgentConfig = field(default_factory=AgentConfig)
-
-
-def save_interface(path, itf: SteeringInterface):
-    np.savez(path, name=itf.name, bases=itf.bases, active=itf.active)
-
-
-def load_interface(path) -> SteeringInterface:
-    d = np.load(path)
-    return SteeringInterface(str(d["name"]), d["bases"], d["active"])
 
 
 class Runner:
@@ -58,7 +50,8 @@ class Runner:
         self.itf, self.rule = load_interface(cfg.interface), RULES[self.task]
         from reframe.envs.fast_env import FastLowdimEnv
         self.env = FastLowdimEnv(self.task, max_episode_steps=self.obj.max_steps)
-        self.ds = 23 + 1 + N_PHASES
+        self.residual = isinstance(self.itf, ResidualInterface)
+        self.ds = 23 + 1 + N_PHASES + (self.pol.D if self.residual else 0)
         self.agent = FastAgent(self.ds, self.itf.k, self.pol.D, cfg.agent, seed=cfg.seed)
         self.replay = Replay(self.ds, self.itf.k, self.pol.D, cfg.agent.n_cached)
         ss = np.random.SeedSequence([cfg.seed, 2026])
@@ -77,11 +70,12 @@ class Runner:
         return np.concatenate([self.pol.normalize(obs), [t / self.obj.max_steps], ph]).astype(np.float32)
 
     def store(self, steered: list, n_decisions: int, reward: float):
-        """Turn the steered decisions of one finished episode into transitions between consecutive steered decisions."""
+        """Turn the steered decisions of one finished episode into transitions that span ``n_step`` steered decisions."""
         g = self.cfg.agent.gamma
+        n = self.cfg.agent.n_step
         for m, d in enumerate(steered):
-            if m + 1 < len(steered):
-                nxt = steered[m + 1]
+            if m + n < len(steered):
+                nxt = steered[m + n]
                 r, disc, s2 = 0.0, g ** (nxt["i"] - d["i"]), nxt["s"]
             else:
                 r, disc, s2 = reward * g ** (n_decisions - 1 - d["i"]), 0.0, d["s"]
@@ -94,6 +88,8 @@ class Runner:
         eps = rng.standard_normal(self.pol.D)
         xi = rng.standard_normal(self.itf.k)     # drawn in every phase, so all interfaces use the same random stream
         s = self.features(obs, t) if on else None
+        if self.residual:
+            return self.correct(obs, s, eps if w_or_none is None else w_or_none, xi, i, mode, w_or_none is not None)
         if w_or_none is not None:
             w = w_or_none
         else:
@@ -106,6 +102,17 @@ class Runner:
             ac = np.zeros((self.cfg.agent.n_cached, self.pol.D)) if extra is None else a[1:]
             rec = dict(i=i, s=s, z=self.itf.project(w, ph), a=a[0], zc=zc, ac=ac)
         return chunk[0], rec
+
+    def correct(self, obs, s, w, xi, i, mode, source):
+        """Residual baseline: decode the frozen policy's own noise, then add the actor's correction (none in source rollouts)."""
+        a, chunk = self.pol.decode(obs, w)
+        if s is None:
+            return chunk[0], None
+        s = np.concatenate([s, a[0]])
+        z = np.zeros(self.itf.k) if source else self.agent.act(s, None if mode else xi)
+        a = np.clip(a + np.float32(self.itf.scale) * z.astype(np.float32), -1, 1)
+        n = self.cfg.agent.n_cached
+        return self.pol.to_env(a)[0], dict(i=i, s=s, z=z, a=a[0], zc=np.zeros((n, self.itf.k)), ac=np.zeros((n, self.pol.D)))
 
     def load_source(self):
         """Fill the replay buffer with source rollouts of the frozen policy, relabelled with this objective."""
@@ -199,7 +206,7 @@ class Runner:
                 source_steps=getattr(self, "source_steps", 0), source_transitions=self.replay.n, code=code_version()), indent=1, default=str))
             self.evaluate(c.eval_episodes)
             if c.source:
-                self.learn(self.replay.n * c.agent.updates_per_decision)
+                self.learn(c.critic_updates, critic_only=True)    # value of the pretrained policy, from its own rollouts
         while self.steps < c.budget:
             ep = self.episode(self.train_seeds[self.episodes], self.rng_noise, train=True)
             self.episodes += 1
@@ -215,14 +222,14 @@ class Runner:
         (self.out / "state.pkl").unlink(missing_ok=True)
         np.savez(self.out / "actor.npz", pi=self.agent.arr["pi"][: self.agent.arr["pi"].size // 3])
 
-    def learn(self, amount):
+    def learn(self, amount, critic_only=False):
         self.debt += amount
         n = int(self.debt)
         self.debt -= n
         if n and self.replay.n:
             tot = {}
             for _ in range(n):
-                for k, v in self.agent.update(self.replay, self.rng_batch).items():
+                for k, v in self.agent.update(self.replay, self.rng_batch, critic_only).items():
                     tot[k] = tot.get(k, 0.0) + v
             self.stats = {k: round(v / n, 5) for k, v in tot.items()}
 
