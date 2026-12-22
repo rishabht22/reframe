@@ -20,7 +20,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | registered | `results/b6_can_residual/table.json` | |
 | B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | registered | `results/b7_can_fast_full/table.json` | |
-| B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | pending | 100 to 102 | registered | `results/b8_noise_free/` | |
+| B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | registered | `results/b8_noise_free/` | |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 
 ## Registration notes
