@@ -80,7 +80,9 @@ higher mean than the selected phase (\CanSuccessSelectedNB\%). With 100 episodes
 
 One reason is the choice of the phase. For benchmark success, the first 600 episodes name the same phase as all 1200 in every replicate. The first 300 do so in
 \SameCanSuccessNB{} of five replicates on Can and \SameSquareSuccessNB{} on Square, and the first 100 in \SameCanSuccessNA{} and \SameSquareSuccessNA.
-\todo{best, x4}
+The wrong phase explains only a part of the loss. An actor that is trained on 300 episodes in the phase that all episodes select reaches \CanSuccessBestNB\% on Can and \SquareSuccessBestNB\%
+on Square. More training does not replace data either: with 40\,000 updates on 300 episodes the selected phase has \CanSuccessSelectedNBLong\% and \SquareSuccessSelectedNBLong\%, and all phases have
+\CanSuccessAllNBLong\% and \SquareSuccessAllNBLong\%. On Can, half the noise (\cref{sec:noise}) needs no recorded episodes and does as well as the actors that learned from 300.
 
 \subsection{Robustness}
 \label{sec:robustness}
