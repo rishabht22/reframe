@@ -249,6 +249,9 @@ Interruptions are noted here, as the plan requires. None of them depended on a r
 
 - 2026-12-23, 02:17 UTC: the container restarted. Six D1 runs of seed 200 were finished. The runs in progress had no checkpoint yet (balanced and raw, seed 201; constant noise, seed 200) and were
   started again from step 0 with the same seeds. The C3 case in progress was also repeated from its start.
+- 2026-12-23, about 04:18, 06:18, 08:18, 10:18, 12:18, 14:18 and 16:18 UTC: this environment ends every background command after two hours. The driver was started again each time with the same command. Runs with a
+  checkpoint (saved every 10,000 steps) continued from it, exactly; the starting point of each is in the run's `resumes.jsonl`. Runs without one, and constant-noise searches, which keep no checkpoint, began again from
+  step 0 with the same seed. From 14:19 UTC on the driver uses four processes instead of three; this changes the wall-clock time of a run, not its result. Further stops of this kind are not listed one by one.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 
