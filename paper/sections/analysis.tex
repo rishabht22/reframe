@@ -37,6 +37,15 @@ reach phase in \HeldSquareSuccessReach\%. Steering in the grasp phase leaves thi
 to the noise there. Whether the gripper meets the handle is decided by the way it arrives. A strong reaction to the noise is therefore not
 a sign that steering helps.
 
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{films.pdf}
+  \caption{Single episodes from replicate 1, for illustration. Both rows of a pair start from the same state and use the same noise wherever the
+  policy is not steered. Top: the first evaluation episode that only the steered policy solves. The frozen policy closes 18 mm higher on the can and loses it on the
+  way, and it leaves the nut lying on top of the peg. Bottom: the first episode that only the frozen policy solves.}
+  \label{fig:films}
+\end{figure*}
+
 \subsection{Is it better to train the phases separately?}
 \label{sec:why}
 One actor for all phases may suffer from sharing its network and its updates. We therefore trained four actors, one for each phase, and used them together without further
@@ -94,14 +103,6 @@ conditions it stayed the same in \SameRuleMin\% to \SameRuleMax\% of the replica
 
 \subsection{Failure cases}
 \label{sec:failures}
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{films.pdf}
-  \caption{Single episodes from replicate 1, for illustration. Both rows of a pair start from the same state and use the same noise wherever the
-  policy is not steered. Top: the first evaluation episode that only the steered policy solves. The frozen policy closes 18 mm higher on the can and loses it on the
-  way, and it leaves the nut lying on top of the peg. Bottom: the first episode that only the frozen policy solves.}
-  \label{fig:films}
-\end{figure*}
 Without steering most failures on Can end in the grasp phase (\FailCanSuccessFrozenGrasp\% of all episodes). The selected actor reduces them to
 \FailCanSuccessSelectedGrasp\%. The remaining failures are spread over all phases, and most of them follow a grasp that did not hold: the can was lifted and
 then lost. On Square \FailSquareSuccessSelectedReach\% of the episodes still end while the robot reaches for the nut, in most cases to pick it up again after it
