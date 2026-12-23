@@ -108,6 +108,8 @@ def budget():
             x4 = dict(critic_updates=20_000, actor_updates=20_000)
             J += [job(c, o, r, f"{p}_x4", f"gate_{p}", **x4) for p in (PHASES if (c, o) in MAIN else ranking(c, o, r)[:1])]
             J += [job(c, o, r, "everywhere_x4", "full", **x4)]
+        top = ranking(CAN8, "precise", r)[0]
+        J += [job(CAN8, "precise", r, f"{top}_x4", f"gate_{top}", **x4), job(CAN8, "precise", r, "everywhere_x4", "full", **x4)]
         for c, o in MAIN:
             top, x16 = ranking(c, o, r), dict(critic_updates=80_000, actor_updates=80_000)
             J += [job(c, o, r, f"top{n}_x4", gate(top[:n]), agent=PHASE, **x4) for n in (2, 3)] + [job(c, o, r, "everywhere_phase_x4", "full", agent=PHASE, **x4)]

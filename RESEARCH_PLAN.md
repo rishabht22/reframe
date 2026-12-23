@@ -123,3 +123,5 @@ No registered run or analysis was changed so far. Exploratory additions, decided
 - Selection and training with few episodes, separated (decided 2026-12-23 05:20 UTC, after three replicates of the data stage): with 100 or 300 episodes the score
   often names another phase than with 1200. Where it does, the phase of the 1200 episodes is also trained on the few episodes (`best_n100`, `best_n300`), with both
   update budgets. This shows how much is lost by the wrong phase and how much by the smaller training set. It is not a method, because it uses the score of all episodes.
+- Second policy with four times the updates, selected phase and all phases (decided 2026-12-23 07:56 UTC, after the registered runs of the second policy had been seen): the
+  same check of the update budget as for the other conditions.
