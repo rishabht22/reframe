@@ -57,19 +57,6 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - B2b finished: gate G2 passed. The best of four PPO settings took full steering on Can from 0.46 to 0.65 (two seeds). Both predictions
   missed: the first phase's setting gained only 0.09, and larger updates gave worse learning, not better.
 - The balanced and arm-only bases turn out to be the same subspace at k = 4 (overlap above 0.99), so only balanced is trained. B3 started.
-
-## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
-
-| # | Criterion | Status |
-|---|---|---|
-| 1 | Research question established and justified | provisional, changed once on evidence (D-049) |
-| 2 | Contribution checked against the literature | done for the current question; repeat before submission |
-| 3-4 | Method implemented, tests pass | code written, tests pass, first training runs under way |
-| 5-9 | Robot experiments, baselines, protocol, uncertainty, ablations | not started |
-| 10-11 | Resources, limitations, reproducible numbers | not started |
-| 12-15 | Manuscript, figures, compilation | draft compiles; results, robot figures and conclusion missing |
-| 16 | Reproducible setup and experiment instructions | setup done, experiments not |
-| 17-18 | Skeptical review, issues addressed | not started |
 - C2 (policy evaluations only): for a one-unit shift inside four directions, balanced directions move the commanded hand 21, 19 and 11 mm, raw
   directions 8, 5 and 7 mm (Can 5000, Can 8000, Square). The gripper flips about equally often on Can and less often on Square. One of two predictions failed.
 - B3 finished, 15 runs: mean AUC 0.525 raw, 0.556 balanced, 0.552 gripper-only, 0.446 random, 0.534 all 28. Two repeated runs were identical to B2b.
@@ -78,3 +65,25 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   bootstraps from the critic, one that ends in success does not; advantages are cut at episode ends; evaluation uses its own reset and noise streams. All
   planned resets for seeds 200 to 209 were checked in advance: no repeats and no overlap between training and evaluation, for D1, D2 and D3.
 - Confirmatory protocol written before B4 to B6 reported (D-052). B4, B5 and B6 started at 19:43 UTC.
+- B4: full steering does not improve Square (0.54 to 0.43 in 200,000 steps). Square has no training comparison (D-053).
+- B5 and B7: full steering improves two new objectives with Can e8000, precise placement (0.40 to 0.68) and a deadline (0.34 to 0.51).
+- B6 and B6b: residual actions gain nothing at any of four sizes. A constant noise vector found by search reached 0.58 and 0.79 on Can e5000, level with full steering.
+
+### 2026-12-23
+
+- B8: without the random part of the noise the frozen policy and every trained controller fail (success 0.01 to 0.07). The robot stops at the can with the gripper open.
+- All development experiments have reported. Plan 1.0 frozen at commit 3f7ba8d; D1 to D3 (135 runs, seeds 200 to 209) started at 00:40 UTC.
+
+## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
+
+| # | Criterion | Status |
+|---|---|---|
+| 1 | Research question established and justified | done (D-049, plan 1.0) |
+| 2 | Contribution checked against the literature | done for the current question; repeat before submission |
+| 3-4 | Method implemented, tests pass | done; 42 fast tests of the redesign pass |
+| 5-7 | Robot experiments, strong baselines, independent protocol | development done, confirmatory runs under way |
+| 8-9 | Uncertainty over seeds, ablations, failure analysis | designed (plan 1.0, stage E), not run |
+| 10-11 | Resources, limitations, reproducible numbers | in place for everything finished so far |
+| 12-15 | Manuscript, figures, compilation | draft compiles; main results, behaviour figure and conclusion missing |
+| 16 | Reproducible setup and experiment instructions | setup done, final commands to be added to the README |
+| 17-18 | Skeptical review, issues addressed | not started |
