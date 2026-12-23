@@ -71,4 +71,4 @@ the pretrained policy. The limit is the same for every interface that we compare
 (\cref{app:kl}).
 
 \textbf{Offline stage.} The source rollouts train critic and actor before the robot moves again. For a new objective we only recompute the
-outcomes of the same rollouts. An optional \textbf{online stage} continues with new episodes of the adapted policy.
+outcomes of the same rollouts. The critic then describes the frozen policy that recorded them, so this stage is a single step of policy improvement. An optional \textbf{online stage} continues with new episodes of the adapted policy.

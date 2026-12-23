@@ -16,7 +16,8 @@ for the critic only. We fixed this number before the main runs without tuning it
 
 \textbf{Replicates.} We repeat everything five times. A replicate has its own source episodes, steering scores, network initialisation,
 training episodes and 200 evaluation episodes. Within a replicate all methods share the source episodes, the initial object positions
-and the policy noise of the evaluation. An untrained actor therefore reproduces the frozen policy episode by episode. We report means and
+and the policy noise of the evaluation. An untrained actor with the KL limit therefore reproduces the frozen policy episode by episode. During the evaluation the
+actor draws its noise from its Gaussian, as in training. We report means and
 95\% Student-$t$ intervals over the five replicates.
 
 \textbf{Compared methods.}
