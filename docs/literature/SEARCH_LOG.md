@@ -128,3 +128,13 @@ Chain files: `/ICONAS/users/rishabh/reframe/external/citations/`.
 | Close reads this pass (parts read are stated in `REVIEW.md` and `BASELINE_SPECS.md`) | local | LARBRID Appendices A-G in full; LP-DS Sec. 3-5 and App. A-C; ASNS Alg. 1, Sec. 3, App. A.3, B.2.5; DSRL Sec. 4, 5.3-5.6, App. A, B, C.1-C.2; NSL Sec. 3; CNDO Sec. III-A; Parrot Sec. 3; GPF Sec. 3 and App. B.1; LAW Sec. 3. |
 
 Not done in the second pass: full reads of the proofs in ASNS Appendix C, DPPO beyond Sec. 4.1, DSRL Sec. 5.5 and C.3-C.5, the experiments of NH, RTN, NSL, CNDO, PDP and Posterior BC, and LAW and GPF experiments. Google Scholar, Semantic Scholar, DBLP and OpenReview forum pages remain inaccessible.
+
+## 7. Redesign, noise removal (2026-12-23, 06:20 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| Zero initial noise at inference for diffusion policies, deterministic DDIM | WebSearch | Golden tickets; ADPro 2508.06266 (task-aware start of the denoising); no test of zero noise |
+| Noise steering, mean action against sampled noise at evaluation, grasp failures | WebSearch | DSRL, LP-DS; nothing on the question |
+| Reduced variance or low temperature of the initial noise, robot policies | WebSearch | Golden tickets, WarmPrior 2605.13959 (learned prior), Selected Diffusion Noise 2606.14084 |
+| PSS by its title, with gripper terms | WebSearch | PSS, LoRN, DLSRL, 2609.15014 and 2612.08756 (titles only); no gripper analysis |
+| Full text of 2609.33765, 2603.15757, 2606.14084, 2506.15799, 2606.01151, 2611.23628, 2612.08756, 2612.04832, searched for terms, passages read | arxiv.org | See `REDESIGN_REVIEW.md` |

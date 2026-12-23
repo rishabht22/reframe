@@ -53,6 +53,19 @@ channel response-ranked steering directions control, or compares gripper with ar
 presented as a consequence of a known effect (2606.05737), not as its discovery. EquiBot (2407.01479, failure analysis read)
 reports real-robot failures from opening the gripper too early or too late, which makes the opposite of H2 plausible.
 
+## Acting without random noise in the steered directions (checked 2026-12-23, after C3 and C4b)
+
+Question: has anyone reported that random noise in some directions helps a frozen policy (it triggers the grasp) and in others hurts it (it disturbs the arm), or that the choice of steering directions
+decides whether a controller can act with its mean? Four web searches; the full texts of eight papers were searched for deterministic or mean evaluation, zero noise, variance and gripper terms.
+
+- Not found. The search was short and can miss differently worded work.
+- Golden tickets (2603.15757) replaces *all* random noise by one good constant vector. It shows that randomness is not needed when the vector is well chosen; it does not separate directions, apart from the
+  gripper-only search already noted. **Must be cited here.**
+- PSS (2609.33765, Sec. V) evaluates over "200 stochastic evaluation episodes" and does not say whether the actor is sampled or its mean is used. We cannot say which of our two ways of acting matches it.
+- LoRN (2611.23628, App. B.4.2) evaluates some of its controllers with "deterministic actor outputs". So acting with the mean is in use for noise steering.
+- LP-DS (2606.01151) specifies a deterministic shift added to sampled noise, which is our way of acting during training and in the primary comparison.
+- Selected Diffusion Noise (2606.14084) chooses among sampled noise vectors at test time, without training. Related to the idea of improving a policy only through its noise; it steers no directions.
+
 ## Still to do
 
 - Check papers that cite PSS again before submission.
