@@ -1,0 +1,45 @@
+{
+ "name": "c4_noise_removed",
+ "policies": {
+  "can_e5000": {
+   "ckpt": "can_dppo_e5000",
+   "interfaces": "can_v1",
+   "rule": "configs/redesign/c1_can.json"
+  },
+  "can_e8000": {
+   "ckpt": "can_dppo_e8000",
+   "interfaces": "can_e8000_v1",
+   "rule": "configs/redesign/c1_can_e8000.json"
+  },
+  "square": {
+   "ckpt": "square_dsrl_td100_e3000",
+   "interfaces": "square_v1",
+   "rule": "configs/redesign/c1_square.json"
+  }
+ },
+ "conditions": {
+  "all": {
+   "scale": 1
+  },
+  "without_balanced": {
+   "drop": "balanced_k4"
+  },
+  "without_raw": {
+   "drop": "raw_k4"
+  },
+  "without_gripper": {
+   "drop": "gripper_k4"
+  },
+  "without_random_1": {
+   "drop_random": 1
+  },
+  "without_random_2": {
+   "drop_random": 2
+  },
+  "without_random_3": {
+   "drop_random": 3
+  }
+ },
+ "seed": 104,
+ "episodes": 200
+}

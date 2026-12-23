@@ -1,0 +1,21 @@
+{
+ "name": "c4b_own_noise_removed",
+ "source": "configs/redesign/b3_can_interfaces.json",
+ "methods": [
+  "balanced_k4",
+  "raw_k4",
+  "gripper_k4",
+  "random_k4"
+ ],
+ "seeds": [
+  100,
+  101,
+  102
+ ],
+ "episodes": 100,
+ "conditions": {
+  "without_own": {
+   "drop_noise": "own"
+  }
+ }
+}

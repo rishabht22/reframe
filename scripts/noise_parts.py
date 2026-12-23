@@ -4,8 +4,8 @@
   python scripts/noise_parts.py --config configs/redesign/c3_noise_parts.json [--workers 4]
 
 Config: {"name", "policies": {name: {"ckpt", "interfaces" (folder), "rule" (config with the phase rule)}}, "conditions": {condition:
-{"keep": basis} or {"drop": basis} or {"scale": 0}}, "seed", "episodes"}.  "keep" replaces the noise eps by its part inside the k directions
-of that interface, U U^T eps, and "drop" by the rest.  Every condition of a policy meets the same initial states and the same eps.
+{"keep": basis} or {"drop": basis} or {"drop_random": seed} or {"scale": 0}}, "seed", "episodes"}.  "keep" replaces the noise eps by its part inside the k directions
+of that interface, U U^T eps, and "drop" by the rest.  "drop_random" drops four random directions drawn with that seed.  Every condition of a policy meets the same initial states and the same eps.
 Writes results/<name>/<policy>_<condition>.json, then results/<name>/table.json with 95% Wilson intervals.
 """
 import argparse
@@ -29,6 +29,9 @@ def noise_filter(cond, folder, d=28):
     """[d, d] matrix that maps the sampled noise to the noise the policy receives."""
     if "scale" in cond:
         return cond["scale"] * np.eye(d)
+    if "drop_random" in cond:
+        U = np.linalg.qr(np.random.default_rng(cond["drop_random"]).standard_normal((d, 4)))[0]
+        return np.eye(d) - U @ U.T
     from reframe.phase.interface import SteeringInterface
     U = SteeringInterface.load(ROOT / "interfaces" / folder / f"{cond.get('keep', cond.get('drop'))}.npz").U[0]
     return U @ U.T if "keep" in cond else np.eye(d) - U @ U.T

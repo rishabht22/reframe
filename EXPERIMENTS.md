@@ -23,6 +23,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
+| C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | COMMIT | 104 | registered | `results/c4_noise_removed/table.json` | |
+| C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | COMMIT | 100 to 102 | registered | `results/c4b_own_noise_removed/table.json` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
@@ -243,6 +245,24 @@ Interruptions are noted here, as the plan requires. None of them depended on a r
 
 - 2026-12-23, 02:17 UTC: the container restarted. Six D1 runs of seed 200 were finished. The runs in progress had no checkpoint yet (balanced and raw, seed 201; constant noise, seed 200) and were
   started again from step 0 with the same seeds. The C3 case in progress was also repeated from its start.
+
+### C4, C4b and E5 (2026-12-23, 04:25 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
+
+**Why.** In C3 the best of the eight conditions on both Can policies was the one that keeps all noise *except* the part inside the four balanced directions: success 0.655 against 0.405 with
+all noise (Can e5000) and 0.895 against 0.765 (Can e8000), without any training. It was the best of several conditions, so it needs new episodes and controls. If it is real it matters for the
+paper in two ways. It is a baseline that costs no training and may be as good as a trained controller. And our controllers add a shift but keep the random noise inside the steered directions,
+while PSS and DSRL replace it there; the trained controllers may therefore be better than their sampled evaluation shows.
+
+- **C4.** Frozen policies, 200 new episodes each (seed 104), same initial states and sampled noise in every condition: all noise; without the part inside the 4 balanced, raw or gripper-only
+  directions; without the part inside 4 random directions, for three different draws (this also checks our single random subspace).
+- C4 predictions: (1) without the balanced part, success rises by at least 0.10 on Can e5000 and by at least 0.05 on Can e8000 (75%); (2) on both Can policies this gain is larger than the
+  mean gain over the three random draws by at least 0.05 (70%) and larger than the gain without the raw part (60%); (3) on Square it is at least 0.05 (35%).
+- **C4b.** The twelve B3 controllers with k = 4 replay their own 100 evaluation episodes with `w = (I - U U^T) eps + U mu(s)`. Predictions: the balanced controllers gain at least 0.05 on
+  average over their final training score (60%), and gain more than the raw ones (55%).
+- **E5, decided now.** If removing the balanced part raises the frozen policy by at least 0.05 on one of the Can policies in C4, or if the balanced or the raw controllers gain at least 0.05 in C4b, the
+  same two evaluations are made for D1 to D3 with seeds 200 to 204, on the evaluation episodes of the runs: the frozen policy without the part inside the balanced, raw, gripper-only and random
+  directions, and the final controllers with k = 4 without the noise in their own directions. They are reported for all these methods as a secondary result, marked as added after C3. The primary
+  comparison, its metric and its seeds do not change.
 
 ### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 

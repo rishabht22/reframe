@@ -22,3 +22,20 @@ def test_keep_and_drop_split_the_noise(tmp_path, monkeypatch):
     eps = np.random.default_rng(1).standard_normal(28)
     assert np.allclose(keep @ eps + drop @ eps, eps) and np.allclose(U.T @ (drop @ eps), 0) and np.allclose(U @ (U.T @ eps), keep @ eps)
     assert np.array_equal(noise_parts.noise_filter({"scale": 0}, "x"), np.zeros((28, 28)))
+
+
+def test_random_drop_removes_four_directions():
+    P, Q = (noise_parts.noise_filter({"drop_random": i}, "x") for i in (1, 2))
+    assert np.allclose(P @ P, P) and np.isclose(np.trace(P), 24) and not np.allclose(P, Q)
+
+
+def test_replay_removes_the_noise_a_run_steers(tmp_path):
+    import json
+
+    import replay_controllers
+    U = np.linalg.qr(np.random.default_rng(0).standard_normal((28, 4)))[0]
+    np.save(tmp_path / "U.npy", U)
+    (tmp_path / "run_start.json").write_text(json.dumps({"config": {"U_path": str(tmp_path / "U.npy")}}))
+    eps = np.random.default_rng(1).standard_normal(28)
+    rest = replay_controllers.outside(tmp_path) @ eps
+    assert np.allclose(U.T @ rest, 0) and np.allclose(rest + U @ (U.T @ eps), eps)

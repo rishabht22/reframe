@@ -4,10 +4,11 @@
   python scripts/replay_controllers.py --config configs/redesign/<name>.json [--workers 4]
 
 Config: {"name", "source" (config of a finished matrix), "methods" (names in it, plus "frozen"), "seeds", "episodes",
-"conditions": {condition: {"object_error_mm": 10, "noise_scale": 0}}}, both optional; "more_seeds" {method: [...]} adds seeds for some methods.  Every controller meets the evaluation episodes and noise of its own training
+"conditions": {condition: {"object_error_mm": 10, "noise_scale": 0, "drop_noise": "own"}}}, all optional; "more_seeds" {method: [...]} adds seeds for some methods.  Every controller meets the evaluation episodes and noise of its own training
 run, so methods stay paired.  Nothing is trained.  An object-position error is one horizontal offset per episode, of fixed length
 and random direction, added to what the policy and the controller observe; the simulator and the success check are unchanged.
 "noise_scale" multiplies the random part of the noise: 0 leaves only the learned shift, and for the frozen policy no noise at all.
+"drop_noise" removes the random part only inside k directions: "own" means those the controller steers, otherwise the name of a method in the source.
 Writes one compact file per controller and condition to results/<name>/ and the observed paths to artifacts/runs/replay/<name>/.
 """
 import argparse
@@ -59,6 +60,12 @@ def load_controller(run_dir):
     return cfg, gen, act
 
 
+def outside(run_dir):
+    """[d, d] matrix that removes the part of the noise inside the directions steered by a finished run."""
+    U = np.load(json.loads((run_dir / "run_start.json").read_text())["config"]["U_path"])
+    return np.eye(len(U)) - U @ U.T
+
+
 def replay(cfg, method, seed, condition, dst, paths):
     import torch
     torch.set_num_threads(1)
@@ -73,7 +80,12 @@ def replay(cfg, method, seed, condition, dst, paths):
     streams = SeedStreamsV2(run.seed, f"{run.ckpt}|{run.reward_id}")
     env, fn = RobomimicLowdimEnv(task_of(run.ckpt), max_episode_steps(run.ckpt)), get_reward(run.reward_id, run.job_role)
     d = gen.spec.noise_dim if run.residual_scale is None else gen.spec.noise_dim // 2       # a residual controller acts without its exploration noise
-    draw = lambda g: torch.cat([scale * g.randn(d), torch.zeros(gen.spec.noise_dim - d)])
+    drop, P = cfg["conditions"][condition].get("drop_noise"), torch.eye(gen.spec.noise_dim)
+    if drop == "own" and (frozen or run.U_path is None or run.residual_scale is not None):
+        raise ValueError(f"{method} steers no small set of directions of its own")
+    if drop:
+        P = torch.as_tensor(outside(run_dir if drop == "own" else run_dir.with_name(f"{drop}_s{seed}")), dtype=torch.float32)
+    draw = lambda g: P @ torch.cat([scale * g.randn(d), torch.zeros(gen.spec.noise_dim - d)])
     size = cfg["conditions"][condition].get("object_error_mm", 0) / 1000
     scale = cfg["conditions"][condition].get("noise_scale", 1.0)
     rows, saved = [], {}
