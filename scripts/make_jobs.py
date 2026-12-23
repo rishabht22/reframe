@@ -100,7 +100,8 @@ def budget():
     """Not in the registered protocol: does the amount of training explain the differences? The registered runs give every method 5000 critic
     updates and 5000 updates of critic and actor, although an actor for all phases sees each phase in only a part of every batch. Here the same
     methods get four times as many, or a quarter, and the selected phase and all phases also sixteen times as many. Four single-phase actors with a quarter of the updates give the same total as one registered
-    run. scripts/eval_mixed.py evaluates them, alone (selected phase) and together."""
+    run. scripts/eval_mixed.py evaluates them, alone (selected phase) and together. The runs with fewer source episodes are repeated with four times
+    the updates, too."""
     J = []
     for r in REPLICATES:
         for c, o in CONDITIONS:
@@ -114,6 +115,8 @@ def budget():
             J += [job(c, o, r, f"{m}_x4", i, **x4) for m, i in (("pss_style", "global_k8"), ("random_k8", "random_k8"))]
             J += [job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4), job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
             J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
+            J += [job(c, o, r, f"{m}_n{n}_x4", i, source_episodes=n, **x4) for n in (100, 300)
+                  for m, i in (("selected", gate(ranking(c, o, r, n)[:1])), ("everywhere", "full"))]
     return J
 
 

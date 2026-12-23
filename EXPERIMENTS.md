@@ -65,5 +65,5 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   With 40,000 updates in total no difference either.
 - Sixteen times the updates, exploratory, first attempt invalid. Both finished runs (Square replicate 1, reach and all phases) reported 0% success because the actor
   parameters were NaN. Cause: Adam's second moment of a weight without gradient falls into the subnormal range after about 65,000 updates, and with `-ffast-math` the root of a
-  subnormal number is NaN. Fixed in `fastnet.cpp`, with a test. Training now stops with an error when parameters are not finite. The parameters of the other 299 runs were
+  subnormal number is NaN. A repeat of the run showed the first NaN after 141,000 updates, 61,000 of them with the actor, when the smallest second moment reached 1.2e-38. Fixed in `fastnet.cpp`, with a test. Training now stops with an error when parameters are not finite. The parameters of the other 299 runs were
   checked, all are finite. The two runs are not used and are repeated with the fixed learner.

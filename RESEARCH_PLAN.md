@@ -116,3 +116,6 @@ No registered run or analysis was changed so far. Exploratory additions, decided
 - Smaller noise without learning (decided 2026-12-23 04:12 UTC, before any run of it): the actors may help only because they draw shorter noise vectors than
   the Gaussian prior, which needs no learning. The frozen policy is therefore also evaluated with zero noise, half the noise and the bounded noise of the
   untrained DSRL-style actor, in all phases and in the selected phase only (`eval_mixed.py`), on both benchmark objectives.
+- Fewer source episodes with four times the updates (decided 2026-12-23 04:15 UTC, before any run of the registered data stage): the registered runs with 100 and
+  300 source episodes use the small update budget as well, so they mix two effects. On a robot the episodes are the scarce resource. The same runs
+  are therefore repeated with 40,000 updates.

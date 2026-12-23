@@ -46,13 +46,13 @@ def main_table(S):
 
 def behaviour_table(S):
     """What the adapted policies do, on the two benchmark objectives."""
-    lines = [("object lifted (\\%)", lambda c: pct(c["lifted"])), ("\\ldots{} of these near the goal (\\%)", lambda c: pct(c["carried"])),
-             ("\\ldots{} of these successful (\\%)", lambda c: pct(c["placed"])), ("success (\\%)", lambda c: pct(c["success"])),
-             ("steps, successful episodes", lambda c: f"{c['steps_success']['mean']:.0f}"), ("gripper path, successful (m)", lambda c: f"{c['path_success']['mean']:.2f}")]
+    lines = [("object lifted (\\%)", lambda c: pct(c["lifted"])), ("\\ldots{} near the goal (\\%)", lambda c: pct(c["carried"])),
+             ("\\ldots{} successful (\\%)", lambda c: pct(c["placed"])), ("success (\\%)", lambda c: pct(c["success"])),
+             ("steps", lambda c: f"{c['steps_success']['mean']:.0f}"), ("gripper path (m)", lambda c: f"{c['path_success']['mean']:.2f}")]
     ms = ("frozen", "selected", "everywhere")
     rows = [[lab, *(f(S["cells"][k][m]) for k in ("can_success", "square_success") for m in ms)] for lab, f in lines]
     head = "& \\multicolumn{3}{c}{Can} & \\multicolumn{3}{c}{Square} \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\n"
-    return table([head + " ", *("not steered", "selected", "all") * 2], rows, "lcccccc")
+    return table([head + " ", *("frozen", "select.", "all") * 2], rows, "lcccccc")
 
 
 def online_table(S):
@@ -72,10 +72,10 @@ def kl_table(S):
     rows = []
     for m in (*PHASES, "everywhere", "everywhere_phase", "pss_style", "random_k8"):
         v = [x for k in ("can_success", "square_success") for x in S["kl"][k][m]]
-        rows.append([NAME[m], *("--" if m in PHASES and i % 4 != PHASES.index(m) else f"{x:.1f}" for i, x in enumerate(v))])
+        rows.append([NAME[m].replace("8 directions", "8 dir.").replace("directions", "dir."), *("--" if m in PHASES and i % 4 != PHASES.index(m) else f"{x:.1f}" for i, x in enumerate(v))])
     rows.insert(4, None)
     head = "& \\multicolumn{4}{c}{Can} & \\multicolumn{4}{c}{Square} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
-    return table([head + " ", *("reach", "grasp", "transp.", "place") * 2], rows, "lcccccccc")
+    return table([head + " ", *("re.", "gr.", "tr.", "pl.") * 2], rows, "lcccccccc")
 
 
 def macros(S) -> dict:
@@ -85,7 +85,8 @@ def macros(S) -> dict:
     short = {**{p: p.capitalize() for p in PHASES}, "frozen": "Frozen", "selected": "Selected", "everywhere": "All", "everywhere_phase": "AllPhase", "dsrl_style": "Dsrl",
              "pss_style": "Pss", "random_k8": "Random", "top2": "TopTwo", "top3": "TopThree", "phase_k8": "PhaseDir", "shuffled_k8": "WrongDir", "randphase_k8": "RandPhaseDir",
              "everywhere_x4": "AllLong", "everywhere_quarter": "AllShort", "everywhere_phase_x4": "AllPhaseLong", "dsrl_style_x4": "DsrlLong", "pss_style_x4": "PssLong", "random_k8_x4": "RandomLong", "grasp_x4": "GraspLong", "reach_x4": "ReachLong", "transport_x4": "TransportLong", "place_x4": "PlaceLong", "top2_x4": "TopTwoLong", "top3_x4": "TopThreeLong",
-             "everywhere_x16": "AllMax", "grasp_x16": "GraspMax", "reach_x16": "ReachMax", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "residual": "Residual"}
+             "everywhere_x16": "AllMax", "grasp_x16": "GraspMax", "reach_x16": "ReachMax", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "selected_n100_x4": "SelectedNALong",
+             "selected_n300_x4": "SelectedNBLong", "everywhere_n100_x4": "AllNALong", "everywhere_n300_x4": "AllNBLong", "residual": "Residual"}
     whole = lambda x: f"{100 * x:.0f}".replace("-0", "0").replace("-", "$-$")
     interval = lambda d: f"{whole(d['mean'])} {'point' if abs(round(100 * d['mean'])) == 1 else 'points'} (95\\% interval {whole(d['lo'])} to {whole(d['hi'])})"
     for k in CONDITIONS:
