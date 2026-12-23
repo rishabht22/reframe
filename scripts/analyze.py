@@ -48,6 +48,10 @@ if __name__ == "__main__":
         print(f"\nposition error, {k}")
         for m, c in d["rate"].items():
             print(f"  {m:20s} " + "   ".join(f"{sd}: {show(x)}" for sd, x in c.items()))
+    for k, d in S.get("pairs", {}).items():
+        print(f"\ndifferences between two methods, {k}")
+        for ab, x in d.items():
+            print(f"  {ab:40s}{show(x)}")
     for k, d in S.get("mixed", {}).items():
         print(f"\nmixed actors, {k}")
         for m, c in d.items():

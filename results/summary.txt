@@ -15,9 +15,14 @@ can_success   selected: grasp grasp grasp grasp grasp
   dsrl_style            +80.1 [ +74.6,  +85.6]   benchmark  80.1   selected minus this   -5.3 [  -9.5,   -1.1]
   dsrl_style_x4         +89.0 [ +86.4,  +91.6]   benchmark  89.0   selected minus this  -14.2 [ -19.4,   -9.0]
   everywhere_quarter    +56.5 [ +44.5,  +68.5]   benchmark  56.5   selected minus this  +18.3 [  +9.5,  +27.1]
+  phase_k8              +76.0 [ +69.5,  +82.5]   benchmark  76.0   selected minus this   -1.2 [  -7.5,   +5.1]
   pss_style             +78.5 [ +70.4,  +86.6]   benchmark  78.5   selected minus this   -3.7 [  -8.0,   +0.6]
   random_k8             +69.9 [ +59.7,  +80.1]   benchmark  69.9   selected minus this   +4.9 [  -3.7,  +13.5]
+  randphase_k8          +71.0 [ +61.1,  +80.9]   benchmark  71.0   selected minus this   +3.8 [  -4.7,  +12.3]
   reach_x4              +48.9 [ +47.1,  +50.7]   benchmark  48.9   selected minus this  +25.9 [ +19.8,  +32.0]
+  shuffled_k8           +80.1 [ +70.8,  +89.4]   benchmark  80.1   selected minus this   -5.3 [ -13.1,   +2.5]
+  top2                  +77.4 [ +74.8,  +80.0]   benchmark  77.4   selected minus this   -2.6 [  -8.2,   +3.0]
+  top3                  +75.6 [ +66.2,  +85.0]   benchmark  75.6   selected minus this   -0.8 [ -10.3,   +8.7]
   selected              +74.8 [ +70.0,  +79.6]   benchmark  74.8
 
 can_fast   selected: grasp grasp grasp grasp grasp
@@ -58,9 +63,14 @@ square_success   selected: reach reach reach reach reach
   dsrl_style            +52.8 [ +46.0,  +59.6]   benchmark  52.8   selected minus this  +13.3 [  +8.2,  +18.4]
   dsrl_style_x4         +64.4 [ +55.7,  +73.1]   benchmark  64.4   selected minus this   +1.7 [  -5.3,   +8.7]
   everywhere_quarter    +42.4 [ +37.1,  +47.7]   benchmark  42.4   selected minus this  +23.7 [ +16.8,  +30.6]
+  phase_k8              +46.3 [ +38.5,  +54.1]   benchmark  46.3   selected minus this  +19.8 [ +12.8,  +26.8]
   pss_style             +43.4 [ +35.5,  +51.3]   benchmark  43.4   selected minus this  +22.7 [ +16.8,  +28.6]
   random_k8             +54.6 [ +47.4,  +61.8]   benchmark  54.6   selected minus this  +11.5 [  +5.7,  +17.3]
+  randphase_k8          +58.0 [ +53.2,  +62.8]   benchmark  58.0   selected minus this   +8.1 [  +4.8,  +11.4]
   reach_x4              +67.0 [ +62.4,  +71.6]   benchmark  67.0   selected minus this   -0.9 [  -4.2,   +2.4]
+  shuffled_k8           +45.0 [ +31.2,  +58.8]   benchmark  45.0   selected minus this  +21.1 [  +8.1,  +34.1]
+  top2                  +62.0 [ +55.4,  +68.6]   benchmark  62.0   selected minus this   +4.1 [  +0.0,   +8.2]
+  top3                  +56.8 [ +52.1,  +61.5]   benchmark  56.8   selected minus this   +9.3 [  +4.1,  +14.5]
   selected              +66.1 [ +62.6,  +69.6]   benchmark  66.1
 
 square_fast   selected: reach place reach reach reach
@@ -87,11 +97,26 @@ rules for choosing a phase: gain
   always_transport     +4.2 [  +3.2,   +5.2]  minus others   -4.3 [  -4.9,   -3.7]
   always_place         +4.4 [  +2.9,   +5.8]  minus others   -4.1 [  -5.1,   -3.1]
 
+differences between two methods, can_success
+  phase_k8-shuffled_k8                      -4.1 [ -14.4,   +6.2]
+  phase_k8-pss_style                        -2.5 [  -7.8,   +2.8]
+  randphase_k8-phase_k8                     -5.0 [ -17.5,   +7.5]
+  pss_style-random_k8                       +8.6 [  +1.1,  +16.1]
+  everywhere_phase-everywhere               -4.1 [ -10.5,   +2.3]
+
+differences between two methods, square_success
+  phase_k8-shuffled_k8                      +1.3 [  -6.6,   +9.2]
+  phase_k8-pss_style                        +2.9 [  -0.2,   +6.0]
+  randphase_k8-phase_k8                    +11.7 [  +6.6,  +16.8]
+  pss_style-random_k8                      -11.2 [ -13.4,   -9.0]
+  everywhere_phase-everywhere               +1.4 [  -4.8,   +7.6]
+
 mixed actors, can_success
   composed              +83.7 [ +75.8,  +91.6]   minus frozen  +39.0 [ +30.8,  +47.2]   minus selected   +8.9 [  +2.9,  +14.9]
   composed_quarter      +81.0 [ +77.4,  +84.6]   minus frozen  +36.3 [ +31.3,  +41.3]   minus selected   +6.2 [  +1.5,  +10.9]
   composed_top2         +78.5 [ +70.1,  +86.9]   minus frozen  +33.8 [ +24.9,  +42.7]   minus selected   +3.7 [  -3.5,  +10.9]
   everywhere_gated      +61.6 [ +51.3,  +71.9]   minus frozen  +16.9 [  +8.9,  +24.9]   minus selected  -13.2 [ -19.7,   -6.7]
+  selected_quarter      +67.0 [ +57.9,  +76.1]   minus frozen  +22.3 [ +15.4,  +29.2]   minus selected   -7.8 [ -13.7,   -1.9]
 
 mixed actors, can_fast
   composed              +61.5 [ +55.3,  +67.7]   minus frozen  +34.5 [ +29.2,  +39.8]   minus selected  +15.4 [ +10.7,  +20.1]
@@ -104,17 +129,22 @@ mixed actors, square_success
   composed_quarter      +54.5 [ +45.2,  +63.8]   minus frozen   -0.3 [  -7.1,   +6.5]   minus selected  -11.6 [ -19.6,   -3.6]
   composed_top2         +64.2 [ +60.3,  +68.1]   minus frozen   +9.4 [  +4.9,  +13.9]   minus selected   -1.9 [  -7.2,   +3.4]
   everywhere_gated      +58.4 [ +52.4,  +64.4]   minus frozen   +3.6 [  -1.3,   +8.5]   minus selected   -7.7 [ -12.1,   -3.3]
+  selected_quarter      +60.2 [ +54.0,  +66.4]   minus frozen   +5.4 [  +0.9,   +9.9]   minus selected   -5.9 [ -12.1,   +0.3]
 
 mixed actors, square_fast
   composed              +51.3 [ +44.5,  +58.1]   minus frozen  +15.0 [  +9.7,  +20.3]   minus selected   +9.5 [  +1.3,  +17.7]
 
 gradient updates, can_success
-  selected     10000:  +74.8 [ +70.0,  +79.6]   40000:  +76.1 [ +69.3,  +82.9]
+  selected     2500:  +67.0 [ +57.9,  +76.1]   10000:  +74.8 [ +70.0,  +79.6]   40000:  +76.1 [ +69.3,  +82.9]
   everywhere   2500:  +56.5 [ +44.5,  +68.5]   10000:  +77.0 [ +70.7,  +83.3]   40000:  +84.7 [ +82.6,  +86.8]
   dsrl_style   10000:  +80.1 [ +74.6,  +85.6]   40000:  +89.0 [ +86.4,  +91.6]
+  pss_style    10000:  +78.5 [ +70.4,  +86.6]
+  random_k8    10000:  +69.9 [ +59.7,  +80.1]
   composed     10000:  +81.0 [ +77.4,  +84.6]   40000:  +83.7 [ +75.8,  +91.6]
-  selected     minus everywhere 10000:   -2.2 [  -7.2,   +2.8]   40000:   -8.6 [ -14.0,   -3.2]
+  selected     minus everywhere 2500:  +10.5 [  -1.5,  +22.5]   10000:   -2.2 [  -7.2,   +2.8]   40000:   -8.6 [ -14.0,   -3.2]
   dsrl_style   minus everywhere 10000:   +3.1 [  -0.7,   +6.9]   40000:   +4.3 [  +1.3,   +7.3]
+  pss_style    minus everywhere 10000:   +1.5 [  -6.7,   +9.7]
+  random_k8    minus everywhere 10000:   -7.1 [ -19.5,   +5.3]
   composed     minus everywhere 10000:   +4.0 [  -3.5,  +11.5]   40000:   -1.0 [  -8.1,   +6.1]
   40000 updates: reach  +48.9 [ +47.1,  +50.7]   grasp  +76.1 [ +69.3,  +82.9]   transport  +48.8 [ +46.7,  +50.9]   place  +47.6 [ +45.1,  +50.1]   selected minus the others  +27.7 [ +21.2,  +34.1]
 
@@ -122,27 +152,39 @@ gradient updates, can_fast
   selected     10000:  +46.1 [ +37.7,  +54.5]   40000:  +50.7 [ +43.7,  +57.7]
   everywhere   10000:  +62.2 [ +56.2,  +68.2]   40000:  +66.9 [ +56.5,  +77.3]
   dsrl_style   
+  pss_style    
+  random_k8    
   composed     40000:  +61.5 [ +55.3,  +67.7]
   selected     minus everywhere 10000:  -16.1 [ -22.5,   -9.7]   40000:  -16.2 [ -22.7,   -9.7]
   dsrl_style   minus everywhere 
+  pss_style    minus everywhere 
+  random_k8    minus everywhere 
   composed     minus everywhere 40000:   -5.4 [ -13.2,   +2.4]
 
 gradient updates, can_precise
   selected     10000:  +31.0 [ +20.9,  +41.1]   40000:  +27.3 [ +21.4,  +33.2]
   everywhere   10000:  +49.3 [ +41.6,  +57.0]   40000:  +57.1 [ +47.3,  +66.9]
   dsrl_style   
+  pss_style    
+  random_k8    
   composed     40000:  +55.4 [ +45.3,  +65.5]
   selected     minus everywhere 10000:  -18.3 [ -28.5,   -8.1]   40000:  -29.8 [ -35.5,  -24.1]
   dsrl_style   minus everywhere 
+  pss_style    minus everywhere 
+  random_k8    minus everywhere 
   composed     minus everywhere 40000:   -1.7 [  -7.5,   +4.1]
 
 gradient updates, square_success
-  selected     10000:  +66.1 [ +62.6,  +69.6]   40000:  +67.0 [ +62.4,  +71.6]
+  selected     2500:  +60.2 [ +54.0,  +66.4]   10000:  +66.1 [ +62.6,  +69.6]   40000:  +67.0 [ +62.4,  +71.6]
   everywhere   2500:  +42.4 [ +37.1,  +47.7]   10000:  +52.7 [ +47.9,  +57.5]   40000:  +65.4 [ +60.7,  +70.1]
   dsrl_style   10000:  +52.8 [ +46.0,  +59.6]   40000:  +64.4 [ +55.7,  +73.1]
+  pss_style    10000:  +43.4 [ +35.5,  +51.3]
+  random_k8    10000:  +54.6 [ +47.4,  +61.8]
   composed     10000:  +54.5 [ +45.2,  +63.8]   40000:  +67.1 [ +63.5,  +70.7]
-  selected     minus everywhere 10000:  +13.4 [ +10.0,  +16.8]   40000:   +1.6 [  -3.7,   +6.9]
+  selected     minus everywhere 2500:  +17.8 [ +10.5,  +25.1]   10000:  +13.4 [ +10.0,  +16.8]   40000:   +1.6 [  -3.7,   +6.9]
   dsrl_style   minus everywhere 10000:   +0.1 [  -4.5,   +4.7]   40000:   -1.0 [  -7.3,   +5.3]
+  pss_style    minus everywhere 10000:   -9.3 [ -13.8,   -4.8]
+  random_k8    minus everywhere 10000:   +1.9 [  -2.3,   +6.1]
   composed     minus everywhere 10000:   +1.8 [  -6.3,   +9.9]   40000:   +1.7 [  -3.9,   +7.3]
   40000 updates: reach  +67.0 [ +62.4,  +71.6]   grasp  +58.2 [ +50.6,  +65.8]   transport  +55.9 [ +53.0,  +58.8]   place  +56.4 [ +51.6,  +61.2]   selected minus the others  +10.2 [  +7.6,  +12.7]
 
@@ -150,9 +192,13 @@ gradient updates, square_fast
   selected     10000:  +41.8 [ +39.2,  +44.4]   40000:  +46.1 [ +40.5,  +51.7]
   everywhere   10000:  +40.6 [ +33.1,  +48.1]   40000:  +52.4 [ +45.8,  +59.0]
   dsrl_style   
+  pss_style    
+  random_k8    
   composed     40000:  +51.3 [ +44.5,  +58.1]
   selected     minus everywhere 10000:   +1.2 [  -7.8,  +10.2]   40000:   -6.3 [ -15.0,   +2.4]
   dsrl_style   minus everywhere 
+  pss_style    minus everywhere 
+  random_k8    minus everywhere 
   composed     minus everywhere 40000:   -1.1 [  -4.7,   +2.5]
 
 same choice of phase with fewer episodes or other thresholds: {'first_episodes': {'100': 0.36, '300': 0.64, '600': 0.8}, 'rule': {'near_08': 0.8, 'near_12': 0.9199999999999999, 'lift_10': 0.96, 'lift_25': 0.9199999999999999, 'goal_small': 0.96, 'goal_large': 0.9199999999999999}}

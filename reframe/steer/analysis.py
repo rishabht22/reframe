@@ -14,6 +14,9 @@ from .results import curve, eval_rate, sign_flip_p, t_interval, train_mean
 CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"
 CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "success"), (SQUARE, "fast")]
 MAIN = [(CAN, "success"), (SQUARE, "success")]
+PAIRS = [("phase_k8", "shuffled_k8"), ("phase_k8", "pss_style"), ("randphase_k8", "phase_k8"), ("pss_style", "random_k8"), ("pss_style_x4", "random_k8_x4"),
+         ("everywhere_phase", "everywhere"), ("top2_x4", "everywhere_x4"), ("top3_x4", "everywhere_x4"), ("selected_n100", "everywhere_n100"), ("selected_n300", "everywhere_n300"),
+         ("selected_n100_x4", "everywhere_n100_x4"), ("selected_n300_x4", "everywhere_n300_x4")]                 # compared in the text
 LABEL = {(CAN, "success"): "can_success", (CAN, "fast"): "can_fast", (CAN, "precise"): "can_precise", (SQUARE, "success"): "square_success",
          (SQUARE, "fast"): "square_fast", (CAN8, "precise"): "can8_precise", (CAN8, "success"): "can8_success"}
 RULES = ("score", "share", "divergence", "failure", "time", "response")      # ways to choose a phase before adaptation
@@ -263,6 +266,8 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
     S["kl"] = {LABEL[k]: {m: np.mean([ix[(*k, m, r)]["kl"] for r in reps], 0).round(3).tolist() for m in methods(k)} for k in CONDITIONS}
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
+    rate = lambda k, m: S["cells"][LABEL[k]][m]["objective"]["values"]
+    S["pairs"] = {LABEL[k]: {f"{a}-{b}": compare(rate(k, a), rate(k, b)) for a, b in PAIRS if {a, b} <= set(S["cells"][LABEL[k]])} for k in MAIN}
     S["repair"] = {LABEL[k]: repairs(ix, k, S["prediction"]["picks"]["score"][LABEL[k]], reps) for k in MAIN}
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
     S["additivity"] = {LABEL[k]: dict(sum=describe(gains(ix, k, PHASES, reps).sum(1)), everywhere=describe(gains(ix, k, ["everywhere"], reps)[:, 0]),

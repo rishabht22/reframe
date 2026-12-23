@@ -148,6 +148,10 @@ def macros(S) -> dict:
             M[f"BudgetMore{word[k]}{method[m]}"] = interval(x)
         if "advantage" in d:
             M[f"BudgetAdvantage{word[k]}"] = interval(d["advantage"])
+    for k, d in S.get("pairs", {}).items():
+        for ab, x in d.items():
+            a, b = ab.split("-")
+            M[f"Pair{word[k]}{short[a]}{short[b]}"] = interval(x)
     for k, d in S.get("repair", {}).items():
         for m, v in d.items():
             M[f"Repair{word[k]}{short[m]}"], M[f"Break{word[k]}{short[m]}"] = pct(v["repaired"]), pct(v["broken"])

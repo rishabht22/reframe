@@ -65,7 +65,14 @@ everywhere lacks at the registered budget is training, not structure.
   \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions.}
   \label{fig:ablations}
 \end{figure}
-\todo{ablations}
+\textbf{Number of phases.} We added phases in the order of their score, with the KL limit in each phase (\cref{fig:ablations}, top). On Square every further phase lowers the
+success at 10\,000 updates, from \SquareSuccessSelected\% for one phase over \SquareSuccessTopTwo\% and \SquareSuccessTopThree\% to \SquareSuccessAllPhase\% for four. On Can the
+number of phases makes no clear difference (\CanSuccessSelected\%, \CanSuccessTopTwo\%, \CanSuccessTopThree\% and \CanSuccessAllPhase\%). \todo{40k}
+
+\textbf{Different directions for each phase.} The actions respond most to other noise directions in each phase, so one could expect that an actor with few directions needs its own
+set in each phase. This is not the case (\cref{fig:ablations}, bottom). Eight directions that were computed for each phase are not better than the same directions assigned to the wrong
+phases (difference on Can \PairCanSuccessPhaseDirWrongDir, on Square \PairSquareSuccessPhaseDirWrongDir). On Square the directions with the strongest response are even a bad choice. Eight random directions
+per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir. In our tasks \emph{when} to steer matters more than along which directions.
 
 \subsection{How much data is needed?}
 \label{sec:data}
