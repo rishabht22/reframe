@@ -63,3 +63,7 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   Square belongs to the small budget (R-016). Further runs in progress.
 - Separate actors, exploratory. Four single-phase actors used together against one actor with the same total of 10,000 updates: Can 81.0 against 77.0, Square 54.5 against 52.7.
   With 40,000 updates in total no difference either.
+- Sixteen times the updates, exploratory, first attempt invalid. Both finished runs (Square replicate 1, reach and all phases) reported 0% success because the actor
+  parameters were NaN. Cause: Adam's second moment of a weight without gradient falls into the subnormal range after about 65,000 updates, and with `-ffast-math` the root of a
+  subnormal number is NaN. Fixed in `fastnet.cpp`, with a test. Training now stops with an error when parameters are not finite. The parameters of the other 299 runs were
+  checked, all are finite. The two runs are not used and are repeated with the fixed learner.

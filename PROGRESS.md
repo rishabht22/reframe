@@ -23,3 +23,4 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - 23:50 UTC (22 December): single-phase stage and baselines finished, 190 runs without errors.
 - 00:00 UTC: a control showed that 10,000 updates are too few for steering all phases (R-016). Registered stages paused, budget study first.
 - Paper text for the finished stages, abstract, introduction and conclusion written around the corrected finding.
+- 04:20 UTC: numerical failure in the first two runs with 160,000 updates found and fixed (`EXPERIMENTS.md`). Registered ablations started at 04:00 UTC.

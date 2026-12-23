@@ -261,6 +261,8 @@ class Runner:
                 for k, v in self.agent.update(self.replay, self.rng_batch, critic_only).items():
                     tot[k] = tot.get(k, 0.0) + v
             self.stats = {k: round(v / n, 5) for k, v in tot.items()}
+            if not np.isfinite(self.agent.arr["pi"]).all():
+                raise FloatingPointError(f"{self.out}: actor parameters are not finite")
 
 
 def load_run(out: Path) -> Runner:

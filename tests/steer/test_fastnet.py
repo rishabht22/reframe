@@ -75,3 +75,17 @@ def test_state_round_trip():
     b.load(a.state())
     d = draw(rep, rng, cfg, 4)
     assert a.step(rep, *d) == b.step(rep, *d)
+
+
+def test_subnormal_second_moment():
+    """The second moment of a weight without gradient decays into the subnormal range in long runs. It must not give NaN."""
+    k = 4
+    cfg = AgentConfig(hidden=16, batch=32)
+    fast, rep = FastAgent(5, k, 6, cfg, 0), _replay(k)
+    rep.data["s"][:] = 0
+    n = fast.arr["pi"].size // 3
+    fast.t[:] = 100_000
+    for v in (1e-37, 1e-39, 1e-45):
+        fast.arr["pi"][2 * n:] = v
+        fast.update(rep, np.random.default_rng(0))
+        assert np.isfinite(fast.arr["pi"]).all()

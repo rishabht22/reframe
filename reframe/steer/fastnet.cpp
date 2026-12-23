@@ -146,12 +146,14 @@ static const float* backward(const Net& n, const float* p, int B, Cache& c, floa
   return c.g.data();
 }
 
+// The 1e-30 keeps the root away from subnormal numbers. With -ffast-math their root is computed as NaN, and v of a
+// parameter without gradient decays to that range after about 65 000 updates.
 static void adam(float* p, const float* g, float* m, float* v, long n, double t, float lr) {
   const float c1 = (float)(lr / (1 - std::pow(0.9, t))), c2 = (float)(1 / std::sqrt(1 - std::pow(0.999, t)));
   for (long i = 0; i < n; i++) {
     m[i] = 0.9f * m[i] + 0.1f * g[i];
     v[i] = 0.999f * v[i] + 0.001f * g[i] * g[i];
-    p[i] -= c1 * m[i] / (std::sqrt(v[i]) * c2 + 1e-8f);
+    p[i] -= c1 * m[i] / (std::sqrt(v[i] + 1e-30f) * c2 + 1e-8f);
   }
 }
 
