@@ -49,12 +49,14 @@ We therefore repeated the runs with a quarter and with four times the updates (\
 
 The check changes the picture on Square. With 40\,000 updates steering everywhere rises from \BudgetSquareSuccessAllMid\% to \BudgetSquareSuccessAllHigh\% and the
 DSRL-style actor from \BudgetSquareSuccessDsrlMid\% to \BudgetSquareSuccessDsrlHigh\%. They are then level with the reach phase alone, which has \BudgetSquareSuccessSelectedMid\% after 10\,000 updates and
-\BudgetSquareSuccessSelectedHigh\% after 40\,000. Steering only the right phase is a faster way to the same result here, not a way to a better one. With our small networks the difference
+\BudgetSquareSuccessSelectedHigh\% after 40\,000. Steering only the right phase is a faster way to this result, not a way to a better one. With our small networks the difference
 is only minutes of computation (\cref{app:cost}). It would matter for larger networks, or when updates are tied to robot time.
 
 On Can the actor for the grasp gains little from more training (\BudgetCanSuccessSelectedMid\% to \BudgetCanSuccessSelectedHigh\%), while steering everywhere rises to \BudgetCanSuccessAllHigh\% and the
 DSRL-style actor to \BudgetCanSuccessDsrlHigh\%. The grasp alone thus gives most of the possible gain with little training, but not all of it.
-\todo{160k}
+
+With 160\,000 updates steering everywhere is ahead on both tasks. It reaches \BudgetSquareSuccessAllMax\% on Square and \BudgetCanSuccessAllMax\% on Can, the selected phase \BudgetSquareSuccessSelectedMax\% and
+\BudgetCanSuccessSelectedMax\% (selected minus all: \BudgetDiffSquareSuccessSelectedMax{} and \BudgetDiffCanSuccessSelectedMax). A single phase thus sets a ceiling, which it reaches after little training.
 
 Three further observations support this reading. First, the best phase does not depend on the budget. With 40\,000 updates the grasp on Can and the reach on Square still gain more than the
 average of the other single phases, by \BudgetAdvantageCanSuccess{} and \BudgetAdvantageSquareSuccess. Second, more training does not make one phase
@@ -115,7 +117,7 @@ Steering only the eight directions that change the actions most (PSS-style) give
 On Square none of the interfaces that steer the whole episode helps with this number of updates. The DSRL-style actor reaches \SquareSuccessDsrl\%, random directions \SquareSuccessRandom\%, and
 the frozen policy \SquareSuccessFrozen\%. The PSS-style actor makes the policy worse (\SquareSuccessPss\%). The selected phase is better than each of them in
 every replicate, for example by \DiffSquareSuccessDsrl{} against the DSRL-style actor. As \cref{sec:budget} shows, the DSRL-style actor catches up
-with four times the updates. We did not repeat the two interfaces with eight directions at that size.
+with four times the updates. The two interfaces with eight directions do not: they have \SquareSuccessPssLong\% and \SquareSuccessRandomLong\% then.
 
 \subsection{How far does less noise get without learning?}
 \label{sec:noise}
@@ -141,7 +143,10 @@ Do the actors just learn to use less noise? No. We ran the trained actors of the
 \CanSuccessSelectedMean\% on Can and \SquareSuccessSelectedMean\% on Square, most of the gain of the full actor (\CanSuccessSelected\% and \SquareSuccessSelected\%). The scale alone reaches \CanSuccessSelectedScale\%
 and \SquareSuccessSelectedScale\%. The actors thus mainly learn where to move the noise, and this works on both tasks. Less noise is still a control that every steering method
 should be compared with, because it costs nothing.
-\todo{half the noise in single phases}
+
+The control also answers the question of this paper without a learner. We halved the noise in one phase at a time. On Can this helps only in the grasp (\CanSuccessHalfGrasp\%). In the reach, transport and place phases success stays
+at \CanSuccessHalfReach\%, \CanSuccessHalfTransport\% and \CanSuccessHalfPlace\%. The grasp is thus the phase that matters for this policy, whatever changes the noise. On Square, where less noise does not help, the four phases do not differ
+(\SquareSuccessHalfPlace\% to \SquareSuccessHalfGrasp\%).
 
 \subsection{Online adaptation}
 \label{sec:online}

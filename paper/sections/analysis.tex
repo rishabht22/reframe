@@ -57,7 +57,8 @@ everywhere lacks at the registered budget is training, not structure.
 \end{figure}
 \textbf{Number of phases.} We added phases in the order of their score, with the KL limit in each phase (\cref{fig:ablations}, top). On Square every further phase lowers the
 success at 10\,000 updates, from \SquareSuccessSelected\% for one phase over \SquareSuccessTopTwo\% and \SquareSuccessTopThree\% to \SquareSuccessAllPhase\% for four. On Can the
-number of phases makes no clear difference (\CanSuccessSelected\%, \CanSuccessTopTwo\%, \CanSuccessTopThree\% and \CanSuccessAllPhase\%). \todo{40k}
+number of phases makes no clear difference (\CanSuccessSelected\%, \CanSuccessTopTwo\%, \CanSuccessTopThree\% and \CanSuccessAllPhase\%). With 40\,000 updates the order on Square disappears
+(\BudgetSquareSuccessSelectedHigh\%, \SquareSuccessTopTwoLong\%, \SquareSuccessTopThreeLong\% and \SquareSuccessAllPhaseLong\%). More phases need more training, they do not harm by themselves.
 
 \textbf{Different directions for each phase.} The actions respond most to other noise directions in each phase, so one could expect that an actor with few directions needs its own
 set in each phase. This is not the case (\cref{fig:ablations}, bottom). Eight directions that were computed for each phase are not better than the same directions assigned to the wrong

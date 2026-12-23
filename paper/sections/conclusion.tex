@@ -2,7 +2,7 @@
 \label{sec:conclusion}
 The phases of a manipulation task tell where steering the noise of a frozen diffusion policy pays off. On two pick-and-place tasks one phase carried most of the
 improvement in benchmark success, the grasp on Can and the reach on Square, and a score computed from the policy's own rollouts found it before
-any adaptation. For a second policy and precise placing it was the place phase, and the score found that, too. Steering only this phase needs little training. It does not beat steering everywhere when training is long enough, and it
+any adaptation. For a second policy and precise placing it was the place phase, and the score found that, too. Steering only this phase needs little training. Steering everywhere goes beyond it when training is long enough, and one phase
 is not enough when the whole motion has to become faster or more precise. This suggests
 a simple routine for a pretrained policy: record rollouts, score the phases, and look at what the robot does in the phase
 with the highest score. Try less noise there first, because it costs nothing. Then train an actor there, and add the other phases when time and objective ask for it. With only a few hundred rollouts, steer all phases from the start. Open questions are how
