@@ -1,0 +1,19 @@
+{
+ "name": "e5_acting_without_own_noise",
+ "ours": "balanced_k4",
+ "reference": "raw_k4",
+ "settings": {
+  "D1": {
+   "controllers": "e5_d1_own_noise_removed",
+   "frozen": "e5_d1_frozen_noise_removed"
+  },
+  "D2": {
+   "controllers": "e5_d2_own_noise_removed",
+   "frozen": "e5_d2_frozen_noise_removed"
+  },
+  "D3": {
+   "controllers": "e5_d3_own_noise_removed",
+   "frozen": "e5_d3_frozen_noise_removed"
+  }
+ }
+}

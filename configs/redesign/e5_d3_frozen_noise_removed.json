@@ -1,0 +1,29 @@
+{
+ "name": "e5_d3_frozen_noise_removed",
+ "methods": [
+  "frozen"
+ ],
+ "conditions": {
+  "without_balanced": {
+   "drop_noise": "balanced_k4"
+  },
+  "without_raw": {
+   "drop_noise": "raw_k4"
+  },
+  "without_gripper": {
+   "drop_noise": "gripper_k4"
+  },
+  "without_random": {
+   "drop_noise": "random_k4"
+  }
+ },
+ "source": "configs/redesign/d3_can_fast.json",
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "episodes": 100
+}

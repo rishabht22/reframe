@@ -25,7 +25,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | completed | `results/c3_noise_parts/table.json` | Without noise all three policies do much worse. Noise in any four directions restores most of it on Can, random ones included. Without the noise in the balanced directions both Can policies do better than with all noise. "Lifted" is not valid for Square, see C3b |
 | C3b | Repeat of two Square cases of C3 (all noise, none) with a corrected measure of "lifted" | `configs/redesign/c3b_square_lift.json` | 75a256e | 103 | registered | `results/c3b_square_lift/table.json` | |
 | C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | registered | `results/c4_noise_removed/table.json` | |
-| C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | registered | `results/c4b_own_noise_removed/table.json` | |
+| C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
+| E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | COMMIT | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
@@ -264,6 +265,34 @@ while PSS and DSRL replace it there; the trained controllers may therefore be be
   same two evaluations are made for D1 to D3 with seeds 200 to 204, on the evaluation episodes of the runs: the frozen policy without the part inside the balanced, raw, gripper-only and random
   directions, and the final controllers with k = 4 without the noise in their own directions. They are reported for all these methods as a secondary result, marked as added after C3. The primary
   comparison, its metric and its seeds do not change.
+
+**C4b outcome** (2026-12-23, 06:13 UTC; success in percent, mean of seeds 100 to 102, 300 episodes per cell; the frozen policy scores 45.0 on them):
+
+| Steered directions, k = 4 | With all noise (as trained) | Without the noise in its own directions | Change |
+|---|---|---|---|
+| Balanced | 64.3 | 85.0 | +20.7 (seeds +25, +18, +19) |
+| Raw | 57.7 | 11.0 | -46.7 |
+| Gripper-only | 60.7 | 31.7 | -29.0 |
+| Random | 46.7 | 47.3 | +0.7 |
+
+- Both predictions held, and the difference between the rankings is far larger than expected.
+- Checks: the part of the noise inside the steered directions is removed exactly and the learned shift is kept; the random directions serve as a control and do not change.
+- How the episodes end (from the recorded paths, not registered): without their own noise the raw controllers never lift the can in 84% of the episodes. In the median such episode the hand stops 2 cm from
+  the can with the gripper open. The balanced controllers drop the can in 1% of the episodes instead of 14%, and fail to lift it in 7% instead of 15%.
+- Reading: all steered controllers send the closing command less often than the frozen policy. With gripper directions, only the random noise then still closes the gripper, so it has to stay. The noise in the balanced
+  directions mainly moves the arm; it disturbs the motion, and the noise in the other 24 directions is enough to trigger the grasp.
+- In reinforcement learning it is common to act with the mean of the trained controller. That is what removing this noise means. Whether the ranking matters depends on it: with sampled noise the two rankings are close,
+  with the mean only the balanced one works. If each method acts in its better way, balanced leads raw by 27 points in these three seeds.
+- These are development seeds. The rule for E5 is met.
+
+**E5 predictions** (2026-12-23, 06:18 UTC; no replay of a final controller has been made). E5 runs as registered above, analysed by `scripts/own_noise.py`:
+1. The balanced controllers gain at least 0.10 in D1 (90%) and at least 0.05 in D2 (65%) and in D3 (55%).
+2. The raw controllers lose at least 0.10 in D1 (90%), in D2 (60%) and in D3 (60%). The effect should be weaker there, because Can e8000 depends less on noise (C3).
+3. Without that noise, the trained balanced controllers beat the frozen policy without the same noise by at least 0.10 in D1 (75%) and 0.05 in D2 (60%) and in D3 (55%). If this fails, training adds
+   little to simply removing the noise, and the paper says so.
+4. With each method in its better mode, balanced minus raw is positive in all three settings (70%).
+
+E5 stays a secondary result. The primary comparison uses sampled noise, as frozen, whatever E5 shows. How the episodes end is also reported for the E5 replays, with the script of E3.
 
 ### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 

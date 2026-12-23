@@ -1,0 +1,10 @@
+{
+ "name": "c4b_acting_without_own_noise",
+ "ours": "balanced_k4",
+ "reference": "raw_k4",
+ "settings": {
+  "B3": {
+   "controllers": "c4b_own_noise_removed"
+  }
+ }
+}

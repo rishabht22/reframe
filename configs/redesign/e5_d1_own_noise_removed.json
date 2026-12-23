@@ -1,0 +1,23 @@
+{
+ "name": "e5_d1_own_noise_removed",
+ "methods": [
+  "balanced_k4",
+  "raw_k4",
+  "gripper_k4",
+  "random_k4"
+ ],
+ "conditions": {
+  "without_own": {
+   "drop_noise": "own"
+  }
+ },
+ "source": "configs/redesign/d1_can_success.json",
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "episodes": 100
+}

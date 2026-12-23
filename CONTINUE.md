@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 04:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 06:18 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -19,17 +19,18 @@ Updated 2026-12-23, 04:20 UTC. Read this first after an interruption, then act o
   reached 0.69 on Can e5000, level with full steering. It is a strong baseline.
 - B7 done: the deadline objective improves (0.34 to 0.51); it is setting D3. B8 done: without random noise the policy and every controller fail.
 - B6b done: residual actions gain nothing at any size, also when scored without exploration noise; size 0.05 is used.
-- C3 so far (both Can policies complete, Square half done): noise in any four directions restores the grasp, random ones included, against prediction (3). Can e8000 still succeeds in 0.34
-  of the episodes without noise, against prediction (1). Without the noise in the four balanced directions both Can policies succeed more often, with no training (0.66 against 0.41, 0.90 against 0.77).
-- C4 and C4b (registered, not started) test this on new episodes and with the finished B3 controllers. E5 extends them to D1 to D3 if its rule is met (`EXPERIMENTS.md`).
-- **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209) and **C3** (which part of the noise the frozen policy needs).
+- C3 done: all policies need some noise; on Can any four directions do, random ones included. Without the noise in the balanced directions the frozen Can policies do better, Square does not.
+  Its "lifted" column is invalid for Square; C3b repeats the two cases that matter.
+- **C4b done, large effect** (development seeds): balanced controllers acting without the noise in their own directions reach 0.85 instead of 0.64; raw ones fall from 0.58 to 0.11. E5 repeats this on the
+  final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
+- C4 (frozen policies, new episodes, controls) is running after C3b.
+- **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209).
 
 ## Next action
 
 1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
    `python scripts/run_matrix.py --workers 3 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
-   `--status` shows progress. Beside it, one process at a time, in this order: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c3_noise_parts.json`,
-   `python scripts/replay_controllers.py --workers 1 --config configs/redesign/c4b_own_noise_removed.json` (then `replay_table.py`), `noise_parts.py` with `c4_noise_removed.json`.
+   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c3b_square_lift.json`, then the same with `c4_noise_removed.json`.
    Use `--workers 4` for the driver once these are finished.
    Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
 2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
@@ -39,7 +40,7 @@ Updated 2026-12-23, 04:20 UTC. Read this first after an interruption, then act o
    - E2: `replay_controllers.py` with `e2_object_error.json`, then `replay_table.py` with the same config.
    - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
-   - E5, if its rule is met: configurations still to be written from the registration note.
+   - E5: `replay_controllers.py` with the three `e5_d*_own_noise_removed.json` and the three `e5_d*_frozen_noise_removed.json`, then `python scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`.
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Table: `scripts/make_tables.py`.
