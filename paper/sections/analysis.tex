@@ -21,7 +21,8 @@ height of its rim (40 mm). The actor in the grasp phase lets the gripper descend
 closing \emph{well placed} if the gripper centre is inside the outline of the can and at least 10 mm below the rim. This holds in
 \HeldCanSuccessFrozen\% of the episodes without steering and in \HeldCanSuccessSelected\% with it, and well-placed closings lead to success equally
 often in both cases (\HeldOkCanSuccessFrozen\% and \HeldOkCanSuccessSelected\%). Steering thus does not teach the robot anything new. It makes a grasp common that
-the policy already knew. This also pays later in the episode: \CarriedCanSuccessSelected\% instead of \CarriedCanSuccessFrozen\% of the lifted cans arrive
+the policy already knew. Halving the noise in the grasp phase without an actor (\cref{sec:noise}) does the same: the gripper closes at \CloseCanSuccessHalfNoise{} mm, and
+\HeldCanSuccessHalfNoise\% of the closings are well placed. A good grasp also pays later in the episode: \CarriedCanSuccessSelected\% instead of \CarriedCanSuccessFrozen\% of the lifted cans arrive
 near the goal, so fewer are lost on the way (\cref{tab:behaviour}).
 
 On Square the gripper has to close on the handle of the nut. The frozen policy does so in \HeldSquareSuccessFrozen\% of the episodes, and with steering in the

@@ -72,7 +72,7 @@ its broadest distribution (the maximum is 19.4). The action residual lost succes
 
 \subsection{Cost}
 \label{app:cost}
-All experiments ran on four CPU cores without a GPU. On one core, 10\,000 updates take about \CostTrainCan{} minute, and fitting the networks of the steering score takes about as long.
+All experiments ran on four CPU cores without a GPU. On one core, 10\,000 updates and fitting the networks of the steering score each take about \CostTrainCan{} minute.
 At run time the actor has \CostParametersCan{} parameters and adds \SI{\CostActorCan}{\milli\second} to a decision. The diffusion policy itself needs \SI{\CostDecodeCan}{\milli\second} (Can) and
 \SI{\CostDecodeSquare}{\milli\second} (Square). Preparing the source rollouts for the distilled critic and the score needs eight further calls of the policy per recorded decision,
 and no simulation.
@@ -94,6 +94,17 @@ prior of 28 entries. It is thus the interface that leaves the pretrained noise d
   \input{tables/kl}
 \end{table}
 
+\begin{table*}[t]
+  \centering
+  \caption{Success on the adapted objective (\%), mean and 95\% interval over five replicates. All methods use 10\,000 gradient updates except in the last two rows.}
+  \label{tab:main}
+  \footnotesize
+  \input{tables/main}
+\end{table*}
+
+\subsection{All results of the single-phase experiments}
+\Cref{tab:main} gives the numbers behind \cref{fig:conditions}, and the same comparison with 40\,000 updates.
+
 \subsection{Ablations}
 \label{app:ablations}
 \Cref{fig:ablations} shows the number of steered phases and the actors with 8 noise directions (\cref{sec:ablations}). The actions respond most to other directions in each phase. Still, eight directions that
@@ -104,7 +115,8 @@ per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir.
 \begin{figure}[h]
   \centering
   \includegraphics[width=\columnwidth]{ablations.pdf}
-  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions.}
+  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions, which are the same in all phases, computed for each phase, taken from
+  a wrong phase, or random. Filled: 10k updates (registered). Open: 40k updates.}
   \label{fig:ablations}
 \end{figure}
 
@@ -140,7 +152,7 @@ per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir.
 \end{table}
 
 \subsection{Errors of the object position}
-\Cref{fig:offsets} belongs to \cref{sec:robustness}.
+\Cref{fig:offsets} shows the results behind \cref{sec:robustness}. The errors are drawn once per episode and are the same for all methods of a replicate.
 
 \begin{figure}[h]
   \centering
@@ -148,14 +160,3 @@ per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir.
   \caption{Success when the observed object position has a constant error in each episode. Mean and 95\% interval over five replicates with 100 episodes each.}
   \label{fig:offsets}
 \end{figure}
-
-\subsection{All results of the single-phase experiments}
-\Cref{tab:main} gives the numbers behind \cref{fig:conditions}, and the same comparison with 40\,000 updates.
-
-\begin{table*}[h]
-  \centering
-  \caption{Success on the adapted objective (\%), mean and 95\% interval over five replicates. All methods use 10\,000 gradient updates except in the last two rows.}
-  \label{tab:main}
-  \footnotesize
-  \input{tables/main}
-\end{table*}

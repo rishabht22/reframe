@@ -344,6 +344,32 @@
    "checks": [
     "all(S['cells'][k]['selected_n300_x4']['objective']['mean'] < S['cells'][k]['selected']['objective']['mean'] - 0.08 for k in ('can_success', 'square_success'))"
    ]
+  },
+  {
+   "id": "less-noise-grasp",
+   "where": "analysis, what steering changes",
+   "claim": "On Can half the noise in the grasp phase, without an actor, lowers the closing point and makes well-placed closings as frequent as the trained actor does, within ten points (exploratory).",
+   "evidence": [
+    "results/grasps.json"
+   ],
+   "checks": [
+    "(g := S['grasps']['can_success']['methods'])['half_noise_selected']['mean']['hi'] < g['frozen']['mean']['lo']",
+    "abs((g := S['grasps']['can_success']['methods'])['half_noise_selected']['placed']['mean'] - g['selected']['placed']['mean']) < 0.1"
+   ]
+  },
+  {
+   "id": "robust-position",
+   "where": "analysis, robustness",
+   "claim": "With a position error of 10 mm (s.d.) the selected phase stays better than no steering on both tasks. With 20 mm it does on Can and not on Square, where every method is below 15 percent.",
+   "evidence": [
+    "results/extra.json"
+   ],
+   "checks": [
+    "all(S['offsets'][k]['gain']['selected']['0.01']['lo'] > 0 for k in ('can_success', 'square_success'))",
+    "S['offsets']['can_success']['gain']['selected']['0.02']['lo'] > 0",
+    "S['offsets']['square_success']['gain']['selected']['0.02']['lo'] < 0.02",
+    "all(v['0.02']['mean'] < 0.15 for v in S['offsets']['square_success']['rate'].values())"
+   ]
   }
  ]
 }

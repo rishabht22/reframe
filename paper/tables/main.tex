@@ -1,0 +1,20 @@
+% written by scripts/make_tables.py
+\begin{tabular}{lccccc}
+\toprule
+ & Can, success & Can, fast & Can, precise & Square, success & Square, fast \\
+\midrule
+not steered & 45\,{\scriptsize[41, 48]} & 27\,{\scriptsize[24, 30]} & 18\,{\scriptsize[16, 21]} & 55\,{\scriptsize[50, 60]} & 36\,{\scriptsize[34, 39]} \\
+\midrule
+reach only & 54\,{\scriptsize[51, 56]} & 32\,{\scriptsize[28, 35]} & 23\,{\scriptsize[19, 28]} & 66\,{\scriptsize[63, 70]} & 44\,{\scriptsize[39, 50]} \\
+grasp only & 75\,{\scriptsize[70, 80]} & 46\,{\scriptsize[38, 55]} & 32\,{\scriptsize[21, 43]} & 57\,{\scriptsize[54, 60]} & 39\,{\scriptsize[38, 40]} \\
+transport only & 49\,{\scriptsize[46, 52]} & 34\,{\scriptsize[30, 38]} & 26\,{\scriptsize[23, 29]} & 56\,{\scriptsize[51, 61]} & 36\,{\scriptsize[33, 40]} \\
+place only & 48\,{\scriptsize[45, 50]} & 34\,{\scriptsize[30, 38]} & 28\,{\scriptsize[24, 32]} & 56\,{\scriptsize[50, 62]} & 37\,{\scriptsize[34, 41]} \\
+\midrule
+\textbf{selected phase} & 75\,{\scriptsize[70, 80]} & 46\,{\scriptsize[38, 55]} & 31\,{\scriptsize[21, 41]} & 66\,{\scriptsize[63, 70]} & 42\,{\scriptsize[39, 44]} \\
+all phases & 77\,{\scriptsize[71, 83]} & 62\,{\scriptsize[56, 68]} & 49\,{\scriptsize[42, 57]} & 53\,{\scriptsize[48, 58]} & 41\,{\scriptsize[33, 48]} \\
+all phases, limit per phase & 73\,{\scriptsize[62, 84]} & 63\,{\scriptsize[57, 69]} & 36\,{\scriptsize[17, 56]} & 54\,{\scriptsize[46, 62]} & 40\,{\scriptsize[26, 54]} \\
+\midrule
+\textbf{selected phase}, 40k updates & 76\,{\scriptsize[69, 83]} & 51\,{\scriptsize[44, 58]} & 27\,{\scriptsize[21, 33]} & 67\,{\scriptsize[62, 72]} & 46\,{\scriptsize[41, 52]} \\
+all phases, 40k updates & 85\,{\scriptsize[83, 87]} & 67\,{\scriptsize[57, 77]} & 57\,{\scriptsize[47, 67]} & 65\,{\scriptsize[61, 70]} & 52\,{\scriptsize[46, 59]} \\
+\bottomrule
+\end{tabular}

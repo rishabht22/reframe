@@ -4,6 +4,10 @@ A pretrained diffusion policy can be adapted to a new objective without changing
 drawing it at random. This repository studies **in which phase of a manipulation task (reach, grasp, transport, place) this
 steering pays off, and whether that phase can be found from the pretrained policy's own rollouts**.
 
+What we found: one phase carries most of the improvement in benchmark success, the grasp on Can and the reach on Square, and a score from the frozen policy's rollouts names it before
+adaptation. Steering only this phase saves training, but with enough training steering all phases ends higher. On Can, halving the noise in the grasp without any learning already gives most of the gain.
+On Square and for a second Can policy it does not. The numbers are in `results/summary.txt`, the paper is in `paper/main.pdf`.
+
 Tasks: Can and Square from robosuite/robomimic, with the released DPPO and DSRL diffusion policies. Everything runs on four CPU cores.
 
 ## Setup
@@ -16,7 +20,7 @@ Ubuntu with Python 3.11. No GPU.
 
 ## Reproduce
 
-    bash scripts/run_main.sh                        # all runs, about 16 hours on 4 cores, restartable
+    bash scripts/run_main.sh                        # all runs, about 24 hours on 4 cores, restartable
     bash scripts/pack_results.sh                    # raw runs -> results/, and the analysis
     make -C paper                                   # analysis, figures, tables, numbers and PDF from results/
 

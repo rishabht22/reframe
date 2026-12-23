@@ -295,6 +295,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
     if LABEL[CAN8, "precise"] in scores:
         S["second_policy"] = second_policy(ix, scores, reps, extra)
     if extra:
+        S["runs"] += sum(4 * len(ms.get("composed_quarter", {})) for ms in extra.get("mixed", {}).values())     # four actors each, kept only as one evaluation
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
         S["mixed"] = mixed(extra, S["cells"], S["prediction"]["picks"]["score"], reps)
         S["budget"] = budgets(ix, extra, S["prediction"]["picks"]["score"], reps)

@@ -10,14 +10,17 @@ project (no outside reviewer has seen it yet).
 | Does selecting a phase help, or was steering everywhere trained too little? | Budget study, 2,500 to 160,000 updates (R-016) | The advantage on Square belongs to the small budget. Abstract, results and conclusion say so |
 | Does the actor for all phases fail because of what it learned, or because the phases disturb each other? | Four separate actors used together, same total updates | No clear difference. The first explanation in the paper was removed |
 | Does the best phase depend on the budget? | All single phases with 40,000 updates | No |
-| Would shorter noise vectors alone give the gain, without learning? | Frozen policy with zero, half and bounded noise | see `EXPERIMENTS.md` |
+| Would smaller noise alone give the gain, without learning? | Frozen policy with 0, 25, 50 and 75% of the noise, in all phases and in single phases, and trained actors with only their shift or only their scale (R-017) | On Can yes, for the larger part (72% against 75% with the actor). On Square and for the second policy no. Now in the abstract, in its own subsection with a figure, and in the limitations |
+| Is one phase enough when training is long? | 160,000 updates (R-018) | No, steering all phases is ahead on both tasks. The sentence "as good as" was removed |
 | Is the score better than simple rules? | Seven rules on the same rollouts | Only slightly better than "where most failures end". Stated in the results |
 | Is the score still useful with few episodes? | Score and training with 100 and 300 episodes | No. Stated in the results and in the limitations |
 | Do the comparisons with DSRL and PSS represent the published systems? | They share our learner, data and budget | Called "style" everywhere, listed under limitations |
 | Is the KL limit equal for all methods? | KL per decision measured in the evaluation | Not for the DSRL-style actor. Method text corrected, table added |
 | Is the saved training relevant? | Training time measured | About one minute per run. Stated in the results |
 | Do five replicates carry the claims? | Exact sign-flip test | It cannot go below p = 0.06. The paper shows intervals and single replicates and names differences below ten points as open |
-| Does it hold for other policies? | Second Can checkpoint | see `EXPERIMENTS.md` |
+| Does it hold for other policies? | Second Can checkpoint with the precise objective, not used in development | Yes: the score names the place phase in all five replicates and it gains most. The test covers one more policy of the same task family, which the limitations say |
+| Does steering survive errors of the object pose? | Constant errors of 10 and 20 mm (s.d.) | At 10 mm yes, at 20 mm partly on Can and not on Square. Stated in the analysis |
+| Is there prior evidence for or against the Can result? | Literature search for noise selection without an actor | A constant noise vector found by search helps on Can and not on Square (Patil et al. 2026), the same pattern. Cited |
 
 ## Engineering
 

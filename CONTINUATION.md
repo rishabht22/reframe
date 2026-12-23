@@ -9,7 +9,7 @@ Read `REFRAME_REDESIGN.md` and `GOAL.md` first. This file is the state of the wo
     python -m pytest -q tests/steer tests/envs/test_fast_env.py
     bash scripts/run_main.sh                   # the registered experiments. Skips finished steps and runs
 
-`run_main.sh` needs about 22 hours on four cores. Rollouts and runs live under `$REFRAME_RUNS`, outside the repository.
+`run_main.sh` needs about 24 hours on four cores. Rollouts and runs live under `$REFRAME_RUNS`, outside the repository.
 
 Finished runs are also saved in the project's shared folder as `redesign/redesign_runs.tar.gz` (without rollouts). Unpack it into
 `$REFRAME_RUNS` before starting `run_main.sh`, and only the missing runs are made. Missing rollouts are recorded again from the same seeds.

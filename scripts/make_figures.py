@@ -169,7 +169,7 @@ def baselines(S):
 
 def ablations(S):
     return forest(S, [("selected", "best-scored phase (ours)"), ("top2", "two best phases"), ("top3", "three best phases"), ("everywhere_phase", "all four phases"),
-                      ("pss_style", "one basis for all phases"), ("phase_k8", "one basis per phase"), ("shuffled_k8", "bases of wrong phases"), ("randphase_k8", "random basis per phase")])
+                      ("pss_style", "8 dir., all phases alike"), ("phase_k8", "8 dir. for each phase"), ("shuffled_k8", "8 dir. of wrong phase"), ("randphase_k8", "8 random dir. per phase")])
 
 
 def data(S):
@@ -319,7 +319,7 @@ def films(S):
                     if m == "end" and e:
                         ax.text(.97, .05, "success" if good else "failure", transform=ax.transAxes, ha="right", va="bottom", fontsize=6.5, color=INK, bbox=dict(fc="white", ec="none", pad=1, alpha=.9))
                     if b == 0 and i == 0:
-                        ax.set_title(lab if j != 1 else f"{name}\n{lab}", pad=2, fontsize=7.5)
+                        ax.set_title(lab if j != 1 else f"{name}\n{lab}", pad=3, fontsize=7.5, va="baseline")
                     if j == 0 and task == "can":
                         ax.set_ylabel("not steered" if k == "frozen" else "steered", fontsize=7.5, labelpad=2)
     fig.text(.001, .69, "steering helps", rotation=90, va="center", fontsize=8, weight="bold")

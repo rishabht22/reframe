@@ -88,7 +88,7 @@ is thus a good first guess.
 \textbf{A policy that was not used in development.} We repeated the prediction with a later Can checkpoint, which places the can in \SecondFrozenBench\% of the episodes but
 within \SI{6}{\centi\metre} of the bin centre in only \SecondFrozen\%. For this precise objective the score selects the place phase in every replicate, a phase that was never the best one before. Steering it
 raises the precise placements to \SecondPlace\%. The other phases reach \SecondTransport\% (transport), \SecondGrasp\% (grasp) and \SecondReach\% (reach), in the order that the mean score
-predicts. The selected phase gains \SecondAdvantage{} more than the average of the others, and steering all phases reaches \SecondAll\% (\SecondPlaceLong\% and \SecondAllLong\% with 40\,000 updates). The best phase is thus a property of the policy and the
+predicts. The selected phase gains \SecondAdvantage{} more than the average of the others, and steering all phases reaches \SecondAll\% (\SecondPlaceLong\% and \SecondAllLong\% with 40\,000 updates). The simple rule from above, the phase in which most failed episodes end, names the place phase as well. The best phase is thus a property of the policy and the
 objective, not only of the task.
 
 \textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. This gains \TrialGainFive{} points with 5 trial
