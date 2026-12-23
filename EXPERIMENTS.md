@@ -237,6 +237,13 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
 **B7 outcome.** Objective, seeds 100 / 101: 0.32 / 0.35 at the start, 0.44 / 0.57 after 100,000 steps (mean gain 0.17). Benchmark success 0.78 / 0.85 at the start,
 0.73 / 0.87 at the end. The median time of a successful episode fell from 176 / 178 to 161 / 162 steps. Passed, so it becomes D3. Both predictions held.
 
+### Log of the final runs D1 to D3
+
+Interruptions are noted here, as the plan requires. None of them depended on a result.
+
+- 2026-12-23, 02:17 UTC: the container restarted. Six D1 runs of seed 200 were finished. The runs in progress had no checkpoint yet (balanced and raw, seed 201; constant noise, seed 200) and were
+  started again from step 0 with the same seeds. The C3 case in progress was also repeated from its start.
+
 ### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 
 E1 to E4 are part of the frozen plan. This note fixes what the plan left open. Nothing here changes D1 to D3.
