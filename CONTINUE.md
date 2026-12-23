@@ -38,7 +38,7 @@ Updated 2026-12-23, 02:10 UTC. Read this first after an interruption, then act o
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
-4. Figures, all tested on development data: `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Table: `scripts/make_tables.py`.
+4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Table: `scripts/make_tables.py`.
 5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Still to be written: the main result, C3 and B8 (random noise triggers
    the grasp), ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
 6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), and a last literature check.
