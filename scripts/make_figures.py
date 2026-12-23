@@ -183,7 +183,7 @@ def budget(S):
     fig, axs = plt.subplots(1, 2, figsize=(COL, 2.05), sharey=True)
     style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases, one actor"),
                  composed=(COLOR["transport"], "-", "all phases, one actor each"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"))
-    n = [2500, 10_000, 40_000]
+    n = [2500, 10_000, 40_000, 160_000]
     for ax, key in zip(axs, ("can_success", "square_success")):
         b = S["budget"][key]["rate"]
         ax.axhline(100 * S["cells"][key]["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
@@ -194,7 +194,7 @@ def budget(S):
                 interval(ax, a, {k: 100 * d[k] for k in ("mean", "lo", "hi")}, col, size=4)
         ax.set_xscale("log")
         ax.minorticks_off()
-        ax.set(title=TITLE[key], xticks=n, xticklabels=["2.5k", "10k", "40k"], xlabel="gradient updates", ylim=(20, 100), xlim=(1700, 60_000))
+        ax.set(title=TITLE[key], xticks=n, xticklabels=["2.5k", "10k", "40k", "160k"], xlabel="gradient updates", ylim=(20, 100), xlim=(1700, 240_000))
         grid(ax)
     axs[0].set_ylabel("success (%)")
     fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, bbox_to_anchor=(.53, 1.16), handlelength=1.6, columnspacing=1.2)

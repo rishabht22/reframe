@@ -99,7 +99,7 @@ def second_policy():
 def budget():
     """Not in the registered protocol: does the amount of training explain the differences? The registered runs give every method 5000 critic
     updates and 5000 updates of critic and actor, although an actor for all phases sees each phase in only a part of every batch. Here the same
-    methods get four times as many, or a quarter. Four single-phase actors with a quarter of the updates give the same total as one registered
+    methods get four times as many, or a quarter, and the selected phase and all phases also sixteen times as many. Four single-phase actors with a quarter of the updates give the same total as one registered
     run. scripts/eval_mixed.py evaluates them, alone (selected phase) and together."""
     J = []
     for r in REPLICATES:
@@ -108,6 +108,9 @@ def budget():
             J += [job(c, o, r, f"{p}_x4", f"gate_{p}", **x4) for p in (PHASES if (c, o) in MAIN else ranking(c, o, r)[:1])]
             J += [job(c, o, r, "everywhere_x4", "full", **x4)]
         for c, o in MAIN:
+            top, x16 = ranking(c, o, r), dict(critic_updates=80_000, actor_updates=80_000)
+            J += [job(c, o, r, f"top{n}_x4", gate(top[:n]), agent=PHASE, **x4) for n in (2, 3)]
+            J += [job(c, o, r, f"{top[0]}_x16", f"gate_{top[0]}", **x16), job(c, o, r, "everywhere_x16", "full", **x16)]
             J += [job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4), job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
             J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
     return J

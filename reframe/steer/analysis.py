@@ -202,8 +202,9 @@ def budgets(ix, extra, picks, reps) -> dict:
         run = lambda name: [eval_rate(ix[(*k, n, r)]) if (*k, n, r) in ix else np.nan for n, r in zip(name, reps)]
         put = lambda m: [float(np.mean(E[m][str(r)])) if str(r) in E.get(m, {}) else np.nan for r in reps]
         same = lambda m: run([m] * len(reps))
-        rate = dict(selected={2500: put("selected_quarter"), 10_000: run(picks[l]), 40_000: run([f"{p}_x4" for p in picks[l]])},
-                    everywhere={2500: same("everywhere_quarter"), 10_000: same("everywhere"), 40_000: same("everywhere_x4")},
+        rate = dict(selected={2500: put("selected_quarter"), 10_000: run(picks[l]), 40_000: run([f"{p}_x4" for p in picks[l]]),
+                              160_000: run([f"{p}_x16" for p in picks[l]])},
+                    everywhere={2500: same("everywhere_quarter"), 10_000: same("everywhere"), 40_000: same("everywhere_x4"), 160_000: same("everywhere_x16")},
                     dsrl_style={10_000: same("dsrl_style"), 40_000: same("dsrl_style_x4")},
                     composed={10_000: put("composed_quarter"), 40_000: put("composed")})
         rate = {m: {str(n): v for n, v in d.items() if not np.isnan(v).any()} for m, d in rate.items()}
