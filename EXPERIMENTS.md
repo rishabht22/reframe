@@ -71,3 +71,6 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   46.3 on Square, the same given to the wrong phases 80.1 and 45.0, random per phase 71.0 and 58.0.
 - Fewer source episodes, 40 runs, registered. 300 episodes: Can selected 61.2, all phases 72.9. Square 54.4 and 51.4 (frozen 54.8). 100 episodes: Can 51.6 and 57.1, Square 52.2 and
   51.0. The score names the phase of the full data in 2 of 5 replicates with 100 episodes, in 4 (Can) and 3 (Square) with 300, in all with 600.
+- Online stage, 40 runs, registered. Final success, Can (40k steps): selected 81.3, all phases 84.8, DSRL-style 89.9, residual 47.5. Square (60k steps): 70.3, 70.2, 69.8, 55.6. Mean of the
+  learning curve, selected minus all phases: Can -5, Square +7 [2, 12]. The area under the curve was first weighted by steps, which counts failed (longer) episodes more. Changed to the
+  mean of the plotted curve before the text was written, the conclusions are the same.

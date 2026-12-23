@@ -25,3 +25,4 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - Paper text for the finished stages, abstract, introduction and conclusion written around the corrected finding.
 - 04:10 UTC: numerical failure in the first two runs with 160,000 updates found and fixed (`EXPERIMENTS.md`). Registered ablations started at 04:03 UTC.
 - 04:58 UTC: registered ablations finished (50 runs). 05:37 UTC: registered runs with fewer source episodes finished (40 runs). Online stage started.
+- 07:06 UTC: registered online stage finished (40 runs). Second policy started.

@@ -11,7 +11,7 @@ import numpy as np
 from .grasps import well_placed
 from .objectives import OBJECTIVES
 from .phases import PHASES
-from .results import curve, eval_rate, sign_flip_p, t_interval, train_mean
+from .results import curve, eval_rate, sign_flip_p, t_interval
 
 CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"
 CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "success"), (SQUARE, "fast")]
@@ -302,12 +302,14 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
             f = lambda q: {m: [q(jx[(*k, m, r)]) for r in reps] for m in ms}
             budget = jx[(*k, ms[0], reps[0])]["budget"]
             w = budget // 6                                # every point of a curve averages the episodes of one sixth of the budget
-            start, end, auc = {m: S["cells"][LABEL[k]].get(m, S["cells"][LABEL[k]]["frozen"])["objective"]["values"] for m in ms}, f(eval_rate), f(train_mean)
+            g = [w * i for i in range(1, budget // w + 1)]
+            C = f(lambda r: curve(r, g, w))
+            start, end = {m: S["cells"][LABEL[k]].get(m, S["cells"][LABEL[k]]["frozen"])["objective"]["values"] for m in ms}, f(eval_rate)
+            auc = {m: [float(np.nanmean(y)) for y in v] for m, v in C.items()}             # area under the learning curve
             S["online"][LABEL[k]] = dict(
                 final={m: describe(v) for m, v in end.items()}, auc={m: describe(v) for m, v in auc.items()},
                 improvement={m: compare(end[m], start[m]) for m in ms}, against={m: compare(end["selected"], end[m]) for m in ms if m != "selected"},
                 against_auc={m: compare(auc["selected"], auc[m]) for m in ms if m != "selected"},
-                curves=dict(steps=(g := [w * i for i in range(1, budget // w + 1)]),
-                            **{m: [np.round(curve(jx[(*k, m, r)], g, w), 4).tolist() for r in reps] for m in ms}),
+                curves=dict(steps=g, **{m: [np.round(y, 4).tolist() for y in v] for m, v in C.items()}),
                 episodes={m: float(np.mean([len(jx[(*k, m, r)]["train"]["steps"]) for r in reps])) for m in ms})
     return S
