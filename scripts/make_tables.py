@@ -179,6 +179,9 @@ def macros(S) -> dict:
         for m, c in dict(d["cells"], selected=d["selected"]).items():
             M[f"Second{short[m]}"], M[f"Second{short[m]}Bench"] = pct(c["objective"]), pct(c["success"])
         M["SecondAdvantage"] = interval(d["prediction"]["rules"]["score"]["advantage"])
+        for m in ("everywhere_x4", "place_x4"):
+            if m in d["cells"]:
+                M[f"Second{short[m]}"] = pct(d["cells"][m]["objective"])
         M["SecondDiffAll"], M["SecondDiffFrozen"] = interval(d["against"]["everywhere"]), interval(d["against"]["frozen"])
     for k, n in S["source_steps"].items():
         M[f"SourceSteps{word[k]}"] = f"{round(n / 1e4) * 10}\\,000"

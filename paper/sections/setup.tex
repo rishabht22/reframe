@@ -5,7 +5,7 @@
 simulated Franka Panda arm: \emph{Can}, where the robot moves a can into its bin, and \emph{Square}, where it puts a square nut
 on a peg. The pretrained policies are released checkpoints: a DPPO policy for Can \cite{ren2024dppo} and a DSRL policy for
 Square \cite{wagenmaker2025dsrl}. We chose early checkpoints that solve the tasks in about half of the episodes, so adaptation has
-something to improve. The policies see the pose of the gripper and of the object, not images.
+something to improve. A later Can checkpoint serves as a test for the steering score (\cref{sec:prediction}). The policies see the pose of the gripper and of the object, not images.
 
 \textbf{Objectives.} Each of the five \emph{conditions} is a task with a binary objective: benchmark success on both tasks (300 steps for
 Can, 400 for Square), success within a shorter time (\emph{fast}: 200 and 250 steps), and for Can a placement within \SI{6}{\centi\metre}

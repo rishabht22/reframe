@@ -74,3 +74,6 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
 - Online stage, 40 runs, registered. Final success, Can (40k steps): selected 81.3, all phases 84.8, DSRL-style 89.9, residual 47.5. Square (60k steps): 70.3, 70.2, 69.8, 55.6. Mean of the
   learning curve, selected minus all phases: Can -5, Square +7 [2, 12]. The area under the curve was first weighted by steps, which counts failed (longer) episodes more. Changed to the
   mean of the plotted curve before the text was written, the conclusions are the same.
+- Second policy (`can_dppo_e8000`, precise), 30 runs, registered. Frozen 27.9 (benchmark success 79.9), reach 31.4, grasp 34.9, transport 45.8, place 60.9, all phases 66.5. The score names place in
+  all five replicates, and its mean orders the four phases correctly. Selected minus the mean of the other phases +23.5 [21.6, 25.5], minus all phases -5.6 [-11.4, 0.2].
+- All registered runs are complete (350 runs, no failures).

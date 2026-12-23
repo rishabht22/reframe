@@ -155,7 +155,7 @@ def second_policy(ix, scores, reps) -> dict:
     k = (CAN8, "precise")
     P = prediction(ix, scores, [k], reps)
     pick = P["picks"]["score"][LABEL[k]]
-    cells = {m: outcomes(ix, k, m, reps) for m in ("frozen", "everywhere", *PHASES)}
+    cells = {m: outcomes(ix, k, m, reps) for m in ("frozen", "everywhere", *PHASES, *(m for m in ("everywhere_x4", "place_x4") if all((*k, m, r) in ix for r in reps)))}
     sel = [eval_rate(ix[(*k, p, r)]) for p, r in zip(pick, reps)]
     ok = [eval_rate(ix[(*k, p, r)], key="success") for p, r in zip(pick, reps)]
     return dict(prediction=P, cells=cells, selected=dict(objective=describe(sel), success=describe(ok)),

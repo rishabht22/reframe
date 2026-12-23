@@ -26,3 +26,4 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - 04:10 UTC: numerical failure in the first two runs with 160,000 updates found and fixed (`EXPERIMENTS.md`). Registered ablations started at 04:03 UTC.
 - 04:58 UTC: registered ablations finished (50 runs). 05:37 UTC: registered runs with fewer source episodes finished (40 runs). Online stage started.
 - 07:06 UTC: registered online stage finished (40 runs). Second policy started.
+- 08:00 UTC: second policy finished (30 runs). All registered stages complete. Exploratory runs with larger update budgets started from commit c473d3f.

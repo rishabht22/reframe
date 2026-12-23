@@ -88,6 +88,12 @@ is almost as good as the score: take the phase in which most failed episodes end
 episodes end while the robot is placing the nut, but the lost time can be recovered earlier, in the reach. Looking at where failures end
 is thus a good first guess that needs no learning, and the score improves on it where the end of a failure is not its cause.
 
+\textbf{A policy that was not used in development.} We repeated the prediction with a later Can checkpoint, which places the can in \SecondFrozenBench\% of the episodes but
+within \SI{6}{\centi\metre} of the bin centre in only \SecondFrozen\%. For this precise objective the score selects the place phase in every replicate, a phase that was never the best one before. Steering it
+raises the precise placements to \SecondPlace\%. The other phases reach \SecondTransport\% (transport), \SecondGrasp\% (grasp) and \SecondReach\% (reach), in the order that the mean score
+predicts. The selected phase gains \SecondAdvantage{} more than the average of the others, and steering all phases reaches \SecondAll\%. The best phase is thus a property of the policy and the
+objective, not only of the task.
+
 \textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. With 5 trial
 episodes per actor this gains \TrialGainFive{} points, with 20 episodes \TrialGainTwenty, and with 50 episodes \TrialGainFifty. The score reaches \TrialGainScore{} on the
 same test episodes and needs no trial. It therefore saves on the order of a hundred robot episodes, not the adaptation itself.
