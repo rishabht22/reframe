@@ -184,6 +184,16 @@ def mixed(ix, extra, cells, reps) -> dict:
     return out
 
 
+def repairs(ix, cond, picks, reps) -> dict:
+    """Share of the evaluation episodes that steering turns from failure to success (repaired) and from success to failure (broken)."""
+    out = {}
+    for m, names in dict(selected=picks, everywhere=["everywhere"] * len(reps)).items():
+        a = [last(ix[(*cond, n, r)], "success") > 0 for n, r in zip(names, reps)]
+        b = [last(ix[(*cond, "frozen", r)], "success") > 0 for r in reps]
+        out[m] = dict(repaired=describe([(x & ~y).mean() for x, y in zip(a, b)]), broken=describe([(y & ~x).mean() for x, y in zip(a, b)]))
+    return out
+
+
 def budgets(ix, extra, picks, reps) -> dict:
     """Success against the total number of gradient updates (exploratory). Composed actors count the updates of all four actors."""
     out = {}
@@ -204,24 +214,24 @@ def budgets(ix, extra, picks, reps) -> dict:
 
 
 def confirmation(records, extra, scores) -> dict:
-    """The registered follow-up on new replicates: four separately trained actors used together (composed) against the best-scored phase alone and
-    against one actor for all phases with the same and with four times the updates. The two primary comparisons average over the conditions."""
+    """The registered follow-up on new replicates, with the same number of updates for all: four single-phase actors used together (composed) against
+    one actor for all phases and against the best-scored phase alone. The two primary comparisons average over the conditions."""
     ix = index(records)
     reps = sorted({r["seed"] for r in records})
     rate, picks = {}, {}
     for k in CONDITIONS:
         l = LABEL[k]
         picks[l] = [PHASES[int(np.argmax(predictor(scores[l][str(r)], "score")))] for r in reps]
-        rate[l] = {m: [eval_rate(ix[(*k, m, r)]) for r in reps] for m in ("everywhere", "everywhere_x4")}
-        rate[l].update(frozen=[float(relabel(ix[k[0], "success", "frozen", r], k[1]).mean()) for r in reps],
-                       selected=[eval_rate(ix[(*k, p, r)]) for p, r in zip(picks[l], reps)],
+        rate[l] = dict(frozen=[float(relabel(ix[k[0], "success", "frozen", r], k[1]).mean()) for r in reps],
+                       selected=[eval_rate(ix[(*k, f"{p}_x4", r)]) for p, r in zip(picks[l], reps)],
+                       everywhere=[eval_rate(ix[(*k, "everywhere_x4", r)]) for r in reps],
                        composed=[float(np.mean(extra["confirm"][l]["composed"][str(r)])) for r in reps])
-    others = ("everywhere_x4", "selected", "everywhere", "frozen")
-    mean = {m: np.mean([rate[LABEL[k]][m] for k in CONDITIONS], 0) for m in ("composed", *others)}
-    return dict(replicates=reps, picks=picks, cells={l: {m: describe(v) for m, v in d.items()} for l, d in rate.items()},
-                against={l: {m: compare(d["composed"], d[m]) for m in others} for l, d in rate.items()},
-                mean={m: describe(v) for m, v in mean.items()}, primary={m: compare(mean["composed"], mean[m]) for m in others[:2]},
-                secondary={m: compare(mean["composed"], mean[m]) for m in others[2:]})
+    mean = {m: np.mean([rate[LABEL[k]][m] for k in CONDITIONS], 0) for m in ("composed", "everywhere", "selected", "frozen")}
+    pairs = dict(composed_everywhere=("composed", "everywhere"), composed_selected=("composed", "selected"), selected_everywhere=("selected", "everywhere"),
+                 composed_frozen=("composed", "frozen"))                # the first two are the primary comparisons
+    return dict(replicates=reps, picks=picks, cells={l: {m: describe(v) for m, v in d.items()} for l, d in rate.items()}, mean={m: describe(v) for m, v in mean.items()},
+                against={l: {n: compare(d[a], d[b]) for n, (a, b) in pairs.items()} for l, d in rate.items()},
+                overall={n: compare(mean[a], mean[b]) for n, (a, b) in pairs.items()})
 
 
 def grasps(G: dict, picks, reps) -> dict:
@@ -268,6 +278,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
     S["kl"] = {LABEL[k]: {m: np.mean([ix[(*k, m, r)]["kl"] for r in reps], 0).round(3).tolist() for m in methods(k)} for k in CONDITIONS}
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
+    S["repair"] = {LABEL[k]: repairs(ix, k, S["prediction"]["picks"]["score"][LABEL[k]], reps) for k in MAIN}
     ev = [compare(S["cells"][LABEL[k]]["selected"]["objective"]["values"], S["cells"][LABEL[k]]["everywhere"]["objective"]["values"])["values"] for k in CONDITIONS]
     S["additivity"] = {LABEL[k]: dict(sum=describe(gains(ix, k, PHASES, reps).sum(1)), everywhere=describe(gains(ix, k, ["everywhere"], reps)[:, 0]),
                                       everywhere_phase=describe(gains(ix, k, ["everywhere_phase"], reps)[:, 0]) if "everywhere_phase" in methods(k) else None)

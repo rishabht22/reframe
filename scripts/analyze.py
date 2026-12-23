@@ -52,11 +52,19 @@ if __name__ == "__main__":
         print(f"\nmixed actors, {k}")
         for m, c in d.items():
             print(f"  {m:20s} {show(c)}   minus frozen {show(c['minus']['frozen'])}   minus selected {show(c['minus']['selected'])}")
+    for k, d in S.get("budget", {}).items():
+        print(f"\ngradient updates, {k}")
+        for m, c in d["rate"].items():
+            print(f"  {m:12s} " + "   ".join(f"{n}: {show(v)}" for n, v in c.items()))
+        for m, c in d["minus_everywhere"].items():
+            print(f"  {m:12s} minus everywhere " + "   ".join(f"{n}: {show(v)}" for n, v in c.items()))
     if "confirm" in S:
         d = S["confirm"]
-        print(f"\nfollow-up on {len(d['replicates'])} new replicates: composed actors minus")
-        for m, c in {**d["primary"], **d["secondary"]}.items():
-            print(f"  {m:16s} {show(c)}  p {c['p']:.4f}   " + "   ".join(f"{k} {show(v[m])}" for k, v in d["against"].items()))
+        print(f"\nfollow-up on {len(d['replicates'])} new replicates")
+        for k, c in {**d["cells"], "mean": d["mean"]}.items():
+            print(f"  {k:16s} " + "   ".join(f"{m} {show(v)}" for m, v in c.items()))
+        for n, c in d["overall"].items():
+            print(f"  {n:20s} {show(c)}  p {c['p']:.4f}   " + "   ".join(f"{k} {show(v[n])}" for k, v in d["against"].items()))
     if "sensitivity" in S:
         print("\nsame choice of phase with fewer episodes or other thresholds:", S["sensitivity"]["mean"])
     for k, d in S.get("grasps", {}).items():

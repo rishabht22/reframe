@@ -65,13 +65,13 @@ def test_follow_up_compares_composed_actors_on_new_replicates(data):
     rng, reps = np.random.default_rng(2), (6, 7, 8, 9, 10, 11)
     scores = {l: {str(r): scores[l]["1"] for r in reps} for l in scores}
     runs = [record(c, "success", "frozen", r, 0.4, rng) for c in {c for c, _ in CONDITIONS} for r in reps]
-    for (c, o) in CONDITIONS:             # only the selected phase was evaluated on its own
-        runs += [record(c, o, m, r, x, rng) for r in reps for m, x in ((PHASES[BEST[LABEL[c, o]]], 0.5), ("everywhere", 0.6), ("everywhere_x4", 0.45))]
+    for (c, o) in CONDITIONS:             # only the selected phase was trained as long as the actor for all phases
+        runs += [record(c, o, m, r, x, rng) for r in reps for m, x in ((f"{PHASES[BEST[LABEL[c, o]]]}_x4", 0.5), ("everywhere_x4", 0.45))]
     extra = dict(confirm={LABEL[k]: dict(composed={str(r): [1] * 13 + [0] * 7 for r in reps}) for k in CONDITIONS})
     d = confirmation(runs, extra, scores)
     assert d["replicates"] == list(reps) and d["picks"]["can_precise"] == ["transport"] * 6
-    assert {m: round(c["mean"], 6) for m, c in {**d["primary"], **d["secondary"]}.items()} == dict(everywhere_x4=0.2, selected=0.15, everywhere=0.05, frozen=0.25)
-    assert d["primary"]["selected"]["p"] == 2 / 64 and d["against"]["square_fast"]["everywhere"]["wins"] == 6
+    assert {m: round(c["mean"], 6) for m, c in d["overall"].items()} == dict(composed_everywhere=0.2, composed_selected=0.15, selected_everywhere=0.05, composed_frozen=0.25)
+    assert d["overall"]["composed_selected"]["p"] == 2 / 64 and d["against"]["square_fast"]["composed_everywhere"]["wins"] == 6
 
 
 def test_update_budgets_are_compared_at_equal_totals(data):

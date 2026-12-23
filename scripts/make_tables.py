@@ -113,10 +113,35 @@ def macros(S) -> dict:
                 M[f"Offset{n}{word[k]}{short[m]}"] = pct(v[sd])
     for k, d in S.get("mixed", {}).items():
         for m, v in d.items():
-            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter")[m]
+            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter", selected_quarter="SelectedQuarter")[m]
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)
+    size = {"2500": "Low", "10000": "Mid", "40000": "High"}
+    method = dict(selected="Selected", everywhere="All", composed="Composed", dsrl_style="Dsrl")
+    for k, d in S.get("budget", {}).items():
+        for m, v in d["rate"].items():
+            for n, x in v.items():
+                M[f"Budget{word[k]}{method[m]}{size[n]}"] = pct(x)
+        for m, v in d["minus_everywhere"].items():
+            for n, x in v.items():
+                M[f"BudgetDiff{word[k]}{method[m]}{size[n]}"] = interval(x)
+        for m, x in d["more"].items():
+            M[f"BudgetMore{word[k]}{method[m]}"] = interval(x)
+    for k, d in S.get("repair", {}).items():
+        for m, v in d.items():
+            M[f"Repair{word[k]}{short[m]}"], M[f"Break{word[k]}{short[m]}"] = pct(v["repaired"]), pct(v["broken"])
+        for m in ("frozen", "selected", "everywhere"):
+            for p, x in S["cells"][k][m]["failures"].items():
+                M[f"Fail{word[k]}{short[m]}{p.capitalize()}"] = pct(x)
+    if "confirm" in S:
+        d = S["confirm"]
+        pair = dict(composed_everywhere="ComposedAll", composed_selected="ComposedSelected", selected_everywhere="SelectedAll", composed_frozen="ComposedFrozen")
+        for k, cell, diff in [("Mean", d["mean"], d["overall"]), *((word[k], d["cells"][k], d["against"][k]) for k in CONDITIONS)]:
+            for m, v in cell.items():
+                M[f"Confirm{k}{'Composed' if m == 'composed' else short[m]}"] = pct(v)
+            for n, v in diff.items():
+                M[f"ConfirmDiff{k}{pair[n]}"], M[f"ConfirmP{k}{pair[n]}"] = interval(v), f"{v['p']:.3f}"
     if "sensitivity" in S:
         for g, vs in S["sensitivity"]["mean"].items():
             for v, x in vs.items():

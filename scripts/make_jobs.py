@@ -119,16 +119,15 @@ def budget():
 
 
 def confirm():
-    """Registered follow-up on new replicates: four separately trained actors used together (scripts/eval_mixed.py --group confirm) against one
-    actor for all phases, with the same and with four times the updates, and against the best-scored phase alone. The actors of the other
-    three phases are trained here but not evaluated on their own."""
+    """Registered follow-up on new replicates, 40,000 gradient updates for every method: four single-phase actors with 10,000 updates each, used
+    together (scripts/eval_mixed.py --group confirm --names composed), against one actor for all phases and the best-scored phase alone. The four
+    parts are not evaluated on their own."""
     J = [job(c, "success", r, "frozen", "full", group="confirm", source="") for r in REPLICATES for c in (CAN, SQUARE)]
     for r in REPLICATES:
         for c, o in CONDITIONS:
             top = ranking(c, o, r)[0]
-            J += [job(c, o, r, "everywhere", "full", group="confirm"),
-                  job(c, o, r, "everywhere_x4", "full", group="confirm", critic_updates=20_000, actor_updates=20_000)]
-            J += [job(c, o, r, p, f"gate_{p}", group="confirm", eval_episodes=200 if p == top else 0) for p in PHASES]
+            J += [job(c, o, r, m, i, group="confirm", critic_updates=20_000, actor_updates=20_000) for m, i in (("everywhere_x4", "full"), (f"{top}_x4", f"gate_{top}"))]
+            J += [job(c, o, r, p, f"gate_{p}", group="confirm", eval_episodes=0) for p in PHASES]
     return J
 
 

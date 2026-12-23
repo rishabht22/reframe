@@ -57,7 +57,7 @@ def work(job):
     else:
         part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name.endswith("_quarter") else runs / p / f"r{r}"
         parts = {p: load_run(part(p)) for p in on}
-        run = load_run(runs / "everywhere" / f"r{r}")
+        run = load_run(runs / ("everywhere" if group == "main" else "everywhere_x4") / f"r{r}")
         run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})
     run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
     rows = [dict(steps=0, mode="sample", **replay(run, s)) for s in run.eval_seeds]
