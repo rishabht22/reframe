@@ -175,6 +175,8 @@ def macros(S) -> dict:
             M[f"Second{short[m]}"], M[f"Second{short[m]}Bench"] = pct(c["objective"]), pct(c["success"])
         M["SecondAdvantage"] = interval(d["prediction"]["rules"]["score"]["advantage"])
         M["SecondDiffAll"], M["SecondDiffFrozen"] = interval(d["against"]["everywhere"]), interval(d["against"]["frozen"])
+    for k, n in S["source_steps"].items():
+        M[f"SourceSteps{word[k]}"] = f"{round(n / 1e4) * 10}\\,000"
     M["runs"] = str(S["runs"])
     M["residualscale"] = "3\\%"
     return M
@@ -186,10 +188,15 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path, default=ROOT / "paper")
     a = ap.parse_args()
     S = json.loads(a.summary.read_text())
+    cost = a.summary.with_name("cost.json")
     (a.out / "tables").mkdir(parents=True, exist_ok=True)
     for n, f in dict(main=main_table, behaviour=behaviour_table, kl=kl_table, online=online_table).items():
         if n != "online" or "online" in S:
             (a.out / "tables" / f"{n}.tex").write_text("% written by scripts/make_tables.py\n" + f(S))
     M = macros(S)
+    for t, c in json.loads(cost.read_text()).items() if cost.exists() else ():
+        for q, n in dict(decode_ms="Decode", actor_ms="Actor", train_10k_min="Train", score_min="Score").items():
+            M[f"Cost{n}{t.capitalize()}"] = f"{c[q]:.2f}" if q == "actor_ms" else f"{c[q]:.1f}" if q == "decode_ms" else f"{c[q]:.0f}"
+        M[f"CostParameters{t.capitalize()}"] = f"{c['actor_parameters'] // 1000}\\,000"
     (a.out / "numbers.tex").write_text("% written by scripts/make_tables.py from results/summary.json\n" + "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in sorted(M.items())))
     print(len(M), "numbers")

@@ -273,6 +273,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         S["cells"][l]["selected"] = {q: {p: describe([x[q][p]["values"][0] for x in parts]) for p in PHASES} if q in nested else
                                      describe([x[q]["values"][0] for x in parts]) for q in parts[0]}
         S["against"][l] = {m: compare(sel, c["objective"]["values"]) for m, c in S["cells"][l].items() if m != "selected"}
+    S["source_steps"] = {LABEL[k]: float(np.mean([ix[(*k, "everywhere", r)]["source_steps"] for r in reps])) for k in CONDITIONS}
     S["kl"] = {LABEL[k]: {m: np.mean([ix[(*k, m, r)]["kl"] for r in reps], 0).round(3).tolist() for m in methods(k)} for k in CONDITIONS}
     S["trials"] = trials(ix, S["prediction"]["picks"]["score"], CONDITIONS, reps)
     rate = lambda k, m: S["cells"][LABEL[k]][m]["objective"]["values"]
