@@ -89,7 +89,8 @@ def macros(S) -> dict:
              "selected_n300_x4": "SelectedNBLong", "everywhere_n100_x4": "AllNALong", "everywhere_n300_x4": "AllNBLong",
              "best_n100": "BestNA", "best_n300": "BestNB", "best_n100_x4": "BestNALong", "best_n300_x4": "BestNBLong", "residual": "Residual"}
     whole = lambda x: f"{100 * x:.0f}".replace("-0", "0").replace("-", "$-$")
-    interval = lambda d: f"{whole(d['mean'])} {'point' if abs(round(100 * d['mean'])) == 1 else 'points'} (95\\% interval {whole(d['lo'])} to {whole(d['hi'])})"
+    unit = lambda d: f"{whole(d['mean'])} {'point' if abs(round(100 * d['mean'])) == 1 else 'points'}"
+    interval = lambda d: f"{unit(d)} [{whole(d['lo'])}, {whole(d['hi'])}]"
     for k in CONDITIONS:
         for m, c in S["cells"][k].items():
             M[word[k] + short[m]] = pct(c["objective"])
@@ -104,6 +105,8 @@ def macros(S) -> dict:
         M[f"Advantage{n}"] = interval(P["rules"][r]["advantage"])
         if "spearman" in P["rules"][r]:
             M[f"Rank{n}"] = f"{P['rules'][r]['spearman']:.2f}"
+    d = P["rules"]["score"]["advantage"]
+    M["AdvantageScoreLong"] = f"{unit(d)} (95\\% interval {whole(d['lo'])} to {whole(d['hi'])})"
     M["PrimaryP"] = f"{P['rules']['score']['p']:.3f}"
     M["GainRandomPhase"] = pct(P["any_phase_gain"], 1)
     for k, o in S.get("online", {}).items():
