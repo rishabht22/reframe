@@ -285,7 +285,7 @@ while PSS and DSRL replace it there; the trained controllers may therefore be be
   with the mean only the balanced one works. If each method acts in its better way, balanced leads raw by 27 points in these three seeds.
 - These are development seeds. The rule for E5 is met.
 
-**E5 predictions** (2026-12-23, 06:18 UTC; no replay of a final controller has been made). E5 runs as registered above, analysed by `scripts/own_noise.py`:
+**E5 predictions** (2026-12-23, 06:15 UTC; no replay of a final controller has been made). E5 runs as registered above, analysed by `scripts/own_noise.py`:
 1. The balanced controllers gain at least 0.10 in D1 (90%) and at least 0.05 in D2 (65%) and in D3 (55%).
 2. The raw controllers lose at least 0.10 in D1 (90%), in D2 (60%) and in D3 (60%). The effect should be weaker there, because Can e8000 depends less on noise (C3).
 3. Without that noise, the trained balanced controllers beat the frozen policy without the same noise by at least 0.10 in D1 (75%) and 0.05 in D2 (60%) and in D3 (55%). If this fails, training adds
