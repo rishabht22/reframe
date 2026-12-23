@@ -284,8 +284,10 @@ while PSS and DSRL replace it there; the trained controllers may therefore be be
 - Prediction (3), at least +0.05 on Square (35%): did not happen (-2.5).
 - Not predicted, but the clearest result: removing the noise in the raw directions is worse than removing it in random ones on all three policies, by 24, 18 and 10 points, and the intervals exclude zero. The same holds for
   the gripper-only directions (13, 8 and 9 points).
-- Reading: more than half of the gain on Can comes from having less noise in any directions; C5 tests the simplest form of that. The noise is not equally useful everywhere. The part in the gripper directions helps the policy, the
-  rest does not, and on Can it hurts, most of all in the balanced directions. This fits C4b, where controllers with raw or gripper-only directions fail without the noise in their own directions.
+- Reading: more than half of the gain on Can comes from having less noise in any directions; C5 tests the simplest form of that. Compared with removing the same amount of noise in random directions, the noise in the raw and
+  gripper-only directions helps the policy, and on Can the noise in the balanced directions hurts it. This fits C4b, where controllers with raw or gripper-only directions fail without the noise in their own directions.
+- What this does not explain: "gripper noise helps, arm noise hurts" would make removing the gripper-only directions the worst case, because they hold most of the gripper response (89% on Can e5000, raw 73%, balanced 57%).
+  Removing the raw directions is worse. So the paper reports the measurement and does not claim this simple mechanism.
 - It corrects the reading of C3 ("it hardly matters in which directions"). C3 showed that four directions of any of the tested kinds are enough *on their own*. It did not test all noise but the raw part, which is worse
   than any four directions alone on Can e5000.
 

@@ -92,12 +92,21 @@ def claims():
     src = "results/c3_noise_parts/table.json"
     t = json.loads((REPO / src).read_text())
     add("NoiseEpisodes", str(t["config"]["episodes"]), "Frozen policies with a part of their noise: episodes per condition", src)
-    kept = (("All", "all", "all noise"), ("None", "none", "no noise"), ("Random", "only_random", "only the noise inside 4 random directions"), ("NoBal", "without_balanced", "all noise except the part inside the 4 balanced directions"))
+    kept = (("All", "all", "all noise"), ("None", "none", "no noise"), ("Random", "only_random", "only the noise inside 4 random directions"))
     for tag, key, name in (("CanA", "can_e5000", "Can (5000)"), ("CanB", "can_e8000", "Can (8000)"), ("Square", "square", "Square")):
         for word, cond, what in kept:
             add(f"Noise{word}{tag}", half_up(100 * t["table"][key][cond]["success"]), f"{name}, frozen policy with {what}: success in percent, 200 episodes", src)
             if key != "square":                                                  # C3 counted the falling nut as lifted; C3b repeats two cases
                 add(f"Lift{word}{tag}", half_up(100 * t["table"][key][cond]["lifted"]), f"{name}, frozen policy with {what}: episodes in which the can was lifted, percent", src)
+    src = "results/c4_noise_removed/changes.json"
+    t = json.loads((REPO / src).read_text())["changes"]
+    for tag, key, name in (("CanA", "can_e5000", "Can (5000)"), ("CanB", "can_e8000", "Can (8000)"), ("Square", "square", "Square")):
+        add(f"DropAll{tag}", half_up(100 * json.loads((REPO / "results/c4_noise_removed/table.json").read_text())["table"][key]["all"]["success"]), f"{name}, frozen policy with all noise, episodes of C4: success in percent", "results/c4_noise_removed/table.json")
+        for word, cond in (("Bal", "without_balanced"), ("Raw", "without_raw"), ("Grip", "without_gripper"), ("Random", "random")):
+            add(f"Drop{word}{tag}", half_up(100 * t[key][cond]["success"]), f"{name}, frozen policy without the noise in 4 directions ({cond}; random: mean of 3 draws): success in percent, 200 episodes", src)
+        gain, loss = 100 * t[key]["without_balanced"]["minus_random"]["mean"], -100 * t[key]["without_raw"]["minus_random"]["mean"]
+        add(f"DropBalGain{tag}", f"{gain:.0f}", f"{name}: success without the noise in the balanced directions minus without random ones, points, paired by episode", src)
+        add(f"DropRawLoss{tag}", f"{loss:.0f}", f"{name}: success without the noise in random directions minus without the raw ones, points, paired by episode", src)
     src = "results/c3b_square_lift/table.json"
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:

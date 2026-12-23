@@ -220,10 +220,29 @@ all of its noise, with none ($w=0$), and with only the part inside four chosen d
 Without noise all three policies do much worse: success falls from \NoiseAllCanA\% to \NoiseNoneCanA\%, from \NoiseAllCanB\% to \NoiseNoneCanB\% and from \NoiseAllSquare\% to \NoiseNoneSquare\%.
 The robot often fails to grasp. It lifts the can in only \LiftNoneCanA\% and \LiftNoneCanB\% of the episodes, instead of \LiftAllCanA\% and \LiftAllCanB\%, and the nut in \LiftNoneSquare\% instead of
 \LiftAllSquare\%. We expected that noise in the gripper directions is what triggers the grasp. This was wrong. On Can, noise in any four directions is enough, even in four random ones, which bring success back to \NoiseRandomCanA\%
-and \NoiseRandomCanB\%. The policy needs some randomness, but hardly any particular part of it.
+and \NoiseRandomCanB\%. So a little randomness is enough to trigger the grasp.
 
-It can even have too much. On both Can policies the best of all conditions was to remove only the noise inside the four balanced directions, with a success of \NoiseNoBalCanA\% and \NoiseNoBalCanB\% without any training. On Square
-this did not help (\NoiseNoBalSquare\%). \pending{check on new episodes with random controls (C4)}
+We then did the opposite and removed only the noise inside four chosen directions, on \NoiseEpisodes{} new episodes (Table~\ref{tab:drop}). On both Can policies, removing the balanced part helps most, without any training.
+A good part of this gain comes from having less noise: removing four random directions helps as well. Removing the raw part is worse than removing random directions on all three policies, by \DropRawLossCanA, \DropRawLossCanB{} and
+\DropRawLossSquare{} points. So the two rankings pick out noise that plays opposite roles: on Can the policy does best without the noise in the balanced directions, and all three policies need the noise in the raw ones. \pending{scaling all noise (C5)}
+
+\begin{table}[t]
+\centering
+\caption{Success (\%) of the frozen policies when the random noise inside four directions is removed. \NoiseEpisodes{} episodes per entry; random is the mean of three draws.}
+\label{tab:drop}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+& & \multicolumn{4}{c}{Noise removed in four directions} \\
+\cmidrule(lr){3-6}
+Policy & All noise & balanced & random & gripper-only & raw \\
+\midrule
+Can (5000) & \DropAllCanA & \DropBalCanA & \DropRandomCanA & \DropGripCanA & \DropRawCanA \\
+Can (8000) & \DropAllCanB & \DropBalCanB & \DropRandomCanB & \DropGripCanB & \DropRawCanB \\
+Square & \DropAllSquare & \DropBalSquare & \DropRandomSquare & \DropGripSquare & \DropRawSquare \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Does the Choice Matter for Learning?}
 \textbf{Where steering learns at all.} Comparing directions is informative only where some form of steering improves the policy. During development we

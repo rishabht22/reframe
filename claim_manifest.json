@@ -627,22 +627,6 @@
    "status": "verified"
   },
   {
-   "id": "NoiseNoBalCanA",
-   "text": "Can (5000), frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
-   "value": "66",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "LiftNoBalCanA",
-   "text": "Can (5000), frozen policy with all noise except the part inside the 4 balanced directions: episodes in which the can was lifted, percent",
-   "value": "89",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "NoiseAllCanB",
    "text": "Can (8000), frozen policy with all noise: success in percent, 200 episodes",
    "value": "77",
@@ -691,22 +675,6 @@
    "status": "verified"
   },
   {
-   "id": "NoiseNoBalCanB",
-   "text": "Can (8000), frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
-   "value": "90",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "LiftNoBalCanB",
-   "text": "Can (8000), frozen policy with all noise except the part inside the 4 balanced directions: episodes in which the can was lifted, percent",
-   "value": "97",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "NoiseAllSquare",
    "text": "Square, frozen policy with all noise: success in percent, 200 episodes",
    "value": "49",
@@ -731,10 +699,170 @@
    "status": "verified"
   },
   {
-   "id": "NoiseNoBalSquare",
-   "text": "Square, frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
-   "value": "46",
-   "source": "results/c3_noise_parts/table.json",
+   "id": "DropAllCanA",
+   "text": "Can (5000), frozen policy with all noise, episodes of C4: success in percent",
+   "value": "45",
+   "source": "results/c4_noise_removed/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalCanA",
+   "text": "Can (5000), frozen policy without the noise in 4 directions (without_balanced; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "65",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawCanA",
+   "text": "Can (5000), frozen policy without the noise in 4 directions (without_raw; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "33",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropGripCanA",
+   "text": "Can (5000), frozen policy without the noise in 4 directions (without_gripper; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "44",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRandomCanA",
+   "text": "Can (5000), frozen policy without the noise in 4 directions (random; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "57",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalGainCanA",
+   "text": "Can (5000): success without the noise in the balanced directions minus without random ones, points, paired by episode",
+   "value": "8",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawLossCanA",
+   "text": "Can (5000): success without the noise in random directions minus without the raw ones, points, paired by episode",
+   "value": "24",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropAllCanB",
+   "text": "Can (8000), frozen policy with all noise, episodes of C4: success in percent",
+   "value": "74",
+   "source": "results/c4_noise_removed/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalCanB",
+   "text": "Can (8000), frozen policy without the noise in 4 directions (without_balanced; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "89",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawCanB",
+   "text": "Can (8000), frozen policy without the noise in 4 directions (without_raw; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "66",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropGripCanB",
+   "text": "Can (8000), frozen policy without the noise in 4 directions (without_gripper; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "76",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRandomCanB",
+   "text": "Can (8000), frozen policy without the noise in 4 directions (random; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "84",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalGainCanB",
+   "text": "Can (8000): success without the noise in the balanced directions minus without random ones, points, paired by episode",
+   "value": "5",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawLossCanB",
+   "text": "Can (8000): success without the noise in random directions minus without the raw ones, points, paired by episode",
+   "value": "18",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropAllSquare",
+   "text": "Square, frozen policy with all noise, episodes of C4: success in percent",
+   "value": "51",
+   "source": "results/c4_noise_removed/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalSquare",
+   "text": "Square, frozen policy without the noise in 4 directions (without_balanced; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "49",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawSquare",
+   "text": "Square, frozen policy without the noise in 4 directions (without_raw; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "41",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropGripSquare",
+   "text": "Square, frozen policy without the noise in 4 directions (without_gripper; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "42",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRandomSquare",
+   "text": "Square, frozen policy without the noise in 4 directions (random; random: mean of 3 draws): success in percent, 200 episodes",
+   "value": "51",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropBalGainSquare",
+   "text": "Square: success without the noise in the balanced directions minus without random ones, points, paired by episode",
+   "value": "-3",
+   "source": "results/c4_noise_removed/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DropRawLossSquare",
+   "text": "Square: success without the noise in random directions minus without the raw ones, points, paired by episode",
+   "value": "10",
+   "source": "results/c4_noise_removed/changes.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
