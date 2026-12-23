@@ -17,20 +17,21 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
 - B5 done: full steering improves precise placement with Can e8000 (0.40 to 0.68). It is setting D2.
 - B6 done: residual actions did not improve the policy at any size (scored with their exploration noise, which B6b corrects). A constant noise vector found by search
   reached 0.69 on Can e5000, level with full steering. It is a strong baseline.
-- **Running: B7** (deadline objective, possible setting D3) and **B8** (B3 controllers with and without random noise). First B8 result: without noise the policy fails
-  almost always, because it stops at the can with the gripper open.
-- Registered, not started: **B6b** (residual size again, evaluated without exploration noise) and **C3** (which part of the noise the frozen policy needs).
+- B7 done: the deadline objective improves (0.34 to 0.51); it is setting D3. B8 done: without random noise the policy and every controller fail.
+- B6b done: residual actions gain nothing at any size, also when scored without exploration noise; size 0.05 is used.
+- **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209) and **C3** (which part of the noise the frozen policy needs).
 
 ## Next action
 
-1. Finish B7 and B8 (`scripts/run_matrix.py --config configs/redesign/b7_can_fast_full.json`, `scripts/replay_controllers.py --config configs/redesign/b8_noise_free.json`); then
-   run B6b with `scripts/run_matrix.py` and C3 with `scripts/noise_parts.py`. At most four simulator processes together.
-2. Summarise, commit, apply the registered rules in `EXPERIMENTS.md`.
-3. From now on do not edit `reframe/` until the confirmatory runs are finished: a resume is refused if the imported code has changed.
-4. Fill the open choices into section 9, raise the plan to version 1.0, write the configs `d1`, `d2`, `d3` and `confirmatory.json`, commit, start seeds 200 to 209.
-5. Then stage E: `e1` (k = 2 and 8), `e2` and `e3` with `scripts/replay_controllers.py` (written, not run yet).
-6. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Figures of the main results:
-   `scripts/figures/learning.py` and `scripts/figures/performance.py`, both tested on B3.
+1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
+   `python scripts/run_matrix.py --workers 3 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
+   `--status` shows progress. Use `--workers 4` once C3 is finished: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c3_noise_parts.json`.
+   Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
+2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
+3. When all are done: `python scripts/confirmatory.py --spec configs/redesign/confirmatory.json`, then E1 (`run_matrix.py`), E2 (`replay_controllers.py`) and E4 (replays of D1 to D3
+   with `"noise_scale": 0`; configs still to be written).
+4. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Figures of the main results:
+   `scripts/figures/learning.py` and `scripts/figures/performance.py`, both tested on B3. A figure of the adapted behaviour is still to be written.
 
 ## Care while training runs
 
