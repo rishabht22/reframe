@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 14:17 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 21:23 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -26,7 +26,7 @@ Updated 2026-12-23, 14:17 UTC. Read this first after an interruption, then act o
 - C4 done: on Can the frozen policy gains 20 and 14.5 points without the noise in the balanced directions, 12 and 10 without random ones; on all three policies removing the raw part is worse than removing random ones.
 - C5 done, all three predictions failed: scaling all noise gains 20.5 points on Can e5000 (scale 0.5), 5.5 on Can e8000, and 6.0 on Square (interval includes 0). **It repeats a published test** (DS-GRPO, arXiv 2612.30695,
   Table 9); the paper credits it. What stays ours is which directions the harmful and the needed noise lie in. E6 follows after D1 to D3.
-- **Plan 1.0 is frozen** (commit 3f7ba8d). D1 is finished (45 runs). **Running: D2, D3** (90 runs, seeds 200 to 209).
+- **Plan 1.0 is frozen** (commit 3f7ba8d). D1 and D2 are finished (90 runs). **Running: D3** (45 runs, seeds 200 to 209).
 
 ## Next action
 
