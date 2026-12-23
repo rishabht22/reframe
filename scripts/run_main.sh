@@ -37,7 +37,7 @@ score $CAN8:precise
 for r in 1 2 3 4 5; do stage budget $r; done                              # exploratory, see "Deviations and additions" in RESEARCH_PLAN.md
 python scripts/eval_mixed.py --workers "$WORKERS"
 python scripts/eval_mixed.py --workers "$WORKERS" --names composed_quarter selected_quarter
-python scripts/eval_mixed.py --workers "$WORKERS" --names {zero,half,box}_noise{,_selected}
+python scripts/eval_mixed.py --workers "$WORKERS" --names {zero,half,box}_noise{,_selected} {quarter,most}_noise {selected,everywhere}_{mean,scale}
 FOLLOWUP=$(python scripts/make_jobs.py followup)
 # shellcheck disable=SC2086
 python scripts/eval_robust.py --workers "$WORKERS" --sd 0.01 0.02 --episodes 100 --runs $FOLLOWUP

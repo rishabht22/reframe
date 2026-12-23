@@ -137,7 +137,8 @@ def macros(S) -> dict:
     for k, d in S.get("mixed", {}).items():
         for m, v in d.items():
             n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter", selected_quarter="SelectedQuarter",
-                     zero_noise="Zero", half_noise="Half", box_noise="Box", zero_noise_selected="ZeroSelected", half_noise_selected="HalfSelected", box_noise_selected="BoxSelected")[m]
+                     zero_noise="Zero", half_noise="Half", box_noise="Box", zero_noise_selected="ZeroSelected", half_noise_selected="HalfSelected", box_noise_selected="BoxSelected",
+                     quarter_noise="Quarter", most_noise="Most", selected_mean="SelectedMean", selected_scale="SelectedScale", everywhere_mean="AllMean", everywhere_scale="AllScale")[m]
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)
@@ -178,6 +179,8 @@ def macros(S) -> dict:
         d = S["second_policy"]
         for m, c in dict(d["cells"], selected=d["selected"]).items():
             M[f"Second{short[m]}"], M[f"Second{short[m]}Bench"] = pct(c["objective"]), pct(c["success"])
+        for m, x in d.get("mixed", {}).items():
+            M["Second" + dict(half_noise="Half", half_noise_selected="HalfSelected")[m]] = pct(x)
         M["SecondAdvantage"] = interval(d["prediction"]["rules"]["score"]["advantage"])
         for m in ("everywhere_x4", "place_x4"):
             if m in d["cells"]:

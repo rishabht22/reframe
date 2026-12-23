@@ -125,3 +125,7 @@ No registered run or analysis was changed so far. Exploratory additions, decided
   update budgets. This shows how much is lost by the wrong phase and how much by the smaller training set. It is not a method, because it uses the score of all episodes.
 - Second policy with four times the updates, selected phase and all phases (decided 2026-12-23 07:56 UTC, after the registered runs of the second policy had been seen): the
   same check of the update budget as for the other conditions.
+- Noise scale, second part (decided 2026-12-23 10:18 UTC, after replicate 1 of the first part): on Can half the noise gave 70.0% without any learning (frozen 44.5%,
+  steered grasp 77.0%), everywhere and also when it was used in the grasp phase only. So a large part of the gain on Can may not need an actor. Three additions for all
+  five replicates, both benchmark objectives: a quarter and three quarters of the noise, half the noise on the second policy (precise), and the trained actors
+  taken apart, once with only their mean and once with only their noise scale. The paper reports half the noise as a baseline, whatever the other replicates show.

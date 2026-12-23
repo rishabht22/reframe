@@ -7,8 +7,10 @@
   composed_quarter   composed, but every actor was trained with a quarter of the updates (Can success and Square success, needs the runs of
                      make_jobs.py budget)
   selected_quarter   only the actor of the selected phase, trained with a quarter of the updates (the same two)
-  zero_noise, half_noise, box_noise   no actor: the noise eps is replaced by 0, by eps / 2 or by 1.5 tanh(eps), the untrained DSRL-style actor
-                     (the same two). With _selected at the end only in the selected phase
+  zero_noise, quarter_noise, half_noise, most_noise, box_noise   no actor: the noise eps is replaced by 0, eps / 4, eps / 2, 3 eps / 4 or 1.5 tanh(eps),
+                     the untrained DSRL-style actor (the same two). With _selected at the end only in the selected phase
+  selected_mean, selected_scale, everywhere_mean, everywhere_scale   the trained actor of the main runs, but only its mean (noise scale 1) or only
+                     its noise scale (mean 0) (the same two)
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
 
 They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained, and whether a
@@ -23,7 +25,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import numpy as np
 
 
-NOISE = dict(zero_noise=lambda e: 0 * e, half_noise=lambda e: 0.5 * e, box_noise=lambda e: 1.5 * np.tanh(e))
+NOISE = dict(zero_noise=lambda e: 0 * e, quarter_noise=lambda e: 0.25 * e, half_noise=lambda e: 0.5 * e, most_noise=lambda e: 0.75 * e,
+             box_noise=lambda e: 1.5 * np.tanh(e))
+PART = ("mean", "scale")
 
 
 class NoActor:
@@ -34,6 +38,17 @@ class NoActor:
 
     def act(self, s, xi):
         return self.f(xi)
+
+
+class PartActor:
+    """A trained actor N(mu, sd^2) of which only the mean or only the noise scale is used."""
+
+    def __init__(self, agent, part):
+        self.agent, self.part, self.last_kl = agent, part, 0.0
+
+    def act(self, s, xi):
+        mu = self.agent.act(s, None)
+        return mu + xi if self.part == "mean" else self.agent.act(s, xi) - mu
 
 
 class ByPhase:
@@ -61,12 +76,15 @@ def work(job):
     runs = runs_root() / "main" / ckpt / objective
     if (out / "done.json").exists():
         return job, "exists"
-    on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") or name.endswith("_selected") else ranked[:2] if name == "composed_top2" else ranked
+    on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") or name.endswith("_selected") or name in ("selected_mean", "selected_scale") else ranked[:2] if name == "composed_top2" else ranked
     if name == "everywhere_gated":
         run = load_run(runs / "everywhere_phase" / f"r{r}")
     elif (f := NOISE.get(name.removesuffix("_selected"))) is not None:
         run = load_run(runs / "everywhere" / f"r{r}")
         run.agent = NoActor(f)
+    elif name.split("_")[-1] in PART:
+        run = load_run(runs / (ranked[0] if name.startswith("selected") else "everywhere") / f"r{r}")
+        run.agent = PartActor(run.agent, name.split("_")[-1])
     else:
         part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name.endswith("_quarter") else runs / p / f"r{r}"
         parts = {p: load_run(part(p)) for p in on}
@@ -83,14 +101,14 @@ def work(job):
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from make_jobs import CONDITIONS, MAIN, ranking
+    from make_jobs import CAN8, CONDITIONS, MAIN, ranking
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--replicates", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--names", nargs="+", default=["composed", "composed_top2", "everywhere_gated"])
     a = ap.parse_args()
-    names = lambda k: [n for n in a.names if k in MAIN or n == "composed"]
-    jobs = [(c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in CONDITIONS[::-1] for n in names((c, o))]
+    names = lambda k: [n for n in a.names if k in MAIN or n == "composed" and k in CONDITIONS or n.startswith("half_noise") and k[0] == CAN8]
+    jobs = [(c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in [*CONDITIONS[::-1], (CAN8, "precise")] for n in names((c, o))]
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(work, jobs):
             print(*r, flush=True)

@@ -150,7 +150,7 @@ def sensitivity(scores: dict, conds, reps) -> dict:
     return out
 
 
-def second_policy(ix, scores, reps) -> dict:
+def second_policy(ix, scores, reps, extra=None) -> dict:
     """The same prediction for the stronger Can policy, which was not used in any pilot."""
     k = (CAN8, "precise")
     P = prediction(ix, scores, [k], reps)
@@ -158,7 +158,8 @@ def second_policy(ix, scores, reps) -> dict:
     cells = {m: outcomes(ix, k, m, reps) for m in ("frozen", "everywhere", *PHASES, *(m for m in ("everywhere_x4", "place_x4") if all((*k, m, r) in ix for r in reps)))}
     sel = [eval_rate(ix[(*k, p, r)]) for p, r in zip(pick, reps)]
     ok = [eval_rate(ix[(*k, p, r)], key="success") for p, r in zip(pick, reps)]
-    return dict(prediction=P, cells=cells, selected=dict(objective=describe(sel), success=describe(ok)),
+    M = {m: [float(np.mean(v[str(r)])) for r in reps] for m, v in (extra or {}).get("mixed", {}).get(LABEL[k], {}).items() if all(str(r) in v for r in reps)}
+    return dict(prediction=P, cells=cells, mixed={m: dict(describe(v), selected_minus=compare(sel, v)) for m, v in M.items()}, selected=dict(objective=describe(sel), success=describe(ok)),
                 against={m: compare(sel, c["objective"]["values"]) for m, c in cells.items()})
 
 
@@ -287,7 +288,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
     if all("first_episodes" in scores[LABEL[k]][str(r)] for k in CONDITIONS for r in reps):
         S["sensitivity"] = sensitivity(scores, CONDITIONS, reps)
     if LABEL[CAN8, "precise"] in scores:
-        S["second_policy"] = second_policy(ix, scores, reps)
+        S["second_policy"] = second_policy(ix, scores, reps, extra)
     if extra:
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
         S["mixed"] = mixed(ix, extra, S["cells"], reps)
