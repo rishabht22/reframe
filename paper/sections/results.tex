@@ -17,20 +17,40 @@ On both benchmark objectives a single phase carries almost all of the possible i
 alone reach \CanSuccessReach\%, \CanSuccessTransport\% and \CanSuccessPlace\%. On Square the reach phase does this, from
 \SquareSuccessFrozen\% to \SquareSuccessReach\%.
 
-Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone, and only \SquareSuccessAll\% on Square, where it
-gains nothing over the frozen policy. The second primary comparison takes the phase that the steering score selected in each replicate, which was the grasp on
+Steering in all phases reaches \CanSuccessAll\% on Can, about the same as the grasp alone. On Square it reaches only \SquareSuccessAll\% with the same
+number of updates and gains nothing over the frozen policy. The second primary comparison takes the phase that the steering score selected in each replicate, which was the grasp on
 Can and the reach on Square every time. On Can the selected phase minus all phases is \DiffCanSuccessAll. On Square it is
-\DiffSquareSuccessAll. Steering less is therefore never worse here by more than a few points, and on Square it is the only thing that works.
+\DiffSquareSuccessAll. \Cref{sec:budget} shows that this advantage belongs to the size of the training budget.
 
 The stricter objectives show where one phase is not enough. To place the can within 200 steps, or within \SI{6}{\centi\metre} of the bin centre,
 the robot has to do several things better, and the gains of the single phases are small. On Can they add up: the four single-phase gains sum to
 \SumGainCanFast{} points for the fast objective, and steering all phases gains \AllGainCanFast. For the precise objective these numbers are
 \SumGainCanPrecise{} and \AllGainCanPrecise. Steering all phases beats the selected phase on both objectives (selected minus all: \DiffCanFastAll{} and
 \DiffCanPreciseAll). For benchmark success on Can they are \SumGainCanSuccess{} and \AllGainCanSuccess, so there the phases repair partly
-the same failures. On Square the sum is \SumGainSquareSuccess, but steering all phases realises only \AllGainSquareSuccess. We come back to this in \cref{sec:why}.
+the same failures. On Square the sum is \SumGainSquareSuccess, but steering all phases realises only \AllGainSquareSuccess.
 
 Steering for a new objective can also harm the original one. When the policy is adapted to finish Square within 250 steps, the benchmark success, which allows
 400 steps, falls from \SquareSuccessFrozen\% to \SquareFastAllBench\% with all phases steered, but is \SquareFastSelectedBench\% with the selected phase.
+
+\subsection{Does the amount of training explain the difference?}
+\label{sec:budget}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{budget.pdf}
+  \caption{Success against the total number of gradient updates, on the same 1200 source episodes. All registered runs use 10k. Mean and 95\% interval over five replicates.
+  Dashed line: the frozen policy.}
+  \label{fig:budget}
+\end{figure}
+
+All registered runs make 10\,000 gradient updates. An actor for one phase
+learns only from the decisions of that phase. An actor for all phases spreads the same updates over all decisions of the episode.
+We therefore repeated the runs with a quarter and with four times the updates (\cref{fig:budget}). This check was added after the registered runs had been seen.
+
+\todo{budget text, check with numbers}
+On Square it changes the picture. With 40\,000 updates steering everywhere rises to \BudgetSquareSuccessAllHigh\% and the DSRL-style actor to
+\BudgetSquareSuccessDsrlHigh\%, close to the selected phase with \BudgetSquareSuccessSelectedHigh\%. The selected phase had reached \BudgetSquareSuccessSelectedMid\% with a quarter of
+that training. Steering only the right phase is thus the faster way to the same result, and not the way to a better one. 
 
 \subsection{Can the right phase be found before adaptation?}
 \label{sec:prediction}

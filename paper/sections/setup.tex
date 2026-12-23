@@ -11,8 +11,8 @@ something to improve. The policies see the pose of the gripper and of the object
 Can, 400 for Square), success within a shorter time (\emph{fast}: 200 and 250 steps), and for Can a placement within \SI{6}{\centi\metre}
 of the bin centre (\emph{precise}). We always report the benchmark success next to the adapted objective.
 
-\textbf{Data and budget.} Every method starts from the same 1200 source episodes of the frozen policy and makes the same number of gradient
-updates. In the online stage every method collects 40\,000 (Can) or 60\,000 (Square) further robot steps.
+\textbf{Data and budget.} Every method starts from the same 1200 source episodes of the frozen policy and makes 10\,000 gradient updates, the first half
+for the critic only. We fixed this number before the main runs without tuning it. It turned out to be too small for some methods, so \cref{sec:budget} varies it. In the online stage every method collects 40\,000 (Can) or 60\,000 (Square) further robot steps.
 
 \textbf{Replicates.} We repeat everything five times. A replicate has its own source episodes, steering scores, network initialisation,
 training episodes and 200 evaluation episodes. Within a replicate all methods share the source episodes, the initial object positions
