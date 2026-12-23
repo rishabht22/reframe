@@ -159,7 +159,11 @@ def macros(S) -> dict:
             for v, x in vs.items():
                 M["Same" + {"100": "NA", "300": "NB", "600": "NC", "near_08": "NearSmall", "near_12": "NearLarge", "lift_10": "LiftSmall", "lift_25": "LiftLarge",
                             "goal_small": "GoalSmall", "goal_large": "GoalLarge"}[v]] = f"{100 * x:.0f}"
+        for k in ("can_success", "square_success"):        # number of replicates in which fewer episodes name the same phase
+            for v, n in (("100", "NA"), ("300", "NB"), ("600", "NC")):
+                M[f"Same{word[k]}{n}"] = str(round(S["replicates"] * S["sensitivity"][k]["first_episodes"][v]))
         M["SameRuleMin"] = f"{100 * min(S['sensitivity']['mean']['rule'].values()):.0f}"
+        M["SameRuleMax"] = f"{100 * max(S['sensitivity']['mean']['rule'].values()):.0f}"
     if "second_policy" in S:
         d = S["second_policy"]
         for m, c in dict(d["cells"], selected=d["selected"]).items():

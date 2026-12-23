@@ -76,11 +76,17 @@ everywhere lacks at the registered budget is training, not structure.
   from fewer episodes. Filled: 10k updates (registered). Open: 40k updates.}
   \label{fig:data}
 \end{figure}
+The score needs several hundred episodes. For benchmark success, the first 600 episodes name the same phase as all 1200 in every replicate. The first 300 do so in
+\SameCanSuccessNB{} of five replicates on Can and \SameSquareSuccessNB{} on Square, and the first 100 in \SameCanSuccessNA{} and \SameSquareSuccessNA.
 \todo{data}
 
 \subsection{Robustness}
 \label{sec:robustness}
-\todo{offsets, thresholds, second policy}
+\textbf{Phase thresholds.} We computed the score again with other distances in the phase rule: 8 or \SI{12}{\centi\metre} for the start of the grasp, 10 or
+\SI{25}{\milli\metre} for a lifted object, and a goal radius that is \SI{3}{\centi\metre} smaller or larger. For benchmark success the selected phase never changed. Over all five
+conditions it stayed the same in \SameRuleMin\% to \SameRuleMax\% of the replicates, depending on the threshold.
+
+\todo{offsets, second policy}
 
 \subsection{Failure cases}
 \label{sec:failures}
