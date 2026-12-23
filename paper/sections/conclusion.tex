@@ -1,8 +1,10 @@
 \section{Conclusion}
 \label{sec:conclusion}
-Steering the noise of a frozen diffusion policy does not have to cover the whole task. On two pick-and-place tasks one phase carried the
-improvement in benchmark success, the grasp on Can and the reach on Square, and a score computed from the policy's own rollouts \todo{found it}. This suggests
+The phases of a manipulation task tell where steering the noise of a frozen diffusion policy pays off. On two pick-and-place tasks one phase carried most of the
+improvement in benchmark success, the grasp on Can and the reach on Square, and a score computed from the policy's own rollouts found it before
+any adaptation. Steering only this phase needs little training. It does not beat steering everywhere when training is long enough, and it
+is not enough when the whole motion has to become faster or more precise. This suggests
 a simple routine before adapting a pretrained policy: record rollouts, score the phases, and look at what the robot does in the phase
-with the highest score. If the objective asks for speed or precision in the whole motion, steer everywhere instead. Open questions are how
-to choose \emph{several} phases together, how to find phases without a hand-written rule, and whether the result holds for large policies with
+with the highest score. Start by steering there, and add the other phases when time and objective ask for it. Open questions are how
+to divide the training between phases, how to find phases without a hand-written rule, and whether the result holds for large policies with
 camera images on real robots.

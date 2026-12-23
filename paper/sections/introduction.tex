@@ -28,7 +28,10 @@ whether the right phase can be found \emph{before} any adaptation. The frozen po
 rollouts already contain thousands of small experiments with the noise. Our \emph{steering score} reads from them how much success a
 learner could gain in each phase.
 
-\todo{results paragraph}
+We find that one phase carries most of the benefit, and that it is a different phase in each task: the grasp when the robot picks up a can, and the
+reach when it picks up a nut by its handle. The steering score names this phase in every repetition. An actor for this phase alone also needs little training. On the nut
+task it is as good as an actor for all phases that was trained four times as long. On the can task it gives most of the gain, and longer training
+of all phases goes beyond it. When the robot must also be fast or precise, the improvement is spread over several phases, and then all of them should be steered.
 
 \noindent Our contributions are:
 \begin{itemize}
@@ -37,5 +40,6 @@ learner could gain in each phase.
   \item a steering score that ranks the phases from recorded rollouts of the frozen policy, without new robot interaction, an expert or labels
     other than success;
   \item an evaluation with \runs{} adaptation runs on two robosuite tasks under five objectives, with five independent
-    repetitions, a registered protocol and comparisons with steering everywhere, with published noise interfaces and with action residuals.
+    repetitions, a registered protocol and comparisons with steering everywhere, with published noise interfaces and with action residuals. It also shows
+    that the ranking of steering methods can change with the amount of training.
 \end{itemize}

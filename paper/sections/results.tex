@@ -47,10 +47,13 @@ All registered runs make 10\,000 gradient updates. An actor for one phase
 learns only from the decisions of that phase. An actor for all phases spreads the same updates over all decisions of the episode.
 We therefore repeated the runs with a quarter and with four times the updates (\cref{fig:budget}). This check was added after the registered runs had been seen.
 
-\todo{budget text, check with numbers}
-On Square it changes the picture. With 40\,000 updates steering everywhere rises to \BudgetSquareSuccessAllHigh\% and the DSRL-style actor to
-\BudgetSquareSuccessDsrlHigh\%, close to the selected phase with \BudgetSquareSuccessSelectedHigh\%. The selected phase had reached \BudgetSquareSuccessSelectedMid\% with a quarter of
-that training. Steering only the right phase is thus the faster way to the same result, and not the way to a better one. 
+The check changes the picture on Square. With 40\,000 updates steering everywhere rises from \BudgetSquareSuccessAllMid\% to \BudgetSquareSuccessAllHigh\% and the
+DSRL-style actor from \BudgetSquareSuccessDsrlMid\% to \BudgetSquareSuccessDsrlHigh\%. They are then level with the reach phase alone, which has \BudgetSquareSuccessSelectedMid\% after 10\,000 updates and
+\BudgetSquareSuccessSelectedHigh\% after 40\,000. Steering only the right phase is a faster way to the same result here, not a way to a better one.
+
+On Can the actor for the grasp gains little from more training (\BudgetCanSuccessSelectedMid\% to \BudgetCanSuccessSelectedHigh\%), while steering everywhere rises to \BudgetCanSuccessAllHigh\% and the
+DSRL-style actor to \BudgetCanSuccessDsrlHigh\%. The grasp alone thus gives most of the possible gain with little training, but not all of it.
+\todo{160k; phases at 40k; fast and precise at 40k}
 
 \subsection{Can the right phase be found before adaptation?}
 \label{sec:prediction}

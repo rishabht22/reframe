@@ -46,9 +46,12 @@ a sign that steering helps.
   \input{tables/behaviour}
 \end{table}
 
-\subsection{Why can steering everywhere fail?}
+\subsection{Is it better to train the phases separately?}
 \label{sec:why}
-\todo{mixed, KL control}
+One actor for all phases may suffer from sharing its network and its updates. We therefore took the four actors that were trained for one phase each and used them together, each in
+its own phase, without further training. Together they made 40\,000 updates. They reach \CanSuccessComposed\% on Can and \SquareSuccessComposed\% on Square, while one actor for all phases reaches
+\BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\% with the same total. \todo{quarter, fast/precise; gated} The phases can thus be trained one by one and combined later, but this is no better than
+training them together. What steering everywhere lacks at the registered budget is training, not structure.
 
 \subsection{How many phases, and which directions?}
 \label{sec:ablations}
