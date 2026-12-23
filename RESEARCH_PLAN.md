@@ -111,5 +111,5 @@ No registered run or analysis was changed so far. Exploratory additions, decided
   other three conditions (selected phase and steering everywhere) and to every single phase on both benchmark objectives, to see whether the
   best phase depends on the budget. When the five replicates on Square were complete, with all methods between 64% and 67%, sixteen times the
   updates were added for the selected phase and for steering everywhere, to see whether these are final values, and four times the updates for two and
-  three phases. The registered analyses stay as they are and are reported together with this result. Two further
+  three phases and for the two interfaces with eight directions. The registered analyses stay as they are and are reported together with this result. Two further
   controls (limit per phase with four times the updates, wider network) were dropped after replicate 1 of the first.

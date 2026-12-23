@@ -205,7 +205,7 @@ def budgets(ix, extra, picks, reps) -> dict:
         rate = dict(selected={2500: put("selected_quarter"), 10_000: run(picks[l]), 40_000: run([f"{p}_x4" for p in picks[l]]),
                               160_000: run([f"{p}_x16" for p in picks[l]])},
                     everywhere={2500: same("everywhere_quarter"), 10_000: same("everywhere"), 40_000: same("everywhere_x4"), 160_000: same("everywhere_x16")},
-                    dsrl_style={10_000: same("dsrl_style"), 40_000: same("dsrl_style_x4")},
+                    **{m: {10_000: same(m), 40_000: same(f"{m}_x4")} for m in ("dsrl_style", "pss_style", "random_k8")},
                     composed={10_000: put("composed_quarter"), 40_000: put("composed")})
         rate = {m: {str(n): v for n, v in d.items() if not np.isnan(v).any()} for m, d in rate.items()}
         out[l] = dict(rate={m: {n: describe(v) for n, v in d.items()} for m, d in rate.items()},

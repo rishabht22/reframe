@@ -134,8 +134,9 @@ def prediction(S):
     return fig
 
 
-def forest(S, rows, keys=("can_success", "square_success"), xlabel="success (%)", height=None):
-    fig, axs = plt.subplots(1, 2, figsize=(COL, height or .21 * len(rows) + .62), sharey=True)
+def forest(S, rows, keys=("can_success", "square_success"), xlabel="success (%)"):
+    """One row per method. Filled: 10,000 gradient updates. Open: 40,000, where they were run."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, .235 * len(rows) + .62), sharey=True)
     for ax, key in zip(axs, keys):
         c = S["cells"][key]
         ax.axvline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
@@ -144,7 +145,11 @@ def forest(S, rows, keys=("can_success", "square_success"), xlabel="success (%)"
                 continue
             d = {k: 100 * v for k, v in c[m]["objective"].items() if k != "values"}
             col = COLOR["grasp"] if m.startswith("selected") else EVERY if m.startswith("everywhere") else MUTED
-            interval(ax, -i, d, col, vertical=False)
+            long = S["budget"][key]["rate"].get(m, {}).get("40000") or c.get(f"{m}_x4", {}).get("objective")
+            interval(ax, -i + .17 * bool(long), d, col, vertical=False)
+            if long:
+                ax.plot([100 * long["lo"], 100 * long["hi"]], [-i - .17] * 2, color=col, lw=1.1, zorder=3)
+                ax.plot(100 * long["mean"], -i - .17, "o", mfc="white", mec=col, mew=1.1, ms=4, zorder=4)
         ax.set(title=TITLE[key], yticks=[-i for i in range(len(rows))], yticklabels=[l for _, l in rows], ylim=(-len(rows) + .4, .6), xlabel=xlabel)
         grid(ax, "x")
         ax.tick_params(axis="y", length=0)
