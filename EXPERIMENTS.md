@@ -28,8 +28,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | registered | `results/e1_number_of_directions/` | |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
-| E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | PENDING | 200 to 204 | registered | `results/e3_failures/table.json` | |
-| E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | PENDING | 200 to 209 | registered | `results/e4_*/` | |
+| E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | registered | `results/e3_failures/table.json` | |
+| E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | registered | `results/e4_*/` | |
 
 ## Registration notes
 
