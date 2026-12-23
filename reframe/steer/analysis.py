@@ -240,7 +240,7 @@ def grasps(G: dict, picks, reps) -> dict:
         g = G[k[0].split("_")[0]]
         ok = [str(r) for r in reps if str(r) in g and "frozen" in g[str(r)]["methods"]]
         name = dict(frozen={r: "frozen" for r in ok}, everywhere={r: "everywhere" for r in ok}, selected={r: picks[LABEL[k]][reps.index(int(r))] for r in ok})
-        name.update({p: {r: p for r in ok} for p in (*PHASES, "everywhere_x4") if all(p in g[r]["methods"] for r in ok)})
+        name.update({p: {r: p for r in ok} for p in (*PHASES, "everywhere_x4", "half_noise_selected") if all(p in g[r]["methods"] for r in ok)})
         o = out[LABEL[k]] = dict(replicates=len(ok), coordinate=coordinate, methods={})
         rate = lambda s, w: float(np.mean(s[w])) if w.any() else np.nan
         for m, v in name.items():

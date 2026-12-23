@@ -87,7 +87,7 @@ def macros(S) -> dict:
              "everywhere_x4": "AllLong", "everywhere_quarter": "AllShort", "everywhere_phase_x4": "AllPhaseLong", "dsrl_style_x4": "DsrlLong", "pss_style_x4": "PssLong", "random_k8_x4": "RandomLong", "grasp_x4": "GraspLong", "reach_x4": "ReachLong", "transport_x4": "TransportLong", "place_x4": "PlaceLong", "top2_x4": "TopTwoLong", "top3_x4": "TopThreeLong",
              "everywhere_x16": "AllMax", "grasp_x16": "GraspMax", "reach_x16": "ReachMax", "selected_n100": "SelectedNA", "selected_n300": "SelectedNB", "everywhere_n100": "AllNA", "everywhere_n300": "AllNB", "selected_n100_x4": "SelectedNALong",
              "selected_n300_x4": "SelectedNBLong", "everywhere_n100_x4": "AllNALong", "everywhere_n300_x4": "AllNBLong",
-             "best_n100": "BestNA", "best_n300": "BestNB", "best_n100_x4": "BestNALong", "best_n300_x4": "BestNBLong", "residual": "Residual"}
+             "best_n100": "BestNA", "best_n300": "BestNB", "best_n100_x4": "BestNALong", "best_n300_x4": "BestNBLong", "residual": "Residual", "half_noise_selected": "HalfNoise"}
     whole = lambda x: f"{100 * x:.0f}".replace("-0", "0").replace("-", "$-$")
     unit = lambda d: f"{whole(d['mean'])} {'point' if abs(round(100 * d['mean'])) == 1 else 'points'}"
     interval = lambda d: f"{unit(d)} [{whole(d['lo'])}, {whole(d['hi'])}]"

@@ -38,6 +38,7 @@ def source(ckpt, r):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--methods", nargs="+", required=True)
+    ap.add_argument("--mixed", nargs="*", default=[], help="actors of scripts/eval_mixed.py, without paths")
     a = ap.parse_args()
     out = {}
     for name, ckpt in dict(can=CAN, square=SQUARE).items():
@@ -55,8 +56,8 @@ def main():
                 fifth[c] = dict(edges=q.round(4).tolist(), centre=[round(float(np.median(v[g == i])), 4) for i in range(5)],
                                 success=[round(float(S[ok][g == i].mean()), 4) for i in range(5)], lifted=[round(float(L[ok][g == i].mean()), 4) for i in range(5)])
             out[name][str(r)] = dict(source=fifth, never_closed=round(float(1 - ok.mean()), 4), methods={})
-            for m in a.methods:
-                f = runs_root() / "main" / ckpt / "success" / m / f"r{r}" / "trace.npz"
+            for m in (*a.methods, *a.mixed):
+                f = runs_root() / ("mixed" if m in a.mixed else "main") / ckpt / "success" / m / f"r{r}" / "trace.npz"
                 if f.exists():
                     P, L, S = closings(traced(f))
                     out[name][str(r)]["methods"][m] = dict(point=[None if np.isnan(p[0]) else p.round(4).tolist() for p in P], lifted=L.astype(int).tolist(), success=S.astype(int).tolist())

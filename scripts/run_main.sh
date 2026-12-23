@@ -41,4 +41,5 @@ python scripts/eval_mixed.py --workers "$WORKERS" --names {zero,half,box}_noise{
 FOLLOWUP=$(python scripts/make_jobs.py followup)
 # shellcheck disable=SC2086
 python scripts/eval_robust.py --workers "$WORKERS" --sd 0.01 0.02 --episodes 100 --runs $FOLLOWUP
-python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $FOLLOWUP "main/$SQUARE/success/"{grasp,everywhere_x4}/r{1..5} "main/$CAN/success/everywhere_x4/r"{1..5}
+python scripts/trace_episodes.py --workers "$WORKERS" --episodes 100 --runs $FOLLOWUP "main/$SQUARE/success/"{grasp,everywhere_x4}/r{1..5} "main/$CAN/success/everywhere_x4/r"{1..5} \
+  "mixed/$SQUARE/success/half_noise_selected/r"{1..5} "mixed/$CAN/success/half_noise_selected/r"{1..5}

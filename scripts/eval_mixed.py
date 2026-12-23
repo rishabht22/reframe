@@ -68,19 +68,14 @@ class ByPhase:
         return out
 
 
-def work(job):
+def build(ckpt, objective, r, name, ranked):
+    """The run with the actor that ``name`` stands for, and the phases in which it steers. ``ranked``: phases by falling score."""
     from reframe.steer.phases import PHASES
     from reframe.steer.seeds import runs_root
-    from reframe.steer.train import load_run, replay
-    ckpt, objective, r, name, ranked = job
-    out = runs_root() / "mixed" / ckpt / objective / name / f"r{r}"
+    from reframe.steer.train import load_run
     runs = runs_root() / "main" / ckpt / objective
-    if (out / "done.json").exists():
-        return job, "exists"
     base, _, where = name.rpartition("_")
     if base in NOISE and where in PHASES:
-        if where == ranked[0]:
-            return job, "same as _selected"
         ranked, name = [where, *(p for p in ranked if p != where)], f"{base}_selected"
     on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") or name.endswith("_selected") or name in ("selected_mean", "selected_scale") else ranked[:2] if name == "composed_top2" else ranked
     if name == "everywhere_gated":
@@ -97,6 +92,19 @@ def work(job):
         run = load_run(runs / "everywhere" / f"r{r}")
         run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})
     run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
+    return run, on
+
+
+def work(job):
+    from reframe.steer.seeds import runs_root
+    from reframe.steer.train import replay
+    ckpt, objective, r, name, ranked = job
+    out = runs_root() / "mixed" / ckpt / objective / name / f"r{r}"
+    if (out / "done.json").exists():
+        return job, "exists"
+    if name == f"half_noise_{ranked[0]}":
+        return job, "same as half_noise_selected"
+    run, on = build(*job)
     rows = [dict(steps=0, mode="sample", **replay(run, s)) for s in run.eval_seeds]
     out.mkdir(parents=True, exist_ok=True)
     (out / "eval.jsonl").write_text("".join(json.dumps(x) + "\n" for x in rows))

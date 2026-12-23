@@ -2,13 +2,14 @@
 
     python scripts/trace_episodes.py --runs main/can_dppo_e5000/success/grasp/r1 ... [--episodes 100]
 
-Writes trace.npz into the run directory: observation, step, phase and KL of every decision, the episode it belongs to, and the outcomes. The
+Runs below mixed/ are the actors of scripts/eval_mixed.py. Writes trace.npz into the run directory: observation, step, phase and KL of every decision, the episode it belongs to, and the outcomes. The
 replays use the same resets and noise as the evaluation, so the outcomes must agree with eval.jsonl. The script checks this.
 """
 import argparse
 import json
 import multiprocessing as mp
 import os
+import sys
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 
@@ -21,7 +22,14 @@ def work(job):
     out = runs_root() / run
     if (out / "trace.npz").exists():
         return run, "exists"
-    r, rows, res = load_run(out), [], []
+    if run.startswith("mixed/"):
+        from eval_mixed import build
+        from make_jobs import ranking
+        _, ckpt, objective, name, rep = run.split("/")
+        r = build(ckpt, objective, int(rep[1:]), name, ranking(ckpt, objective, int(rep[1:])))[0]
+    else:
+        r = load_run(out)
+    rows, res = [], []
     for j, s in enumerate(r.eval_seeds[:n]):
         res.append(replay(r, s, hook=lambda t, obs, ph, kl: rows.append((j, t, ph, kl, *obs))))
     want = [json.loads(l) for l in open(out / "eval.jsonl")][:n]
@@ -33,6 +41,7 @@ def work(job):
 
 
 if __name__ == "__main__":
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--episodes", type=int, default=100)
