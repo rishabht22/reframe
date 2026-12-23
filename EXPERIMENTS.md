@@ -27,7 +27,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | completed | `results/c4_noise_removed/table.json` | Yes on Can (+20 and +14.5 points), not on Square. Removing four random directions also helps on Can (+12 and +10), so a part of the gain is general. Removing raw or gripper-only directions is worse than removing random ones on all three policies |
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
 | E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
-| C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | registered | `results/c5_noise_scale/table.json` | |
+| C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | done | `results/c5_noise_scale/table.json` | All three predictions failed. Can e5000 47.0 to 67.5 at scale 0.5; Can e8000 84.5 to 90.0; Square 51.0 to 57.0 at 0.75 (interval includes 0). Published before us by DS-GRPO |
 | E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
@@ -334,14 +334,21 @@ method, ours included, should be compared with. We did not have it.
 - E6 predictions: (1) the frozen policy gains at least 0.05 in all three settings (60%); (2) the balanced controllers with scaled noise beat the frozen policy with the same scale by at least 0.05 in at least two of the
   three settings (65%); (3) with scaled noise, balanced minus raw is positive in at least two settings (70%). If (2) fails, training for 100,000 steps gives little that turning down the noise does not, and the paper says so.
 
-**C5, Can cases** (2026-12-23, 13:02 UTC; 200 episodes per cell, success in percent; Square still running):
+**C5, outcome** (Can cases written 2026-12-23, 13:02 UTC; Square 14:17 UTC; 200 episodes per cell, success in percent; in brackets the change from full noise with its 95% interval, paired by episode):
 
 | Noise multiplied by | 1 | 0.9 | 0.75 | 0.5 | 0.25 |
 |---|---|---|---|---|---|
-| Can e5000 | 47.0 | 50.5 | 63.5 | 67.5 | 47.0 |
-| Can e8000 | 84.5 | 87.5 | 90.0 | 90.0 | 85.0 |
+| Can e5000 | 47.0 | 50.5 (+3.5 [-2.8, +9.8]) | 63.5 (+16.5 [+8.9, +24.1]) | 67.5 (+20.5 [+11.6, +29.4]) | 47.0 (0.0 [-8.7, +8.7]) |
+| Can e8000 | 84.5 | 87.5 (+3.0 [-1.2, +7.2]) | 90.0 (+5.5 [+0.1, +10.9]) | 90.0 (+5.5 [+0.4, +10.6]) | 85.0 (+0.5 [-5.7, +6.7]) |
+| Square | 51.0 | 52.0 (+1.0 [-6.0, +8.0]) | 57.0 (+6.0 [-1.1, +13.1]) | 48.0 (-3.0 [-11.8, +5.8]) | 35.0 (-16.0 [-24.7, -7.3]) |
 
-- By the rule, E6 uses 0.5 for Can e5000 (D1) and 0.75 for Can e8000 (D2, D3; a tie with 0.5, so the larger one). The three configurations were written now, before any replay.
+- **Prediction 1 failed:** the gain is at least 0.10 on Can e5000 only. **Prediction 2 failed:** on Can e8000 scaling gains 5.5 points, and the prediction asked for 9.5. **Prediction 3 failed:** Square gains 6.0 points
+  at 0.75, and the prediction said less than 5; the interval includes 0, so this is not evidence that Square gains either.
+- The best of four scales was picked on the same episodes, so the best cells are a little too good. E6 uses other episodes. Removing the balanced part (C4) and scaling (C5) were measured on different episodes, where the
+  same frozen Can e8000 policy scored 74.0 and 84.5; their gains can be compared only roughly.
+- **This is a replication, not a finding of ours.** A search after the runs found DS-GRPO (arXiv 2612.30695, 18 December 2026, App. B.4, Table 9): frozen policies released with DPPO (the files are not named; our Square policy
+  comes from the DSRL release and may be a different one), also with 8 DDIM steps, at scales 1, 0.5 and 0.25. Can: 41.5, 69.5, 47.5; Square: 52.5, 51.5, 37.5. Our Can e5000 and Square numbers are close to theirs. LoRN (arXiv 2611.23628) also notes that RoboMimic policies do best at smaller noise. The paper credits both.
+- By the rule, E6 uses 0.5 for Can e5000 (D1) and 0.75 for Can e8000 (D2, D3; a tie with 0.5, so the larger one). The three configurations were written at 13:02 UTC, before any replay.
 
 ### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 

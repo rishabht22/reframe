@@ -66,6 +66,18 @@ decides whether a controller can act with its mean? Four web searches; the full 
 - LP-DS (2606.01151) specifies a deterministic shift added to sampled noise, which is our way of acting during training and in the primary comparison.
 - Selected Diffusion Noise (2606.14084) chooses among sampled noise vectors at test time, without training. Related to the idea of improving a policy only through its noise; it steers no directions.
 
+## Scaling all of the noise down (checked 2026-12-23, 14:15 UTC, after C5)
+
+Question: has anyone multiplied the initial noise of a frozen robot policy by a number below 1? **Yes. C5 is a replication and must be written as one.**
+
+- **DS-GRPO, Huang et al., arXiv 2612.30695 (18 Dec 2026), App. B.4 and Table 9 read.** A "training-free noise-temperature baseline": released DPPO policies (files not named), 8 DDIM steps, scales 1, 0.5 and 0.25. Can 41.5, 69.5, 47.5;
+  Square 52.5, 51.5, 37.5; Lift falls from 75.5 to 12.5. Their learned steering stays above the best scale on every task shown, with demonstrations or an expert as supervision. The method learns a mean and a scale for all
+  directions; its text has no subspace, no ranking and no comparison of directions.
+- LoRN (2611.23628), Sec. 4, Fig. 2 and the discussion, read: scales the noise of four frozen policies; "every policy fails" far from 1; the RoboMimic policies "reach their highest success at smaller norms".
+- Genetic denoising (2510.21991), Sec. 2.3 to 4 read: lowers the noise *injected during* denoising of a DDPM sampler, not the initial noise, and also gains success. Related, a different knob.
+- Skill-adaptive noise scheduling (2611.30264), searched: during grasping the gripper dimension settles early in the denoising, positions later. About denoising time, not about directions of the initial noise.
+- What is left for us: **which directions** the harmful and the needed noise lie in (C4), and what this means for a controller that steers only a few of them (C4b, E5). The search does not prove that nobody did this.
+
 ## Still to do
 
 - Check papers that cite PSS again before submission.

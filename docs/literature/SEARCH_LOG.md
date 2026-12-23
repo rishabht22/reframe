@@ -138,3 +138,12 @@ Not done in the second pass: full reads of the proofs in ASNS Appendix C, DPPO b
 | Reduced variance or low temperature of the initial noise, robot policies | WebSearch | Golden tickets, WarmPrior 2605.13959 (learned prior), Selected Diffusion Noise 2606.14084 |
 | PSS by its title, with gripper terms | WebSearch | PSS, LoRN, DLSRL, 2609.15014 and 2612.08756 (titles only); no gripper analysis |
 | Full text of 2609.33765, 2603.15757, 2606.14084, 2506.15799, 2606.01151, 2611.23628, 2612.08756, 2612.04832, searched for terms, passages read | arxiv.org | See `REDESIGN_REVIEW.md` |
+
+## 8. Redesign, scaling the noise (2026-12-23, 14:15 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| Low temperature sampling, scale of the initial noise, frozen diffusion policy | WebSearch | **DS-GRPO 2612.30695 (same test as C5)**, LoRN, genetic denoising 2510.21991, 2612.17766 (exploration; not opened) |
+| Zero initial noise or reduced noise variance for flow-matching policies | WebSearch | Flow-GRO 2612.30686 (trained source mean), VITA, Delta flow; titles and summaries only; no test on frozen policies seen |
+| Gripper against arm in the initial noise, grasp success | WebSearch | Skill-adaptive noise scheduling 2611.30264, ADPro; no comparison of directions |
+| Full text of 2612.30695, 2611.23628, 2510.21991 (passages read), 2611.30264, 2611.04543 (searched for gripper terms) | arxiv.org | See `REDESIGN_REVIEW.md` |

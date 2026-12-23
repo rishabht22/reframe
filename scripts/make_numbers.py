@@ -107,6 +107,16 @@ def claims():
         gain, loss = 100 * t[key]["without_balanced"]["minus_random"]["mean"], -100 * t[key]["without_raw"]["minus_random"]["mean"]
         add(f"DropBalGain{tag}", f"{gain:.0f}", f"{name}: success without the noise in the balanced directions minus without random ones, points, paired by episode", src)
         add(f"DropRawLoss{tag}", f"{loss:.0f}", f"{name}: success without the noise in random directions minus without the raw ones, points, paired by episode", src)
+    src = "results/c5_noise_scale/changes.json"
+    full, t = json.loads((REPO / "results/c5_noise_scale/table.json").read_text())["table"], json.loads((REPO / src).read_text())["changes"]
+    for tag, key, name in (("CanA", "can_e5000", "Can (5000)"), ("CanB", "can_e8000", "Can (8000)"), ("Square", "square", "Square")):
+        add(f"ScaleFull{tag}", half_up(100 * full[key]["scale_100"]["success"]), f"{name}, frozen policy with full noise, episodes of C5: success in percent", "results/c5_noise_scale/table.json")
+        for word, cond, c in (("Nine", "scale_090", 0.9), ("ThreeQ", "scale_075", 0.75), ("Half", "scale_050", 0.5), ("Quarter", "scale_025", 0.25)):
+            add(f"Scale{word}{tag}", half_up(100 * t[key][cond]["success"]), f"{name}, frozen policy with all noise multiplied by {c}: success in percent, 200 episodes", src)
+        best = max(t[key].values(), key=lambda v: v["success"])["minus_reference"]                    # best of four scales, chosen on the same episodes
+        add(f"ScaleGain{tag}", f"{100 * best['mean']:.1f}", f"{name}: gain of the best noise scale below 1 over full noise, points, paired by episode", src)
+        add(f"ScaleGainLow{tag}", f"{100 * best['ci95'][0]:.1f}", f"{name}: lower end of the 95% interval of that gain, points", src)
+        add(f"ScaleGainHigh{tag}", f"{100 * best['ci95'][1]:.1f}", f"{name}: upper end of the 95% interval of that gain, points", src)
     src = "results/c3b_square_lift/table.json"
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:

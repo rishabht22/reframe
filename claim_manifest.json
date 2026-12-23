@@ -867,6 +867,198 @@
    "status": "verified"
   },
   {
+   "id": "ScaleFullCanA",
+   "text": "Can (5000), frozen policy with full noise, episodes of C5: success in percent",
+   "value": "47",
+   "source": "results/c5_noise_scale/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleNineCanA",
+   "text": "Can (5000), frozen policy with all noise multiplied by 0.9: success in percent, 200 episodes",
+   "value": "51",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleThreeQCanA",
+   "text": "Can (5000), frozen policy with all noise multiplied by 0.75: success in percent, 200 episodes",
+   "value": "64",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleHalfCanA",
+   "text": "Can (5000), frozen policy with all noise multiplied by 0.5: success in percent, 200 episodes",
+   "value": "68",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleQuarterCanA",
+   "text": "Can (5000), frozen policy with all noise multiplied by 0.25: success in percent, 200 episodes",
+   "value": "47",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainCanA",
+   "text": "Can (5000): gain of the best noise scale below 1 over full noise, points, paired by episode",
+   "value": "20.5",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainLowCanA",
+   "text": "Can (5000): lower end of the 95% interval of that gain, points",
+   "value": "11.6",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainHighCanA",
+   "text": "Can (5000): upper end of the 95% interval of that gain, points",
+   "value": "29.4",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleFullCanB",
+   "text": "Can (8000), frozen policy with full noise, episodes of C5: success in percent",
+   "value": "85",
+   "source": "results/c5_noise_scale/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleNineCanB",
+   "text": "Can (8000), frozen policy with all noise multiplied by 0.9: success in percent, 200 episodes",
+   "value": "88",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleThreeQCanB",
+   "text": "Can (8000), frozen policy with all noise multiplied by 0.75: success in percent, 200 episodes",
+   "value": "90",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleHalfCanB",
+   "text": "Can (8000), frozen policy with all noise multiplied by 0.5: success in percent, 200 episodes",
+   "value": "90",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleQuarterCanB",
+   "text": "Can (8000), frozen policy with all noise multiplied by 0.25: success in percent, 200 episodes",
+   "value": "85",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainCanB",
+   "text": "Can (8000): gain of the best noise scale below 1 over full noise, points, paired by episode",
+   "value": "5.5",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainLowCanB",
+   "text": "Can (8000): lower end of the 95% interval of that gain, points",
+   "value": "0.1",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainHighCanB",
+   "text": "Can (8000): upper end of the 95% interval of that gain, points",
+   "value": "10.9",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleFullSquare",
+   "text": "Square, frozen policy with full noise, episodes of C5: success in percent",
+   "value": "51",
+   "source": "results/c5_noise_scale/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleNineSquare",
+   "text": "Square, frozen policy with all noise multiplied by 0.9: success in percent, 200 episodes",
+   "value": "52",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleThreeQSquare",
+   "text": "Square, frozen policy with all noise multiplied by 0.75: success in percent, 200 episodes",
+   "value": "57",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleHalfSquare",
+   "text": "Square, frozen policy with all noise multiplied by 0.5: success in percent, 200 episodes",
+   "value": "48",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleQuarterSquare",
+   "text": "Square, frozen policy with all noise multiplied by 0.25: success in percent, 200 episodes",
+   "value": "35",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainSquare",
+   "text": "Square: gain of the best noise scale below 1 over full noise, points, paired by episode",
+   "value": "6.0",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainLowSquare",
+   "text": "Square: lower end of the 95% interval of that gain, points",
+   "value": "-1.1",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaleGainHighSquare",
+   "text": "Square: upper end of the 95% interval of that gain, points",
+   "value": "13.1",
+   "source": "results/c5_noise_scale/changes.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "LiftAllSquare",
    "text": "Square, frozen policy with all noise: episodes in which the nut was lifted, percent",
    "value": "83",

@@ -224,7 +224,12 @@ and \NoiseRandomCanB\%. So a little randomness is enough to trigger the grasp.
 
 We then did the opposite and removed only the noise inside four chosen directions, on \NoiseEpisodes{} new episodes (Table~\ref{tab:drop}). On both Can policies, removing the balanced part helps most, without any training.
 A good part of this gain comes from having less noise: removing four random directions helps as well. Removing the raw part is worse than removing random directions on all three policies, by \DropRawLossCanA, \DropRawLossCanB{} and
-\DropRawLossSquare{} points. So the two rankings pick out noise that plays opposite roles: on Can the policy does best without the noise in the balanced directions, and all three policies need the noise in the raw ones. \pending{scaling all noise (C5)}
+\DropRawLossSquare{} points. So the two rankings pick out noise that plays opposite roles: of these four choices, the balanced part is the best one to remove on Can, and the raw part is the worst one on all three policies.
+
+The simplest way to have less noise is to multiply all of it by one number below 1. Huang et al.\ tried this on released RoboMimic policies and found a large gain on Can and none on Square~\cite{huang2026dsgrpo}; Liu et al.\ also
+report that these policies do best with smaller noise~\cite{liu2026lorn}. We repeated the test on our three policies (Table~\ref{tab:scale}). On Can (5000) the best of four scales gains \ScaleGainCanA{} points (95\% interval $[\ScaleGainLowCanA,\ScaleGainHighCanA]$),
+on Can (8000) \ScaleGainCanB{} $[\ScaleGainLowCanB,\ScaleGainHighCanB]$ and on Square \ScaleGainSquare{} $[\ScaleGainLowSquare,\ScaleGainHighSquare]$. These gains are slightly too high, because the best scale was picked on the same
+episodes. The test needs no training and no directions, but it does need \NoiseEpisodes{} episodes for every scale that is tried, and the best scale differs between policies. A steering method should be compared with it.
 
 \begin{table}[t]
 \centering
@@ -240,6 +245,24 @@ Policy & All noise & balanced & random & gripper-only & raw \\
 Can (5000) & \DropAllCanA & \DropBalCanA & \DropRandomCanA & \DropGripCanA & \DropRawCanA \\
 Can (8000) & \DropAllCanB & \DropBalCanB & \DropRandomCanB & \DropGripCanB & \DropRawCanB \\
 Square & \DropAllSquare & \DropBalSquare & \DropRandomSquare & \DropGripSquare & \DropRawSquare \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Success (\%) of the frozen policies when all of the random noise is multiplied by one number. \NoiseEpisodes{} episodes per entry, not the same episodes as in Table~\ref{tab:drop}.}
+\label{tab:scale}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{5}{c}{Noise multiplied by} \\
+\cmidrule(lr){2-6}
+Policy & 1 & 0.9 & 0.75 & 0.5 & 0.25 \\
+\midrule
+Can (5000) & \ScaleFullCanA & \ScaleNineCanA & \ScaleThreeQCanA & \ScaleHalfCanA & \ScaleQuarterCanA \\
+Can (8000) & \ScaleFullCanB & \ScaleNineCanB & \ScaleThreeQCanB & \ScaleHalfCanB & \ScaleQuarterCanB \\
+Square & \ScaleFullSquare & \ScaleNineSquare & \ScaleThreeQSquare & \ScaleHalfSquare & \ScaleQuarterSquare \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 13:05 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 14:17 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -24,16 +24,15 @@ Updated 2026-12-23, 13:05 UTC. Read this first after an interruption, then act o
 - **C4b done, large effect** (development seeds): balanced controllers acting without the noise in their own directions reach 0.85 instead of 0.64; raw ones fall from 0.58 to 0.11. E5 repeats this on the
   final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
 - C4 done: on Can the frozen policy gains 20 and 14.5 points without the noise in the balanced directions, 12 and 10 without random ones; on all three policies removing the raw part is worse than removing random ones.
-  C5 (scale all of the noise): halving it brings Can e5000 from 47 to 67.5 without training; Can e8000 gains 5.5 at 0.75. Square is running. E6 follows after D1 to D3.
+- C5 done, all three predictions failed: scaling all noise gains 20.5 points on Can e5000 (scale 0.5), 5.5 on Can e8000, and 6.0 on Square (interval includes 0). **It repeats a published test** (DS-GRPO, arXiv 2612.30695,
+  Table 9); the paper credits it. What stays ours is which directions the harmful and the needed noise lie in. E6 follows after D1 to D3.
 - **Plan 1.0 is frozen** (commit 3f7ba8d). D1 is finished (45 runs). **Running: D2, D3** (90 runs, seeds 200 to 209).
 
 ## Next action
 
 1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
-   `python scripts/run_matrix.py --workers 3 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
-   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c5_noise_scale.json`,
-   then `python scripts/noise_changes.py --results c5_noise_scale --reference scale_100`.
-   Use `--workers 4` for the driver once it is finished.
+   `python scripts/run_matrix.py --workers 4 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
+   `--status` shows progress.
    Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
 2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
 3. When D1 to D3 are complete, in this order:
@@ -47,7 +46,7 @@ Updated 2026-12-23, 13:05 UTC. Read this first after an interruption, then act o
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Tables: `scripts/make_tables.py` (the main table and the E5 table; run it after E5).
-5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. The noise section is written from C3, C3b and C4 and waits for C5. Still to be written: the main result, E5, ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
+5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. The noise section is written (C3, C3b, C4, C5). Still to be written: the main result, E5, ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
 6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), and a last literature check.
 
 ## Safety net
