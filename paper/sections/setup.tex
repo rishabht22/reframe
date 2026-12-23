@@ -18,7 +18,8 @@ for the critic only. We fixed this number before the main runs without tuning it
 training episodes and 200 evaluation episodes. Within a replicate all methods share the source episodes, the initial object positions
 and the policy noise of the evaluation. An untrained actor with the KL limit therefore reproduces the frozen policy episode by episode. During the evaluation the
 actor draws its noise from its Gaussian, as in training. We report means and
-95\% Student-$t$ intervals over the five replicates.
+95\% Student-$t$ intervals over the five replicates. An exact sign-flip test on five replicates cannot give a $p$-value below 0.06, so we rely on intervals and show the single
+replicates.
 
 \textbf{Compared methods.}
 \begin{itemize}

@@ -18,7 +18,7 @@ behaviour among the motions that the policy already knows \cite{wagenmaker2025ds
 
 Existing methods steer the noise from the beginning of an episode to its end. Yet a manipulation task consists of phases that differ a lot. While
 the arm moves toward an object, many motions are equally good. When the gripper closes, a centimetre decides between success and
-failure. The learner does not know this. It sees one success or failure at the end of about eighty decisions and has to find out which of them
+failure. The learner does not know this. It sees one success or failure after 50 to 100 decisions and has to find out which of them
 mattered. Every steered decision that did not matter is a chance to learn something wrong from this weak signal, and to move the policy
 away from behaviour that worked.
 
