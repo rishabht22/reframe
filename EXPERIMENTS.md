@@ -28,6 +28,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | registered | `results/e1_number_of_directions/` | |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
+| E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | PENDING | 200 to 204 | registered | `results/e3_failures/table.json` | |
+| E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | PENDING | 200 to 209 | registered | `results/e4_*/` | |
 
 ## Registration notes
 
@@ -234,6 +236,21 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
 
 **B7 outcome.** Objective, seeds 100 / 101: 0.32 / 0.35 at the start, 0.44 / 0.57 after 100,000 steps (mean gain 0.17). Benchmark success 0.78 / 0.85 at the start,
 0.73 / 0.87 at the end. The median time of a successful episode fell from 176 / 178 to 161 / 162 steps. Passed, so it becomes D3. Both predictions held.
+
+### E2, E3 and E4 (2026-12-23, 02:05 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
+
+E1 to E4 are part of the frozen plan. This note fixes what the plan left open. Nothing here changes D1 to D3.
+
+- **E3.** The final controllers (frozen, balanced, raw, gripper-only, all 28; seeds 200 to 204) replay their 100 evaluation episodes while the paths are recorded. Each episode gets exactly
+  one outcome: objective *met*; benchmark success but objective *missed*; lifted and still *held* when time ran out; lifted and *dropped* outside its compartment; *not lifted* by 2 cm. The
+  script `scripts/failure_analysis.py` was written and tried on the B8 replays of the development controllers. There the frozen policy never lifted the can in 35% of the episodes and the
+  balanced controllers in 15%.
+- E3 predictions: (1) in D1, for balanced and for raw, the share of episodes without a lift falls by at least half of the gain in success (75%); (2) in D2, balanced lowers the
+  share of *missed* placements (75%) and lowers it more than gripper-only does (60%); (3) in D3, balanced lowers the share of *missed* deadlines (65%).
+- **E4.** All steered and residual controllers and the frozen policy, all their seeds, 100 episodes each, with the random part of the noise set to zero. Constant noise is left out: it has no random part.
+- E4 predictions: without noise every steered controller stays below 0.15 success in D1 (80%), as in B8. In D2 and D3 no method scores higher without noise than with it (70%).
+- **E2** predictions: an error of 20 mm costs every controller and the frozen policy at least 0.10 success (70%); at 10 mm the balanced controller still beats the frozen policy (75%).
+- `scripts/replay_controllers.py` gained the field `more_seeds`, because balanced and raw have ten seeds and the other methods five.
 
 ### B8 (2026-12-22, 22:30 UTC; seven of the eight B6 runs seen)
 

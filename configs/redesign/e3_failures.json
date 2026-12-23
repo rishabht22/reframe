@@ -1,0 +1,18 @@
+{
+ "name": "e3_failures",
+ "rule": "configs/redesign/c1_can.json",
+ "settings": {
+  "D1": {
+   "replay": "e3_d1_paths",
+   "condition": "sampled"
+  },
+  "D2": {
+   "replay": "e3_d2_paths",
+   "condition": "sampled"
+  },
+  "D3": {
+   "replay": "e3_d3_paths",
+   "condition": "sampled"
+  }
+ }
+}

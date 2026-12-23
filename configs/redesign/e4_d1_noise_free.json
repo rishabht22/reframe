@@ -1,0 +1,49 @@
+{
+ "name": "e4_d1_noise_free",
+ "source": "configs/redesign/d1_can_success.json",
+ "methods": [
+  "frozen",
+  "balanced_k4",
+  "raw_k4",
+  "gripper_k4",
+  "random_k4",
+  "full",
+  "residual"
+ ],
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "more_seeds": {
+  "frozen": [
+   205,
+   206,
+   207,
+   208,
+   209
+  ],
+  "balanced_k4": [
+   205,
+   206,
+   207,
+   208,
+   209
+  ],
+  "raw_k4": [
+   205,
+   206,
+   207,
+   208,
+   209
+  ]
+ },
+ "episodes": 100,
+ "conditions": {
+  "none": {
+   "noise_scale": 0
+  }
+ }
+}

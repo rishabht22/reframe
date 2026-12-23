@@ -1,0 +1,24 @@
+{
+ "name": "e3_d2_paths",
+ "source": "configs/redesign/d2_can_precise.json",
+ "methods": [
+  "frozen",
+  "balanced_k4",
+  "raw_k4",
+  "gripper_k4",
+  "full"
+ ],
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "episodes": 100,
+ "conditions": {
+  "sampled": {
+   "noise_scale": 1
+  }
+ }
+}

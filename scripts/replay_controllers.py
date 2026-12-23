@@ -4,7 +4,7 @@
   python scripts/replay_controllers.py --config configs/redesign/<name>.json [--workers 4]
 
 Config: {"name", "source" (config of a finished matrix), "methods" (names in it, plus "frozen"), "seeds", "episodes",
-"conditions": {condition: {"object_error_mm": 10, "noise_scale": 0}}}, both optional.  Every controller meets the evaluation episodes and noise of its own training
+"conditions": {condition: {"object_error_mm": 10, "noise_scale": 0}}}, both optional; "more_seeds" {method: [...]} adds seeds for some methods.  Every controller meets the evaluation episodes and noise of its own training
 run, so methods stay paired.  Nothing is trained.  An object-position error is one horizontal offset per episode, of fixed length
 and random direction, added to what the policy and the controller observe; the simulator and the success check are unchanged.
 "noise_scale" multiplies the random part of the noise: 0 leaves only the learned shift, and for the frozen policy no noise at all.
@@ -111,7 +111,8 @@ def main():
     if a.child:
         c, m, s = a.child
         return replay(cfg, m, int(s), c, out / f"{c}_{m}_s{s}.json", art / f"{c}_{m}_s{s}.npz")
-    todo = [(c, m, str(s)) for s in cfg["seeds"] for c in cfg["conditions"] for m in cfg["methods"] if not (out / f"{c}_{m}_s{s}.json").exists()]
+    seeds = {m: cfg.get("more_seeds", {}).get(m, []) + cfg["seeds"] for m in cfg["methods"]}
+    todo = [(c, m, str(s)) for s in sorted(set().union(*seeds.values())) for c in cfg["conditions"] for m in cfg["methods"] if s in seeds[m] and not (out / f"{c}_{m}_s{s}.json").exists()]
     running, failed = {}, []
     while todo or running:
         while todo and len(running) < a.workers:
