@@ -41,7 +41,7 @@ def interval(ax, x, d, color, marker="o", size=4.5, vertical=True, **kw):
 def teaser(S):
     """The four phases of both tasks, with the success rate after steering in that phase only."""
     fig = plt.figure(figsize=(WIDE, 2.25))
-    outer = fig.add_gridspec(1, 2, wspace=.19, left=.055, right=.945, top=.93, bottom=.09)
+    outer = fig.add_gridspec(1, 2, wspace=.235, left=.055, right=.94, top=.93, bottom=.09)
     for g, (key, name) in zip(outer, (("can_success", "Can: put the can into its bin"), ("square_success", "Square: put the nut on the peg"))):
         inner = g.subgridspec(2, 4, height_ratios=[1.12, 1], hspace=.04, wspace=.05)
         for i, p in enumerate(PHASES):
@@ -59,12 +59,17 @@ def teaser(S):
             hi = 100 * min(d["hi"], 1)
             ax.plot([i, i], [100 * max(d["lo"], 0), hi], color=INK, lw=.9, zorder=3)
             ax.text(i, hi + 2, f"{100 * d['mean']:.0f}%", va="bottom", ha="center", zorder=5, bbox=dict(fc="white", ec="none", pad=.6))
-        level = {m: 100 * c[m]["objective"]["mean"] for m in ("frozen", "everywhere")}
-        mid, up = sum(level.values()) / 2, 1 if level["everywhere"] >= level["frozen"] else -1
-        half = max(abs(level["everywhere"] - level["frozen"]) / 2, 19)                     # keep the two labels apart
-        for m, col, lab, side in (("frozen", FROZEN, "not\nsteered", -up), ("everywhere", EVERY, "all\nphases", up)):
-            ax.axhline(level[m], color=col, lw=1.1, ls=(0, (4, 2)) if m == "frozen" else "-", zorder=1.5)
-            ax.annotate(lab, (3.5, level[m]), xytext=(3.62, mid + side * half), ha="left", va="center", fontsize=7, linespacing=.9, color=INK, annotation_clip=False,
+        lines = [(100 * c["frozen"]["objective"]["mean"], FROZEN, (0, (4, 2)), "not\nsteered"), (100 * c["everywhere"]["objective"]["mean"], EVERY, "-", "all\nphases"),
+                 (100 * S["budget"][key]["rate"]["everywhere"]["40000"]["mean"], EVERY, (0, (1, 1.2)), "all, 4x\ntraining")]
+        lines.sort(key=lambda l: l[0])
+        gap = 27                                                                        # keep the labels apart
+        at = [l[0] for l in lines]
+        at = [min(at[1] - gap, at[0]), at[1], max(at[1] + gap, at[2])]
+        at = [y - max(at[2] - 98, 0) for y in at]
+        at = [min(y, at[2] - gap * (2 - i)) for i, y in enumerate(at)]
+        for (y, col, ls, lab), t in zip(lines, at):
+            ax.axhline(y, color=col, lw=1.1, ls=ls, zorder=1.5)
+            ax.annotate(lab, (3.5, y), xytext=(3.62, t), ha="left", va="center", fontsize=7, linespacing=.9, color=INK, annotation_clip=False,
                         arrowprops=dict(arrowstyle="-", color=col, lw=.7, shrinkA=0, shrinkB=0))
         ax.set(xlim=(-.5, 3.5), ylim=(0, 100), xticks=[], yticks=[0, 50, 100])
         ax.set_ylabel("success (%)" if key == "can_success" else "", labelpad=1)
@@ -182,13 +187,13 @@ def budget(S):
     """Success against the number of gradient updates."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 2.05), sharey=True)
     style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases, one actor"),
-                 composed=(COLOR["transport"], "-", "all phases, one actor each"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"))
+                 composed=(COLOR["transport"], "-", "all phases, four actors"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"))
     n = [2500, 10_000, 40_000, 160_000]
     for ax, key in zip(axs, ("can_success", "square_success")):
         b = S["budget"][key]["rate"]
         ax.axhline(100 * S["cells"][key]["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
         for j, (m, (col, ls, lab)) in enumerate(style.items()):
-            x = np.array([int(k) for k in b[m]]) * 1.1 ** (j - 1.5)
+            x = np.array([int(k) for k in b[m]]) * 1.13 ** (j - 1.5)
             ax.plot(x, [100 * d["mean"] for d in b[m].values()], color=col, ls=ls, lw=1.6, zorder=3, label=lab)
             for a, d in zip(x, b[m].values()):
                 interval(ax, a, {k: 100 * d[k] for k in ("mean", "lo", "hi")}, col, size=4)

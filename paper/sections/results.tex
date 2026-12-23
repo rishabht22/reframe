@@ -39,7 +39,7 @@ Steering for a new objective can also harm the original one. When the policy is 
   \centering
   \includegraphics[width=\columnwidth]{budget.pdf}
   \caption{Success against the total number of gradient updates, on the same 1200 source episodes. All registered runs use 10k. Mean and 95\% interval over five replicates.
-  Dashed line: the frozen policy.}
+  Dashed line: the frozen policy. The four actors are discussed in \cref{sec:why}, and their updates are added up.}
   \label{fig:budget}
 \end{figure}
 
@@ -106,9 +106,10 @@ the noise. On Can every one of them improves the frozen policy by a wide margin.
 steers the whole episode and may also leave the range of typical Gaussian noise. The selected phase alone is slightly worse (selected minus DSRL-style: \DiffCanSuccessDsrl).
 Steering only the eight directions that change the actions most (PSS-style) gives \CanSuccessPss\%, and eight random directions give \CanSuccessRandom\%.
 
-On Square none of the interfaces that steer the whole episode helps. The DSRL-style actor reaches \SquareSuccessDsrl\%, random directions \SquareSuccessRandom\%, and
+On Square none of the interfaces that steer the whole episode helps with this number of updates. The DSRL-style actor reaches \SquareSuccessDsrl\%, random directions \SquareSuccessRandom\%, and
 the frozen policy \SquareSuccessFrozen\%. The PSS-style actor makes the policy worse (\SquareSuccessPss\%). The selected phase is better than each of them in
-every replicate, for example by \DiffSquareSuccessDsrl{} against the DSRL-style actor. On this task it matters more \emph{when} the noise is steered than how.
+every replicate, for example by \DiffSquareSuccessDsrl{} against the DSRL-style actor. As \cref{sec:budget} shows, the DSRL-style actor catches up
+with four times the updates. We did not repeat the two interfaces with eight directions at that size.
 
 \subsection{Online adaptation}
 \label{sec:online}
