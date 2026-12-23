@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-22. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 02:10 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -19,6 +19,8 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
   reached 0.69 on Can e5000, level with full steering. It is a strong baseline.
 - B7 done: the deadline objective improves (0.34 to 0.51); it is setting D3. B8 done: without random noise the policy and every controller fail.
 - B6b done: residual actions gain nothing at any size, also when scored without exploration noise; size 0.05 is used.
+- C3 so far (Can e5000 complete): noise in any four directions restores the grasp, random ones included, against prediction (3). Without the noise in the four balanced directions the
+  policy succeeds more often (0.66 against 0.41). Can e8000 and Square are still running.
 - **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209) and **C3** (which part of the noise the frozen policy needs).
 
 ## Next action
@@ -28,10 +30,18 @@ Updated 2026-12-22. Read this first after an interruption, then act on "Next act
    `--status` shows progress. Use `--workers 4` once C3 is finished: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c3_noise_parts.json`.
    Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
 2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
-3. When all are done: `python scripts/confirmatory.py --spec configs/redesign/confirmatory.json`, then E1 (`run_matrix.py`), E2 (`replay_controllers.py`) and E4 (replays of D1 to D3
-   with `"noise_scale": 0`; configs still to be written).
-4. The manuscript draft is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Figures of the main results:
-   `scripts/figures/learning.py` and `scripts/figures/performance.py`, both tested on B3. A figure of the adapted behaviour is still to be written.
+3. When D1 to D3 are complete, in this order:
+   - `python scripts/confirmatory.py --spec configs/redesign/confirmatory.json` (the registered analysis), then `python scripts/secondary.py --spec configs/redesign/confirmatory.json`.
+   - E1: `run_matrix.py` with `e1_number_of_directions.json`, then `python scripts/number_of_directions.py`.
+   - E2: `replay_controllers.py` with `e2_object_error.json`, then `replay_table.py` with the same config.
+   - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
+   - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
+   - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
+   Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
+4. Figures, all tested on development data: `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Table: `scripts/make_tables.py`.
+5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Still to be written: the main result, C3 and B8 (random noise triggers
+   the grasp), ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
+6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), and a last literature check.
 
 ## Care while training runs
 
