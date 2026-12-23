@@ -6,7 +6,8 @@ recorded rollouts. One phase carries most of the improvement in benchmark succes
 task: steering only the grasp raises success on Can from \CanSuccessFrozen\% to \CanSuccessGrasp\%, and steering only the reach raises it on Square from
 \SquareSuccessFrozen\% to \SquareSuccessReach\%. A \emph{steering score}, computed from 1200 rollouts of the frozen policy, names this phase before any adaptation in all five
 replicates. Averaged over five objectives, the phase that it selects gains \AdvantageScoreLong{} more than the other phases, and it also finds the best phase for a policy that was not used
-in development. Selecting a phase mainly saves training: with the same small budget, steering everywhere reaches \CanSuccessAll\% and \SquareSuccessAll\%, and with four times the budget
+in development. On Can much of the gain needs no learning, since halving the noise in the grasp already gives \CanSuccessHalfSelected\%, but this simple control fails on Square.
+Selecting a phase mainly saves training: with the same small budget, steering everywhere reaches \CanSuccessAll\% and \SquareSuccessAll\%, and with four times the budget
 \BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%. When the robot must also be fast or precise, several phases have to improve and steering all of them is usually better. The
 effect is physical: on Can the actor does not find new motions, it makes a deep, centred grasp common that the policy already knew.
 \end{abstract}

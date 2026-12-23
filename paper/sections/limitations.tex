@@ -19,5 +19,8 @@ together, or how far an actor can go before it leaves the behaviour that the cri
 \textbf{Comparison methods.} The DSRL-style and PSS-style baselines are our implementations inside one learner. They are not reproductions of
 the published systems, which use other networks, more interaction and other tasks. We tuned them on development episodes with one seed.
 
+\textbf{Choice of the noise scale.} The control in \cref{sec:noise} was evaluated at five scales and we did not choose the scale on separate episodes. Its best result on Can is therefore slightly
+optimistic. A search for a single good noise vector, which works on Can \cite{patil2026golden}, was not repeated here because it needs many more simulated episodes.
+
 \textbf{Precision.} Five independent repetitions with 200 evaluation episodes each detect differences of roughly ten points. Smaller
 differences between methods remain open.
