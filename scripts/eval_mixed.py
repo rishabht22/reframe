@@ -8,7 +8,8 @@
                      make_jobs.py budget)
   selected_quarter   only the actor of the selected phase, trained with a quarter of the updates (the same two)
   zero_noise, quarter_noise, half_noise, most_noise, box_noise   no actor: the noise eps is replaced by 0, eps / 4, eps / 2, 3 eps / 4 or 1.5 tanh(eps),
-                     the untrained DSRL-style actor (the same two). With _selected at the end only in the selected phase
+                     the untrained DSRL-style actor (the same two). With _selected at the end only in the selected phase, with _reach, _grasp,
+                     _transport or _place only in this phase (skipped where it is the selected phase)
   selected_mean, selected_scale, everywhere_mean, everywhere_scale   the trained actor of the main runs, but only its mean (noise scale 1) or only
                      its noise scale (mean 0) (the same two)
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
@@ -76,6 +77,11 @@ def work(job):
     runs = runs_root() / "main" / ckpt / objective
     if (out / "done.json").exists():
         return job, "exists"
+    base, _, where = name.rpartition("_")
+    if base in NOISE and where in PHASES:
+        if where == ranked[0]:
+            return job, "same as _selected"
+        ranked, name = [where, *(p for p in ranked if p != where)], f"{base}_selected"
     on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") or name.endswith("_selected") or name in ("selected_mean", "selected_scale") else ranked[:2] if name == "composed_top2" else ranked
     if name == "everywhere_gated":
         run = load_run(runs / "everywhere_phase" / f"r{r}")
@@ -107,7 +113,7 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--names", nargs="+", default=["composed", "composed_top2", "everywhere_gated"])
     a = ap.parse_args()
-    names = lambda k: [n for n in a.names if k in MAIN or n == "composed" and k in CONDITIONS or n.startswith("half_noise") and k[0] == CAN8]
+    names = lambda k: [n for n in a.names if k in MAIN or n == "composed" and k in CONDITIONS or n in ("half_noise", "half_noise_selected") and k[0] == CAN8]
     jobs = [(c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in [*CONDITIONS[::-1], (CAN8, "precise")] for n in names((c, o))]
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(work, jobs):

@@ -10,6 +10,11 @@ ZPRL \cite{yu2026zprl} steers a bottleneck latent. TMRL \cite{hong2026tmrl} also
 directions that change with the state as future work. We ask an earlier question: in which part of the task should the noise be
 steered at all?
 
+\textbf{Changing the noise without an actor.} Patil et al.\ \cite{patil2026golden} replace the random noise of a frozen policy by one constant
+vector that they find by random search in the simulator. For the DPPO policies on robomimic they test 5000 vectors in 100 environments each. On Can the best
+vector raises success from 42.8\% to 80.8\%, on Square no vector beats the original policy. Clemente et al.\ \cite{clemente2025genetic} reduce
+the noise that is injected during denoising. We therefore also test how far smaller noise alone gets, without any learning.
+
 \textbf{Residual reinforcement learning.} A residual policy adds a learned correction to the actions of a base controller
 \cite{johannink2019residual,silver2018residual}, also for diffusion policies \cite{ankile2024resip,yuan2024decorator,ma2026dawn}. We
 include such a baseline.

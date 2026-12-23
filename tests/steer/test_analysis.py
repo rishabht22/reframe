@@ -82,11 +82,13 @@ def test_robustness_analyses(data):
     S = summary(*data)
     ones = lambda rate, n: {str(r): (np.arange(n) < rate * n).astype(int).tolist() for r in REPS}
     extra = dict(offset={"can_success": {m: {"0.01": ones(x, 100)} for m, x in dict(frozen=0.3, everywhere=0.4, grasp=0.5).items()}},
-                 mixed={"can_success": dict(composed=ones(0.7, 200))})
+                 mixed={"can_success": dict(composed=ones(0.7, 200), half_noise_selected=ones(0.6, 200), half_noise_place=ones(0.2, 200))})
     d = offsets(index(main), extra, S["prediction"]["picks"]["score"], REPS)["can_success"]
     assert d["episodes"] == 100 and d["gain"]["selected"]["0.01"]["mean"] == pytest.approx(0.2)
     assert d["selected_minus_everywhere"]["0.01"]["mean"] == pytest.approx(0.1)
-    assert mixed(index(main), extra, S["cells"], REPS)["can_success"]["composed"]["minus"]["everywhere"]["mean"] == pytest.approx(0.1)
+    m = mixed(extra, S["cells"], S["prediction"]["picks"]["score"], REPS)["can_success"]
+    assert m["composed"]["minus"]["everywhere"]["mean"] == pytest.approx(0.1)
+    assert m["half_noise_grasp"]["mean"] == pytest.approx(0.6) and m["half_noise_place"]["mean"] == pytest.approx(0.2) and "half_noise_reach" not in m
     alt = {l: {r: dict(d, first_episodes={"100": dict(steering=np.roll(d["steering"]["score"], int(r) == 1).tolist())}, rule={}) for r, d in v.items()} for l, v in scores.items()}
     assert sensitivity(alt, CONDITIONS, REPS)["mean"]["first_episodes"]["100"] == pytest.approx(0.8)
     more = [record(CAN8, "success", "frozen", r, 0.7, rng) for r in REPS]

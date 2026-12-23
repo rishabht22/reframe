@@ -129,3 +129,6 @@ No registered run or analysis was changed so far. Exploratory additions, decided
   steered grasp 77.0%), everywhere and also when it was used in the grasp phase only. So a large part of the gain on Can may not need an actor. Three additions for all
   five replicates, both benchmark objectives: a quarter and three quarters of the noise, half the noise on the second policy (precise), and the trained actors
   taken apart, once with only their mean and once with only their noise scale. The paper reports half the noise as a baseline, whatever the other replicates show.
+- Noise scale, third part (decided 2026-12-23 10:52 UTC, with one replicate of Can and two of Square seen): half the noise in one phase only, for each of the four phases, both
+  benchmark objectives, five replicates. It asks whether the phases differ in the same way when nothing is learned. If the same phase stands out, the
+  answer to "where" belongs to the task and the policy and not to our learner.

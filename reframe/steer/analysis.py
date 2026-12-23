@@ -181,11 +181,16 @@ def offsets(ix, extra, picks, reps) -> dict:
     return out
 
 
-def mixed(ix, extra, cells, reps) -> dict:
-    """Trained actors taken apart and put together (exploratory)."""
+def mixed(extra, cells, picks, reps) -> dict:
+    """Trained actors taken apart and put together, and smaller noise without an actor (exploratory)."""
     out = {}
     for k in CONDITIONS:
-        E = {m: [float(np.mean(v[str(r)])) for r in reps] for m, v in extra.get("mixed", {}).get(LABEL[k], {}).items() if all(str(r) in v for r in reps)}
+        X = extra.get("mixed", {}).get(LABEL[k], {})
+        for p in PHASES:                                                                # half the noise in the selected phase was run once, under one name
+            same = {str(r): X["half_noise_selected"][str(r)] for r, q in zip(reps, picks[LABEL[k]]) if q == p and str(r) in X.get("half_noise_selected", {})}
+            if same or f"half_noise_{p}" in X:
+                X = {**X, f"half_noise_{p}": {**X.get(f"half_noise_{p}", {}), **same}}
+        E = {m: [float(np.mean(v[str(r)])) for r in reps] for m, v in X.items() if all(str(r) in v for r in reps)}
         ref = {m: cells[LABEL[k]][m]["objective"]["values"] for m in ("frozen", "everywhere", "everywhere_phase", "selected") if m in cells[LABEL[k]]}
         out[LABEL[k]] = {m: dict(describe(v), minus={q: compare(v, w) for q, w in ref.items()}) for m, v in E.items()}
     return out
@@ -291,7 +296,7 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         S["second_policy"] = second_policy(ix, scores, reps, extra)
     if extra:
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
-        S["mixed"] = mixed(ix, extra, S["cells"], reps)
+        S["mixed"] = mixed(extra, S["cells"], S["prediction"]["picks"]["score"], reps)
         S["budget"] = budgets(ix, extra, S["prediction"]["picks"]["score"], reps)
     if closing:
         S["grasps"] = grasps(closing, S["prediction"]["picks"]["score"], reps)

@@ -138,7 +138,8 @@ def macros(S) -> dict:
         for m, v in d.items():
             n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter", selected_quarter="SelectedQuarter",
                      zero_noise="Zero", half_noise="Half", box_noise="Box", zero_noise_selected="ZeroSelected", half_noise_selected="HalfSelected", box_noise_selected="BoxSelected",
-                     quarter_noise="Quarter", most_noise="Most", selected_mean="SelectedMean", selected_scale="SelectedScale", everywhere_mean="AllMean", everywhere_scale="AllScale")[m]
+                     quarter_noise="Quarter", most_noise="Most", half_noise_reach="HalfReach", half_noise_grasp="HalfGrasp", half_noise_transport="HalfTransport",
+                     half_noise_place="HalfPlace", selected_mean="SelectedMean", selected_scale="SelectedScale", everywhere_mean="AllMean", everywhere_scale="AllScale")[m]
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)

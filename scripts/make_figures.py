@@ -345,7 +345,29 @@ def offsets(S):
     return fig
 
 
-FIGURES = dict(teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, budget=budget, data=data, online=online, grasps=grasps, paths=paths, films=films, offsets=offsets)
+def noise(S):
+    """Success of the frozen policy when its noise is made smaller, without any learning."""
+    fig, axs = plt.subplots(1, 2, figsize=(COL, 1.85), sharey=True)
+    for ax, key in zip(axs, ("can_success", "square_success")):
+        c, M = S["cells"][key], S["mixed"][key]
+        d = c["selected"]["objective"]
+        ax.axhspan(100 * d["lo"], 100 * d["hi"], color=COLOR["grasp"], alpha=.18, lw=0, zorder=1)
+        ax.axhline(100 * d["mean"], color=COLOR["grasp"], lw=1.4, zorder=2, label="trained actor, selected phase")
+        lines = ((0, INK, "-", "o", "less noise, all phases", {0: "zero_noise", .25: "quarter_noise", .5: "half_noise", .75: "most_noise"}),
+                 (.025, "#257de0", (0, (4, 1.5)), "s", "less noise, selected phase", {0: "zero_noise_selected", .5: "half_noise_selected"}))
+        for dx, col, ls, mk, lab, names in lines:
+            pts = [(f + dx, M[m]) for f, m in names.items()] + [(1 + dx, c["frozen"]["objective"])]
+            ax.plot([f for f, _ in pts], [100 * v["mean"] for _, v in pts], color=col, ls=ls, lw=1.4, zorder=3, label=lab)
+            for f, v in pts:
+                interval(ax, f, {k: 100 * v[k] for k in ("mean", "lo", "hi")}, col, marker=mk, size=4)
+        ax.set(title=TITLE[key], xticks=[0, .25, .5, .75, 1], xticklabels=["0", ".25", ".5", ".75", "1"], xlabel="scale of the noise", ylim=(0, 100), xlim=(-.07, 1.1))
+        grid(ax)
+    axs[0].set_ylabel("success (%)")
+    fig.legend(*axs[0].get_legend_handles_labels(), loc="upper center", ncol=2, bbox_to_anchor=(.53, 1.17), handlelength=1.8, columnspacing=1)
+    return fig
+
+
+FIGURES = dict(noise=noise, teaser=teaser, conditions=conditions, prediction=prediction, baselines=baselines, ablations=ablations, budget=budget, data=data, online=online, grasps=grasps, paths=paths, films=films, offsets=offsets)
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
