@@ -1,5 +1,5 @@
-"""Pack the evaluations made after training into results/extra.json: position errors (scripts/eval_robust.py), mixed actors
-(scripts/eval_mixed.py) and the composed actors of the follow-up.
+"""Pack the evaluations made after training into results/extra.json: position errors (scripts/eval_robust.py) and mixed actors
+(scripts/eval_mixed.py).
 
     python scripts/pack_extra.py
 
@@ -18,10 +18,10 @@ def outcomes(path):
 
 
 def main():
-    out = dict(offset={}, mixed={}, confirm={})
+    out = dict(offset={}, mixed={})
     for ckpt, objective in CONDITIONS:
-        for kind, root, pattern in (("offset", "main", "offset_*.jsonl"), ("mixed", "mixed", "eval.jsonl"), ("confirm", "confirm", "eval.jsonl")):
-            for f in sorted((runs_root() / root / ckpt / objective).glob(f"{'composed' if kind == 'confirm' else '*'}/r*/{pattern}")):
+        for kind, root, pattern in (("offset", "main", "offset_*.jsonl"), ("mixed", "mixed", "eval.jsonl")):
+            for f in sorted((runs_root() / root / ckpt / objective).glob(f"*/r?/{pattern}")):
                 method, r = f.parts[-3], f.parts[-2][1:]
                 d = out[kind].setdefault(LABEL[ckpt, objective], {}).setdefault(method, {})
                 if kind == "offset":

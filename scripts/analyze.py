@@ -2,7 +2,7 @@
 
     python scripts/analyze.py
 
-Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/confirm.jsonl.gz, results/extra.json, results/grasps.json (if present) and results/scores.json.
+Inputs: results/main.jsonl.gz, results/online.jsonl.gz, results/extra.json, results/grasps.json (if present) and results/scores.json.
 """
 import json
 from pathlib import Path
@@ -16,7 +16,7 @@ if __name__ == "__main__":
     packed = lambda n: load(R / f"{n}.jsonl.gz") if (R / f"{n}.jsonl.gz").exists() else []
     read = lambda n: json.loads((R / n).read_text()) if (R / n).exists() else None
     S = summary(load(R / "main.jsonl.gz"), read("scores.json"), packed("online"), extra=read("extra.json"),
-                closing=read("grasps.json"), confirm=packed("confirm"))
+                closing=read("grasps.json"))
 
     def tidy(x):
         if isinstance(x, dict):
@@ -60,13 +60,6 @@ if __name__ == "__main__":
             print(f"  {m:12s} minus everywhere " + "   ".join(f"{n}: {show(v)}" for n, v in c.items()))
         if "phases" in d:
             print("  40000 updates: " + "   ".join(f"{p} {show(v)}" for p, v in d["phases"].items()) + f"   selected minus the others {show(d['advantage'])}")
-    if "confirm" in S:
-        d = S["confirm"]
-        print(f"\nfollow-up on {len(d['replicates'])} new replicates")
-        for k, c in {**d["cells"], "mean": d["mean"]}.items():
-            print(f"  {k:16s} " + "   ".join(f"{m} {show(v)}" for m, v in c.items()))
-        for n, c in d["overall"].items():
-            print(f"  {n:20s} {show(c)}  p {c['p']:.4f}   " + "   ".join(f"{k} {show(v[n])}" for k, v in d["against"].items()))
     if "sensitivity" in S:
         print("\nsame choice of phase with fewer episodes or other thresholds:", S["sensitivity"]["mean"])
     for k, d in S.get("grasps", {}).items():

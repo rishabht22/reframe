@@ -11,10 +11,6 @@
 
 They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and
 noise are those of the main runs. Writes eval.jsonl and done.json to mixed/<ckpt>/<objective>/<name>/r<replicate>.
-
-    python scripts/eval_mixed.py --group confirm --names composed --replicates 6 7 8 9 10 11
-
-evaluates the new replicates of the registered follow-up and writes next to their runs.
 """
 import argparse
 import json
@@ -46,9 +42,9 @@ def work(job):
     from reframe.steer.phases import PHASES
     from reframe.steer.seeds import runs_root
     from reframe.steer.train import load_run, replay
-    group, ckpt, objective, r, name, ranked = job
-    out = runs_root() / ("mixed" if group == "main" else group) / ckpt / objective / name / f"r{r}"
-    runs = runs_root() / group / ckpt / objective
+    ckpt, objective, r, name, ranked = job
+    out = runs_root() / "mixed" / ckpt / objective / name / f"r{r}"
+    runs = runs_root() / "main" / ckpt / objective
     if (out / "done.json").exists():
         return job, "exists"
     on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") else ranked[:2] if name == "composed_top2" else ranked
@@ -57,7 +53,7 @@ def work(job):
     else:
         part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name.endswith("_quarter") else runs / p / f"r{r}"
         parts = {p: load_run(part(p)) for p in on}
-        run = load_run(runs / ("everywhere" if group == "main" else "everywhere_x4") / f"r{r}")
+        run = load_run(runs / "everywhere" / f"r{r}")
         run.agent = ByPhase({PHASES.index(p): v.agent for p, v in parts.items()})
     run.itf.active = np.isin(np.arange(4), [PHASES.index(p) for p in on])
     rows = [dict(steps=0, mode="sample", **replay(run, s)) for s in run.eval_seeds]
@@ -74,11 +70,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--replicates", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--group", default="main", choices=["main", "confirm"])
     ap.add_argument("--names", nargs="+", default=["composed", "composed_top2", "everywhere_gated"])
     a = ap.parse_args()
     names = lambda k: [n for n in a.names if k in MAIN or n == "composed"]
-    jobs = [(a.group, c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in CONDITIONS[::-1] for n in names((c, o))]
+    jobs = [(c, o, r, n, ranking(c, o, r)) for r in a.replicates for c, o in CONDITIONS[::-1] for n in names((c, o))]
     with mp.get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
         for r in pool.imap_unordered(work, jobs):
             print(*r, flush=True)

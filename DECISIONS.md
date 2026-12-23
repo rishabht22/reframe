@@ -65,3 +65,11 @@ every phase. Sets of two and three phases use the limit in every phase, so that 
 **R-015 Baselines.** DSRL-style steering failed offline with the default target entropy and became strong on Can (0.84) with target entropy 18. It
 is run with that value. The action residual cannot learn from source rollouts, which contain no corrected actions, so it is compared in the
 online stage, where its actor starts at zero correction.
+
+**R-016 The update budget was too small for steering everywhere.** Four actors that were trained separately, one per phase, and then used
+together looked much better than one actor for all phases (Square 0.67 against 0.53, Can 0.82 against 0.77). They also had four times the
+gradient updates. The control with equal totals removed the advantage: one actor with four times the updates reached 0.65 on Square and 0.85
+on Can (four replicates at that time). A planned follow-up on new replicates for the composed actors was therefore dropped before any of its
+runs, and its code was removed. The same control changes the reading of P2 on Square: the selected phase is better than steering everywhere
+only at the registered budget. The paper reports the registered result together with the budget curve, and it does not claim that steering less gives a better
+final policy.

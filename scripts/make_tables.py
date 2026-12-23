@@ -137,14 +137,6 @@ def macros(S) -> dict:
         for m in ("frozen", "selected", "everywhere"):
             for p, x in S["cells"][k][m]["failures"].items():
                 M[f"Fail{word[k]}{short[m]}{p.capitalize()}"] = pct(x)
-    if "confirm" in S:
-        d = S["confirm"]
-        pair = dict(composed_everywhere="ComposedAll", composed_selected="ComposedSelected", selected_everywhere="SelectedAll", composed_frozen="ComposedFrozen")
-        for k, cell, diff in [("Mean", d["mean"], d["overall"]), *((word[k], d["cells"][k], d["against"][k]) for k in CONDITIONS)]:
-            for m, v in cell.items():
-                M[f"Confirm{k}{'Composed' if m == 'composed' else short[m]}"] = pct(v)
-            for n, v in diff.items():
-                M[f"ConfirmDiff{k}{pair[n]}"], M[f"ConfirmP{k}{pair[n]}"] = interval(v), f"{v['p']:.3f}"
     if "sensitivity" in S:
         for g, vs in S["sensitivity"]["mean"].items():
             for v, x in vs.items():

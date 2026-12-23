@@ -220,27 +220,6 @@ def budgets(ix, extra, picks, reps) -> dict:
     return out
 
 
-def confirmation(records, extra, scores) -> dict:
-    """The registered follow-up on new replicates, with the same number of updates for all: four single-phase actors used together (composed) against
-    one actor for all phases and against the best-scored phase alone. The two primary comparisons average over the conditions."""
-    ix = index(records)
-    reps = sorted({r["seed"] for r in records})
-    rate, picks = {}, {}
-    for k in CONDITIONS:
-        l = LABEL[k]
-        picks[l] = [PHASES[int(np.argmax(predictor(scores[l][str(r)], "score")))] for r in reps]
-        rate[l] = dict(frozen=[float(relabel(ix[k[0], "success", "frozen", r], k[1]).mean()) for r in reps],
-                       selected=[eval_rate(ix[(*k, f"{p}_x4", r)]) for p, r in zip(picks[l], reps)],
-                       everywhere=[eval_rate(ix[(*k, "everywhere_x4", r)]) for r in reps],
-                       composed=[float(np.mean(extra["confirm"][l]["composed"][str(r)])) for r in reps])
-    mean = {m: np.mean([rate[LABEL[k]][m] for k in CONDITIONS], 0) for m in ("composed", "everywhere", "selected", "frozen")}
-    pairs = dict(composed_everywhere=("composed", "everywhere"), composed_selected=("composed", "selected"), selected_everywhere=("selected", "everywhere"),
-                 composed_frozen=("composed", "frozen"))                # the first two are the primary comparisons
-    return dict(replicates=reps, picks=picks, cells={l: {m: describe(v) for m, v in d.items()} for l, d in rate.items()}, mean={m: describe(v) for m, v in mean.items()},
-                against={l: {n: compare(d[a], d[b]) for n, (a, b) in pairs.items()} for l, d in rate.items()},
-                overall={n: compare(mean[a], mean[b]) for n, (a, b) in pairs.items()})
-
-
 def grasps(G: dict, picks, reps) -> dict:
     """Where the gripper closes for the first time, in the object's frame [m]: height above the centre of the can, position along the handle of
     the nut. These are the coordinates that separate success and failure of the frozen policy best."""
@@ -267,8 +246,7 @@ def grasps(G: dict, picks, reps) -> dict:
     return out
 
 
-def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None, closing: dict | None = None,
-            confirm: list = ()) -> dict:
+def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None, closing: dict | None = None) -> dict:
     ix = index(main)
     methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
     S = dict(replicates=len(reps), runs=sum(bool(r["source_episodes"]) and r["updates"] > 0 for r in [*main, *online]), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
@@ -299,8 +277,6 @@ def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), e
         S["offsets"] = offsets(ix, extra, S["prediction"]["picks"]["score"], reps)
         S["mixed"] = mixed(ix, extra, S["cells"], reps)
         S["budget"] = budgets(ix, extra, S["prediction"]["picks"]["score"], reps)
-    if confirm:
-        S["confirm"] = confirmation(confirm, extra, scores)
     if closing:
         S["grasps"] = grasps(closing, S["prediction"]["picks"]["score"], reps)
     if online:
