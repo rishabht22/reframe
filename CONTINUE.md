@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 06:15 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 08:15 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -20,18 +20,18 @@ Updated 2026-12-23, 06:15 UTC. Read this first after an interruption, then act o
 - B7 done: the deadline objective improves (0.34 to 0.51); it is setting D3. B8 done: without random noise the policy and every controller fail.
 - B6b done: residual actions gain nothing at any size, also when scored without exploration noise; size 0.05 is used.
 - C3 done: all policies need some noise; on Can any four directions do, random ones included. Without the noise in the balanced directions the frozen Can policies do better, Square does not.
-  Its "lifted" column is invalid for Square; C3b repeats the two cases that matter.
+  Its "lifted" column is invalid for Square. C3b repeated the two cases that matter: without noise Square still lifts the nut in 52.5% of episodes (82.5% with noise), so that prediction failed.
 - **C4b done, large effect** (development seeds): balanced controllers acting without the noise in their own directions reach 0.85 instead of 0.64; raw ones fall from 0.58 to 0.11. E5 repeats this on the
   final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
-- C4 (frozen policies, new episodes, controls) is running after C3b.
+- C4 (frozen policies, new episodes, controls) is running; 9 of 21 cases finished at 08:13 UTC.
 - **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209).
 
 ## Next action
 
 1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
    `python scripts/run_matrix.py --workers 3 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
-   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c3b_square_lift.json`, then the same with `c4_noise_removed.json`.
-   Use `--workers 4` for the driver once these are finished.
+   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c4_noise_removed.json`.
+   Use `--workers 4` for the driver once it is finished.
    Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
 2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
 3. When D1 to D3 are complete, in this order:

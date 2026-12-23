@@ -212,6 +212,19 @@ the command flips in \FlipBalSquare\% of the decisions, against \FlipRawSquare\%
 respect (\FlipBalCanA\% against \FlipRawCanA\%, and \FlipBalCanB\% against \FlipRawCanB\%). There, balanced directions gain
 arm motion and give up little control of the gripper. At $k=8$ the two rankings are alike in both numbers, within \ShiftEightDiff\%.
 
+\section{How Much Randomness Does the Policy Need?}
+\label{sec:noise}
+A controller that steers a few directions leaves the rest of the noise random. To see what this randomness does, we ran each frozen policy for \NoiseEpisodes{} episodes with
+all of its noise, with none ($w=0$), and with only the part inside four chosen directions. The conditions share their start states and their sampled noise.
+
+Without noise all three policies do much worse: success falls from \NoiseAllCanA\% to \NoiseNoneCanA\%, from \NoiseAllCanB\% to \NoiseNoneCanB\% and from \NoiseAllSquare\% to \NoiseNoneSquare\%.
+The robot often fails to grasp. It lifts the can in only \LiftNoneCanA\% and \LiftNoneCanB\% of the episodes, instead of \LiftAllCanA\% and \LiftAllCanB\%, and the nut in \LiftNoneSquare\% instead of
+\LiftAllSquare\%. We expected that noise in the gripper directions is what triggers the grasp. This was wrong. On Can, noise in any four directions is enough, even in four random ones, which bring success back to \NoiseRandomCanA\%
+and \NoiseRandomCanB\%. The policy needs some randomness, but hardly any particular part of it.
+
+It can even have too much. On both Can policies the best of all conditions was to remove only the noise inside the four balanced directions, with a success of \NoiseNoBalCanA\% and \NoiseNoBalCanB\% without any training. On Square
+this did not help (\NoiseNoBalSquare\%). \pending{check on new episodes with random controls (C4)}
+
 \section{Does the Choice Matter for Learning?}
 \textbf{Where steering learns at all.} Comparing directions is informative only where some form of steering improves the policy. During development we
 therefore trained with all 28 directions first, with two seeds per case. In 100,000 robot steps the success of Can (5000) rose from \DevStartCanA\% to \DevEndCanA\%,

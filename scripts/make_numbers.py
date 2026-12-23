@@ -89,6 +89,19 @@ def claims():
     add("HandRatioLow", f"{min(ratio):.1f}", "Smallest ratio over policies, hand motion balanced / raw, k = 4", src)
     add("HandRatioHigh", f"{max(ratio):.1f}", "Largest ratio over policies, hand motion balanced / raw, k = 4", src)
     add("ShiftEightDiff", f"{100 * max(full):.0f}", "Largest relative difference between balanced and raw at k = 8 in either number, any policy, percent", src)
+    src = "results/c3_noise_parts/table.json"
+    t = json.loads((REPO / src).read_text())
+    add("NoiseEpisodes", str(t["config"]["episodes"]), "Frozen policies with a part of their noise: episodes per condition", src)
+    kept = (("All", "all", "all noise"), ("None", "none", "no noise"), ("Random", "only_random", "only the noise inside 4 random directions"), ("NoBal", "without_balanced", "all noise except the part inside the 4 balanced directions"))
+    for tag, key, name in (("CanA", "can_e5000", "Can (5000)"), ("CanB", "can_e8000", "Can (8000)"), ("Square", "square", "Square")):
+        for word, cond, what in kept:
+            add(f"Noise{word}{tag}", half_up(100 * t["table"][key][cond]["success"]), f"{name}, frozen policy with {what}: success in percent, 200 episodes", src)
+            if key != "square":                                                  # C3 counted the falling nut as lifted; C3b repeats two cases
+                add(f"Lift{word}{tag}", half_up(100 * t["table"][key][cond]["lifted"]), f"{name}, frozen policy with {what}: episodes in which the can was lifted, percent", src)
+    src = "results/c3b_square_lift/table.json"
+    t = json.loads((REPO / src).read_text())["table"]["square"]
+    for word, cond, what in kept[:2]:
+        add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
     return out
 
 

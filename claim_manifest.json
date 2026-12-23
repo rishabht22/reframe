@@ -569,6 +569,190 @@
    "source": "results/c2_shift_effect/result.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "NoiseEpisodes",
+   "text": "Frozen policies with a part of their noise: episodes per condition",
+   "value": "200",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseAllCanA",
+   "text": "Can (5000), frozen policy with all noise: success in percent, 200 episodes",
+   "value": "41",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftAllCanA",
+   "text": "Can (5000), frozen policy with all noise: episodes in which the can was lifted, percent",
+   "value": "68",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoneCanA",
+   "text": "Can (5000), frozen policy with no noise: success in percent, 200 episodes",
+   "value": "7",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftNoneCanA",
+   "text": "Can (5000), frozen policy with no noise: episodes in which the can was lifted, percent",
+   "value": "11",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseRandomCanA",
+   "text": "Can (5000), frozen policy with only the noise inside 4 random directions: success in percent, 200 episodes",
+   "value": "46",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftRandomCanA",
+   "text": "Can (5000), frozen policy with only the noise inside 4 random directions: episodes in which the can was lifted, percent",
+   "value": "73",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoBalCanA",
+   "text": "Can (5000), frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
+   "value": "66",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftNoBalCanA",
+   "text": "Can (5000), frozen policy with all noise except the part inside the 4 balanced directions: episodes in which the can was lifted, percent",
+   "value": "89",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseAllCanB",
+   "text": "Can (8000), frozen policy with all noise: success in percent, 200 episodes",
+   "value": "77",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftAllCanB",
+   "text": "Can (8000), frozen policy with all noise: episodes in which the can was lifted, percent",
+   "value": "88",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoneCanB",
+   "text": "Can (8000), frozen policy with no noise: success in percent, 200 episodes",
+   "value": "34",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftNoneCanB",
+   "text": "Can (8000), frozen policy with no noise: episodes in which the can was lifted, percent",
+   "value": "39",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseRandomCanB",
+   "text": "Can (8000), frozen policy with only the noise inside 4 random directions: success in percent, 200 episodes",
+   "value": "80",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftRandomCanB",
+   "text": "Can (8000), frozen policy with only the noise inside 4 random directions: episodes in which the can was lifted, percent",
+   "value": "89",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoBalCanB",
+   "text": "Can (8000), frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
+   "value": "90",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftNoBalCanB",
+   "text": "Can (8000), frozen policy with all noise except the part inside the 4 balanced directions: episodes in which the can was lifted, percent",
+   "value": "97",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseAllSquare",
+   "text": "Square, frozen policy with all noise: success in percent, 200 episodes",
+   "value": "49",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoneSquare",
+   "text": "Square, frozen policy with no noise: success in percent, 200 episodes",
+   "value": "20",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseRandomSquare",
+   "text": "Square, frozen policy with only the noise inside 4 random directions: success in percent, 200 episodes",
+   "value": "35",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoiseNoBalSquare",
+   "text": "Square, frozen policy with all noise except the part inside the 4 balanced directions: success in percent, 200 episodes",
+   "value": "46",
+   "source": "results/c3_noise_parts/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftAllSquare",
+   "text": "Square, frozen policy with all noise: episodes in which the nut was lifted, percent",
+   "value": "83",
+   "source": "results/c3b_square_lift/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LiftNoneSquare",
+   "text": "Square, frozen policy with no noise: episodes in which the nut was lifted, percent",
+   "value": "53",
+   "source": "results/c3b_square_lift/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }
