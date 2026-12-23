@@ -1,0 +1,39 @@
+{
+ "name": "c5_noise_scale",
+ "policies": {
+  "can_e5000": {
+   "ckpt": "can_dppo_e5000",
+   "interfaces": "can_v1",
+   "rule": "configs/redesign/c1_can.json"
+  },
+  "can_e8000": {
+   "ckpt": "can_dppo_e8000",
+   "interfaces": "can_e8000_v1",
+   "rule": "configs/redesign/c1_can_e8000.json"
+  },
+  "square": {
+   "ckpt": "square_dsrl_td100_e3000",
+   "interfaces": "square_v1",
+   "rule": "configs/redesign/c1_square.json"
+  }
+ },
+ "conditions": {
+  "scale_100": {
+   "scale": 1
+  },
+  "scale_090": {
+   "scale": 0.9
+  },
+  "scale_075": {
+   "scale": 0.75
+  },
+  "scale_050": {
+   "scale": 0.5
+  },
+  "scale_025": {
+   "scale": 0.25
+  }
+ },
+ "seed": 105,
+ "episodes": 200
+}

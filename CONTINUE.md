@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 08:15 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 10:14 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -23,14 +23,14 @@ Updated 2026-12-23, 08:15 UTC. Read this first after an interruption, then act o
   Its "lifted" column is invalid for Square. C3b repeated the two cases that matter: without noise Square still lifts the nut in 52.5% of episodes (82.5% with noise), so that prediction failed.
 - **C4b done, large effect** (development seeds): balanced controllers acting without the noise in their own directions reach 0.85 instead of 0.64; raw ones fall from 0.58 to 0.11. E5 repeats this on the
   final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
-- C4 (frozen policies, new episodes, controls) is running; 9 of 21 cases finished at 08:13 UTC.
+- C4 (frozen policies, new episodes, controls) is running; only Square with random directions is missing. On Can, removing four random directions also helps, so C5 (scale all of the noise) and E6 were registered.
 - **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209).
 
 ## Next action
 
 1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
    `python scripts/run_matrix.py --workers 3 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
-   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c4_noise_removed.json`.
+   `--status` shows progress. Beside it, one process: `python scripts/noise_parts.py --workers 1 --config configs/redesign/c4_noise_removed.json`, then the same with `c5_noise_scale.json`.
    Use `--workers 4` for the driver once it is finished.
    Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
 2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
@@ -41,6 +41,7 @@ Updated 2026-12-23, 08:15 UTC. Read this first after an interruption, then act o
    - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
    - E5: `replay_controllers.py` with the three `e5_d*_own_noise_removed.json` and the three `e5_d*_frozen_noise_removed.json`, then `python scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`.
+   - E6: write three configs like `e4_d*_noise_free.json` with methods frozen, balanced_k4, raw_k4, seeds 200 to 204 and `noise_scale` from C5 (rule in `EXPERIMENTS.md`), then `replay_table.py`.
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Tables: `scripts/make_tables.py` (the main table and the E5 table; run it after E5).
