@@ -80,14 +80,18 @@ def teaser(S):
 
 def conditions(S):
     """Success under each objective for every single-phase interface."""
-    fig, axs = plt.subplots(1, 5, figsize=(WIDE, 1.95), sharey=True)
+    second = S.get("second_policy")                        # shown next to the five conditions, but not part of the primary analysis
+    keys = [(k, name, S["cells"][k], S["prediction"]["picks"]["score"][k]) for k, name in TITLE.items()]
+    if second:
+        keys.append(("second", "Can policy 2, precise", second["cells"], second["prediction"]["picks"]["score"]["can8_precise"]))
+    fig, axs = plt.subplots(1, len(keys), figsize=(WIDE, 2.02), sharey=True)
     order = ("reach", "grasp", "transport", "place", "everywhere_phase", "everywhere")
-    for ax, (key, name) in zip(axs, TITLE.items()):
-        c = S["cells"][key]
+    for ax, (key, name, c, picks) in zip(axs, keys):
         f = 100 * c["frozen"]["objective"]["mean"]
         ax.axhline(f, color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
-        picks = S["prediction"]["picks"]["score"][key]
         for i, m in enumerate(order):
+            if m not in c:
+                continue
             d = {k: 100 * v for k, v in c[m]["objective"].items() if k != "values"}
             col = COLOR.get(m, EVERY)
             v = 100 * np.array(c[m]["objective"]["values"])
@@ -98,9 +102,11 @@ def conditions(S):
         ax.set(title=name, xticks=range(6), xlim=(-.5, 5.5), ylim=(0, 100))
         ax.set_xticklabels([*PHASES, "all, per phase", "all"], rotation=40, ha="right", rotation_mode="anchor")
         grid(ax)
-    axs[0].set_ylabel("success under the objective (%)")
+    axs[0].set_ylabel("success (%)")
     axs[0].annotate("not steered", (5.5, 100 * S["cells"]["can_success"]["frozen"]["objective"]["mean"]), xytext=(0, -2), textcoords="offset points", ha="right", va="top", fontsize=7)
-    fig.subplots_adjust(left=.06, right=.995, top=.9, bottom=.24, wspace=.08)
+    if second:
+        axs[-1].set_facecolor("#f6f6f8")
+    fig.subplots_adjust(left=.055, right=.995, top=.9, bottom=.265, wspace=.07)
     return fig
 
 
