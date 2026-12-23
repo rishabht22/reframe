@@ -128,18 +128,19 @@ with four times the updates. We did not repeat the two interfaces with eight dir
   \label{fig:noise}
 \end{figure}
 An actor can do two things to the noise: shift it and make it smaller. The second needs no actor. We therefore multiplied the noise of the frozen policy by a constant (\cref{fig:noise}).
-This control was added after the registered runs. On Can it is surprisingly strong. Half the noise raises success from \CanSuccessFrozen\% to \CanSuccessHalf\%, without any learning, and it is enough to
-halve the noise in the grasp phase (\CanSuccessHalfSelected\%). The trained actor of that phase is better by only \MinusCanSuccessSelectedHalf. The control does not reach
-the longer trained actors for all phases (\BudgetCanSuccessAllHigh\%, \cref{sec:budget}), and no noise at all ruins the policy (\CanSuccessZero\%).
+This control was added after the registered runs. On Can it is surprisingly strong. Half the noise raises benchmark success from \CanSuccessFrozen\% to \CanSuccessHalf\% without any learning, and it is enough to
+halve the noise in the grasp phase (\CanSuccessHalfSelected\%). The trained actor of that phase is better by only \MinusCanSuccessSelectedHalfSelected. For precise placing with the same policy, half the noise in all phases
+(\CanPreciseHalf\%) is as good as the actor of the selected phase (\CanPreciseSelected\%). It does not reach the actors for all phases (\CanPreciseAll\%, and \BudgetCanSuccessAllHigh\% for benchmark success with 40\,000 updates), and
+it helps little when the robot must be fast (\CanFastHalf\%, selected phase \CanFastSelected\%). No noise at all ruins the policy (\CanSuccessZero\%).
 
-The control does not carry over. On Square no scale helps clearly: half the noise gives \SquareSuccessHalf\% everywhere and \SquareSuccessHalfSelected\% in the reach phase, against
-\SquareSuccessFrozen\% for the frozen policy and \SquareSuccessSelected\% for the trained actor. For precise placing with the later Can checkpoint it gives \SecondHalf\%, while the trained actor of the place phase
-reaches \SecondPlace\%.
+The control does not carry over to the other policies. On Square no scale helps: half the noise gives \SquareSuccessHalf\% everywhere and \SquareSuccessHalfSelected\% in the reach phase, against
+\SquareSuccessFrozen\% for the frozen policy and \SquareSuccessSelected\% for the trained actor. For precise placing with the later Can checkpoint it gives \SecondHalf\%, and the trained actor of the place phase
+\SecondPlace\%.
 
 Do the actors just learn to use less noise? No. We ran the trained actors of the selected phase with only their shift $\mu_\theta$, and with only their scale $\sigma_\theta$. The shift alone reaches
-\CanSuccessSelectedMean\% on Can and \SquareSuccessSelectedMean\% on Square, close to the full actor (\CanSuccessSelected\% and \SquareSuccessSelected\%). The scale alone reaches \CanSuccessSelectedScale\%
-and \SquareSuccessSelectedScale\%. The learned gain lies in where the noise is moved, and learning is what makes it work on both tasks. In practice less noise is a control that should
-be tried first.
+\CanSuccessSelectedMean\% on Can and \SquareSuccessSelectedMean\% on Square, most of the gain of the full actor (\CanSuccessSelected\% and \SquareSuccessSelected\%). The scale alone reaches \CanSuccessSelectedScale\%
+and \SquareSuccessSelectedScale\%. The actors thus mainly learn where to move the noise, and this works on both tasks. Less noise is still a control that every steering method
+should be compared with, because it costs nothing.
 \todo{half the noise in single phases}
 
 \subsection{Online adaptation}

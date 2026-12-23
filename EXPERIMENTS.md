@@ -77,3 +77,9 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
 - Second policy (`can_dppo_e8000`, precise), 30 runs, registered. Frozen 27.9 (benchmark success 79.9), reach 31.4, grasp 34.9, transport 45.8, place 60.9, all phases 66.5. The score names place in
   all five replicates, and its mean orders the four phases correctly. Selected minus the mean of the other phases +23.5 [21.6, 25.5], minus all phases -5.6 [-11.4, 0.2].
 - All registered runs are complete (350 runs, no failures).
+- Less noise without an actor, exploratory, five replicates. The noise of the frozen policy is multiplied by 0, 0.25, 0.5, 0.75 (1 is the frozen policy). Can success: 7.7, 53.5, 71.8, 62.7 (frozen 44.7),
+  0.5 in the grasp only 69.9, trained actor of the grasp 74.8. Can precise: 0.5 gives 35.8 (frozen 18.1, selected actor 31.0, all phases 49.4). Can fast: 33.3 (27.0, 46.1, 62.2). Square success: 23.9, 39.7, 51.6, 56.4
+  (frozen 54.8), 0.5 in the reach only 56.0, trained actor of the reach 66.1. Second Can policy, precise: 32.6, in the place phase only 27.5 (frozen 27.9, trained actor 60.9). So on the first Can policy a large
+  part of the gain needs no learning, for the other two policies it does. The fast and precise rates of the first policies come from the same episodes, judged under the other objective.
+- Untrained DSRL-style noise (1.5 tanh), exploratory: Can 46.6, Square 55.9. The bounded noise alone does not help.
+- Trained actors taken apart, exploratory. Only the shift: selected phase Can 68.6, Square 66.2, all phases 72.8 and 50.6. Only the noise scale: 56.7, 53.9, 53.3 and 55.3.

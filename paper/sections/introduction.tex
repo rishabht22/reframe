@@ -33,7 +33,7 @@ reach when it picks up a nut by its handle. The steering score names this phase 
 development. An actor for one phase alone needs little training. On the nut
 task it is as good as an actor for all phases that was trained four times as long. On the can task it gives most of the gain, and longer training
 of all phases goes beyond it. A simple control
-without any learning, half the noise in the same phase, comes close to the actor on the can task, but does not help on the nut task. When the robot must also be fast or precise, the improvement is spread over several phases, and steering all of them is usually better. The score needs
+without any learning, half the noise in the same phase, comes close to the actor for one of our three policies and does nothing for the other two. When the robot must also be fast or precise, the improvement is spread over several phases, and steering all of them is usually better. The score needs
 several hundred recorded episodes. With fewer it often names the wrong phase, and steering everywhere is the safer choice.
 
 \noindent Our contributions are:
