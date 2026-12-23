@@ -1,0 +1,54 @@
+{
+ "config": {
+  "name": "c3b_square_lift",
+  "policies": {
+   "square": {
+    "ckpt": "square_dsrl_td100_e3000",
+    "interfaces": "square_v1",
+    "rule": "configs/redesign/c1_square.json"
+   }
+  },
+  "conditions": {
+   "all": {
+    "scale": 1
+   },
+   "none": {
+    "scale": 0
+   }
+  },
+  "seed": 103,
+  "episodes": 200
+ },
+ "table": {
+  "square": {
+   "all": {
+    "n": 200,
+    "success": 0.475,
+    "success_ci95": [
+     0.4069162264657108,
+     0.5440260398531525
+    ],
+    "lifted": 0.825,
+    "lifted_ci95": [
+     0.7663556885175099,
+     0.8713948493372666
+    ],
+    "hand_path_m": 1.048
+   },
+   "none": {
+    "n": 200,
+    "success": 0.245,
+    "success_ci95": [
+     0.19056868089037182,
+     0.30904243556203415
+    ],
+    "lifted": 0.525,
+    "lifted_ci95": [
+     0.45597396014684755,
+     0.5930837735342891
+    ],
+    "hand_path_m": 0.752
+   }
+  }
+ }
+}
