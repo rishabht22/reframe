@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 11:05 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 12:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -25,7 +25,7 @@ Updated 2026-12-23, 11:05 UTC. Read this first after an interruption, then act o
   final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
 - C4 done: on Can the frozen policy gains 20 and 14.5 points without the noise in the balanced directions, 12 and 10 without random ones; on all three policies removing the raw part is worse than removing random ones.
   C5 (scale all of the noise) is running; E6 follows after D1 to D3.
-- **Plan 1.0 is frozen** (commit 3f7ba8d). **Running: D1, D2, D3** (135 runs, seeds 200 to 209).
+- **Plan 1.0 is frozen** (commit 3f7ba8d). D1 is finished (45 runs). **Running: D2, D3** (90 runs, seeds 200 to 209).
 
 ## Next action
 
