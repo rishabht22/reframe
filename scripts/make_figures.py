@@ -218,14 +218,15 @@ def budget(S):
 
 
 def online(S):
-    """Success during the online stage: mean and range over the replicates."""
+    """Success during the online stage: mean and range over the replicates. The first point is the policy after the offline stage."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.95), sharey=True)
     style = dict(selected=(COLOR["grasp"], "-", "selected phase"), everywhere=(EVERY, "-", "all phases"), dsrl_style=("#008a17", (0, (4, 1.5)), "DSRL-style"), residual=(MUTED, (0, (1.5, 1)), "residual"))
     for ax, key in zip(axs, ("can_success", "square_success")):
         o, c = S["online"][key], S["cells"][key]
         ax.axhline(100 * c["frozen"]["objective"]["mean"], color=FROZEN, lw=1, ls=(0, (4, 2)), zorder=1)
         for m, (col, ls, lab) in style.items():
-            g, Y = np.array(o["curves"]["steps"]) / 1000, 100 * np.array(o["curves"][m])
+            start = c.get(m, c["frozen"])["objective"]["values"]
+            g, Y = np.append(0, o["curves"]["steps"]) / 1000, 100 * np.column_stack([start, o["curves"][m]])
             ax.plot(g, np.nanmean(Y, 0), color=col, ls=ls, lw=1.6, label=lab, zorder=3)
             if m in ("selected", "everywhere"):
                 ax.fill_between(g, np.nanmin(Y, 0), np.nanmax(Y, 0), color=col, alpha=.13, lw=0, zorder=2)
