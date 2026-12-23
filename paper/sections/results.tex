@@ -118,6 +118,31 @@ the frozen policy \SquareSuccessFrozen\%. The PSS-style actor makes the policy w
 every replicate, for example by \DiffSquareSuccessDsrl{} against the DSRL-style actor. As \cref{sec:budget} shows, the DSRL-style actor catches up
 with four times the updates. We did not repeat the two interfaces with eight directions at that size.
 
+\subsection{How far does less noise get without learning?}
+\label{sec:noise}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{noise.pdf}
+  \caption{Success of the frozen policy when its noise is multiplied by a constant, without any learning. A scale of 1 is the frozen policy. Orange: the trained actor of the
+  selected phase. Means and 95\% intervals over five replicates.}
+  \label{fig:noise}
+\end{figure}
+An actor can do two things to the noise: shift it and make it smaller. The second needs no actor. We therefore multiplied the noise of the frozen policy by a constant (\cref{fig:noise}).
+This control was added after the registered runs. On Can it is surprisingly strong. Half the noise raises success from \CanSuccessFrozen\% to \CanSuccessHalf\%, without any learning, and it is enough to
+halve the noise in the grasp phase (\CanSuccessHalfSelected\%). The trained actor of that phase is better by only \MinusCanSuccessSelectedHalf. The control does not reach
+the longer trained actors for all phases (\BudgetCanSuccessAllHigh\%, \cref{sec:budget}), and no noise at all ruins the policy (\CanSuccessZero\%).
+
+The control does not carry over. On Square no scale helps clearly: half the noise gives \SquareSuccessHalf\% everywhere and \SquareSuccessHalfSelected\% in the reach phase, against
+\SquareSuccessFrozen\% for the frozen policy and \SquareSuccessSelected\% for the trained actor. For precise placing with the later Can checkpoint it gives \SecondHalf\%, while the trained actor of the place phase
+reaches \SecondPlace\%.
+
+Do the actors just learn to use less noise? No. We ran the trained actors of the selected phase with only their shift $\mu_\theta$, and with only their scale $\sigma_\theta$. The shift alone reaches
+\CanSuccessSelectedMean\% on Can and \SquareSuccessSelectedMean\% on Square, close to the full actor (\CanSuccessSelected\% and \SquareSuccessSelected\%). The scale alone reaches \CanSuccessSelectedScale\%
+and \SquareSuccessSelectedScale\%. The learned gain lies in where the noise is moved, and learning is what makes it work on both tasks. In practice less noise is a control that should
+be tried first.
+\todo{half the noise in single phases}
+
 \subsection{Online adaptation}
 \label{sec:online}
 

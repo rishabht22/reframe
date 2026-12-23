@@ -143,6 +143,7 @@ def macros(S) -> dict:
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)
+                M[f"Minus{word[k]}{short[q]}{n}"] = interval(dict(mean=-x["mean"], lo=-x["hi"], hi=-x["lo"]))
     size = {"2500": "Low", "10000": "Mid", "40000": "High", "160000": "Max"}
     method = dict(selected="Selected", everywhere="All", composed="Composed", dsrl_style="Dsrl", pss_style="Pss", random_k8="Random")
     for k, d in S.get("budget", {}).items():
