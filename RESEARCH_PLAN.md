@@ -120,3 +120,6 @@ No registered run or analysis was changed so far. Exploratory additions, decided
 - Fewer source episodes with four times the updates (decided 2026-12-23 04:15 UTC, before any run of the registered data stage): the registered runs with 100 and
   300 source episodes use the small update budget as well, so they mix two effects. On a robot the episodes are the scarce resource. The same runs
   are therefore repeated with 40,000 updates.
+- Selection and training with few episodes, separated (decided 2026-12-23 05:25 UTC, after three replicates of the data stage): with 100 or 300 episodes the score
+  often names another phase than with 1200. Where it does, the phase of the 1200 episodes is also trained on the few episodes (`best_n100`, `best_n300`), with both
+  update budgets. This shows how much is lost by the wrong phase and how much by the smaller training set. It is not a method, because it uses the score of all episodes.

@@ -4,6 +4,8 @@ The replicate is the unit of analysis. Inputs are the packed runs (results/*.jso
 """
 from __future__ import annotations
 
+import itertools
+
 import numpy as np
 
 from .grasps import well_placed
@@ -16,7 +18,8 @@ CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "succe
 MAIN = [(CAN, "success"), (SQUARE, "success")]
 PAIRS = [("phase_k8", "shuffled_k8"), ("phase_k8", "pss_style"), ("randphase_k8", "phase_k8"), ("pss_style", "random_k8"), ("pss_style_x4", "random_k8_x4"),
          ("everywhere_phase", "everywhere"), ("everywhere_phase_x4", "everywhere_x4"), ("selected_n100", "everywhere_n100"), ("selected_n300", "everywhere_n300"),
-         ("selected_n100_x4", "everywhere_n100_x4"), ("selected_n300_x4", "everywhere_n300_x4")]                 # compared in the text
+         ("selected_n100_x4", "everywhere_n100_x4"), ("selected_n300_x4", "everywhere_n300_x4"),
+         ("best_n100", "everywhere_n100"), ("best_n300", "everywhere_n300"), ("best_n100_x4", "everywhere_n100_x4"), ("best_n300_x4", "everywhere_n300_x4")]                 # compared in the text
 LABEL = {(CAN, "success"): "can_success", (CAN, "fast"): "can_fast", (CAN, "precise"): "can_precise", (SQUARE, "success"): "square_success",
          (SQUARE, "fast"): "square_fast", (CAN8, "precise"): "can8_precise", (CAN8, "success"): "can8_success"}
 RULES = ("score", "share", "divergence", "failure", "time", "response")      # ways to choose a phase before adaptation
@@ -251,7 +254,13 @@ def grasps(G: dict, picks, reps) -> dict:
 
 def summary(main: list, scores: dict, online: list = (), reps=(1, 2, 3, 4, 5), extra: dict | None = None, closing: dict | None = None) -> dict:
     ix = index(main)
-    methods = lambda k: [m for m in dict.fromkeys(r["method"] for r in main) if all((*k, m, r) in ix for r in reps)]
+    for k in MAIN:                                         # best_n<n>: trained on n episodes, in the phase that all episodes select
+        for r, n, x in itertools.product(reps, (100, 300), ("", "_x4")):
+            d = scores[LABEL[k]][str(r)]
+            same = "first_episodes" in d and np.argmax(d["steering"]["score"]) == np.argmax(d["first_episodes"][str(n)]["steering"])
+            if same and (*k, f"selected_n{n}{x}", r) in ix:
+                ix[(*k, f"best_n{n}{x}", r)] = ix[(*k, f"selected_n{n}{x}", r)]
+    methods = lambda k: [m for m in dict.fromkeys(m for _, _, m, _ in ix) if all((*k, m, r) in ix for r in reps)]
     S = dict(replicates=len(reps), runs=sum(bool(r["source_episodes"]) and r["updates"] > 0 for r in [*main, *online]), eval_episodes=int(len(last(main[0], "objective"))), prediction=prediction(ix, scores, CONDITIONS, reps), cells={}, against={})
     for k in CONDITIONS:
         S["cells"][LABEL[k]] = {m: outcomes(ix, k, m, reps) for m in dict.fromkeys(["frozen", *methods(k)])}

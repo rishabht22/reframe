@@ -117,6 +117,8 @@ def budget():
             J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
             J += [job(c, o, r, f"{m}_n{n}_x4", i, source_episodes=n, **x4) for n in (100, 300)
                   for m, i in (("selected", gate(ranking(c, o, r, n)[:1])), ("everywhere", "full"))]
+            J += [job(c, o, r, f"best_n{n}{x}", gate(top[:1]), source_episodes=n, **kw) for n in (100, 300) if ranking(c, o, r, n)[0] != top[0]
+                  for x, kw in (("", {}), ("_x4", x4))]                    # the phase that all episodes select, where the few select another one
     return J
 
 
