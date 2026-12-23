@@ -1,0 +1,36 @@
+% Method architecture. Compiled on its own to method.pdf (see paper/Makefile).
+\documentclass[border=2pt]{standalone}
+\usepackage{tikz,amsmath,graphicx,times}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{frozen}{HTML}{5B6B7F}
+\definecolor{train}{HTML}{C4501B}
+\definecolor{rule}{HTML}{2F6F5E}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=4pt]},
+  box/.style={draw, rounded corners=2pt, align=center, line width=.7pt, minimum height=9mm, inner sep=4pt},
+  fr/.style={box, draw=frozen, fill=frozen!12}, tr/.style={box, draw=train, fill=train!10}, ru/.style={box, draw=rule, fill=rule!10},
+  im/.style={inner sep=0pt, draw=black!40, line width=.4pt}, lab/.style={font=\scriptsize, align=center}]
+  \node[im] (sim) {\includegraphics[width=27mm]{method_obs.jpg}};
+  \node[lab, below=.5mm of sim] {robot observation $s$\\(gripper pose, object pose)};
+  \node[ru, right=9mm of sim, yshift=11mm] (phase) {Phase rule\\[-1pt]\scriptsize reach, grasp, transport, place};
+  \node[tr, right=9mm of phase] (actor) {Steering actor\\[-1pt]\scriptsize small network};
+  \node[box, draw=black!60, right=9mm of sim, yshift=-11mm] (noise) {Gaussian noise $\epsilon$\\[-1pt]\scriptsize fresh in every decision};
+  \node[circle, draw=black!70, line width=.7pt, inner sep=1.5pt] (sw) at ($(actor.east)+(15mm,-11mm)$) {$w$};
+  \node[fr, right=10mm of sw] (dp) {Pretrained\\diffusion policy\\[-1pt]\scriptsize 8 denoising steps};
+  \node[im, right=12mm of dp] (act) {\includegraphics[width=27mm]{method_act.jpg}};
+  \node[lab, below=.5mm of act] {next 4 actions};
+  \draw[->] (sim.east) -- ++(3.5mm,0) |- (phase.west);
+  \draw[->] (phase) -- (actor);
+  \draw[->, train, line width=.9pt] (actor.east) -| node[lab, pos=.25, above, text=train] {phase selected} (sw);
+  \draw[->, black!70, line width=.9pt] (noise.east) -| node[lab, pos=.25, below, text=black!75] {any other phase} (sw);
+  \draw[->] (sw) -- node[lab, above] {noise} (dp);
+  \draw[->] (dp) -- (act);
+  \draw[->, black!60] (sim.north) -- ++(0,9mm) -| (dp.north);
+  \draw[->, black!60] (act.south) ++(0,-7mm) -- ++(0,-4.5mm) -| node[lab, pos=.25, above] {robot executes the actions, then observes again} ($(sim.south)+(0,-8.5mm)$);
+  \begin{scope}[shift={($(sim.south west)+(0,-19mm)$)}, font=\scriptsize]
+    \node[fr, minimum height=3mm, minimum width=6mm] (a) at (4mm,0) {}; \node[right=1mm of a] (at) {frozen};
+    \node[tr, minimum height=3mm, minimum width=6mm, right=5mm of at] (b) {}; \node[right=1mm of b] (bt) {trained during adaptation};
+    \node[ru, minimum height=3mm, minimum width=6mm, right=5mm of bt] (c) {}; \node[right=1mm of c] {fixed rule, phases selected once from the pretrained policy's own rollouts};
+  \end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,1407 @@
+% written by scripts/make_tables.py from results/summary.json
+\newcommand{\AdvantageAlwaysGrasp}{8 points [5, 11]}
+\newcommand{\AdvantageAlwaysReach}{0 points [$-$2, 2]}
+\newcommand{\AdvantageDivergence}{0 points [$-$3, 3]}
+\newcommand{\AdvantageFailure}{10 points [7, 13]}
+\newcommand{\AdvantageHindsight}{12 points [11, 14]}
+\newcommand{\AdvantageResponse}{7 points [$-$1, 14]}
+\newcommand{\AdvantageScore}{11 points [8, 14]}
+\newcommand{\AdvantageScoreLong}{11 points (95\% interval 8 to 14)}
+\newcommand{\AdvantageShare}{6 points [5, 8]}
+\newcommand{\AdvantageTime}{8 points [5, 11]}
+\newcommand{\AllGainCanFast}{35}
+\newcommand{\AllGainCanPrecise}{31}
+\newcommand{\AllGainCanSuccess}{32}
+\newcommand{\AllGainSquareFast}{4}
+\newcommand{\AllGainSquareSuccess}{$-$2}
+\newcommand{\AucCanSuccessAll}{83}
+\newcommand{\AucCanSuccessDsrl}{86}
+\newcommand{\AucCanSuccessResidual}{44}
+\newcommand{\AucCanSuccessSelected}{78}
+\newcommand{\AucDiffCanSuccessAll}{$-$5 points [$-$11, 1]}
+\newcommand{\AucDiffCanSuccessDsrl}{$-$8 points [$-$16, $-$1]}
+\newcommand{\AucDiffCanSuccessResidual}{34 points [22, 45]}
+\newcommand{\AucDiffSquareSuccessAll}{7 points [2, 12]}
+\newcommand{\AucDiffSquareSuccessDsrl}{2 points [$-$2, 7]}
+\newcommand{\AucDiffSquareSuccessResidual}{18 points [14, 22]}
+\newcommand{\AucSquareSuccessAll}{60}
+\newcommand{\AucSquareSuccessDsrl}{65}
+\newcommand{\AucSquareSuccessResidual}{50}
+\newcommand{\AucSquareSuccessSelected}{67}
+\newcommand{\BestAlwaysGrasp}{60}
+\newcommand{\BestAlwaysReach}{40}
+\newcommand{\BestDivergence}{28}
+\newcommand{\BestFailure}{76}
+\newcommand{\BestHindsight}{100}
+\newcommand{\BestResponse}{52}
+\newcommand{\BestScore}{88}
+\newcommand{\BestShare}{40}
+\newcommand{\BestTime}{60}
+\newcommand{\BreakCanSuccessAll}{8}
+\newcommand{\BreakCanSuccessSelected}{6}
+\newcommand{\BreakSquareSuccessAll}{19}
+\newcommand{\BreakSquareSuccessSelected}{14}
+\newcommand{\BudgetAdvantageCanSuccess}{28 points [21, 34]}
+\newcommand{\BudgetAdvantageSquareSuccess}{10 points [8, 13]}
+\newcommand{\BudgetCanFastAllHigh}{67}
+\newcommand{\BudgetCanFastAllMid}{62}
+\newcommand{\BudgetCanFastComposedHigh}{62}
+\newcommand{\BudgetCanFastSelectedHigh}{51}
+\newcommand{\BudgetCanFastSelectedMid}{46}
+\newcommand{\BudgetCanPreciseAllHigh}{57}
+\newcommand{\BudgetCanPreciseAllMid}{49}
+\newcommand{\BudgetCanPreciseComposedHigh}{55}
+\newcommand{\BudgetCanPreciseSelectedHigh}{27}
+\newcommand{\BudgetCanPreciseSelectedMid}{31}
+\newcommand{\BudgetCanSuccessAllHigh}{85}
+\newcommand{\BudgetCanSuccessAllLow}{56}
+\newcommand{\BudgetCanSuccessAllMax}{83}
+\newcommand{\BudgetCanSuccessAllMid}{77}
+\newcommand{\BudgetCanSuccessComposedHigh}{84}
+\newcommand{\BudgetCanSuccessComposedMid}{81}
+\newcommand{\BudgetCanSuccessDsrlHigh}{89}
+\newcommand{\BudgetCanSuccessDsrlMid}{80}
+\newcommand{\BudgetCanSuccessPssHigh}{80}
+\newcommand{\BudgetCanSuccessPssMid}{78}
+\newcommand{\BudgetCanSuccessRandomHigh}{71}
+\newcommand{\BudgetCanSuccessRandomMid}{70}
+\newcommand{\BudgetCanSuccessSelectedHigh}{76}
+\newcommand{\BudgetCanSuccessSelectedLow}{67}
+\newcommand{\BudgetCanSuccessSelectedMax}{74}
+\newcommand{\BudgetCanSuccessSelectedMid}{75}
+\newcommand{\BudgetDiffCanFastComposedHigh}{$-$5 points [$-$13, 2]}
+\newcommand{\BudgetDiffCanFastSelectedHigh}{$-$16 points [$-$23, $-$10]}
+\newcommand{\BudgetDiffCanFastSelectedMid}{$-$16 points [$-$22, $-$10]}
+\newcommand{\BudgetDiffCanPreciseComposedHigh}{$-$2 points [$-$7, 4]}
+\newcommand{\BudgetDiffCanPreciseSelectedHigh}{$-$30 points [$-$36, $-$24]}
+\newcommand{\BudgetDiffCanPreciseSelectedMid}{$-$18 points [$-$29, $-$8]}
+\newcommand{\BudgetDiffCanSuccessComposedHigh}{$-$1 point [$-$8, 6]}
+\newcommand{\BudgetDiffCanSuccessComposedMid}{4 points [$-$3, 11]}
+\newcommand{\BudgetDiffCanSuccessDsrlHigh}{4 points [1, 7]}
+\newcommand{\BudgetDiffCanSuccessDsrlMid}{3 points [$-$1, 7]}
+\newcommand{\BudgetDiffCanSuccessPssHigh}{$-$5 points [$-$15, 5]}
+\newcommand{\BudgetDiffCanSuccessPssMid}{2 points [$-$7, 10]}
+\newcommand{\BudgetDiffCanSuccessRandomHigh}{$-$14 points [$-$34, 6]}
+\newcommand{\BudgetDiffCanSuccessRandomMid}{$-$7 points [$-$19, 5]}
+\newcommand{\BudgetDiffCanSuccessSelectedHigh}{$-$9 points [$-$14, $-$3]}
+\newcommand{\BudgetDiffCanSuccessSelectedLow}{10 points [$-$1, 22]}
+\newcommand{\BudgetDiffCanSuccessSelectedMax}{$-$8 points [$-$12, $-$4]}
+\newcommand{\BudgetDiffCanSuccessSelectedMid}{$-$2 points [$-$7, 3]}
+\newcommand{\BudgetDiffSquareFastComposedHigh}{$-$1 point [$-$5, 2]}
+\newcommand{\BudgetDiffSquareFastSelectedHigh}{$-$6 points [$-$15, 2]}
+\newcommand{\BudgetDiffSquareFastSelectedMid}{1 point [$-$8, 10]}
+\newcommand{\BudgetDiffSquareSuccessComposedHigh}{2 points [$-$4, 7]}
+\newcommand{\BudgetDiffSquareSuccessComposedMid}{2 points [$-$6, 10]}
+\newcommand{\BudgetDiffSquareSuccessDsrlHigh}{$-$1 point [$-$7, 5]}
+\newcommand{\BudgetDiffSquareSuccessDsrlMid}{0 points [$-$4, 5]}
+\newcommand{\BudgetDiffSquareSuccessPssHigh}{$-$6 points [$-$10, $-$2]}
+\newcommand{\BudgetDiffSquareSuccessPssMid}{$-$9 points [$-$14, $-$5]}
+\newcommand{\BudgetDiffSquareSuccessRandomHigh}{$-$9 points [$-$15, $-$3]}
+\newcommand{\BudgetDiffSquareSuccessRandomMid}{2 points [$-$2, 6]}
+\newcommand{\BudgetDiffSquareSuccessSelectedHigh}{2 points [$-$4, 7]}
+\newcommand{\BudgetDiffSquareSuccessSelectedLow}{18 points [10, 25]}
+\newcommand{\BudgetDiffSquareSuccessSelectedMax}{$-$5 points [$-$9, $-$1]}
+\newcommand{\BudgetDiffSquareSuccessSelectedMid}{13 points [10, 17]}
+\newcommand{\BudgetMoreCanFastAll}{5 points [$-$8, 18]}
+\newcommand{\BudgetMoreCanFastSelected}{5 points [0, 9]}
+\newcommand{\BudgetMoreCanPreciseAll}{8 points [$-$5, 20]}
+\newcommand{\BudgetMoreCanPreciseSelected}{$-$4 points [$-$8, 1]}
+\newcommand{\BudgetMoreCanSuccessAll}{8 points [2, 13]}
+\newcommand{\BudgetMoreCanSuccessComposed}{3 points [$-$7, 12]}
+\newcommand{\BudgetMoreCanSuccessDsrl}{9 points [3, 15]}
+\newcommand{\BudgetMoreCanSuccessPss}{1 point [$-$6, 8]}
+\newcommand{\BudgetMoreCanSuccessRandom}{1 point [$-$11, 13]}
+\newcommand{\BudgetMoreCanSuccessSelected}{1 point [$-$3, 6]}
+\newcommand{\BudgetMoreSquareFastAll}{12 points [5, 19]}
+\newcommand{\BudgetMoreSquareFastSelected}{4 points [0, 9]}
+\newcommand{\BudgetMoreSquareSuccessAll}{13 points [5, 20]}
+\newcommand{\BudgetMoreSquareSuccessComposed}{13 points [5, 20]}
+\newcommand{\BudgetMoreSquareSuccessDsrl}{12 points [6, 17]}
+\newcommand{\BudgetMoreSquareSuccessPss}{16 points [10, 22]}
+\newcommand{\BudgetMoreSquareSuccessRandom}{2 points [$-$2, 6]}
+\newcommand{\BudgetMoreSquareSuccessSelected}{1 point [$-$2, 4]}
+\newcommand{\BudgetSquareFastAllHigh}{52}
+\newcommand{\BudgetSquareFastAllMid}{41}
+\newcommand{\BudgetSquareFastComposedHigh}{51}
+\newcommand{\BudgetSquareFastSelectedHigh}{46}
+\newcommand{\BudgetSquareFastSelectedMid}{42}
+\newcommand{\BudgetSquareSuccessAllHigh}{65}
+\newcommand{\BudgetSquareSuccessAllLow}{42}
+\newcommand{\BudgetSquareSuccessAllMax}{72}
+\newcommand{\BudgetSquareSuccessAllMid}{53}
+\newcommand{\BudgetSquareSuccessComposedHigh}{67}
+\newcommand{\BudgetSquareSuccessComposedMid}{55}
+\newcommand{\BudgetSquareSuccessDsrlHigh}{64}
+\newcommand{\BudgetSquareSuccessDsrlMid}{53}
+\newcommand{\BudgetSquareSuccessPssHigh}{59}
+\newcommand{\BudgetSquareSuccessPssMid}{43}
+\newcommand{\BudgetSquareSuccessRandomHigh}{56}
+\newcommand{\BudgetSquareSuccessRandomMid}{55}
+\newcommand{\BudgetSquareSuccessSelectedHigh}{67}
+\newcommand{\BudgetSquareSuccessSelectedLow}{60}
+\newcommand{\BudgetSquareSuccessSelectedMax}{67}
+\newcommand{\BudgetSquareSuccessSelectedMid}{66}
+\newcommand{\CanFastAll}{62}
+\newcommand{\CanFastAllBench}{69}
+\newcommand{\CanFastAllLong}{67}
+\newcommand{\CanFastAllLongBench}{70}
+\newcommand{\CanFastAllPhase}{63}
+\newcommand{\CanFastAllPhaseBench}{70}
+\newcommand{\CanFastBox}{28}
+\newcommand{\CanFastComposed}{62}
+\newcommand{\CanFastFrozen}{27}
+\newcommand{\CanFastFrozenBench}{45}
+\newcommand{\CanFastGrasp}{46}
+\newcommand{\CanFastGraspBench}{64}
+\newcommand{\CanFastGraspLong}{51}
+\newcommand{\CanFastGraspLongBench}{65}
+\newcommand{\CanFastHalf}{33}
+\newcommand{\CanFastMost}{37}
+\newcommand{\CanFastPlace}{34}
+\newcommand{\CanFastPlaceBench}{47}
+\newcommand{\CanFastQuarter}{12}
+\newcommand{\CanFastReach}{32}
+\newcommand{\CanFastReachBench}{45}
+\newcommand{\CanFastSelected}{46}
+\newcommand{\CanFastSelectedBench}{64}
+\newcommand{\CanFastTransport}{34}
+\newcommand{\CanFastTransportBench}{48}
+\newcommand{\CanFastZero}{1}
+\newcommand{\CanPreciseAll}{49}
+\newcommand{\CanPreciseAllBench}{62}
+\newcommand{\CanPreciseAllLong}{57}
+\newcommand{\CanPreciseAllLongBench}{69}
+\newcommand{\CanPreciseAllPhase}{36}
+\newcommand{\CanPreciseAllPhaseBench}{46}
+\newcommand{\CanPreciseBox}{18}
+\newcommand{\CanPreciseComposed}{55}
+\newcommand{\CanPreciseFrozen}{18}
+\newcommand{\CanPreciseFrozenBench}{45}
+\newcommand{\CanPreciseGrasp}{32}
+\newcommand{\CanPreciseGraspBench}{60}
+\newcommand{\CanPreciseHalf}{36}
+\newcommand{\CanPreciseMost}{27}
+\newcommand{\CanPrecisePlace}{28}
+\newcommand{\CanPrecisePlaceBench}{46}
+\newcommand{\CanPreciseQuarter}{24}
+\newcommand{\CanPreciseReach}{23}
+\newcommand{\CanPreciseReachBench}{48}
+\newcommand{\CanPreciseSelected}{31}
+\newcommand{\CanPreciseSelectedBench}{55}
+\newcommand{\CanPreciseTransport}{26}
+\newcommand{\CanPreciseTransportBench}{47}
+\newcommand{\CanPreciseZero}{3}
+\newcommand{\CanSuccessAll}{77}
+\newcommand{\CanSuccessAllBench}{77}
+\newcommand{\CanSuccessAllLong}{85}
+\newcommand{\CanSuccessAllLongBench}{85}
+\newcommand{\CanSuccessAllMax}{83}
+\newcommand{\CanSuccessAllMaxBench}{83}
+\newcommand{\CanSuccessAllMean}{73}
+\newcommand{\CanSuccessAllNA}{57}
+\newcommand{\CanSuccessAllNABench}{57}
+\newcommand{\CanSuccessAllNALong}{55}
+\newcommand{\CanSuccessAllNALongBench}{55}
+\newcommand{\CanSuccessAllNB}{73}
+\newcommand{\CanSuccessAllNBBench}{73}
+\newcommand{\CanSuccessAllNBLong}{69}
+\newcommand{\CanSuccessAllNBLongBench}{69}
+\newcommand{\CanSuccessAllPhase}{73}
+\newcommand{\CanSuccessAllPhaseBench}{73}
+\newcommand{\CanSuccessAllPhaseLong}{80}
+\newcommand{\CanSuccessAllPhaseLongBench}{80}
+\newcommand{\CanSuccessAllScale}{53}
+\newcommand{\CanSuccessAllShort}{56}
+\newcommand{\CanSuccessAllShortBench}{56}
+\newcommand{\CanSuccessBestNA}{57}
+\newcommand{\CanSuccessBestNABench}{57}
+\newcommand{\CanSuccessBestNALong}{54}
+\newcommand{\CanSuccessBestNALongBench}{54}
+\newcommand{\CanSuccessBestNB}{66}
+\newcommand{\CanSuccessBestNBBench}{66}
+\newcommand{\CanSuccessBestNBLong}{63}
+\newcommand{\CanSuccessBestNBLongBench}{63}
+\newcommand{\CanSuccessBox}{47}
+\newcommand{\CanSuccessBoxSelected}{44}
+\newcommand{\CanSuccessComposed}{84}
+\newcommand{\CanSuccessComposedQuarter}{81}
+\newcommand{\CanSuccessComposedTwo}{78}
+\newcommand{\CanSuccessDsrl}{80}
+\newcommand{\CanSuccessDsrlBench}{80}
+\newcommand{\CanSuccessDsrlLong}{89}
+\newcommand{\CanSuccessDsrlLongBench}{89}
+\newcommand{\CanSuccessFrozen}{45}
+\newcommand{\CanSuccessFrozenBench}{45}
+\newcommand{\CanSuccessGated}{62}
+\newcommand{\CanSuccessGrasp}{75}
+\newcommand{\CanSuccessGraspBench}{75}
+\newcommand{\CanSuccessGraspLong}{76}
+\newcommand{\CanSuccessGraspLongBench}{76}
+\newcommand{\CanSuccessGraspMax}{74}
+\newcommand{\CanSuccessGraspMaxBench}{74}
+\newcommand{\CanSuccessHalf}{72}
+\newcommand{\CanSuccessHalfGrasp}{70}
+\newcommand{\CanSuccessHalfPlace}{42}
+\newcommand{\CanSuccessHalfReach}{47}
+\newcommand{\CanSuccessHalfSelected}{70}
+\newcommand{\CanSuccessHalfTransport}{46}
+\newcommand{\CanSuccessMost}{63}
+\newcommand{\CanSuccessPhaseDir}{76}
+\newcommand{\CanSuccessPhaseDirBench}{76}
+\newcommand{\CanSuccessPlace}{48}
+\newcommand{\CanSuccessPlaceBench}{48}
+\newcommand{\CanSuccessPlaceLong}{48}
+\newcommand{\CanSuccessPlaceLongBench}{48}
+\newcommand{\CanSuccessPss}{78}
+\newcommand{\CanSuccessPssBench}{78}
+\newcommand{\CanSuccessPssLong}{80}
+\newcommand{\CanSuccessPssLongBench}{80}
+\newcommand{\CanSuccessQuarter}{54}
+\newcommand{\CanSuccessRandPhaseDir}{71}
+\newcommand{\CanSuccessRandPhaseDirBench}{71}
+\newcommand{\CanSuccessRandom}{70}
+\newcommand{\CanSuccessRandomBench}{70}
+\newcommand{\CanSuccessRandomLong}{71}
+\newcommand{\CanSuccessRandomLongBench}{71}
+\newcommand{\CanSuccessReach}{54}
+\newcommand{\CanSuccessReachBench}{54}
+\newcommand{\CanSuccessReachLong}{49}
+\newcommand{\CanSuccessReachLongBench}{49}
+\newcommand{\CanSuccessSelected}{75}
+\newcommand{\CanSuccessSelectedBench}{75}
+\newcommand{\CanSuccessSelectedMean}{69}
+\newcommand{\CanSuccessSelectedNA}{52}
+\newcommand{\CanSuccessSelectedNABench}{52}
+\newcommand{\CanSuccessSelectedNALong}{49}
+\newcommand{\CanSuccessSelectedNALongBench}{49}
+\newcommand{\CanSuccessSelectedNB}{61}
+\newcommand{\CanSuccessSelectedNBBench}{61}
+\newcommand{\CanSuccessSelectedNBLong}{58}
+\newcommand{\CanSuccessSelectedNBLongBench}{58}
+\newcommand{\CanSuccessSelectedQuarter}{67}
+\newcommand{\CanSuccessSelectedScale}{57}
+\newcommand{\CanSuccessTopThree}{76}
+\newcommand{\CanSuccessTopThreeBench}{76}
+\newcommand{\CanSuccessTopThreeLong}{79}
+\newcommand{\CanSuccessTopThreeLongBench}{79}
+\newcommand{\CanSuccessTopTwo}{77}
+\newcommand{\CanSuccessTopTwoBench}{77}
+\newcommand{\CanSuccessTopTwoLong}{74}
+\newcommand{\CanSuccessTopTwoLongBench}{74}
+\newcommand{\CanSuccessTransport}{49}
+\newcommand{\CanSuccessTransportBench}{49}
+\newcommand{\CanSuccessTransportLong}{49}
+\newcommand{\CanSuccessTransportLongBench}{49}
+\newcommand{\CanSuccessWrongDir}{80}
+\newcommand{\CanSuccessWrongDirBench}{80}
+\newcommand{\CanSuccessZero}{8}
+\newcommand{\CanSuccessZeroSelected}{8}
+\newcommand{\CarriedCanSuccessAll}{89}
+\newcommand{\CarriedCanSuccessFrozen}{75}
+\newcommand{\CarriedCanSuccessSelected}{89}
+\newcommand{\CarriedSquareSuccessAll}{88}
+\newcommand{\CarriedSquareSuccessFrozen}{87}
+\newcommand{\CarriedSquareSuccessSelected}{93}
+\newcommand{\CloseCanSuccessAll}{20}
+\newcommand{\CloseCanSuccessAllLong}{19}
+\newcommand{\CloseCanSuccessFrozen}{39}
+\newcommand{\CloseCanSuccessGrasp}{20}
+\newcommand{\CloseCanSuccessHalfNoise}{25}
+\newcommand{\CloseCanSuccessSelected}{20}
+\newcommand{\CloseSdCanSuccessAll}{15}
+\newcommand{\CloseSdCanSuccessAllLong}{15}
+\newcommand{\CloseSdCanSuccessFrozen}{18}
+\newcommand{\CloseSdCanSuccessGrasp}{15}
+\newcommand{\CloseSdCanSuccessHalfNoise}{14}
+\newcommand{\CloseSdCanSuccessSelected}{15}
+\newcommand{\CloseSdSquareSuccessAll}{24}
+\newcommand{\CloseSdSquareSuccessAllLong}{19}
+\newcommand{\CloseSdSquareSuccessFrozen}{27}
+\newcommand{\CloseSdSquareSuccessGrasp}{27}
+\newcommand{\CloseSdSquareSuccessHalfNoise}{27}
+\newcommand{\CloseSdSquareSuccessReach}{17}
+\newcommand{\CloseSdSquareSuccessSelected}{17}
+\newcommand{\CloseSquareSuccessAll}{61}
+\newcommand{\CloseSquareSuccessAllLong}{63}
+\newcommand{\CloseSquareSuccessFrozen}{53}
+\newcommand{\CloseSquareSuccessGrasp}{55}
+\newcommand{\CloseSquareSuccessHalfNoise}{54}
+\newcommand{\CloseSquareSuccessReach}{62}
+\newcommand{\CloseSquareSuccessSelected}{62}
+\newcommand{\ClosedCanSuccessAll}{100}
+\newcommand{\ClosedCanSuccessAllLong}{99}
+\newcommand{\ClosedCanSuccessFrozen}{99}
+\newcommand{\ClosedCanSuccessGrasp}{99}
+\newcommand{\ClosedCanSuccessHalfNoise}{98}
+\newcommand{\ClosedCanSuccessSelected}{99}
+\newcommand{\ClosedSquareSuccessAll}{97}
+\newcommand{\ClosedSquareSuccessAllLong}{97}
+\newcommand{\ClosedSquareSuccessFrozen}{94}
+\newcommand{\ClosedSquareSuccessGrasp}{94}
+\newcommand{\ClosedSquareSuccessHalfNoise}{95}
+\newcommand{\ClosedSquareSuccessReach}{98}
+\newcommand{\ClosedSquareSuccessSelected}{98}
+\newcommand{\CostActorCan}{0.05}
+\newcommand{\CostActorSquare}{0.05}
+\newcommand{\CostDecodeCan}{0.4}
+\newcommand{\CostDecodeSquare}{2.6}
+\newcommand{\CostParametersCan}{27\,000}
+\newcommand{\CostParametersSquare}{27\,000}
+\newcommand{\CostScoreCan}{1}
+\newcommand{\CostScoreSquare}{1}
+\newcommand{\CostTrainCan}{1}
+\newcommand{\CostTrainSquare}{1}
+\newcommand{\DiffCanFastAll}{$-$16 points [$-$22, $-$10]}
+\newcommand{\DiffCanFastAllLong}{$-$21 points [$-$31, $-$11]}
+\newcommand{\DiffCanFastAllPhase}{$-$17 points [$-$23, $-$10]}
+\newcommand{\DiffCanFastBoxAll}{$-$34 points [$-$42, $-$26]}
+\newcommand{\DiffCanFastBoxAllPhase}{$-$35 points [$-$43, $-$27]}
+\newcommand{\DiffCanFastBoxFrozen}{1 point [$-$4, 6]}
+\newcommand{\DiffCanFastBoxSelected}{$-$18 points [$-$27, $-$9]}
+\newcommand{\DiffCanFastComposedAll}{$-$1 point [$-$7, 6]}
+\newcommand{\DiffCanFastComposedAllPhase}{$-$1 point [$-$7, 5]}
+\newcommand{\DiffCanFastComposedFrozen}{34 points [29, 40]}
+\newcommand{\DiffCanFastComposedSelected}{15 points [11, 20]}
+\newcommand{\DiffCanFastFrozen}{19 points [13, 25]}
+\newcommand{\DiffCanFastGrasp}{0 points [0, 0]}
+\newcommand{\DiffCanFastGraspLong}{$-$5 points [$-$9, 0]}
+\newcommand{\DiffCanFastHalfAll}{$-$29 points [$-$34, $-$24]}
+\newcommand{\DiffCanFastHalfAllPhase}{$-$30 points [$-$35, $-$24]}
+\newcommand{\DiffCanFastHalfFrozen}{6 points [5, 8]}
+\newcommand{\DiffCanFastHalfSelected}{$-$13 points [$-$19, $-$6]}
+\newcommand{\DiffCanFastMostAll}{$-$25 points [$-$34, $-$16]}
+\newcommand{\DiffCanFastMostAllPhase}{$-$26 points [$-$36, $-$16]}
+\newcommand{\DiffCanFastMostFrozen}{10 points [4, 16]}
+\newcommand{\DiffCanFastMostSelected}{$-$9 points [$-$21, 3]}
+\newcommand{\DiffCanFastPlace}{12 points [7, 18]}
+\newcommand{\DiffCanFastQuarterAll}{$-$50 points [$-$57, $-$44]}
+\newcommand{\DiffCanFastQuarterAllPhase}{$-$51 points [$-$58, $-$44]}
+\newcommand{\DiffCanFastQuarterFrozen}{$-$15 points [$-$19, $-$12]}
+\newcommand{\DiffCanFastQuarterSelected}{$-$34 points [$-$41, $-$28]}
+\newcommand{\DiffCanFastReach}{14 points [8, 20]}
+\newcommand{\DiffCanFastTransport}{12 points [7, 17]}
+\newcommand{\DiffCanFastZeroAll}{$-$62 points [$-$67, $-$56]}
+\newcommand{\DiffCanFastZeroAllPhase}{$-$62 points [$-$68, $-$57]}
+\newcommand{\DiffCanFastZeroFrozen}{$-$26 points [$-$29, $-$24]}
+\newcommand{\DiffCanFastZeroSelected}{$-$45 points [$-$53, $-$37]}
+\newcommand{\DiffCanPreciseAll}{$-$18 points [$-$29, $-$8]}
+\newcommand{\DiffCanPreciseAllLong}{$-$26 points [$-$31, $-$21]}
+\newcommand{\DiffCanPreciseAllPhase}{$-$5 points [$-$24, 13]}
+\newcommand{\DiffCanPreciseBoxAll}{$-$31 points [$-$38, $-$23]}
+\newcommand{\DiffCanPreciseBoxAllPhase}{$-$18 points [$-$39, 3]}
+\newcommand{\DiffCanPreciseBoxFrozen}{0 points [$-$1, 2]}
+\newcommand{\DiffCanPreciseBoxSelected}{$-$13 points [$-$21, $-$4]}
+\newcommand{\DiffCanPreciseComposedAll}{6 points [$-$7, 19]}
+\newcommand{\DiffCanPreciseComposedAllPhase}{19 points [2, 36]}
+\newcommand{\DiffCanPreciseComposedFrozen}{37 points [29, 45]}
+\newcommand{\DiffCanPreciseComposedSelected}{24 points [19, 30]}
+\newcommand{\DiffCanPreciseFrozen}{13 points [5, 21]}
+\newcommand{\DiffCanPreciseGrasp}{$-$1 point [$-$6, 4]}
+\newcommand{\DiffCanPreciseHalfAll}{$-$14 points [$-$26, $-$1]}
+\newcommand{\DiffCanPreciseHalfAllPhase}{$-$1 point [$-$23, 21]}
+\newcommand{\DiffCanPreciseHalfFrozen}{18 points [12, 23]}
+\newcommand{\DiffCanPreciseHalfSelected}{5 points [$-$4, 13]}
+\newcommand{\DiffCanPreciseMostAll}{$-$22 points [$-$31, $-$13]}
+\newcommand{\DiffCanPreciseMostAllPhase}{$-$9 points [$-$32, 14]}
+\newcommand{\DiffCanPreciseMostFrozen}{9 points [6, 13]}
+\newcommand{\DiffCanPreciseMostSelected}{$-$4 points [$-$11, 4]}
+\newcommand{\DiffCanPrecisePlace}{3 points [$-$7, 13]}
+\newcommand{\DiffCanPreciseQuarterAll}{$-$26 points [$-$35, $-$16]}
+\newcommand{\DiffCanPreciseQuarterAllPhase}{$-$13 points [$-$35, 9]}
+\newcommand{\DiffCanPreciseQuarterFrozen}{6 points [2, 9]}
+\newcommand{\DiffCanPreciseQuarterSelected}{$-$7 points [$-$18, 3]}
+\newcommand{\DiffCanPreciseReach}{8 points [0, 16]}
+\newcommand{\DiffCanPreciseTransport}{5 points [$-$3, 13]}
+\newcommand{\DiffCanPreciseZeroAll}{$-$47 points [$-$55, $-$38]}
+\newcommand{\DiffCanPreciseZeroAllPhase}{$-$34 points [$-$54, $-$13]}
+\newcommand{\DiffCanPreciseZeroFrozen}{$-$16 points [$-$19, $-$12]}
+\newcommand{\DiffCanPreciseZeroSelected}{$-$28 points [$-$39, $-$17]}
+\newcommand{\DiffCanSuccessAll}{$-$2 points [$-$7, 3]}
+\newcommand{\DiffCanSuccessAllLong}{$-$10 points [$-$13, $-$7]}
+\newcommand{\DiffCanSuccessAllMax}{$-$8 points [$-$13, $-$3]}
+\newcommand{\DiffCanSuccessAllMeanAll}{$-$4 points [$-$9, 1]}
+\newcommand{\DiffCanSuccessAllMeanAllPhase}{0 points [$-$5, 5]}
+\newcommand{\DiffCanSuccessAllMeanFrozen}{28 points [22, 35]}
+\newcommand{\DiffCanSuccessAllMeanSelected}{$-$2 points [$-$5, 1]}
+\newcommand{\DiffCanSuccessAllNA}{18 points [11, 24]}
+\newcommand{\DiffCanSuccessAllNALong}{20 points [18, 21]}
+\newcommand{\DiffCanSuccessAllNB}{2 points [$-$6, 10]}
+\newcommand{\DiffCanSuccessAllNBLong}{6 points [$-$2, 13]}
+\newcommand{\DiffCanSuccessAllPhase}{2 points [$-$6, 9]}
+\newcommand{\DiffCanSuccessAllPhaseLong}{$-$6 points [$-$9, $-$3]}
+\newcommand{\DiffCanSuccessAllScaleAll}{$-$24 points [$-$29, $-$19]}
+\newcommand{\DiffCanSuccessAllScaleAllPhase}{$-$20 points [$-$29, $-$10]}
+\newcommand{\DiffCanSuccessAllScaleFrozen}{9 points [5, 12]}
+\newcommand{\DiffCanSuccessAllScaleSelected}{$-$22 points [$-$26, $-$17]}
+\newcommand{\DiffCanSuccessAllShort}{18 points [10, 27]}
+\newcommand{\DiffCanSuccessBestNA}{18 points [9, 27]}
+\newcommand{\DiffCanSuccessBestNALong}{21 points [18, 24]}
+\newcommand{\DiffCanSuccessBestNB}{9 points [3, 16]}
+\newcommand{\DiffCanSuccessBestNBLong}{12 points [8, 16]}
+\newcommand{\DiffCanSuccessBoxAll}{$-$30 points [$-$36, $-$25]}
+\newcommand{\DiffCanSuccessBoxAllPhase}{$-$26 points [$-$36, $-$16]}
+\newcommand{\DiffCanSuccessBoxFrozen}{2 points [$-$2, 6]}
+\newcommand{\DiffCanSuccessBoxSelected}{$-$28 points [$-$34, $-$22]}
+\newcommand{\DiffCanSuccessBoxSelectedAll}{$-$33 points [$-$38, $-$27]}
+\newcommand{\DiffCanSuccessBoxSelectedAllPhase}{$-$28 points [$-$38, $-$19]}
+\newcommand{\DiffCanSuccessBoxSelectedFrozen}{0 points [$-$4, 4]}
+\newcommand{\DiffCanSuccessBoxSelectedSelected}{$-$30 points [$-$35, $-$26]}
+\newcommand{\DiffCanSuccessComposedAll}{7 points [$-$1, 14]}
+\newcommand{\DiffCanSuccessComposedAllPhase}{11 points [3, 18]}
+\newcommand{\DiffCanSuccessComposedFrozen}{39 points [31, 47]}
+\newcommand{\DiffCanSuccessComposedQuarterAll}{4 points [$-$3, 11]}
+\newcommand{\DiffCanSuccessComposedQuarterAllPhase}{8 points [$-$4, 20]}
+\newcommand{\DiffCanSuccessComposedQuarterFrozen}{36 points [31, 41]}
+\newcommand{\DiffCanSuccessComposedQuarterSelected}{6 points [2, 11]}
+\newcommand{\DiffCanSuccessComposedSelected}{9 points [3, 15]}
+\newcommand{\DiffCanSuccessComposedTwoAll}{2 points [$-$7, 10]}
+\newcommand{\DiffCanSuccessComposedTwoAllPhase}{6 points [$-$3, 14]}
+\newcommand{\DiffCanSuccessComposedTwoFrozen}{34 points [25, 43]}
+\newcommand{\DiffCanSuccessComposedTwoSelected}{4 points [$-$3, 11]}
+\newcommand{\DiffCanSuccessDsrl}{$-$5 points [$-$10, $-$1]}
+\newcommand{\DiffCanSuccessDsrlLong}{$-$14 points [$-$19, $-$9]}
+\newcommand{\DiffCanSuccessFrozen}{30 points [25, 35]}
+\newcommand{\DiffCanSuccessGatedAll}{$-$15 points [$-$21, $-$10]}
+\newcommand{\DiffCanSuccessGatedAllPhase}{$-$11 points [$-$14, $-$8]}
+\newcommand{\DiffCanSuccessGatedFrozen}{17 points [9, 25]}
+\newcommand{\DiffCanSuccessGatedSelected}{$-$13 points [$-$20, $-$7]}
+\newcommand{\DiffCanSuccessGrasp}{0 points [0, 0]}
+\newcommand{\DiffCanSuccessGraspLong}{$-$1 point [$-$6, 3]}
+\newcommand{\DiffCanSuccessGraspMax}{0 points [$-$3, 4]}
+\newcommand{\DiffCanSuccessHalfAll}{$-$5 points [$-$12, 2]}
+\newcommand{\DiffCanSuccessHalfAllPhase}{$-$1 point [$-$13, 11]}
+\newcommand{\DiffCanSuccessHalfFrozen}{27 points [24, 31]}
+\newcommand{\DiffCanSuccessHalfGraspAll}{$-$7 points [$-$15, 1]}
+\newcommand{\DiffCanSuccessHalfGraspAllPhase}{$-$3 points [$-$14, 8]}
+\newcommand{\DiffCanSuccessHalfGraspFrozen}{25 points [19, 31]}
+\newcommand{\DiffCanSuccessHalfGraspSelected}{$-$5 points [$-$9, $-$1]}
+\newcommand{\DiffCanSuccessHalfPlaceAll}{$-$35 points [$-$37, $-$33]}
+\newcommand{\DiffCanSuccessHalfPlaceAllPhase}{$-$31 points [$-$39, $-$23]}
+\newcommand{\DiffCanSuccessHalfPlaceFrozen}{$-$3 points [$-$5, $-$1]}
+\newcommand{\DiffCanSuccessHalfPlaceSelected}{$-$33 points [$-$37, $-$29]}
+\newcommand{\DiffCanSuccessHalfReachAll}{$-$30 points [$-$35, $-$25]}
+\newcommand{\DiffCanSuccessHalfReachAllPhase}{$-$26 points [$-$35, $-$17]}
+\newcommand{\DiffCanSuccessHalfReachFrozen}{2 points [$-$3, 7]}
+\newcommand{\DiffCanSuccessHalfReachSelected}{$-$28 points [$-$32, $-$24]}
+\newcommand{\DiffCanSuccessHalfSelected}{$-$3 points [$-$10, 4]}
+\newcommand{\DiffCanSuccessHalfSelectedAll}{$-$7 points [$-$15, 1]}
+\newcommand{\DiffCanSuccessHalfSelectedAllPhase}{$-$3 points [$-$14, 8]}
+\newcommand{\DiffCanSuccessHalfSelectedFrozen}{25 points [19, 31]}
+\newcommand{\DiffCanSuccessHalfSelectedSelected}{$-$5 points [$-$9, $-$1]}
+\newcommand{\DiffCanSuccessHalfTransportAll}{$-$31 points [$-$34, $-$27]}
+\newcommand{\DiffCanSuccessHalfTransportAllPhase}{$-$27 points [$-$36, $-$17]}
+\newcommand{\DiffCanSuccessHalfTransportFrozen}{1 point [1, 2]}
+\newcommand{\DiffCanSuccessHalfTransportSelected}{$-$29 points [$-$34, $-$24]}
+\newcommand{\DiffCanSuccessMostAll}{$-$14 points [$-$24, $-$5]}
+\newcommand{\DiffCanSuccessMostAllPhase}{$-$10 points [$-$25, 4]}
+\newcommand{\DiffCanSuccessMostFrozen}{18 points [11, 25]}
+\newcommand{\DiffCanSuccessMostSelected}{$-$12 points [$-$20, $-$4]}
+\newcommand{\DiffCanSuccessPhaseDir}{$-$1 point [$-$7, 5]}
+\newcommand{\DiffCanSuccessPlace}{27 points [24, 31]}
+\newcommand{\DiffCanSuccessPlaceLong}{27 points [23, 31]}
+\newcommand{\DiffCanSuccessPss}{$-$4 points [$-$8, 1]}
+\newcommand{\DiffCanSuccessPssLong}{$-$5 points [$-$13, 3]}
+\newcommand{\DiffCanSuccessQuarterAll}{$-$24 points [$-$29, $-$18]}
+\newcommand{\DiffCanSuccessQuarterAllPhase}{$-$19 points [$-$31, $-$8]}
+\newcommand{\DiffCanSuccessQuarterFrozen}{9 points [6, 11]}
+\newcommand{\DiffCanSuccessQuarterSelected}{$-$21 points [$-$28, $-$14]}
+\newcommand{\DiffCanSuccessRandPhaseDir}{4 points [$-$5, 12]}
+\newcommand{\DiffCanSuccessRandom}{5 points [$-$4, 13]}
+\newcommand{\DiffCanSuccessRandomLong}{4 points [$-$14, 23]}
+\newcommand{\DiffCanSuccessReach}{21 points [18, 25]}
+\newcommand{\DiffCanSuccessReachLong}{26 points [20, 32]}
+\newcommand{\DiffCanSuccessSelectedMeanAll}{$-$8 points [$-$14, $-$3]}
+\newcommand{\DiffCanSuccessSelectedMeanAllPhase}{$-$4 points [$-$9, 0]}
+\newcommand{\DiffCanSuccessSelectedMeanFrozen}{24 points [17, 31]}
+\newcommand{\DiffCanSuccessSelectedMeanSelected}{$-$6 points [$-$10, $-$2]}
+\newcommand{\DiffCanSuccessSelectedNA}{23 points [11, 36]}
+\newcommand{\DiffCanSuccessSelectedNALong}{26 points [18, 34]}
+\newcommand{\DiffCanSuccessSelectedNB}{14 points [$-$2, 29]}
+\newcommand{\DiffCanSuccessSelectedNBLong}{17 points [6, 28]}
+\newcommand{\DiffCanSuccessSelectedQuarterAll}{$-$10 points [$-$15, $-$5]}
+\newcommand{\DiffCanSuccessSelectedQuarterAllPhase}{$-$6 points [$-$13, 1]}
+\newcommand{\DiffCanSuccessSelectedQuarterFrozen}{22 points [15, 29]}
+\newcommand{\DiffCanSuccessSelectedQuarterSelected}{$-$8 points [$-$14, $-$2]}
+\newcommand{\DiffCanSuccessSelectedScaleAll}{$-$20 points [$-$29, $-$11]}
+\newcommand{\DiffCanSuccessSelectedScaleAllPhase}{$-$16 points [$-$30, $-$3]}
+\newcommand{\DiffCanSuccessSelectedScaleFrozen}{12 points [6, 18]}
+\newcommand{\DiffCanSuccessSelectedScaleSelected}{$-$18 points [$-$25, $-$11]}
+\newcommand{\DiffCanSuccessTopThree}{$-$1 point [$-$10, 9]}
+\newcommand{\DiffCanSuccessTopThreeLong}{$-$4 points [$-$11, 3]}
+\newcommand{\DiffCanSuccessTopTwo}{$-$3 points [$-$8, 3]}
+\newcommand{\DiffCanSuccessTopTwoLong}{1 point [$-$6, 7]}
+\newcommand{\DiffCanSuccessTransport}{26 points [22, 30]}
+\newcommand{\DiffCanSuccessTransportLong}{26 points [21, 31]}
+\newcommand{\DiffCanSuccessWrongDir}{$-$5 points [$-$13, 3]}
+\newcommand{\DiffCanSuccessZeroAll}{$-$69 points [$-$75, $-$64]}
+\newcommand{\DiffCanSuccessZeroAllPhase}{$-$65 points [$-$76, $-$55]}
+\newcommand{\DiffCanSuccessZeroFrozen}{$-$37 points [$-$40, $-$34]}
+\newcommand{\DiffCanSuccessZeroSelected}{$-$67 points [$-$71, $-$63]}
+\newcommand{\DiffCanSuccessZeroSelectedAll}{$-$69 points [$-$74, $-$63]}
+\newcommand{\DiffCanSuccessZeroSelectedAllPhase}{$-$65 points [$-$76, $-$53]}
+\newcommand{\DiffCanSuccessZeroSelectedFrozen}{$-$36 points [$-$39, $-$34]}
+\newcommand{\DiffCanSuccessZeroSelectedSelected}{$-$66 points [$-$72, $-$61]}
+\newcommand{\DiffSquareFastAll}{1 point [$-$8, 10]}
+\newcommand{\DiffSquareFastAllLong}{$-$11 points [$-$19, $-$2]}
+\newcommand{\DiffSquareFastAllPhase}{2 points [$-$13, 16]}
+\newcommand{\DiffSquareFastBoxAll}{$-$2 points [$-$10, 5]}
+\newcommand{\DiffSquareFastBoxAllPhase}{$-$2 points [$-$15, 11]}
+\newcommand{\DiffSquareFastBoxFrozen}{2 points [0, 4]}
+\newcommand{\DiffSquareFastBoxSelected}{$-$4 points [$-$5, $-$2]}
+\newcommand{\DiffSquareFastComposedAll}{11 points [5, 17]}
+\newcommand{\DiffSquareFastComposedAllPhase}{11 points [0, 23]}
+\newcommand{\DiffSquareFastComposedFrozen}{15 points [10, 20]}
+\newcommand{\DiffSquareFastComposedSelected}{10 points [1, 18]}
+\newcommand{\DiffSquareFastFrozen}{6 points [2, 9]}
+\newcommand{\DiffSquareFastGrasp}{3 points [$-$1, 6]}
+\newcommand{\DiffSquareFastHalfAll}{$-$7 points [$-$13, $-$2]}
+\newcommand{\DiffSquareFastHalfAllPhase}{$-$7 points [$-$18, 5]}
+\newcommand{\DiffSquareFastHalfFrozen}{$-$3 points [$-$6, 0]}
+\newcommand{\DiffSquareFastHalfSelected}{$-$9 points [$-$13, $-$4]}
+\newcommand{\DiffSquareFastMostAll}{$-$5 points [$-$13, 2]}
+\newcommand{\DiffSquareFastMostAllPhase}{$-$5 points [$-$19, 9]}
+\newcommand{\DiffSquareFastMostFrozen}{$-$1 point [$-$3, 1]}
+\newcommand{\DiffSquareFastMostSelected}{$-$6 points [$-$9, $-$4]}
+\newcommand{\DiffSquareFastPlace}{4 points [$-$1, 10]}
+\newcommand{\DiffSquareFastQuarterAll}{$-$16 points [$-$20, $-$12]}
+\newcommand{\DiffSquareFastQuarterAllPhase}{$-$16 points [$-$25, $-$6]}
+\newcommand{\DiffSquareFastQuarterFrozen}{$-$12 points [$-$15, $-$8]}
+\newcommand{\DiffSquareFastQuarterSelected}{$-$17 points [$-$23, $-$12]}
+\newcommand{\DiffSquareFastReach}{$-$2 points [$-$9, 4]}
+\newcommand{\DiffSquareFastTransport}{6 points [1, 10]}
+\newcommand{\DiffSquareFastZeroAll}{$-$28 points [$-$35, $-$22]}
+\newcommand{\DiffSquareFastZeroAllPhase}{$-$28 points [$-$40, $-$16]}
+\newcommand{\DiffSquareFastZeroFrozen}{$-$24 points [$-$28, $-$21]}
+\newcommand{\DiffSquareFastZeroSelected}{$-$30 points [$-$34, $-$25]}
+\newcommand{\DiffSquareSuccessAll}{13 points [10, 17]}
+\newcommand{\DiffSquareSuccessAllLong}{1 point [$-$4, 5]}
+\newcommand{\DiffSquareSuccessAllMax}{$-$6 points [$-$7, $-$4]}
+\newcommand{\DiffSquareSuccessAllMeanAll}{$-$2 points [$-$9, 5]}
+\newcommand{\DiffSquareSuccessAllMeanAllPhase}{$-$4 points [$-$6, $-$1]}
+\newcommand{\DiffSquareSuccessAllMeanFrozen}{$-$4 points [$-$10, 1]}
+\newcommand{\DiffSquareSuccessAllMeanSelected}{$-$16 points [$-$24, $-$7]}
+\newcommand{\DiffSquareSuccessAllNA}{15 points [6, 25]}
+\newcommand{\DiffSquareSuccessAllNALong}{19 points [13, 25]}
+\newcommand{\DiffSquareSuccessAllNB}{15 points [4, 26]}
+\newcommand{\DiffSquareSuccessAllNBLong}{9 points [3, 16]}
+\newcommand{\DiffSquareSuccessAllPhase}{12 points [5, 19]}
+\newcommand{\DiffSquareSuccessAllPhaseLong}{1 point [$-$1, 4]}
+\newcommand{\DiffSquareSuccessAllScaleAll}{3 points [$-$3, 8]}
+\newcommand{\DiffSquareSuccessAllScaleAllPhase}{1 point [$-$5, 7]}
+\newcommand{\DiffSquareSuccessAllScaleFrozen}{0 points [$-$4, 5]}
+\newcommand{\DiffSquareSuccessAllScaleSelected}{$-$11 points [$-$14, $-$7]}
+\newcommand{\DiffSquareSuccessAllShort}{24 points [17, 31]}
+\newcommand{\DiffSquareSuccessBestNA}{13 points [11, 15]}
+\newcommand{\DiffSquareSuccessBestNALong}{13 points [10, 16]}
+\newcommand{\DiffSquareSuccessBestNB}{9 points [1, 17]}
+\newcommand{\DiffSquareSuccessBestNBLong}{9 points [6, 12]}
+\newcommand{\DiffSquareSuccessBoxAll}{3 points [$-$3, 9]}
+\newcommand{\DiffSquareSuccessBoxAllPhase}{2 points [$-$3, 7]}
+\newcommand{\DiffSquareSuccessBoxFrozen}{1 point [$-$5, 7]}
+\newcommand{\DiffSquareSuccessBoxSelected}{$-$10 points [$-$15, $-$6]}
+\newcommand{\DiffSquareSuccessBoxSelectedAll}{$-$1 point [$-$7, 6]}
+\newcommand{\DiffSquareSuccessBoxSelectedAllPhase}{$-$2 points [$-$9, 5]}
+\newcommand{\DiffSquareSuccessBoxSelectedFrozen}{$-$3 points [$-$8, 2]}
+\newcommand{\DiffSquareSuccessBoxSelectedSelected}{$-$14 points [$-$18, $-$10]}
+\newcommand{\DiffSquareSuccessComposedAll}{14 points [12, 17]}
+\newcommand{\DiffSquareSuccessComposedAllPhase}{13 points [7, 19]}
+\newcommand{\DiffSquareSuccessComposedFrozen}{12 points [8, 16]}
+\newcommand{\DiffSquareSuccessComposedQuarterAll}{2 points [$-$6, 10]}
+\newcommand{\DiffSquareSuccessComposedQuarterAllPhase}{0 points [$-$2, 3]}
+\newcommand{\DiffSquareSuccessComposedQuarterFrozen}{0 points [$-$7, 7]}
+\newcommand{\DiffSquareSuccessComposedQuarterSelected}{$-$12 points [$-$20, $-$4]}
+\newcommand{\DiffSquareSuccessComposedSelected}{1 point [$-$1, 3]}
+\newcommand{\DiffSquareSuccessComposedTwoAll}{12 points [6, 17]}
+\newcommand{\DiffSquareSuccessComposedTwoAllPhase}{10 points [5, 15]}
+\newcommand{\DiffSquareSuccessComposedTwoFrozen}{9 points [5, 14]}
+\newcommand{\DiffSquareSuccessComposedTwoSelected}{$-$2 points [$-$7, 3]}
+\newcommand{\DiffSquareSuccessDsrl}{13 points [8, 18]}
+\newcommand{\DiffSquareSuccessDsrlLong}{2 points [$-$5, 9]}
+\newcommand{\DiffSquareSuccessFrozen}{11 points [7, 16]}
+\newcommand{\DiffSquareSuccessGatedAll}{6 points [4, 8]}
+\newcommand{\DiffSquareSuccessGatedAllPhase}{4 points [$-$2, 10]}
+\newcommand{\DiffSquareSuccessGatedFrozen}{4 points [$-$1, 8]}
+\newcommand{\DiffSquareSuccessGatedSelected}{$-$8 points [$-$12, $-$3]}
+\newcommand{\DiffSquareSuccessGrasp}{9 points [6, 12]}
+\newcommand{\DiffSquareSuccessGraspLong}{8 points [2, 14]}
+\newcommand{\DiffSquareSuccessHalfAll}{$-$1 point [$-$8, 6]}
+\newcommand{\DiffSquareSuccessHalfAllPhase}{$-$2 points [$-$11, 6]}
+\newcommand{\DiffSquareSuccessHalfFrozen}{$-$3 points [$-$10, 4]}
+\newcommand{\DiffSquareSuccessHalfGraspAll}{2 points [$-$2, 7]}
+\newcommand{\DiffSquareSuccessHalfGraspAllPhase}{1 point [$-$3, 6]}
+\newcommand{\DiffSquareSuccessHalfGraspFrozen}{0 points [$-$4, 4]}
+\newcommand{\DiffSquareSuccessHalfGraspSelected}{$-$11 points [$-$16, $-$5]}
+\newcommand{\DiffSquareSuccessHalfPlaceAll}{$-$1 point [$-$5, 3]}
+\newcommand{\DiffSquareSuccessHalfPlaceAllPhase}{$-$2 points [$-$6, 2]}
+\newcommand{\DiffSquareSuccessHalfPlaceFrozen}{$-$3 points [$-$5, 0]}
+\newcommand{\DiffSquareSuccessHalfPlaceSelected}{$-$14 points [$-$18, $-$10]}
+\newcommand{\DiffSquareSuccessHalfReachAll}{3 points [$-$1, 8]}
+\newcommand{\DiffSquareSuccessHalfReachAllPhase}{2 points [$-$7, 10]}
+\newcommand{\DiffSquareSuccessHalfReachFrozen}{1 point [$-$6, 8]}
+\newcommand{\DiffSquareSuccessHalfReachSelected}{$-$10 points [$-$14, $-$6]}
+\newcommand{\DiffSquareSuccessHalfSelected}{$-$14 points [$-$21, $-$8]}
+\newcommand{\DiffSquareSuccessHalfSelectedAll}{3 points [$-$1, 8]}
+\newcommand{\DiffSquareSuccessHalfSelectedAllPhase}{2 points [$-$7, 10]}
+\newcommand{\DiffSquareSuccessHalfSelectedFrozen}{1 point [$-$6, 8]}
+\newcommand{\DiffSquareSuccessHalfSelectedSelected}{$-$10 points [$-$14, $-$6]}
+\newcommand{\DiffSquareSuccessHalfTransportAll}{2 points [$-$2, 5]}
+\newcommand{\DiffSquareSuccessHalfTransportAllPhase}{0 points [$-$4, 5]}
+\newcommand{\DiffSquareSuccessHalfTransportFrozen}{0 points [$-$3, 2]}
+\newcommand{\DiffSquareSuccessHalfTransportSelected}{$-$12 points [$-$15, $-$9]}
+\newcommand{\DiffSquareSuccessMostAll}{4 points [$-$2, 9]}
+\newcommand{\DiffSquareSuccessMostAllPhase}{2 points [$-$4, 9]}
+\newcommand{\DiffSquareSuccessMostFrozen}{2 points [$-$4, 7]}
+\newcommand{\DiffSquareSuccessMostSelected}{$-$10 points [$-$14, $-$5]}
+\newcommand{\DiffSquareSuccessPhaseDir}{20 points [13, 27]}
+\newcommand{\DiffSquareSuccessPlace}{10 points [6, 14]}
+\newcommand{\DiffSquareSuccessPlaceLong}{10 points [6, 14]}
+\newcommand{\DiffSquareSuccessPss}{23 points [17, 29]}
+\newcommand{\DiffSquareSuccessPssLong}{7 points [2, 11]}
+\newcommand{\DiffSquareSuccessQuarterAll}{$-$13 points [$-$18, $-$8]}
+\newcommand{\DiffSquareSuccessQuarterAllPhase}{$-$14 points [$-$20, $-$9]}
+\newcommand{\DiffSquareSuccessQuarterFrozen}{$-$15 points [$-$18, $-$12]}
+\newcommand{\DiffSquareSuccessQuarterSelected}{$-$26 points [$-$31, $-$22]}
+\newcommand{\DiffSquareSuccessRandPhaseDir}{8 points [5, 11]}
+\newcommand{\DiffSquareSuccessRandom}{12 points [6, 17]}
+\newcommand{\DiffSquareSuccessRandomLong}{10 points [7, 12]}
+\newcommand{\DiffSquareSuccessReach}{0 points [0, 0]}
+\newcommand{\DiffSquareSuccessReachLong}{$-$1 point [$-$4, 2]}
+\newcommand{\DiffSquareSuccessReachMax}{$-$1 point [$-$4, 2]}
+\newcommand{\DiffSquareSuccessSelectedMeanAll}{14 points [9, 18]}
+\newcommand{\DiffSquareSuccessSelectedMeanAllPhase}{12 points [6, 18]}
+\newcommand{\DiffSquareSuccessSelectedMeanFrozen}{11 points [6, 17]}
+\newcommand{\DiffSquareSuccessSelectedMeanSelected}{0 points [$-$5, 5]}
+\newcommand{\DiffSquareSuccessSelectedNA}{14 points [12, 16]}
+\newcommand{\DiffSquareSuccessSelectedNALong}{12 points [10, 15]}
+\newcommand{\DiffSquareSuccessSelectedNB}{12 points [5, 19]}
+\newcommand{\DiffSquareSuccessSelectedNBLong}{10 points [5, 15]}
+\newcommand{\DiffSquareSuccessSelectedQuarterAll}{8 points [1, 14]}
+\newcommand{\DiffSquareSuccessSelectedQuarterAllPhase}{6 points [3, 9]}
+\newcommand{\DiffSquareSuccessSelectedQuarterFrozen}{5 points [1, 10]}
+\newcommand{\DiffSquareSuccessSelectedQuarterSelected}{$-$6 points [$-$12, 0]}
+\newcommand{\DiffSquareSuccessSelectedScaleAll}{1 point [$-$1, 4]}
+\newcommand{\DiffSquareSuccessSelectedScaleAllPhase}{0 points [$-$6, 6]}
+\newcommand{\DiffSquareSuccessSelectedScaleFrozen}{$-$1 point [$-$4, 2]}
+\newcommand{\DiffSquareSuccessSelectedScaleSelected}{$-$12 points [$-$15, $-$10]}
+\newcommand{\DiffSquareSuccessTopThree}{9 points [4, 14]}
+\newcommand{\DiffSquareSuccessTopThreeLong}{$-$1 point [$-$7, 4]}
+\newcommand{\DiffSquareSuccessTopTwo}{4 points [0, 8]}
+\newcommand{\DiffSquareSuccessTopTwoLong}{$-$3 points [$-$7, 1]}
+\newcommand{\DiffSquareSuccessTransport}{10 points [5, 14]}
+\newcommand{\DiffSquareSuccessTransportLong}{10 points [8, 12]}
+\newcommand{\DiffSquareSuccessWrongDir}{21 points [8, 34]}
+\newcommand{\DiffSquareSuccessZeroAll}{$-$29 points [$-$34, $-$24]}
+\newcommand{\DiffSquareSuccessZeroAllPhase}{$-$30 points [$-$36, $-$24]}
+\newcommand{\DiffSquareSuccessZeroFrozen}{$-$31 points [$-$36, $-$26]}
+\newcommand{\DiffSquareSuccessZeroSelected}{$-$42 points [$-$47, $-$37]}
+\newcommand{\DiffSquareSuccessZeroSelectedAll}{3 points [$-$4, 11]}
+\newcommand{\DiffSquareSuccessZeroSelectedAllPhase}{2 points [$-$6, 10]}
+\newcommand{\DiffSquareSuccessZeroSelectedFrozen}{1 point [$-$5, 7]}
+\newcommand{\DiffSquareSuccessZeroSelectedSelected}{$-$10 points [$-$15, $-$5]}
+\newcommand{\FailCanSuccessAllGrasp}{10}
+\newcommand{\FailCanSuccessAllPlace}{1}
+\newcommand{\FailCanSuccessAllReach}{9}
+\newcommand{\FailCanSuccessAllTransport}{3}
+\newcommand{\FailCanSuccessFrozenGrasp}{30}
+\newcommand{\FailCanSuccessFrozenPlace}{5}
+\newcommand{\FailCanSuccessFrozenReach}{15}
+\newcommand{\FailCanSuccessFrozenTransport}{6}
+\newcommand{\FailCanSuccessSelectedGrasp}{8}
+\newcommand{\FailCanSuccessSelectedPlace}{5}
+\newcommand{\FailCanSuccessSelectedReach}{10}
+\newcommand{\FailCanSuccessSelectedTransport}{2}
+\newcommand{\FailSquareSuccessAllGrasp}{11}
+\newcommand{\FailSquareSuccessAllPlace}{9}
+\newcommand{\FailSquareSuccessAllReach}{26}
+\newcommand{\FailSquareSuccessAllTransport}{2}
+\newcommand{\FailSquareSuccessFrozenGrasp}{12}
+\newcommand{\FailSquareSuccessFrozenPlace}{10}
+\newcommand{\FailSquareSuccessFrozenReach}{21}
+\newcommand{\FailSquareSuccessFrozenTransport}{3}
+\newcommand{\FailSquareSuccessSelectedGrasp}{7}
+\newcommand{\FailSquareSuccessSelectedPlace}{9}
+\newcommand{\FailSquareSuccessSelectedReach}{16}
+\newcommand{\FailSquareSuccessSelectedTransport}{1}
+\newcommand{\GainAlwaysGrasp}{13.6}
+\newcommand{\GainAlwaysReach}{7.6}
+\newcommand{\GainDivergence}{7.1}
+\newcommand{\GainFailure}{14.9}
+\newcommand{\GainHindsight}{16.5}
+\newcommand{\GainRandomPhase}{7.4}
+\newcommand{\GainResponse}{12.4}
+\newcommand{\GainScore}{15.8}
+\newcommand{\GainShare}{12.3}
+\newcommand{\GainTime}{13.6}
+\newcommand{\HeldCanSuccessAll}{70}
+\newcommand{\HeldCanSuccessAllLong}{74}
+\newcommand{\HeldCanSuccessFrozen}{26}
+\newcommand{\HeldCanSuccessGrasp}{71}
+\newcommand{\HeldCanSuccessHalfNoise}{66}
+\newcommand{\HeldCanSuccessSelected}{71}
+\newcommand{\HeldOkCanSuccessAll}{87}
+\newcommand{\HeldOkCanSuccessAllLong}{93}
+\newcommand{\HeldOkCanSuccessFrozen}{85}
+\newcommand{\HeldOkCanSuccessGrasp}{87}
+\newcommand{\HeldOkCanSuccessHalfNoise}{87}
+\newcommand{\HeldOkCanSuccessSelected}{87}
+\newcommand{\HeldOkSquareSuccessAll}{68}
+\newcommand{\HeldOkSquareSuccessAllLong}{78}
+\newcommand{\HeldOkSquareSuccessFrozen}{74}
+\newcommand{\HeldOkSquareSuccessGrasp}{75}
+\newcommand{\HeldOkSquareSuccessHalfNoise}{69}
+\newcommand{\HeldOkSquareSuccessReach}{77}
+\newcommand{\HeldOkSquareSuccessSelected}{77}
+\newcommand{\HeldSquareSuccessAll}{64}
+\newcommand{\HeldSquareSuccessAllLong}{72}
+\newcommand{\HeldSquareSuccessFrozen}{63}
+\newcommand{\HeldSquareSuccessGrasp}{63}
+\newcommand{\HeldSquareSuccessHalfNoise}{69}
+\newcommand{\HeldSquareSuccessReach}{77}
+\newcommand{\HeldSquareSuccessSelected}{77}
+\newcommand{\LiftedCanSuccessAll}{89}
+\newcommand{\LiftedCanSuccessFrozen}{68}
+\newcommand{\LiftedCanSuccessSelected}{91}
+\newcommand{\LiftedSquareSuccessAll}{89}
+\newcommand{\LiftedSquareSuccessFrozen}{87}
+\newcommand{\LiftedSquareSuccessSelected}{91}
+\newcommand{\MinusCanFastAllBox}{34 points [26, 42]}
+\newcommand{\MinusCanFastAllComposed}{1 point [$-$6, 7]}
+\newcommand{\MinusCanFastAllHalf}{29 points [24, 34]}
+\newcommand{\MinusCanFastAllMost}{25 points [16, 34]}
+\newcommand{\MinusCanFastAllPhaseBox}{35 points [27, 43]}
+\newcommand{\MinusCanFastAllPhaseComposed}{1 point [$-$5, 7]}
+\newcommand{\MinusCanFastAllPhaseHalf}{30 points [24, 35]}
+\newcommand{\MinusCanFastAllPhaseMost}{26 points [16, 36]}
+\newcommand{\MinusCanFastAllPhaseQuarter}{51 points [44, 58]}
+\newcommand{\MinusCanFastAllPhaseZero}{62 points [57, 68]}
+\newcommand{\MinusCanFastAllQuarter}{50 points [44, 57]}
+\newcommand{\MinusCanFastAllZero}{62 points [56, 67]}
+\newcommand{\MinusCanFastFrozenBox}{$-$1 point [$-$6, 4]}
+\newcommand{\MinusCanFastFrozenComposed}{$-$34 points [$-$40, $-$29]}
+\newcommand{\MinusCanFastFrozenHalf}{$-$6 points [$-$8, $-$5]}
+\newcommand{\MinusCanFastFrozenMost}{$-$10 points [$-$16, $-$4]}
+\newcommand{\MinusCanFastFrozenQuarter}{15 points [12, 19]}
+\newcommand{\MinusCanFastFrozenZero}{26 points [24, 29]}
+\newcommand{\MinusCanFastSelectedBox}{18 points [9, 27]}
+\newcommand{\MinusCanFastSelectedComposed}{$-$15 points [$-$20, $-$11]}
+\newcommand{\MinusCanFastSelectedHalf}{13 points [6, 19]}
+\newcommand{\MinusCanFastSelectedMost}{9 points [$-$3, 21]}
+\newcommand{\MinusCanFastSelectedQuarter}{34 points [28, 41]}
+\newcommand{\MinusCanFastSelectedZero}{45 points [37, 53]}
+\newcommand{\MinusCanPreciseAllBox}{31 points [23, 38]}
+\newcommand{\MinusCanPreciseAllComposed}{$-$6 points [$-$19, 7]}
+\newcommand{\MinusCanPreciseAllHalf}{14 points [1, 26]}
+\newcommand{\MinusCanPreciseAllMost}{22 points [13, 31]}
+\newcommand{\MinusCanPreciseAllPhaseBox}{18 points [$-$3, 39]}
+\newcommand{\MinusCanPreciseAllPhaseComposed}{$-$19 points [$-$36, $-$2]}
+\newcommand{\MinusCanPreciseAllPhaseHalf}{1 point [$-$21, 23]}
+\newcommand{\MinusCanPreciseAllPhaseMost}{9 points [$-$14, 32]}
+\newcommand{\MinusCanPreciseAllPhaseQuarter}{13 points [$-$9, 35]}
+\newcommand{\MinusCanPreciseAllPhaseZero}{34 points [13, 54]}
+\newcommand{\MinusCanPreciseAllQuarter}{26 points [16, 35]}
+\newcommand{\MinusCanPreciseAllZero}{47 points [38, 55]}
+\newcommand{\MinusCanPreciseFrozenBox}{0 points [$-$2, 1]}
+\newcommand{\MinusCanPreciseFrozenComposed}{$-$37 points [$-$45, $-$29]}
+\newcommand{\MinusCanPreciseFrozenHalf}{$-$18 points [$-$23, $-$12]}
+\newcommand{\MinusCanPreciseFrozenMost}{$-$9 points [$-$13, $-$6]}
+\newcommand{\MinusCanPreciseFrozenQuarter}{$-$6 points [$-$9, $-$2]}
+\newcommand{\MinusCanPreciseFrozenZero}{16 points [12, 19]}
+\newcommand{\MinusCanPreciseSelectedBox}{13 points [4, 21]}
+\newcommand{\MinusCanPreciseSelectedComposed}{$-$24 points [$-$30, $-$19]}
+\newcommand{\MinusCanPreciseSelectedHalf}{$-$5 points [$-$13, 4]}
+\newcommand{\MinusCanPreciseSelectedMost}{4 points [$-$4, 11]}
+\newcommand{\MinusCanPreciseSelectedQuarter}{7 points [$-$3, 18]}
+\newcommand{\MinusCanPreciseSelectedZero}{28 points [17, 39]}
+\newcommand{\MinusCanSuccessAllAllMean}{4 points [$-$1, 9]}
+\newcommand{\MinusCanSuccessAllAllScale}{24 points [19, 29]}
+\newcommand{\MinusCanSuccessAllBox}{30 points [25, 36]}
+\newcommand{\MinusCanSuccessAllBoxSelected}{33 points [27, 38]}
+\newcommand{\MinusCanSuccessAllComposed}{$-$7 points [$-$14, 1]}
+\newcommand{\MinusCanSuccessAllComposedQuarter}{$-$4 points [$-$11, 3]}
+\newcommand{\MinusCanSuccessAllComposedTwo}{$-$2 points [$-$10, 7]}
+\newcommand{\MinusCanSuccessAllGated}{15 points [10, 21]}
+\newcommand{\MinusCanSuccessAllHalf}{5 points [$-$2, 12]}
+\newcommand{\MinusCanSuccessAllHalfGrasp}{7 points [$-$1, 15]}
+\newcommand{\MinusCanSuccessAllHalfPlace}{35 points [33, 37]}
+\newcommand{\MinusCanSuccessAllHalfReach}{30 points [25, 35]}
+\newcommand{\MinusCanSuccessAllHalfSelected}{7 points [$-$1, 15]}
+\newcommand{\MinusCanSuccessAllHalfTransport}{31 points [27, 34]}
+\newcommand{\MinusCanSuccessAllMost}{14 points [5, 24]}
+\newcommand{\MinusCanSuccessAllPhaseAllMean}{0 points [$-$5, 5]}
+\newcommand{\MinusCanSuccessAllPhaseAllScale}{20 points [10, 29]}
+\newcommand{\MinusCanSuccessAllPhaseBox}{26 points [16, 36]}
+\newcommand{\MinusCanSuccessAllPhaseBoxSelected}{28 points [19, 38]}
+\newcommand{\MinusCanSuccessAllPhaseComposed}{$-$11 points [$-$18, $-$3]}
+\newcommand{\MinusCanSuccessAllPhaseComposedQuarter}{$-$8 points [$-$20, 4]}
+\newcommand{\MinusCanSuccessAllPhaseComposedTwo}{$-$6 points [$-$14, 3]}
+\newcommand{\MinusCanSuccessAllPhaseGated}{11 points [8, 14]}
+\newcommand{\MinusCanSuccessAllPhaseHalf}{1 point [$-$11, 13]}
+\newcommand{\MinusCanSuccessAllPhaseHalfGrasp}{3 points [$-$8, 14]}
+\newcommand{\MinusCanSuccessAllPhaseHalfPlace}{31 points [23, 39]}
+\newcommand{\MinusCanSuccessAllPhaseHalfReach}{26 points [17, 35]}
+\newcommand{\MinusCanSuccessAllPhaseHalfSelected}{3 points [$-$8, 14]}
+\newcommand{\MinusCanSuccessAllPhaseHalfTransport}{27 points [17, 36]}
+\newcommand{\MinusCanSuccessAllPhaseMost}{10 points [$-$4, 25]}
+\newcommand{\MinusCanSuccessAllPhaseQuarter}{19 points [8, 31]}
+\newcommand{\MinusCanSuccessAllPhaseSelectedMean}{4 points [0, 9]}
+\newcommand{\MinusCanSuccessAllPhaseSelectedQuarter}{6 points [$-$1, 13]}
+\newcommand{\MinusCanSuccessAllPhaseSelectedScale}{16 points [3, 30]}
+\newcommand{\MinusCanSuccessAllPhaseZero}{65 points [55, 76]}
+\newcommand{\MinusCanSuccessAllPhaseZeroSelected}{65 points [53, 76]}
+\newcommand{\MinusCanSuccessAllQuarter}{24 points [18, 29]}
+\newcommand{\MinusCanSuccessAllSelectedMean}{8 points [3, 14]}
+\newcommand{\MinusCanSuccessAllSelectedQuarter}{10 points [5, 15]}
+\newcommand{\MinusCanSuccessAllSelectedScale}{20 points [11, 29]}
+\newcommand{\MinusCanSuccessAllZero}{69 points [64, 75]}
+\newcommand{\MinusCanSuccessAllZeroSelected}{69 points [63, 74]}
+\newcommand{\MinusCanSuccessFrozenAllMean}{$-$28 points [$-$35, $-$22]}
+\newcommand{\MinusCanSuccessFrozenAllScale}{$-$9 points [$-$12, $-$5]}
+\newcommand{\MinusCanSuccessFrozenBox}{$-$2 points [$-$6, 2]}
+\newcommand{\MinusCanSuccessFrozenBoxSelected}{0 points [$-$4, 4]}
+\newcommand{\MinusCanSuccessFrozenComposed}{$-$39 points [$-$47, $-$31]}
+\newcommand{\MinusCanSuccessFrozenComposedQuarter}{$-$36 points [$-$41, $-$31]}
+\newcommand{\MinusCanSuccessFrozenComposedTwo}{$-$34 points [$-$43, $-$25]}
+\newcommand{\MinusCanSuccessFrozenGated}{$-$17 points [$-$25, $-$9]}
+\newcommand{\MinusCanSuccessFrozenHalf}{$-$27 points [$-$31, $-$24]}
+\newcommand{\MinusCanSuccessFrozenHalfGrasp}{$-$25 points [$-$31, $-$19]}
+\newcommand{\MinusCanSuccessFrozenHalfPlace}{3 points [1, 5]}
+\newcommand{\MinusCanSuccessFrozenHalfReach}{$-$2 points [$-$7, 3]}
+\newcommand{\MinusCanSuccessFrozenHalfSelected}{$-$25 points [$-$31, $-$19]}
+\newcommand{\MinusCanSuccessFrozenHalfTransport}{$-$1 point [$-$2, $-$1]}
+\newcommand{\MinusCanSuccessFrozenMost}{$-$18 points [$-$25, $-$11]}
+\newcommand{\MinusCanSuccessFrozenQuarter}{$-$9 points [$-$11, $-$6]}
+\newcommand{\MinusCanSuccessFrozenSelectedMean}{$-$24 points [$-$31, $-$17]}
+\newcommand{\MinusCanSuccessFrozenSelectedQuarter}{$-$22 points [$-$29, $-$15]}
+\newcommand{\MinusCanSuccessFrozenSelectedScale}{$-$12 points [$-$18, $-$6]}
+\newcommand{\MinusCanSuccessFrozenZero}{37 points [34, 40]}
+\newcommand{\MinusCanSuccessFrozenZeroSelected}{36 points [34, 39]}
+\newcommand{\MinusCanSuccessSelectedAllMean}{2 points [$-$1, 5]}
+\newcommand{\MinusCanSuccessSelectedAllScale}{22 points [17, 26]}
+\newcommand{\MinusCanSuccessSelectedBox}{28 points [22, 34]}
+\newcommand{\MinusCanSuccessSelectedBoxSelected}{30 points [26, 35]}
+\newcommand{\MinusCanSuccessSelectedComposed}{$-$9 points [$-$15, $-$3]}
+\newcommand{\MinusCanSuccessSelectedComposedQuarter}{$-$6 points [$-$11, $-$2]}
+\newcommand{\MinusCanSuccessSelectedComposedTwo}{$-$4 points [$-$11, 3]}
+\newcommand{\MinusCanSuccessSelectedGated}{13 points [7, 20]}
+\newcommand{\MinusCanSuccessSelectedHalf}{3 points [$-$4, 10]}
+\newcommand{\MinusCanSuccessSelectedHalfGrasp}{5 points [1, 9]}
+\newcommand{\MinusCanSuccessSelectedHalfPlace}{33 points [29, 37]}
+\newcommand{\MinusCanSuccessSelectedHalfReach}{28 points [24, 32]}
+\newcommand{\MinusCanSuccessSelectedHalfSelected}{5 points [1, 9]}
+\newcommand{\MinusCanSuccessSelectedHalfTransport}{29 points [24, 34]}
+\newcommand{\MinusCanSuccessSelectedMost}{12 points [4, 20]}
+\newcommand{\MinusCanSuccessSelectedQuarter}{21 points [14, 28]}
+\newcommand{\MinusCanSuccessSelectedSelectedMean}{6 points [2, 10]}
+\newcommand{\MinusCanSuccessSelectedSelectedQuarter}{8 points [2, 14]}
+\newcommand{\MinusCanSuccessSelectedSelectedScale}{18 points [11, 25]}
+\newcommand{\MinusCanSuccessSelectedZero}{67 points [63, 71]}
+\newcommand{\MinusCanSuccessSelectedZeroSelected}{66 points [61, 72]}
+\newcommand{\MinusSquareFastAllBox}{2 points [$-$5, 10]}
+\newcommand{\MinusSquareFastAllComposed}{$-$11 points [$-$17, $-$5]}
+\newcommand{\MinusSquareFastAllHalf}{7 points [2, 13]}
+\newcommand{\MinusSquareFastAllMost}{5 points [$-$2, 13]}
+\newcommand{\MinusSquareFastAllPhaseBox}{2 points [$-$11, 15]}
+\newcommand{\MinusSquareFastAllPhaseComposed}{$-$11 points [$-$23, 0]}
+\newcommand{\MinusSquareFastAllPhaseHalf}{7 points [$-$5, 18]}
+\newcommand{\MinusSquareFastAllPhaseMost}{5 points [$-$9, 19]}
+\newcommand{\MinusSquareFastAllPhaseQuarter}{16 points [6, 25]}
+\newcommand{\MinusSquareFastAllPhaseZero}{28 points [16, 40]}
+\newcommand{\MinusSquareFastAllQuarter}{16 points [12, 20]}
+\newcommand{\MinusSquareFastAllZero}{28 points [22, 35]}
+\newcommand{\MinusSquareFastFrozenBox}{$-$2 points [$-$4, 0]}
+\newcommand{\MinusSquareFastFrozenComposed}{$-$15 points [$-$20, $-$10]}
+\newcommand{\MinusSquareFastFrozenHalf}{3 points [0, 6]}
+\newcommand{\MinusSquareFastFrozenMost}{1 point [$-$1, 3]}
+\newcommand{\MinusSquareFastFrozenQuarter}{12 points [8, 15]}
+\newcommand{\MinusSquareFastFrozenZero}{24 points [21, 28]}
+\newcommand{\MinusSquareFastSelectedBox}{4 points [2, 5]}
+\newcommand{\MinusSquareFastSelectedComposed}{$-$10 points [$-$18, $-$1]}
+\newcommand{\MinusSquareFastSelectedHalf}{9 points [4, 13]}
+\newcommand{\MinusSquareFastSelectedMost}{6 points [4, 9]}
+\newcommand{\MinusSquareFastSelectedQuarter}{17 points [12, 23]}
+\newcommand{\MinusSquareFastSelectedZero}{30 points [25, 34]}
+\newcommand{\MinusSquareSuccessAllAllMean}{2 points [$-$5, 9]}
+\newcommand{\MinusSquareSuccessAllAllScale}{$-$3 points [$-$8, 3]}
+\newcommand{\MinusSquareSuccessAllBox}{$-$3 points [$-$9, 3]}
+\newcommand{\MinusSquareSuccessAllBoxSelected}{1 point [$-$6, 7]}
+\newcommand{\MinusSquareSuccessAllComposed}{$-$14 points [$-$17, $-$12]}
+\newcommand{\MinusSquareSuccessAllComposedQuarter}{$-$2 points [$-$10, 6]}
+\newcommand{\MinusSquareSuccessAllComposedTwo}{$-$12 points [$-$17, $-$6]}
+\newcommand{\MinusSquareSuccessAllGated}{$-$6 points [$-$8, $-$4]}
+\newcommand{\MinusSquareSuccessAllHalf}{1 point [$-$6, 8]}
+\newcommand{\MinusSquareSuccessAllHalfGrasp}{$-$2 points [$-$7, 2]}
+\newcommand{\MinusSquareSuccessAllHalfPlace}{1 point [$-$3, 5]}
+\newcommand{\MinusSquareSuccessAllHalfReach}{$-$3 points [$-$8, 1]}
+\newcommand{\MinusSquareSuccessAllHalfSelected}{$-$3 points [$-$8, 1]}
+\newcommand{\MinusSquareSuccessAllHalfTransport}{$-$2 points [$-$5, 2]}
+\newcommand{\MinusSquareSuccessAllMost}{$-$4 points [$-$9, 2]}
+\newcommand{\MinusSquareSuccessAllPhaseAllMean}{4 points [1, 6]}
+\newcommand{\MinusSquareSuccessAllPhaseAllScale}{$-$1 point [$-$7, 5]}
+\newcommand{\MinusSquareSuccessAllPhaseBox}{$-$2 points [$-$7, 3]}
+\newcommand{\MinusSquareSuccessAllPhaseBoxSelected}{2 points [$-$5, 9]}
+\newcommand{\MinusSquareSuccessAllPhaseComposed}{$-$13 points [$-$19, $-$7]}
+\newcommand{\MinusSquareSuccessAllPhaseComposedQuarter}{0 points [$-$3, 2]}
+\newcommand{\MinusSquareSuccessAllPhaseComposedTwo}{$-$10 points [$-$15, $-$5]}
+\newcommand{\MinusSquareSuccessAllPhaseGated}{$-$4 points [$-$10, 2]}
+\newcommand{\MinusSquareSuccessAllPhaseHalf}{2 points [$-$6, 11]}
+\newcommand{\MinusSquareSuccessAllPhaseHalfGrasp}{$-$1 point [$-$6, 3]}
+\newcommand{\MinusSquareSuccessAllPhaseHalfPlace}{2 points [$-$2, 6]}
+\newcommand{\MinusSquareSuccessAllPhaseHalfReach}{$-$2 points [$-$10, 7]}
+\newcommand{\MinusSquareSuccessAllPhaseHalfSelected}{$-$2 points [$-$10, 7]}
+\newcommand{\MinusSquareSuccessAllPhaseHalfTransport}{0 points [$-$5, 4]}
+\newcommand{\MinusSquareSuccessAllPhaseMost}{$-$2 points [$-$9, 4]}
+\newcommand{\MinusSquareSuccessAllPhaseQuarter}{14 points [9, 20]}
+\newcommand{\MinusSquareSuccessAllPhaseSelectedMean}{$-$12 points [$-$18, $-$6]}
+\newcommand{\MinusSquareSuccessAllPhaseSelectedQuarter}{$-$6 points [$-$9, $-$3]}
+\newcommand{\MinusSquareSuccessAllPhaseSelectedScale}{0 points [$-$6, 6]}
+\newcommand{\MinusSquareSuccessAllPhaseZero}{30 points [24, 36]}
+\newcommand{\MinusSquareSuccessAllPhaseZeroSelected}{$-$2 points [$-$10, 6]}
+\newcommand{\MinusSquareSuccessAllQuarter}{13 points [8, 18]}
+\newcommand{\MinusSquareSuccessAllSelectedMean}{$-$14 points [$-$18, $-$9]}
+\newcommand{\MinusSquareSuccessAllSelectedQuarter}{$-$8 points [$-$14, $-$1]}
+\newcommand{\MinusSquareSuccessAllSelectedScale}{$-$1 point [$-$4, 1]}
+\newcommand{\MinusSquareSuccessAllZero}{29 points [24, 34]}
+\newcommand{\MinusSquareSuccessAllZeroSelected}{$-$3 points [$-$11, 4]}
+\newcommand{\MinusSquareSuccessFrozenAllMean}{4 points [$-$1, 10]}
+\newcommand{\MinusSquareSuccessFrozenAllScale}{0 points [$-$5, 4]}
+\newcommand{\MinusSquareSuccessFrozenBox}{$-$1 point [$-$7, 5]}
+\newcommand{\MinusSquareSuccessFrozenBoxSelected}{3 points [$-$2, 8]}
+\newcommand{\MinusSquareSuccessFrozenComposed}{$-$12 points [$-$16, $-$8]}
+\newcommand{\MinusSquareSuccessFrozenComposedQuarter}{0 points [$-$7, 7]}
+\newcommand{\MinusSquareSuccessFrozenComposedTwo}{$-$9 points [$-$14, $-$5]}
+\newcommand{\MinusSquareSuccessFrozenGated}{$-$4 points [$-$8, 1]}
+\newcommand{\MinusSquareSuccessFrozenHalf}{3 points [$-$4, 10]}
+\newcommand{\MinusSquareSuccessFrozenHalfGrasp}{0 points [$-$4, 4]}
+\newcommand{\MinusSquareSuccessFrozenHalfPlace}{3 points [0, 5]}
+\newcommand{\MinusSquareSuccessFrozenHalfReach}{$-$1 point [$-$8, 6]}
+\newcommand{\MinusSquareSuccessFrozenHalfSelected}{$-$1 point [$-$8, 6]}
+\newcommand{\MinusSquareSuccessFrozenHalfTransport}{0 points [$-$2, 3]}
+\newcommand{\MinusSquareSuccessFrozenMost}{$-$2 points [$-$7, 4]}
+\newcommand{\MinusSquareSuccessFrozenQuarter}{15 points [12, 18]}
+\newcommand{\MinusSquareSuccessFrozenSelectedMean}{$-$11 points [$-$17, $-$6]}
+\newcommand{\MinusSquareSuccessFrozenSelectedQuarter}{$-$5 points [$-$10, $-$1]}
+\newcommand{\MinusSquareSuccessFrozenSelectedScale}{1 point [$-$2, 4]}
+\newcommand{\MinusSquareSuccessFrozenZero}{31 points [26, 36]}
+\newcommand{\MinusSquareSuccessFrozenZeroSelected}{$-$1 point [$-$7, 5]}
+\newcommand{\MinusSquareSuccessSelectedAllMean}{16 points [7, 24]}
+\newcommand{\MinusSquareSuccessSelectedAllScale}{11 points [7, 14]}
+\newcommand{\MinusSquareSuccessSelectedBox}{10 points [6, 15]}
+\newcommand{\MinusSquareSuccessSelectedBoxSelected}{14 points [10, 18]}
+\newcommand{\MinusSquareSuccessSelectedComposed}{$-$1 point [$-$3, 1]}
+\newcommand{\MinusSquareSuccessSelectedComposedQuarter}{12 points [4, 20]}
+\newcommand{\MinusSquareSuccessSelectedComposedTwo}{2 points [$-$3, 7]}
+\newcommand{\MinusSquareSuccessSelectedGated}{8 points [3, 12]}
+\newcommand{\MinusSquareSuccessSelectedHalf}{14 points [8, 21]}
+\newcommand{\MinusSquareSuccessSelectedHalfGrasp}{11 points [5, 16]}
+\newcommand{\MinusSquareSuccessSelectedHalfPlace}{14 points [10, 18]}
+\newcommand{\MinusSquareSuccessSelectedHalfReach}{10 points [6, 14]}
+\newcommand{\MinusSquareSuccessSelectedHalfSelected}{10 points [6, 14]}
+\newcommand{\MinusSquareSuccessSelectedHalfTransport}{12 points [9, 15]}
+\newcommand{\MinusSquareSuccessSelectedMost}{10 points [5, 14]}
+\newcommand{\MinusSquareSuccessSelectedQuarter}{26 points [22, 31]}
+\newcommand{\MinusSquareSuccessSelectedSelectedMean}{0 points [$-$5, 5]}
+\newcommand{\MinusSquareSuccessSelectedSelectedQuarter}{6 points [0, 12]}
+\newcommand{\MinusSquareSuccessSelectedSelectedScale}{12 points [10, 15]}
+\newcommand{\MinusSquareSuccessSelectedZero}{42 points [37, 47]}
+\newcommand{\MinusSquareSuccessSelectedZeroSelected}{10 points [5, 15]}
+\newcommand{\NotHeldOkCanSuccessAll}{48}
+\newcommand{\NotHeldOkCanSuccessAllLong}{56}
+\newcommand{\NotHeldOkCanSuccessFrozen}{30}
+\newcommand{\NotHeldOkCanSuccessGrasp}{40}
+\newcommand{\NotHeldOkCanSuccessHalfNoise}{39}
+\newcommand{\NotHeldOkCanSuccessSelected}{40}
+\newcommand{\NotHeldOkSquareSuccessAll}{27}
+\newcommand{\NotHeldOkSquareSuccessAllLong}{31}
+\newcommand{\NotHeldOkSquareSuccessFrozen}{22}
+\newcommand{\NotHeldOkSquareSuccessGrasp}{28}
+\newcommand{\NotHeldOkSquareSuccessHalfNoise}{27}
+\newcommand{\NotHeldOkSquareSuccessReach}{40}
+\newcommand{\NotHeldOkSquareSuccessSelected}{40}
+\newcommand{\OffsetOneCanSuccessAll}{62}
+\newcommand{\OffsetOneCanSuccessFrozen}{34}
+\newcommand{\OffsetOneCanSuccessSelected}{61}
+\newcommand{\OffsetOneSquareSuccessAll}{30}
+\newcommand{\OffsetOneSquareSuccessFrozen}{26}
+\newcommand{\OffsetOneSquareSuccessSelected}{37}
+\newcommand{\OffsetTwoCanSuccessAll}{38}
+\newcommand{\OffsetTwoCanSuccessFrozen}{25}
+\newcommand{\OffsetTwoCanSuccessSelected}{36}
+\newcommand{\OffsetTwoSquareSuccessAll}{11}
+\newcommand{\OffsetTwoSquareSuccessFrozen}{13}
+\newcommand{\OffsetTwoSquareSuccessSelected}{12}
+\newcommand{\OffsetZeroCanSuccessAll}{75}
+\newcommand{\OffsetZeroCanSuccessFrozen}{45}
+\newcommand{\OffsetZeroCanSuccessSelected}{73}
+\newcommand{\OffsetZeroSquareSuccessAll}{53}
+\newcommand{\OffsetZeroSquareSuccessFrozen}{55}
+\newcommand{\OffsetZeroSquareSuccessSelected}{68}
+\newcommand{\OnlineCanSuccessAll}{85}
+\newcommand{\OnlineCanSuccessDsrl}{90}
+\newcommand{\OnlineCanSuccessResidual}{48}
+\newcommand{\OnlineCanSuccessSelected}{81}
+\newcommand{\OnlineDiffCanSuccessAll}{$-$4 points [$-$8, 1]}
+\newcommand{\OnlineDiffCanSuccessDsrl}{$-$9 points [$-$14, $-$3]}
+\newcommand{\OnlineDiffCanSuccessResidual}{34 points [27, 41]}
+\newcommand{\OnlineDiffSquareSuccessAll}{0 points [$-$6, 6]}
+\newcommand{\OnlineDiffSquareSuccessDsrl}{0 points [$-$3, 4]}
+\newcommand{\OnlineDiffSquareSuccessResidual}{15 points [7, 22]}
+\newcommand{\OnlineSquareSuccessAll}{70}
+\newcommand{\OnlineSquareSuccessDsrl}{70}
+\newcommand{\OnlineSquareSuccessResidual}{56}
+\newcommand{\OnlineSquareSuccessSelected}{70}
+\newcommand{\PairCanSuccessAllPhaseAll}{$-$4 points [$-$10, 2]}
+\newcommand{\PairCanSuccessAllPhaseLongAllLong}{$-$4 points [$-$9, 1]}
+\newcommand{\PairCanSuccessBestNAAllNA}{0 points [$-$14, 14]}
+\newcommand{\PairCanSuccessBestNALongAllNALong}{$-$2 points [$-$6, 3]}
+\newcommand{\PairCanSuccessBestNBAllNB}{$-$7 points [$-$19, 4]}
+\newcommand{\PairCanSuccessBestNBLongAllNBLong}{$-$6 points [$-$15, 2]}
+\newcommand{\PairCanSuccessPhaseDirPss}{$-$2 points [$-$8, 3]}
+\newcommand{\PairCanSuccessPhaseDirWrongDir}{$-$4 points [$-$14, 6]}
+\newcommand{\PairCanSuccessPssLongRandomLong}{9 points [$-$4, 22]}
+\newcommand{\PairCanSuccessPssRandom}{9 points [1, 16]}
+\newcommand{\PairCanSuccessRandPhaseDirPhaseDir}{$-$5 points [$-$17, 7]}
+\newcommand{\PairCanSuccessSelectedNAAllNA}{$-$6 points [$-$23, 12]}
+\newcommand{\PairCanSuccessSelectedNALongAllNALong}{$-$7 points [$-$14, 1]}
+\newcommand{\PairCanSuccessSelectedNBAllNB}{$-$12 points [$-$30, 7]}
+\newcommand{\PairCanSuccessSelectedNBLongAllNBLong}{$-$11 points [$-$22, $-$1]}
+\newcommand{\PairSquareSuccessAllPhaseAll}{1 point [$-$5, 8]}
+\newcommand{\PairSquareSuccessAllPhaseLongAllLong}{0 points [$-$4, 3]}
+\newcommand{\PairSquareSuccessBestNAAllNA}{2 points [$-$8, 13]}
+\newcommand{\PairSquareSuccessBestNALongAllNALong}{6 points [$-$2, 13]}
+\newcommand{\PairSquareSuccessBestNBAllNB}{5 points [$-$6, 16]}
+\newcommand{\PairSquareSuccessBestNBLongAllNBLong}{0 points [$-$4, 5]}
+\newcommand{\PairSquareSuccessPhaseDirPss}{3 points [0, 6]}
+\newcommand{\PairSquareSuccessPhaseDirWrongDir}{1 point [$-$7, 9]}
+\newcommand{\PairSquareSuccessPssLongRandomLong}{3 points [$-$1, 7]}
+\newcommand{\PairSquareSuccessPssRandom}{$-$11 points [$-$13, $-$9]}
+\newcommand{\PairSquareSuccessRandPhaseDirPhaseDir}{12 points [7, 17]}
+\newcommand{\PairSquareSuccessSelectedNAAllNA}{1 point [$-$8, 11]}
+\newcommand{\PairSquareSuccessSelectedNALongAllNALong}{6 points [$-$1, 14]}
+\newcommand{\PairSquareSuccessSelectedNBAllNB}{3 points [$-$6, 12]}
+\newcommand{\PairSquareSuccessSelectedNBLongAllNBLong}{$-$1 point [$-$5, 4]}
+\newcommand{\PlacedCanSuccessAll}{98}
+\newcommand{\PlacedCanSuccessFrozen}{88}
+\newcommand{\PlacedCanSuccessSelected}{92}
+\newcommand{\PlacedSquareSuccessAll}{67}
+\newcommand{\PlacedSquareSuccessFrozen}{73}
+\newcommand{\PlacedSquareSuccessSelected}{78}
+\newcommand{\PrimaryP}{0.062}
+\newcommand{\RankDivergence}{0.43}
+\newcommand{\RankFailure}{0.55}
+\newcommand{\RankResponse}{0.46}
+\newcommand{\RankScore}{0.77}
+\newcommand{\RankShare}{0.29}
+\newcommand{\RankTime}{0.41}
+\newcommand{\RepairCanSuccessAll}{41}
+\newcommand{\RepairCanSuccessSelected}{36}
+\newcommand{\RepairSquareSuccessAll}{17}
+\newcommand{\RepairSquareSuccessSelected}{25}
+\newcommand{\SameCanSuccessNA}{2}
+\newcommand{\SameCanSuccessNB}{4}
+\newcommand{\SameCanSuccessNC}{5}
+\newcommand{\SameGoalLarge}{92}
+\newcommand{\SameGoalSmall}{96}
+\newcommand{\SameLiftLarge}{92}
+\newcommand{\SameLiftSmall}{96}
+\newcommand{\SameNA}{36}
+\newcommand{\SameNB}{64}
+\newcommand{\SameNC}{80}
+\newcommand{\SameNearLarge}{92}
+\newcommand{\SameNearSmall}{80}
+\newcommand{\SameRuleMax}{96}
+\newcommand{\SameRuleMin}{80}
+\newcommand{\SameSquareSuccessNA}{2}
+\newcommand{\SameSquareSuccessNB}{3}
+\newcommand{\SameSquareSuccessNC}{5}
+\newcommand{\ScoreMinusAlwaysGrasp}{2 points [0, 4]}
+\newcommand{\ScoreMinusAlwaysReach}{8 points [5, 11]}
+\newcommand{\ScoreMinusDivergence}{9 points [5, 13]}
+\newcommand{\ScoreMinusFailure}{1 point [$-$1, 3]}
+\newcommand{\ScoreMinusHindsight}{$-$1 point [$-$2, 1]}
+\newcommand{\ScoreMinusResponse}{3 points [$-$3, 10]}
+\newcommand{\ScoreMinusScore}{0 points [0, 0]}
+\newcommand{\ScoreMinusShare}{3 points [1, 6]}
+\newcommand{\ScoreMinusTime}{2 points [0, 4]}
+\newcommand{\SecondAdvantage}{24 points [22, 25]}
+\newcommand{\SecondAll}{66}
+\newcommand{\SecondAllBench}{82}
+\newcommand{\SecondAllLong}{72}
+\newcommand{\SecondAllLongBench}{84}
+\newcommand{\SecondDiffAll}{$-$6 points [$-$11, 0]}
+\newcommand{\SecondDiffFrozen}{33 points [28, 38]}
+\newcommand{\SecondFrozen}{28}
+\newcommand{\SecondFrozenBench}{80}
+\newcommand{\SecondGrasp}{35}
+\newcommand{\SecondGraspBench}{83}
+\newcommand{\SecondHalf}{33}
+\newcommand{\SecondHalfSelected}{28}
+\newcommand{\SecondPlace}{61}
+\newcommand{\SecondPlaceBench}{80}
+\newcommand{\SecondPlaceLong}{58}
+\newcommand{\SecondPlaceLongBench}{80}
+\newcommand{\SecondReach}{31}
+\newcommand{\SecondReachBench}{79}
+\newcommand{\SecondSelected}{61}
+\newcommand{\SecondSelectedBench}{80}
+\newcommand{\SecondTransport}{46}
+\newcommand{\SecondTransportBench}{82}
+\newcommand{\SourceStepsCanFast}{230\,000}
+\newcommand{\SourceStepsCanPrecise}{310\,000}
+\newcommand{\SourceStepsCanSuccess}{310\,000}
+\newcommand{\SourceStepsSquareFast}{280\,000}
+\newcommand{\SourceStepsSquareSuccess}{380\,000}
+\newcommand{\SquareFastAll}{41}
+\newcommand{\SquareFastAllBench}{45}
+\newcommand{\SquareFastAllLong}{52}
+\newcommand{\SquareFastAllLongBench}{57}
+\newcommand{\SquareFastAllPhase}{40}
+\newcommand{\SquareFastAllPhaseBench}{48}
+\newcommand{\SquareFastBox}{38}
+\newcommand{\SquareFastComposed}{51}
+\newcommand{\SquareFastFrozen}{36}
+\newcommand{\SquareFastFrozenBench}{55}
+\newcommand{\SquareFastGrasp}{39}
+\newcommand{\SquareFastGraspBench}{56}
+\newcommand{\SquareFastHalf}{33}
+\newcommand{\SquareFastMost}{36}
+\newcommand{\SquareFastPlace}{37}
+\newcommand{\SquareFastPlaceBench}{52}
+\newcommand{\SquareFastQuarter}{24}
+\newcommand{\SquareFastReach}{44}
+\newcommand{\SquareFastReachBench}{61}
+\newcommand{\SquareFastSelected}{42}
+\newcommand{\SquareFastSelectedBench}{59}
+\newcommand{\SquareFastTransport}{36}
+\newcommand{\SquareFastTransportBench}{56}
+\newcommand{\SquareFastZero}{12}
+\newcommand{\SquareSuccessAll}{53}
+\newcommand{\SquareSuccessAllBench}{53}
+\newcommand{\SquareSuccessAllLong}{65}
+\newcommand{\SquareSuccessAllLongBench}{65}
+\newcommand{\SquareSuccessAllMax}{72}
+\newcommand{\SquareSuccessAllMaxBench}{72}
+\newcommand{\SquareSuccessAllMean}{51}
+\newcommand{\SquareSuccessAllNA}{51}
+\newcommand{\SquareSuccessAllNABench}{51}
+\newcommand{\SquareSuccessAllNALong}{48}
+\newcommand{\SquareSuccessAllNALongBench}{48}
+\newcommand{\SquareSuccessAllNB}{51}
+\newcommand{\SquareSuccessAllNBBench}{51}
+\newcommand{\SquareSuccessAllNBLong}{57}
+\newcommand{\SquareSuccessAllNBLongBench}{57}
+\newcommand{\SquareSuccessAllPhase}{54}
+\newcommand{\SquareSuccessAllPhaseBench}{54}
+\newcommand{\SquareSuccessAllPhaseLong}{65}
+\newcommand{\SquareSuccessAllPhaseLongBench}{65}
+\newcommand{\SquareSuccessAllScale}{55}
+\newcommand{\SquareSuccessAllShort}{42}
+\newcommand{\SquareSuccessAllShortBench}{42}
+\newcommand{\SquareSuccessBestNA}{53}
+\newcommand{\SquareSuccessBestNABench}{53}
+\newcommand{\SquareSuccessBestNALong}{53}
+\newcommand{\SquareSuccessBestNALongBench}{53}
+\newcommand{\SquareSuccessBestNB}{57}
+\newcommand{\SquareSuccessBestNBBench}{57}
+\newcommand{\SquareSuccessBestNBLong}{57}
+\newcommand{\SquareSuccessBestNBLongBench}{57}
+\newcommand{\SquareSuccessBox}{56}
+\newcommand{\SquareSuccessBoxSelected}{52}
+\newcommand{\SquareSuccessComposed}{67}
+\newcommand{\SquareSuccessComposedQuarter}{55}
+\newcommand{\SquareSuccessComposedTwo}{64}
+\newcommand{\SquareSuccessDsrl}{53}
+\newcommand{\SquareSuccessDsrlBench}{53}
+\newcommand{\SquareSuccessDsrlLong}{64}
+\newcommand{\SquareSuccessDsrlLongBench}{64}
+\newcommand{\SquareSuccessFrozen}{55}
+\newcommand{\SquareSuccessFrozenBench}{55}
+\newcommand{\SquareSuccessGated}{58}
+\newcommand{\SquareSuccessGrasp}{57}
+\newcommand{\SquareSuccessGraspBench}{57}
+\newcommand{\SquareSuccessGraspLong}{58}
+\newcommand{\SquareSuccessGraspLongBench}{58}
+\newcommand{\SquareSuccessHalf}{52}
+\newcommand{\SquareSuccessHalfGrasp}{55}
+\newcommand{\SquareSuccessHalfPlace}{52}
+\newcommand{\SquareSuccessHalfReach}{56}
+\newcommand{\SquareSuccessHalfSelected}{56}
+\newcommand{\SquareSuccessHalfTransport}{54}
+\newcommand{\SquareSuccessMost}{56}
+\newcommand{\SquareSuccessPhaseDir}{46}
+\newcommand{\SquareSuccessPhaseDirBench}{46}
+\newcommand{\SquareSuccessPlace}{56}
+\newcommand{\SquareSuccessPlaceBench}{56}
+\newcommand{\SquareSuccessPlaceLong}{56}
+\newcommand{\SquareSuccessPlaceLongBench}{56}
+\newcommand{\SquareSuccessPss}{43}
+\newcommand{\SquareSuccessPssBench}{43}
+\newcommand{\SquareSuccessPssLong}{59}
+\newcommand{\SquareSuccessPssLongBench}{59}
+\newcommand{\SquareSuccessQuarter}{40}
+\newcommand{\SquareSuccessRandPhaseDir}{58}
+\newcommand{\SquareSuccessRandPhaseDirBench}{58}
+\newcommand{\SquareSuccessRandom}{55}
+\newcommand{\SquareSuccessRandomBench}{55}
+\newcommand{\SquareSuccessRandomLong}{56}
+\newcommand{\SquareSuccessRandomLongBench}{56}
+\newcommand{\SquareSuccessReach}{66}
+\newcommand{\SquareSuccessReachBench}{66}
+\newcommand{\SquareSuccessReachLong}{67}
+\newcommand{\SquareSuccessReachLongBench}{67}
+\newcommand{\SquareSuccessReachMax}{67}
+\newcommand{\SquareSuccessReachMaxBench}{67}
+\newcommand{\SquareSuccessSelected}{66}
+\newcommand{\SquareSuccessSelectedBench}{66}
+\newcommand{\SquareSuccessSelectedMean}{66}
+\newcommand{\SquareSuccessSelectedNA}{52}
+\newcommand{\SquareSuccessSelectedNABench}{52}
+\newcommand{\SquareSuccessSelectedNALong}{54}
+\newcommand{\SquareSuccessSelectedNALongBench}{54}
+\newcommand{\SquareSuccessSelectedNB}{54}
+\newcommand{\SquareSuccessSelectedNBBench}{54}
+\newcommand{\SquareSuccessSelectedNBLong}{56}
+\newcommand{\SquareSuccessSelectedNBLongBench}{56}
+\newcommand{\SquareSuccessSelectedQuarter}{60}
+\newcommand{\SquareSuccessSelectedScale}{54}
+\newcommand{\SquareSuccessTopThree}{57}
+\newcommand{\SquareSuccessTopThreeBench}{57}
+\newcommand{\SquareSuccessTopThreeLong}{67}
+\newcommand{\SquareSuccessTopThreeLongBench}{67}
+\newcommand{\SquareSuccessTopTwo}{62}
+\newcommand{\SquareSuccessTopTwoBench}{62}
+\newcommand{\SquareSuccessTopTwoLong}{69}
+\newcommand{\SquareSuccessTopTwoLongBench}{69}
+\newcommand{\SquareSuccessTransport}{56}
+\newcommand{\SquareSuccessTransportBench}{56}
+\newcommand{\SquareSuccessTransportLong}{56}
+\newcommand{\SquareSuccessTransportLongBench}{56}
+\newcommand{\SquareSuccessWrongDir}{45}
+\newcommand{\SquareSuccessWrongDirBench}{45}
+\newcommand{\SquareSuccessZero}{24}
+\newcommand{\SquareSuccessZeroSelected}{56}
+\newcommand{\StepsCanSuccessAll}{182}
+\newcommand{\StepsCanSuccessFrozen}{194}
+\newcommand{\StepsCanSuccessSelected}{189}
+\newcommand{\StepsSquareSuccessAll}{206}
+\newcommand{\StepsSquareSuccessFrozen}{236}
+\newcommand{\StepsSquareSuccessSelected}{226}
+\newcommand{\SumGainCanFast}{38}
+\newcommand{\SumGainCanPrecise}{37}
+\newcommand{\SumGainCanSuccess}{46}
+\newcommand{\SumGainSquareFast}{12}
+\newcommand{\SumGainSquareSuccess}{16}
+\newcommand{\TrialGainFifty}{16.1}
+\newcommand{\TrialGainFive}{12.8}
+\newcommand{\TrialGainHundred}{16.3}
+\newcommand{\TrialGainScore}{16.1}
+\newcommand{\TrialGainTen}{14.5}
+\newcommand{\TrialGainTwenty}{15.2}
+\newcommand{\WinsCanFastAll}{0}
+\newcommand{\WinsCanFastAllLong}{0}
+\newcommand{\WinsCanFastAllPhase}{0}
+\newcommand{\WinsCanFastFrozen}{5}
+\newcommand{\WinsCanFastGrasp}{0}
+\newcommand{\WinsCanFastGraspLong}{0}
+\newcommand{\WinsCanFastPlace}{5}
+\newcommand{\WinsCanFastReach}{5}
+\newcommand{\WinsCanFastTransport}{5}
+\newcommand{\WinsCanPreciseAll}{0}
+\newcommand{\WinsCanPreciseAllLong}{0}
+\newcommand{\WinsCanPreciseAllPhase}{2}
+\newcommand{\WinsCanPreciseFrozen}{5}
+\newcommand{\WinsCanPreciseGrasp}{1}
+\newcommand{\WinsCanPrecisePlace}{3}
+\newcommand{\WinsCanPreciseReach}{5}
+\newcommand{\WinsCanPreciseTransport}{3}
+\newcommand{\WinsCanSuccessAll}{1}
+\newcommand{\WinsCanSuccessAllLong}{0}
+\newcommand{\WinsCanSuccessAllMax}{0}
+\newcommand{\WinsCanSuccessAllNA}{5}
+\newcommand{\WinsCanSuccessAllNALong}{5}
+\newcommand{\WinsCanSuccessAllNB}{3}
+\newcommand{\WinsCanSuccessAllNBLong}{4}
+\newcommand{\WinsCanSuccessAllPhase}{3}
+\newcommand{\WinsCanSuccessAllPhaseLong}{0}
+\newcommand{\WinsCanSuccessAllShort}{5}
+\newcommand{\WinsCanSuccessBestNA}{5}
+\newcommand{\WinsCanSuccessBestNALong}{5}
+\newcommand{\WinsCanSuccessBestNB}{5}
+\newcommand{\WinsCanSuccessBestNBLong}{5}
+\newcommand{\WinsCanSuccessDsrl}{0}
+\newcommand{\WinsCanSuccessDsrlLong}{0}
+\newcommand{\WinsCanSuccessFrozen}{5}
+\newcommand{\WinsCanSuccessGrasp}{0}
+\newcommand{\WinsCanSuccessGraspLong}{2}
+\newcommand{\WinsCanSuccessGraspMax}{3}
+\newcommand{\WinsCanSuccessPhaseDir}{2}
+\newcommand{\WinsCanSuccessPlace}{5}
+\newcommand{\WinsCanSuccessPlaceLong}{5}
+\newcommand{\WinsCanSuccessPss}{1}
+\newcommand{\WinsCanSuccessPssLong}{1}
+\newcommand{\WinsCanSuccessRandPhaseDir}{3}
+\newcommand{\WinsCanSuccessRandom}{4}
+\newcommand{\WinsCanSuccessRandomLong}{2}
+\newcommand{\WinsCanSuccessReach}{5}
+\newcommand{\WinsCanSuccessReachLong}{5}
+\newcommand{\WinsCanSuccessSelectedNA}{5}
+\newcommand{\WinsCanSuccessSelectedNALong}{5}
+\newcommand{\WinsCanSuccessSelectedNB}{5}
+\newcommand{\WinsCanSuccessSelectedNBLong}{5}
+\newcommand{\WinsCanSuccessTopThree}{3}
+\newcommand{\WinsCanSuccessTopThreeLong}{1}
+\newcommand{\WinsCanSuccessTopTwo}{1}
+\newcommand{\WinsCanSuccessTopTwoLong}{3}
+\newcommand{\WinsCanSuccessTransport}{5}
+\newcommand{\WinsCanSuccessTransportLong}{5}
+\newcommand{\WinsCanSuccessWrongDir}{1}
+\newcommand{\WinsSquareFastAll}{3}
+\newcommand{\WinsSquareFastAllLong}{1}
+\newcommand{\WinsSquareFastAllPhase}{2}
+\newcommand{\WinsSquareFastFrozen}{5}
+\newcommand{\WinsSquareFastGrasp}{4}
+\newcommand{\WinsSquareFastPlace}{4}
+\newcommand{\WinsSquareFastReach}{0}
+\newcommand{\WinsSquareFastTransport}{4}
+\newcommand{\WinsSquareSuccessAll}{5}
+\newcommand{\WinsSquareSuccessAllLong}{3}
+\newcommand{\WinsSquareSuccessAllMax}{0}
+\newcommand{\WinsSquareSuccessAllNA}{5}
+\newcommand{\WinsSquareSuccessAllNALong}{5}
+\newcommand{\WinsSquareSuccessAllNB}{5}
+\newcommand{\WinsSquareSuccessAllNBLong}{5}
+\newcommand{\WinsSquareSuccessAllPhase}{5}
+\newcommand{\WinsSquareSuccessAllPhaseLong}{2}
+\newcommand{\WinsSquareSuccessAllShort}{5}
+\newcommand{\WinsSquareSuccessBestNA}{5}
+\newcommand{\WinsSquareSuccessBestNALong}{5}
+\newcommand{\WinsSquareSuccessBestNB}{5}
+\newcommand{\WinsSquareSuccessBestNBLong}{5}
+\newcommand{\WinsSquareSuccessDsrl}{5}
+\newcommand{\WinsSquareSuccessDsrlLong}{3}
+\newcommand{\WinsSquareSuccessFrozen}{5}
+\newcommand{\WinsSquareSuccessGrasp}{5}
+\newcommand{\WinsSquareSuccessGraspLong}{5}
+\newcommand{\WinsSquareSuccessPhaseDir}{5}
+\newcommand{\WinsSquareSuccessPlace}{5}
+\newcommand{\WinsSquareSuccessPlaceLong}{5}
+\newcommand{\WinsSquareSuccessPss}{5}
+\newcommand{\WinsSquareSuccessPssLong}{5}
+\newcommand{\WinsSquareSuccessRandPhaseDir}{5}
+\newcommand{\WinsSquareSuccessRandom}{5}
+\newcommand{\WinsSquareSuccessRandomLong}{5}
+\newcommand{\WinsSquareSuccessReach}{0}
+\newcommand{\WinsSquareSuccessReachLong}{2}
+\newcommand{\WinsSquareSuccessReachMax}{1}
+\newcommand{\WinsSquareSuccessSelectedNA}{5}
+\newcommand{\WinsSquareSuccessSelectedNALong}{5}
+\newcommand{\WinsSquareSuccessSelectedNB}{5}
+\newcommand{\WinsSquareSuccessSelectedNBLong}{5}
+\newcommand{\WinsSquareSuccessTopThree}{5}
+\newcommand{\WinsSquareSuccessTopThreeLong}{3}
+\newcommand{\WinsSquareSuccessTopTwo}{5}
+\newcommand{\WinsSquareSuccessTopTwoLong}{1}
+\newcommand{\WinsSquareSuccessTransport}{5}
+\newcommand{\WinsSquareSuccessTransportLong}{5}
+\newcommand{\WinsSquareSuccessWrongDir}{5}
+\newcommand{\residualscale}{3\%}
+\newcommand{\runs}{613}

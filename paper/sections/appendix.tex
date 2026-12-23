@@ -1,0 +1,162 @@
+\appendix
+
+\subsection{Phase rule}
+\label{app:rule}
+The rule uses the positions of the gripper and the object from the observation and three constants per task: the height of the resting
+object, the goal position and the goal radius. The order of the tests is: gripper farther than \SI{10}{\centi\metre} from the object:
+reach. Object less than \SI{1.5}{\centi\metre} above its resting height: grasp. Object within the goal radius (\SI{13}{\centi\metre} for
+Can, \SI{10}{\centi\metre} for Square): place. Otherwise: transport.
+
+\subsection{Learner}
+\label{app:learner}
+Actor and critics are networks with two hidden layers of 128 units, trained with Adam (learning rate $3 \cdot 10^{-4}$, batch size 256) and
+a discount of 0.99 per decision. The critics use layer normalisation, and the actor uses the minimum of two. They also see the elapsed
+time and the phase. The critic target is the discounted outcome of the whole episode, because one-step targets failed in the pilots.
+Every method makes 5000 critic updates and then 5000 updates of critic and actor on the source episodes. The online stage adds two
+updates per new decision. The temperature $\alpha$ of \cref{eq:actor} starts at 0.2 and follows the KL limit with a learning rate of
+$3 \cdot 10^{-3}$. For the distilled critic we decode eight further noise draws at every source decision once and share them between
+methods and with the steering score.
+
+\subsection{Steering score}
+\label{app:score}
+The critics and value functions of the score have the same size as those of the learner, with 3000 and 1500 updates and a weight decay of
+0.01. In fold $k$ of four, $V$ (mean of three networks) is fitted on fold $k+1$, $Q$ (mean of four networks) on the other two folds, and
+fold $k$ is scored. We repeat this for three random fold assignments and average.
+
+\emph{Why the score is a first-order gain.} Let steering in phase $p$ prefer noise in proportion to $p_b(w \mid s) \propto \mathcal{N}(w; 0, I)
+\exp\!\big(b A(s, w)\big)$, where $A(s, w)$ is the advantage of \cref{eq:advantage} for the chunk $\pi(s, w)$. For $b = 0$ this is the frozen
+policy. The policy gradient theorem gives
+\begin{equation}
+  \frac{d}{db} \Pr(\text{success}) \Big|_{b=0} = \mathbb{E}\Big[\sum_{t:\,\mathrm{phase}(s_t) = p} A_t \big(G_t - V(s_t)\big)\Big]
+\end{equation}
+for any function $V$, where $G_t$ is the outcome of the episode, because $A$ has mean zero over the noise. This holds for every critic that
+was fitted on other episodes, also for a poor one. Discounting and the advantage estimate $R_t$ replace $G_t - V(s_t)$ by a less noisy and
+slightly biased quantity. For small $b$ the KL divergence between $p_b$ and the prior is $b^2 \operatorname{Var}(A)/2$. Setting its mean to
+$\kappa$ gives $b_p$.
+
+\subsection{Tuning on development episodes}
+\label{app:tuning}
+\Cref{tab:tuning} lists the settings that we compared, on development episodes that enter no result. Every entry is one training seed with 200
+evaluation episodes, so differences below about ten points are not meaningful. Each method has one setting for all conditions. The KL limit of
+1 nat comes from earlier pilots and is the same for all interfaces. Neighbouring limits did not change which interface was best. The
+DSRL-style actor failed offline with an entropy target near that of other continuous-control work, and works when it stays close to
+its broadest distribution (the maximum is 19.4). The action residual lost success with the larger bound.
+
+\begin{table}[h]
+  \centering
+  \caption{Tuning runs on development episodes: benchmark success (\%). Chosen settings in bold.}
+  \label{tab:tuning}
+  \footnotesize
+  \begin{tabular}{llcc}
+    \toprule
+    Method & setting & Can & Square \\
+    \midrule
+    not steered & & 41 & 45 \\
+    \midrule
+    one phase & KL 0.3 (grasp / reach) & 61 & 59 \\
+    & KL 2 (grasp / reach) & 72 & 65 \\
+    all phases & KL 0.1 & & 49 \\
+    & KL 0.3 & & 49 \\
+    all phases, limit per phase & KL 0.3 & & 55 \\
+    & \textbf{KL 1} & 71 & 52 \\
+    \midrule
+    DSRL-style & target entropy 0 & 1 & 17 \\
+    & target entropy 12 & 30 & \\
+    & \textbf{target entropy 18} & 84 & 46 \\
+    PSS-style & \textbf{8 directions}, KL 1 & 59 & 49 \\
+    action residual & \textbf{bound 3\%} & 40 & 52 \\
+    & bound 10\% & 24 & 42 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Cost}
+\label{app:cost}
+All experiments ran on four CPU cores without a GPU. On one core, 10\,000 updates and fitting the networks of the steering score each take about \CostTrainCan{} minute.
+At run time the actor has \CostParametersCan{} parameters and adds \SI{\CostActorCan}{\milli\second} to a decision. The diffusion policy itself needs \SI{\CostDecodeCan}{\milli\second} (Can) and
+\SI{\CostDecodeSquare}{\milli\second} (Square). Preparing the source rollouts for the distilled critic and the score needs eight further calls of the policy per recorded decision,
+and no simulation.
+
+\subsection{Distance from the pretrained policy}
+\label{app:kl}
+\Cref{tab:kl} shows how far the actors move from the prior in the evaluation episodes. The limit of 1 nat holds on average over the decisions of the source
+rollouts, so the values here differ from it. One actor for all phases spends less than its share in the early phases.
+A separate limit for each phase evens this out, but does not change the success on Square (\cref{tab:main}).
+The DSRL-style actor has no KL limit. Its noise is bounded to $\pm 1.5$ per entry, and every distribution inside this box is at least 4 nats away from the
+prior of 28 entries. It is thus the interface that leaves the pretrained noise distribution most.
+
+\begin{table}[h]
+  \centering
+  \caption{Mean KL divergence between actor and prior per steered decision, in nats, during the evaluation. Means over five replicates, 10\,000 updates.}
+  \label{tab:kl}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \input{tables/kl}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{Success on the adapted objective (\%), mean and 95\% interval over five replicates. All methods use 10\,000 gradient updates except in the last two rows.}
+  \label{tab:main}
+  \footnotesize
+  \input{tables/main}
+\end{table*}
+
+\subsection{All results of the single-phase experiments}
+\Cref{tab:main} gives the numbers behind \cref{fig:conditions}, and the same comparison with 40\,000 updates.
+
+\subsection{Ablations}
+\label{app:ablations}
+\Cref{fig:ablations} shows the number of steered phases and the actors with 8 noise directions (\cref{sec:ablations}). The actions respond most to other directions in each phase. Still, eight directions that
+were computed for each phase are not better than the same directions assigned to the wrong
+phases (difference on Can \PairCanSuccessPhaseDirWrongDir, on Square \PairSquareSuccessPhaseDirWrongDir). On Square the directions with the strongest response are even a bad choice. Eight random directions
+per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{ablations.pdf}
+  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions, which are the same in all phases, computed for each phase, taken from
+  a wrong phase, or random. Filled: 10k updates (registered). Open: 40k updates.}
+  \label{fig:ablations}
+\end{figure}
+
+\subsection{Behaviour and online results}
+\Cref{fig:grasps} shows where the gripper closes, \cref{tab:behaviour} describes what the robot does in the evaluation episodes, and \cref{tab:online} gives the numbers behind \cref{fig:online}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{grasps.pdf}
+  \caption{Where the gripper closes on the object for the first time. Top: success of the frozen policy in five equally large groups of
+  its source episodes. Bottom: distribution of the closing point without steering, with steering in all phases and in the selected phase
+  (500 episodes each).}
+  \label{fig:grasps}
+\end{figure}
+
+\begin{table}[h]
+  \centering
+  \caption{What the robot does without steering (frozen), with the selected phase steered and with all phases steered. The shares in the second and third line refer to the line above.
+  Steps and path are those of successful episodes. Means over five replicates.}
+  \label{tab:behaviour}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/behaviour}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Success (\%) before, during (mean of the learning curve) and after the online stage. Means over five replicates, for the final policy with the 95\% interval.}
+  \label{tab:online}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \input{tables/online}
+\end{table}
+
+\subsection{Errors of the object position}
+\Cref{fig:offsets} shows the results behind \cref{sec:robustness}. The errors are drawn once per episode and are the same for all methods of a replicate.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{offsets.pdf}
+  \caption{Success when the observed object position has a constant error in each episode. Mean and 95\% interval over five replicates with 100 episodes each.}
+  \label{fig:offsets}
+\end{figure}

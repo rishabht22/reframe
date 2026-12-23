@@ -1,196 +1,92 @@
-# REFRAME Experiments: Run Status Table and Planned-Run Matrix
+# Experiments
 
-The PDF (p.17) requires: "Save an explicit run status table for all planned, completed, failed and excluded runs." (RUN-05) and (p.10) "Record every failed run." (STAT-03). Rows are entered only from saved logs and manifests (base evaluations: `scripts/register_base_eval.py`).
+Runs of the first project are listed in `docs/legacy/EXPERIMENTS.md`. This file lists every run of the redesign, including failures.
+Success rates come from the benchmark's own success check. "Sample" draws from the adapted policy, "mean" uses the actor's mean.
 
-Status values: `planned`, `running`, `completed`, `failed`, `excluded`. Every `failed` and `excluded` run keeps its row with the reason in the Result column. Excluded objectives need the pre-fixed rule ID (FEA-02, FEA-05). The Result column holds a pointer to a saved summary or a short metric from the run's own logs, never a hand-typed number without a log path.
+## Source rollouts of the frozen policies (split `source`, 400 episodes each)
 
-## Run status table
-
-| Run ID | Experiment | Config | Commit | Seed | Checkpoint hash | Status | Artifact path | Result |
-|---|---|---|---|---|---|---|---|---|
-| base-can_dppo_e5000_ddim10 | base evaluation | can_dppo_e5000_ddim10 | b3642d9 | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim10 | success 120/200 = 60.0% [53.1, 66.5]; sampler sensitivity only |
-| base-can_dppo_e5000_ddim8 | base evaluation | can_dppo_e5000_ddim8 | 71047cb | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8 | success 96/200 = 48.0% [41.2, 54.9] |
-| base-can_dppo_e5000_ddim8_mj237 | base evaluation | can_dppo_e5000_ddim8_mj237 | 7bb1ccd | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8_mj237 | success 96/200 = 48.0% [41.2, 54.9]; MuJoCo version control only |
-| base-can_dppo_e5000_ddim8_model | base evaluation | can_dppo_e5000_ddim8_model | 3b06d39 | 10000-10199 | 61851045e6b5 | completed | runs/base_eval/can_dppo_e5000_ddim8_model | success 145/200 = 72.5% [65.9, 78.2]; non-EMA sensitivity only |
-| base-can_dppo_e8000_ddim10 | base evaluation | can_dppo_e8000_ddim10 | 7bb1ccd | 10000-10199 | f2960563eb82 | completed | runs/base_eval/can_dppo_e8000_ddim10 | success 182/200 = 91.0% [86.2, 94.2]; sampler sensitivity only |
-| base-can_dppo_e8000_ddim8 | base evaluation | can_dppo_e8000_ddim8 | 65ee22a | 10000-10199 | f2960563eb82 | completed | runs/base_eval/can_dppo_e8000_ddim8 | success 149/200 = 74.5% [68.0, 80.0] |
-| base-lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | base evaluation | lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | de6bcdf | 10000-10099 | 019af475a958 | completed | runs/base_eval/lift_dppo_e5000_ddim8_v1_SUPERSEDED_randcube | success 75/100 = 75.0% [65.7, 82.5]; superseded: random cube size per worker, replaced by v2 |
-| base-lift_dppo_e5000_ddim8_v2_fixedcube | base evaluation | lift_dppo_e5000_ddim8_v2_fixedcube | 79082ca | 10000-10099 | 019af475a958 | completed | runs/base_eval/lift_dppo_e5000_ddim8_v2_fixedcube | success 79/100 = 79.0% [70.0, 85.8] |
-| base-lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | base evaluation | lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | de6bcdf | 10000-10099 | 5feb20188cdb | completed | runs/base_eval/lift_dppo_e8000_ddim8_v1_SUPERSEDED_randcube | success 96/100 = 96.0% [90.2, 98.4]; superseded: random cube size per worker, replaced by v2 |
-| base-lift_dppo_e8000_ddim8_v2_fixedcube | base evaluation | lift_dppo_e8000_ddim8_v2_fixedcube | c21659d | 10000-10099 | 5feb20188cdb | completed | runs/base_eval/lift_dppo_e8000_ddim8_v2_fixedcube | success 97/100 = 97.0% [91.5, 99.0]; excluded from adaptation: ceiling (D-018) |
-| base-square_dppo_td20_e8000_ddim10 | base evaluation | square_dppo_td20_e8000_ddim10 | ab098a7 | 10000-10199 | 368ce5872948 | completed | runs/base_eval/square_dppo_td20_e8000_ddim10 | success 79/200 = 39.5% [33.0, 46.4]; sampler sensitivity only |
-| base-square_dppo_td20_e8000_ddim8 | base evaluation | square_dppo_td20_e8000_ddim8 | 7164a58 | 10000-10199 | 368ce5872948 | completed | runs/base_eval/square_dppo_td20_e8000_ddim8 | success 76/200 = 38.0% [31.6, 44.9] |
-| base-square_dsrl_td100_e3000_ddim10 | base evaluation | square_dsrl_td100_e3000_ddim10 | a2ab570 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim10 | success 106/200 = 53.0% [46.1, 59.8]; sampler sensitivity only |
-| base-square_dsrl_td100_e3000_ddim8 | base evaluation | square_dsrl_td100_e3000_ddim8 | 079f459 | 10000-10199 | e4b391aedc33 | completed | runs/base_eval/square_dsrl_td100_e3000_ddim8 | success 97/200 = 48.5% [41.7, 55.4] |
-| bench-decode-gpu3 | decode benchmark | scripts/bench_decode.py | f24de7b | 0 | all six | completed | runs/bench_decode | CPU and GPU timings; max CPU/GPU difference 6.8e-5 |
-| p2a-controlled-v1 | phase-2 controlled adaptation | configs/phase2/p2a_controlled_v1.json | 8ac662c | 0-4 | none (synthetic) | completed | runs/phase2/p2a_controlled_v1 | 14/15 checks passed; C14 missed (product step stochastic mean 9.619 vs 4.514); docs/results/p2a_controlled.md |
-| p2a-ridge-v1 | best 1D linear axis addendum | configs/phase2/p2a_ridge_v1.json | d2f26d5 | 0-4 | none (synthetic) | completed | runs/phase2/p2a_ridge_v1 | 4/4 checks passed; sign J40 3.9997 vs step 5.6569; product J40 16; docs/results/p2a_ridge.md |
-| p2b-learn-v1 | learn the sign-reward rotation | configs/phase2/p2b_learn_v1.json | 8ee7b49 | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v1 | 4/5 checks; S3 missed, J40 mean 3.286 vs bar 4.2; docs/results/p2b_learn.md |
-| p2b-learn-v2 | longer sign-reward fit | configs/phase2/p2b_learn_v2.json | 72855bc | 0-4 | none (synthetic) | completed | runs/phase2/p2b_learn_v2 | 3/3 checks; energy 0.951, J40 5.068 vs linear axis 3.9997; docs/results/p2b_learn_v2.md |
-| p2b-transfer-v1 | sign-trained map on a linear reward | configs/phase2/p2b_transfer_v1.json | 5e3ae26 | 5-9 | none (synthetic) | completed | runs/phase2/p2b_transfer_v1 | 2/2 checks; sign J40 5.129; linear J40 0.368 vs identity 5.657; docs/results/p2b_transfer.md |
-| p2b-sibling-v1 | sign-trained map on the sibling sign reward | configs/phase2/p2b_sibling_v1.json | 3a4fe6c | 10-14 | none (synthetic) | completed | runs/phase2/p2b_sibling_v1 | 3/3 checks; sibling J40 5.169, energy 0.950; docs/results/p2b_sibling.md |
-| p2b-noise-v1 | sign-reward fit under advantage noise | configs/phase2/p2b_noise_v1.json | 421eed3 | 15-19 | none (synthetic) | completed | runs/phase2/p2b_noise_v1 | 3/3 checks; sd 8 J40 4.779, energy 0.902; docs/results/p2b_noise.md |
-| p2b-batch-v1 | sign-reward fit across batch sizes | configs/phase2/p2b_batch_v1.json | fc2d843 | 20-24 | none (synthetic) | completed | runs/phase2/p2b_batch_v1 | K4096 passed, J40 4.844; batch 64 J40 2.629; docs/results/p2b_batch.md |
-| p2c-readout-v1 | tanh readout of a preserved latent | configs/phase2/p2c_readout_v1.json | fc2d843 | 25-29 | none (synthetic) | completed | runs/phase2/p2c_readout_v1 | 2/2 checks; energy 0.889, J5 0.399 vs step 0.408 and axis 0.114; docs/results/p2c_readout.md |
-| p2d-layout-v1 | aligned pair versus default schedule in D=6 | configs/phase2/p2d_layout_v1.json | 8b5bc73 | 30-34 | none (synthetic) | completed | runs/phase2/p2d_layout_v1 | aligned J40 5.065; schedule J40 4.366, 5.217, 4.918, 0.834, 1.795; docs/results/p2d_layout.md |
-| p2d-select-v1 | keep the schedule with the best source energy | configs/phase2/p2d_select_v1.json | c8bfc51 | 35-39 | none (synthetic) | completed | runs/phase2/p2d_select_v1 | selected seed 38, energy 0.965, J40 5.141; docs/results/p2d_select.md |
-| p2d-select-b256-v1 | schedule selection at batch 256 | configs/phase2/p2d_select_b256_v1.json | 7e8739d | 40-44 | none (synthetic) | completed | runs/phase2/p2d_select_b256_v1 | selected seed 44, J40 4.235; seed 43 energy 0; docs/results/p2d_select_b256.md |
-| p2seq-track-v1 | closed-loop leaky tracker, feature and linear plants | configs/phase2/p2seq_track_v1.json | 7dccd6e | 50-54 train, 60-64 oracle | none (synthetic) | completed | runs/phase2/p2seq_track_v1 | 10/11 checks. L40 missed (gap 0.019 vs bar 0.20). Feature step J40 −1.338 vs ridge −1.890. docs/results/p2seq_track.md |
-| p2f-residual-v1 | mixed linear-plus-sign reward, residual rotation | configs/phase2/p2f_residual_v1.json | b423082 | 0-14 train, 20-24 oracle | none (synthetic) | completed | runs/phase2/p2f_residual_v1 | 8/8 on GPU 0. Residual J40 8.010 vs identity 5.672. Aligned learned 7.781. Selected schedule seed 6 at 7.842. docs/results/p2f_residual.md |
-| p2f-budget-v1 | same residual on a fixed 128 by 256 pool | configs/phase2/p2f_budget_v1.json | 51f1c52 | 15-19 noiseless, 25-29 noise sd 1 | none (synthetic) | completed | runs/phase2/p2f_budget_v1 | 1/2 on GPU 0. Noiseless J40 7.748. Noisy J40 7.590, P1 missed the bar of 6.5. docs/results/p2f_budget.md |
-| p2f-d28-v1 | residual and schedule at D=28, same noisy pool | configs/phase2/p2f_d28_v1.json | fc76aeb | 30-34 aligned, 35-39 schedule | none (synthetic) | completed | runs/phase2/p2f_d28_v1 | 2/2 on GPU 0. Aligned J40 7.675. Selected schedule seed 38 at 4.889, below the identity. docs/results/p2f_d28.md |
-| p2f-d28-s8-v1 | D=28 aligned residual, noise sd 8 | configs/phase2/p2f_d28_s8_v1.json | 2e3cfa9 | 60-64 | none (synthetic) | completed | runs/phase2/p2f_d28_s8_v1 | 1/1 on GPU 0. Mean J40 6.657. Seed 60 is 6.480. docs/results/p2f_d28_s8.md |
-| p2f-preserve-v1 | D=28 schedule with a linear-reward column | configs/phase2/p2f_preserve_v1.json | bd7b137 | 65-69 | none (synthetic) | completed | runs/phase2/p2f_preserve_v1 | 0/2 on GPU 0. Mean J40 4.246. Selected seed 68 at 4.044. docs/results/p2f_preserve.md |
-| p2f-noise-v1 | aligned residual, fixed pool, noise sd 4 and 8 | configs/phase2/p2f_noise_v1.json | 3afc405 | 40-44 sd 4, 45-49 sd 8 | none (synthetic) | completed | runs/phase2/p2f_noise_v1 | 1/2 on GPU 1. sd 4 J40 7.378. sd 8 J40 6.610, N8 missed. docs/results/p2f_noise.md |
-| p2f-noise16-v1 | aligned residual, fixed pool, noise sd 16 | configs/phase2/p2f_noise16_v1.json | bba544b | 50-54 | none (synthetic) | completed | runs/phase2/p2f_noise16_v1 | 1/1 on GPU 1. Mean J40 5.927. docs/results/p2f_noise16.md |
-| p2f-sched8-v1 | untold schedule, D=8, fixed unit-noise pool | configs/phase2/p2f_sched8_v1.json | bd7b137 | 55-59 | none (synthetic) | completed | runs/phase2/p2f_sched8_v1 | 1/1 on GPU 1. Selected seed 59, J40 6.896. Other seeds 5.729, 3.632, 4.715, 4.345. docs/results/p2f_sched8.md |
-| p2f-sched16-v1 | untold schedule, D=16, fixed unit-noise pool | configs/phase2/p2f_sched16_v1.json | c180017 | 70-74 | none (synthetic) | completed | runs/phase2/p2f_sched16_v1 | 1/1 on GPU 1. Selected seed 70, terminal return 5.657. Update 5 is 0.898 against 0.707 for the identity, and source energy is 0.862 against a population value of 1/2. The weights were not saved. docs/results/p2f_sched16.md |
-| p2f-sched16-audit-v1 | retrains the D=16 schedule and saves displacement | configs/phase2/p2f_sched16_audit_v1.json | 981b255 | 70-74 | none (synthetic) | completed | runs/phase2/p2f_sched16_audit_v1 | 1/1 on GPU 1. Every return matches the original run. Seed 70 mean displacement 5.35, max angle π. docs/results/p2f_sched16_audit.md |
-| p2f-discover-v1 | source-only sign-interaction reflections | configs/phase2/p2f_discover_v1.json | f2b136d | 100-104 | none (synthetic) | completed | runs/phase2/p2f_discover_v1 | 8/8 on GPU 0. Aligned and permuted mixed means are 7.977 to 7.992. Linear accepts no flip. Rotated accepts no flip and stays on the identity. docs/results/p2f_discover.md |
-| p2f-direction-v1 | directional sign scan after an unknown rotation | configs/phase2/p2f_direction_v1.json | 60c9b49 | 110-114 | none (synthetic) | completed | runs/phase2/p2f_direction_v1b | 5/7 on GPU 0. The empty directory p2f_direction_v1 crashed before a row. Rotated means 7.649, 6.862, 6.788 at D=8, 16, 28. R16 and R28 missed 7.0. Linear accepts nothing. docs/results/p2f_direction.md |
-| p2f-direction-v2 | longer local search on the rotated cells that missed | configs/phase2/p2f_direction_v2.json | e43db06 | 120-124 | none (synthetic) | completed | runs/phase2/p2f_direction_v2b | 1/2 on GPU 0. The empty directory p2f_direction_v2 crashed before a row. D=16 mean 7.496. D=28 mean 6.965, short of 7.0. docs/results/p2f_direction_v2.md |
-| p2f-family-v1 | sign, product, and noise for the directional scan | configs/phase2/p2f_family_v1.json | 104e5bb | 130-134 | none (synthetic) | completed | runs/phase2/p2f_family_v1 | 3/3 on GPU 0. Sign aligned 5.651. Sign rotated 5.316. Noise-4 rotated D=8 is 7.365. Product leads at update 5 and trails at update 40. docs/results/p2f_family.md |
-| p2f-validation-direction-v1 | sign scan on Can and Square validation advantages | configs/phase2/p2f_validation_direction_v1.json | 104e5bb | none | validation only | completed | runs/phase2/p2f_validation_direction_v1 | 0/1 on GPU 1. Every source and success column accepts. Energies are about 1e-4. Test splits were not read. docs/results/p2f_validation_direction.md |
-| p2f-loop-v1 | closed-loop mixed thrust, target 1 | configs/phase2/p2f_loop_v1.json | ff2e657 | 80-84 oracle, 85-89 train | none (synthetic) | completed | runs/phase2/p2f_loop_v1 | 1/3 on GPU 1. Update-5 gap −0.001. Learned maps 0.031 behind identity. docs/results/p2f_loop.md |
-| p2f-loop-far-v1 | closed-loop mixed thrust, target 20 | configs/phase2/p2f_loop_far_v1.json | 183e16e | 90-94 oracle, 95-99 train | none (synthetic) | completed | runs/phase2/p2f_loop_far_v1 | 4/5 on GPU 0. F0 missed by 0.30 on returns near −403. Residual leads by 59.2 at update 40. Learned maps lead by 51.5. docs/results/p2f_loop_far.md |
-
-(The commit shown for the first base runs was read when the manifest was written, not at start. Run IDs follow `<experiment>-<checkpoint>-<target>-<method>-s<seed>`, for example `C-can1-T1-reframe-s0`. Artifact paths are under `/ICONAS/users/rishabh/reframe/runs`.)
-
-## Planned-run matrix (empty; derived from pp. 10, 11 and 17)
-
-All cells are blank until runs are registered in the status table above. Checkpoint, target and seed values are not yet fixed (see Ambiguities A-07, A-08, A-12 in RESEARCH_PLAN.md and DECISIONS.md). Registering a run means adding a row above with status `planned`.
-
-### Methods (p.10, A.2 p.17)
-
-| Method | Minimum causal suite (first six rows) | Pilot (Can, 1 seed each) | Full suite (Can/Square, >= 3 seeds per target) |
+| Policy | Success | Fast | Precise |
 |---|---|---|---|
-| Frozen base (no steering; evaluation only) | yes | n/a | |
-| Identity, full mean (all D coordinates) | yes | | |
-| Identity / random-k | yes | | |
-| PSS-style linear-k | yes | | |
-| Reward-linear-k | yes | | |
-| REFRAME-k | yes | | |
-| Natural-gradient / KL step (identity or reward-linear) | no; mandatory in toy study (Exp A) | | |
-| Original DSRL/PSS (published SAC steering) | no; if reproducible | | |
-| LARBRID | no; if reproducible (else labelled diagnostic critic, not LARBRID) | | |
-| SAC secondary (bounded deterministic shifts) | no; only if PPO pipeline stable | | |
-| DPPO (generator fine-tuning) | no; optional | | |
+| Can, `can_dppo_e5000` | 167/400 (41.8%) | 27.0% (200 steps) | see `reframe/steer/objectives.py` (6 cm) |
+| Square, `square_dsrl_td100_e3000` | 191/400 (47.8%), further sets 196/400 and 210/400 | 29.5% (250 steps) | not used |
 
-"Main trainable variants" for the Can pilot (p.17): full mean, random-k, PSS-style, reward-linear-k, REFRAME-k (five, each one seed).
+## Pilots (split `dev`, never used for claims)
 
-### Experiments (p.11, p.17)
-
-| Experiment | Scope | Planned runs | Registered |
+| Id | Setup | Result | Consequence |
 |---|---|---|---|
-| Toy test (Exp A) | 2D bandit, kappa in {0, 0.5, 1, 2, 4}; radial/quadratic zero-projection rewards; rotations vs natural-gradient | one run per kappa and estimator (closed form, score, finite difference), plus negative controls | 0 |
-| Lift integration job | smoke test, first in run order | 1 | 0 |
-| Exp B probes (naturally trained latent spaces) | unmodified Can and Square checkpoints; common stored native noise; delta in {0.002, 0.01, 0.05} | per checkpoint | 0 |
-| Exp C pilot | Can, five trainable variants, 1 seed each | 5 | 0 |
-| Exp C confirmation | Can and Square, three seeds minimum per condition and target (five preferred), budget 100,000 low-level steps per method/seed (initial) | methods x targets x seeds; initial planning figure 5 x 3 x 3 = 45 runs, 4.5M steps | 0 |
-| Exp D ablation: k in {4, 8, D} | one primary task | 3 values x seeds | 0 |
-| Exp D ablation: identity / random nonlinear / learned nonlinear | one primary task | 3 variants x seeds | 0 |
-| Exp D ablation: one vs four rotation layers | one primary task | 2 variants x seeds | 0 |
-| Exp D ablation: reward vs response objective | one primary task | 2 objectives x seeds | 0 |
-| Exp D stretch: state-independent vs conditional map (with conditional linear baseline) | stretch | | 0 |
-| Exp D stretch: source-task shuffle / held-out split | stretch | | 0 |
-| Exp D stretch: stronger covariance / actor | stretch | | 0 |
-| Optional: Push-T replication; flow-policy replication | optional; dropped first | | 0 |
+| Pilot 1 | Can, full steering, 1 seed, one-step targets, four learner settings | All worse than the frozen policy (0.00 to 0.40 at 20k steps, frozen 0.45 to 0.47). Stopped at 20k to 40k steps | R-006 |
+| Pilot 2 | Same, n-step targets, temperature start 0.01 | KL 12 to 18 nats per decision, near-zero success. Stopped after a few episodes | R-007 |
+| Pilot 3 | Can seed 0, full steering, temperature start 0.2, 60k steps. Success over 60 episodes at 60k steps from 0.47 at the start | KL 1, n = 15: 0.75. KL 1, n = 100: 0.87. KL 3, n = 30: 0.78 (0.50 at 30k). Action critic with distillation, KL 1, n = 30: 0.68 at 30k, stopped at about 50k. The actor's mean gives 0.00 to 0.33 | KL 3 is too large. Evaluate samples, not the mean |
+| Pilot 4 | KL 1, n = 15 or 100. Can seed 1 to 60k steps, Square seed 0 stopped at about 37k | Can 0.36 to 0.76 (n = 15) and 0.67 (n = 100). Square 0.48 to 0.46 and 0.44 at 30k | n = 15 kept. Square needs another setting |
+| Pilot 5 | Can and Square seed 0, KL 0.1 and 0.3, n = 15, 60k steps, 100 evaluation episodes | Can 0.54 (KL 0.1) and 0.69 (KL 0.3). Square stopped before its evaluation, training success 0.5 to 0.6 | KL 0.1 is too small |
+| Pilot B, first try | Single phases on Can and Square, KL 0.5, n = 100, 40k steps | Stopped after the first four runs at about 25k steps. Training success near the start level for place-only, 0.55 to 0.6 for grasp-only on Can | Replaced by the cheaper offline pilots below |
+| Pilot C | Value-guided choice among K decoded noise samples, value model from 400 source episodes, 100 episodes | Can: frozen 0.46, K = 4 0.58, K = 16 0.48, K = 16 in grasp only 0.40. Square: frozen 0.59, K = 8 0.33 | Dropped, it exploits errors of the value model |
+| Pilot D | Offline adaptation: the same learner trained only on 400 source episodes, no new steps, 150 evaluation episodes, 1 seed, KL 1 | Can: full 0.74 (KL 0.3: 0.73), grasp 0.66 (KL 0.3: 0.65), transport 0.52, reach 0.49, place 0.49, reach + grasp 0.67, full with the action critic 0.78. Square (400 episodes): full 0.51 (KL 0.3: 0.57), place 0.49, grasp 0.47, frozen 0.53. Square (1200 episodes): full 0.58, with the action critic 0.56 (KL 0.3: 0.59) | The order matches the decision share |
+| Pilot 6 | Square, full steering, 1200 source episodes, then online steps, both critics, KL 0.3 and 1 | After the offline stage 0.47 to 0.56 (100 episodes). Training success 0.5 to 0.6 during 27k to 45k online steps, no clear trend. Stopped to test the steering score | Full steering gives little on Square at this data size |
+| Pilot E | Steering score (first-order gain at KL 1, dev source rollouts) against single-phase steering, offline stage only, 1 seed, 200 episodes, action critic | Square, 1200 source episodes: score reach +0.24, transport +0.09, place +0.04, grasp +0.03. Measured success reach 0.68, transport 0.61, place 0.56, grasp 0.54. Can, 400 source episodes: score grasp +0.51, place +0.14, transport +0.01, reach +0.01 (pilot D measured grasp best) | The score replaces the decision share as the selection rule (R-012) |
+| Pilot G | Steering score study, dev source rollouts only, no simulation | First version (one critic, returns): Square scores changed with the random seed (reach 0.05 to 0.20, grasp 0.08 to 0.18), so the +0.24 of pilot E was partly luck. With separate episodes for V, four critics and advantage estimates: Square reach 0.13, 0.15, 0.14 and grasp 0.15, 0.08, 0.07 in three splits, Can grasp 0.39, 0.29, 0.37 with all others at most 0.10 | New estimator, three splits averaged (R-013) |
 
-### Confirmation matrix skeleton (per checkpoint; blank until targets and seeds are fixed)
+## Tuning runs with the final learner (split `dev`, 1 seed, 200 episodes, offline stage only)
 
-| Method | Target 1 (seeds 1..3) | Target 2 (seeds 1..3) | Target 3 (seeds 1..3) |
-|---|---|---|---|
-| Identity, full mean | | | |
-| Identity / random-k | | | |
-| PSS-style linear-k | | | |
-| Reward-linear-k | | | |
-| REFRAME-k | | | |
+All rows of one task share source rollouts, reset seeds and noise. Not steered: Can 0.41 (fast 0.275, precise 0.205), Square 0.45. Can uses 400
+source episodes, Square 1200.
 
-Scheduling rule (p.17): methods round-robin so no method has systematically different hardware or start times; start the strongest baseline and REFRAME together; do not postpone the reward-linear control.
-
-## Excluded objectives and runs
-
-| Objective / run | Environment | Pre-fixed rule ID | Reason | Date |
+| Method | Can success | Can fast | Can precise | Square success |
 |---|---|---|---|---|
+| All phases, KL 1 | not run on these seeds (0.81 on others, frozen 0.46 there) | 0.47 | 0.46 | see KL 0.3 |
+| All phases, KL 0.3 / 0.1 | | | | 0.49 / 0.49 |
+| All phases, KL 1 in every phase | 0.71 | | 0.35 | 0.52 (KL 0.3: 0.55) |
+| Reach only | | 0.21 | 0.19 | KL 0.3: 0.59, KL 2: 0.65 |
+| Grasp only | KL 0.3: 0.61, KL 2: 0.72 | 0.32 | 0.28 | |
+| Transport only | | 0.32 | 0.26 | |
+| Place only | | 0.30 | 0.21 | |
+| Reach and grasp, KL 1 in every phase | | | | 0.59 |
+| DSRL-style, target entropy 0 / 12 / 18 | 0.01 / 0.30 / 0.84 | | | 0.17 / not run / 0.46 |
+| PSS-style, 8 directions | 0.59 | | | 0.49 |
+| Action residual, scale 0.03 / 0.1 | 0.40 / 0.24 | | | 0.52 / 0.42 |
 
-(None yet. Exclusions must follow a rule fixed on pilot/validation objectives; confirmatory targets are never discarded because REFRAME loses.)
+Online pilots (pilot I, Can success, seed 0, 40k steps after the offline stage): training success of steering everywhere stayed between 0.7 and 0.9.
+Action residuals with scale 0.03 and 0.1 stayed near the frozen rate (0.3 to 0.55 per 30 episodes), 0.03 slightly better.
 
-## Source-objective PPO checks (plain success; no map, no held-out objective)
+What follows for the main runs: KL 1 for all interfaces, DSRL-style with target entropy 18 (the maximum is 19.4), and an action residual only in
+the online stage, because source rollouts contain no corrected actions to learn from. Where all phases share one average KL limit, the actor
+spends most of it in transport and place (for example 3.6 and 3.9 nats against 0.2 in reach and grasp on Can, precise).
 
-These runs test the learner and the interaction budget. They compare no methods and are not evidence for REFRAME. Run directories are under `runs/adapt/` on the NAS.
+## Main experiments (split `main`, five replicates, 200 evaluation episodes each)
 
-| Run | Policy | Controller | Seed | Training steps | Success at start | Success at end | Status |
-|---|---|---|---|---|---|---|---|
-| RUN-01_lift_full_cpu | lift_dppo_e5000 | full mean | 0 | 24,397 | 35/50 | 38/50 | finished; pipeline check only |
-| ppo_can_full_s0_100k | can_dppo_e5000 | full mean | 0 | 106,162 | 21/50 | 59/100, Wilson 95% [0.49, 0.68] | finished |
-| ppo_can_full_s1_100k | can_dppo_e5000 | full mean | 1 | 106,204 | 19/50 | 60/100, Wilson 95% [0.50, 0.69] | finished |
-| ppo_can_full_s2_100k | can_dppo_e5000 | full mean | 2 | 106,114 | 23/50 | 70/100, Wilson 95% [0.60, 0.78] | finished |
-| ppo_can_full_s0_500k | can_dppo_e5000 | full mean | 0 | 505,167 | 21/50 | 80/100, Wilson 95% [0.71, 0.87] | finished; one seed |
-| regress_can_full_s0 | can_dppo_e5000 | full mean | 0 | 2 updates | 21/50 | not applicable | finished; code check only |
+All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from the packed runs. Mean success in percent, [95% interval] for differences.
 
-All three Can seeds improve. On the 50 episode seeds shared by the first and last evaluation, failures that became successes against successes that became failures are 12/1, 14/0 and 17/2 (exact two-sided p = 0.003, 0.0001 and 0.0007). The 100,000-step budget therefore shows learning on this task but not saturation. One seed was run to 505,167 steps and reached 80/100. Its first 13 updates equal the 100,000-step run exactly. It had not clearly levelled off, so 100,000 steps covers a bit less than half of the gain seen by 500,000. The primary budget stays at 100,000 steps and measures early learning speed, not final performance. Full report: `docs/results/ppo_source_check.md`.
-
-Notes on ppo_can_full_s0_100k:
-- The starting evaluation and the final one share 50 episode seeds. On those, 12 failures became successes and 1 success became a failure (exact two-sided p = 0.003). This concerns one training seed and says nothing about variation between training seeds.
-- The run ends at 106,162 steps because updates are made of whole rollouts of 2,048 decisions.
-- Update KL was 0.011 to 0.016. The target is 0.01 and the early-stop threshold is 0.015, so the final step of an update can overshoot slightly.
-- The run used the code before 382b67e. The regression run `regress_can_full_s0` repeats its first two updates with the new code: every logged training value, both evaluations and all 100 evaluation episodes are identical, timings aside. Seeds 0, 1 and 2 are therefore comparable.
-
-## Experiment A (synthetic diagnostic)
-
-Report: `docs/results/experiment_a.md`. Raw files: `runs/experiment_a/` on the NAS. Runs full-a, full-b, full-c, full-c-fine, hd-shared and hd-disjoint finished. full-main and full-highdim were stopped and are kept as incomplete.
-
-- The twist gradient, the cubic limit, the 2/pi separation and the normal-score bound match an independent calculation (`docs/design/checks/theory_values.py`).
-- Negative or inconclusive: at D = 28 and k = 8 the trained map does not significantly beat the reward-linear basis when source and held-out rewards share features (0.392 against 0.358, 3 seeds), and does not transfer when they do not (0.471 against 0.490).
-
-## Source probe pilot: pilot_can_e5000_v1
-
-Report: `docs/results/probe_pilot.md`. 64 fit and 64 validation states, 16 estimation and 8 normalizer draws, 704,274 low-level steps. The 64 selected test states were never simulated.
-
-- Outcome: inconclusive. No basis has linear energy distinguishable from zero on validation states, and no trained map improved on its starting point.
-- Component check on fit and validation states: the first chunk explains 10% of the variance of the full progress return and 13% for effort. Over its own four steps, the linear part is about 0.6 of the variance for progress, effort and path length.
-- Next step: the single extension in D-023.
-
-## Source probe extension: ext_can_e5000_v1 (D-023)
-
-Simulation finished on 2026-12-12 at 11:01 after 5.3 hours, without errors. 128 fit, 64 validation and 128 test states, 288 draws each. Fit and validation files passed the integrity checks. Known issue: a small number of repeated noise vectors (D-029).
-
-- Signal check on fit and validation states (D-030, D-031): linear energy 0.041 [0.028, 0.055] of the return variance for can_val_a, clearly above zero. Second-order energy 0.023 [-0.002, 0.047], not established. The best 8 second-order features do not carry over to validation states (0.003 [-0.003, 0.009]).
-- Verdict (test states opened once, 2026-12-12, 17:36): no-go for the trained map, gain -9.7% [-22.0%, 4.9%] over the PSS-style basis. Reported as inconclusive about nonlinear maps, because the synthetic gate failed. See docs/results/gonogo_result.md.
-
-## Linear baselines in RL, pilot (D-032): lin_can_{reward_linear,pss,random}_s{0,1,2}_100k
-
-can_dppo_e5000, plain success (source objective), k = 8, 106,000 steps and 13 updates per run. All nine runs finished. The initial evaluation equals the full-mean run of the same seed in every episode. Recomputed from the raw records.
-
-| Method | AUC to 100,000 steps, seeds 0, 1, 2 | Final successes of 100 | Mean KL per update |
-|---|---|---|---|
-| full mean (k = 28) | 0.511, 0.497, 0.567 | 59, 60, 70 | 0.014 |
-| reward-linear | 0.477, 0.436, 0.572 | 57, 54, 57 | 0.008 |
-| PSS-style | 0.508, 0.511, 0.549 | 62, 65, 60 | 0.008 |
-| random | 0.407, 0.418, 0.477 | 51, 48, 46 | 0.008 |
-
-- Outcome: random bases were slower than both informed bases in all three seeds. Reward-linear and PSS-style are not separated. No significance claim.
-- Limitation: full mean spent almost twice the KL per update, so it is not comparable with the k = 8 methods here (D-035).
-- Details and predictions: docs/results/linear_pilot.md
-
-## Matched-KL RL on Can (D-035, D-037): kl_can_{full_mean,pss,reward_linear,random,trained_map}_s{10,11,12}_100k
-
-can_dppo_e5000, plain success, 100,000 steps and 13 updates per run, KL target 0.01 per update (0.0100 to 0.0110 reached), seeding version 2. All 15 runs finished. The linear methods equal full mean in the initial evaluation, episode by episode. The trained map does so too when its noise is passed through the inverse map. Recomputed from the raw records.
-
-- AUC means: reward-linear 0.585, PSS-style 0.558, full mean 0.546, trained map 0.516, random 0.468. Per seed in D-038.
-- Outcome: the trained map was within 0.001 AUC of PSS-style in seed 10 and trailed in seeds 11 and 12 (+0.001, −0.038, −0.087). Random was below both informed bases in every seed. Three seeds support no significance claim.
-- Details: docs/results/kl_matched_check.md
-
-## D-038 linear generality and D-037 synthetic diagnostics
-
-| Run or group | Design or config | Status | NAS path | Evidence or next gate |
-|---|---|---|---|---|
-| `ext_can_e8000_v1` | `linear_can_e8000.yaml` | superseded | `data/probes/ext_can_e8000_v1` | Interleaved order; stopped after six states (28b9787). |
-| `ext_can_e8000_v2` | `linear_can_e8000_v2.yaml` | completed | `data/probes/ext_can_e8000_v2` | Test opened once on 2026-12-13. Energies in `docs/results/linear_generality_probe.md`. Do not read the test split again. |
-| `REHEARSAL_can_e8000_linear_v1` | Can e8000 fit-derived rehearsal | completed | `runs/generality/REHEARSAL_can_e8000_linear_v1` | Freeze, single-read refusal path and independent audit passed. |
-| Can e8000 matched-KL RL | seeds 20–22, four methods | completed | `runs/adapt/lg_can_e8000_*` | Finished 2026-12-14 00:43 PST. Audit in `docs/results/linear_generality.md`. D-039. |
-| `ext_square_td100_e3000_v2` | `linear_square_td100_e3000_v2.yaml` | completed | `data/probes/ext_square_td100_e3000_v2` | Test opened once at 11:48 PST. Energies in `docs/results/linear_generality_probe.md`. Do not read the test split again. |
-| Square e3000 matched-KL RL | seeds 30–32, four methods | completed | `runs/adapt/lg_square_e3000_*` | Finished 2026-12-14 14:03 PST. Audit in `docs/results/linear_generality.md`. D-043. |
-| Fit-failure main pool | `fitfail_jobs.json`, 396 datasets | completed | `runs/fit_failure/raw` | Reading in `docs/results/fit_failure_result.md`. |
-| Fit-failure a4 | `fitfail_jobs_a4.json`, 45 datasets | completed | `runs/fit_failure/raw_a4` | Feature correlations high on average; reward gains negative. |
-| Experiment A shared-network rerun | D = 28, both feature splits, five seeds | completed | `runs/experiment_a/hd-{shared,disjoint}-net-v1` | Finished 16:55 PST. Eight-direction gain +0.003 ± 0.058 (shared) and −0.037 ± 0.040 (disjoint). docs/results/experiment_a.md. |
+- Single-phase stage, 160 runs, registered. P1: the selected phase gains 11.1 [8.1, 14.1] points more than the other phases. P2: selected phase minus
+  all phases -2.2 [-7.2, 2.8] on Can and +13.4 [10.0, 16.8] on Square. Can fast -16.1, Can precise -18.3, Square fast +1.2.
+- Baselines, 30 runs, registered. Can: DSRL-style 80.1, PSS-style 78.5, random directions 69.9, selected phase 74.8. Square: 52.8, 43.4, 54.6 and 66.1, frozen 54.8.
+- Budget study, exploratory. With four times the updates: Can selected 76.1, all phases 84.7, DSRL-style 89.0. Square 67.0, 65.4, 64.4. The advantage of the selected phase on
+  Square belongs to the small budget (R-016). 
+- Separate actors, exploratory. Four single-phase actors used together against one actor with the same total of 10,000 updates: Can 81.0 against 77.0, Square 54.5 against 52.7.
+  With 40,000 updates in total no difference either.
+- Sixteen times the updates, exploratory, first attempt invalid. Both finished runs (Square replicate 1, reach and all phases) reported 0% success because the actor
+  parameters were NaN. Cause: Adam's second moment of a weight without gradient falls into the subnormal range after about 65,000 updates, and with `-ffast-math` the root of a
+  subnormal number is NaN. A repeat of the run showed the first NaN after 141,000 updates, 61,000 of them with the actor, when the smallest second moment reached 1.2e-38. Fixed in `fastnet.cpp`, with a test. Training now stops with an error when parameters are not finite. The parameters of the other 299 runs were
+  checked, all are finite. The two runs are not used and are repeated with the fixed learner.
+- Ablations, 50 runs, registered. Number of phases (1, 2, 3, 4, limit per phase): Square 66.1, 62.0, 56.8, 54.1. Can 74.8, 77.4, 75.6, 72.9. Eight directions per phase 76.0 on Can and
+  46.3 on Square, the same given to the wrong phases 80.1 and 45.0, random per phase 71.0 and 58.0.
+- Fewer source episodes, 40 runs, registered. 300 episodes: Can selected 61.2, all phases 72.9. Square 54.4 and 51.4 (frozen 54.8). 100 episodes: Can 51.6 and 57.1, Square 52.2 and
+  51.0. The score names the phase of the full data in 2 of 5 replicates with 100 episodes, in 4 (Can) and 3 (Square) with 300, in all with 600.
+- Online stage, 40 runs, registered. Final success, Can (40k steps): selected 81.3, all phases 84.8, DSRL-style 89.9, residual 47.5. Square (60k steps): 70.3, 70.2, 69.8, 55.6. Mean of the
+  learning curve, selected minus all phases: Can -5, Square +7 [2, 12]. The area under the curve was first weighted by steps, which counts failed (longer) episodes more. Changed to the
+  mean of the plotted curve before the text was written, the conclusions are the same.
+- Second policy (`can_dppo_e8000`, precise), 30 runs, registered. Frozen 27.9 (benchmark success 79.9), reach 31.4, grasp 34.9, transport 45.8, place 60.9, all phases 66.5. The score names place in
+  all five replicates, and its mean orders the four phases correctly. Selected minus the mean of the other phases +23.5 [21.6, 25.5], minus all phases -5.6 [-11.4, 0.2].
+- All registered runs are complete (350 runs, no failures).
+- Less noise without an actor, exploratory, five replicates. The noise of the frozen policy is multiplied by 0, 0.25, 0.5, 0.75 (1 is the frozen policy). Can success: 7.7, 53.5, 71.8, 62.7 (frozen 44.7),
+  0.5 in the grasp only 69.9, trained actor of the grasp 74.8. Can precise: 0.5 gives 35.8 (frozen 18.1, selected actor 31.0, all phases 49.3). Can fast: 33.3 (27.0, 46.1, 62.2). Square success: 23.9, 39.7, 51.6, 56.4
+  (frozen 54.8), 0.5 in the reach only 56.0, trained actor of the reach 66.1. Second Can policy, precise: 32.6, in the place phase only 27.5 (frozen 27.9, trained actor 60.9). So on the first Can policy a large
+  part of the gain needs no learning, for the other two policies it does. The fast and precise rates of the first policies come from the same episodes, judged under the other objective.
+- Half the noise in one phase only, exploratory. Can: reach 46.8, grasp 69.9, transport 46.1, place 41.9 (frozen 44.7). Square: 56.0, 55.2, 54.4, 52.0 (frozen 54.8).
+- Untrained DSRL-style noise (1.5 tanh), exploratory: Can 46.6, Square 55.9. The bounded noise alone does not help.
+- Trained actors taken apart, exploratory. Only the shift: selected phase Can 68.6, Square 66.2, all phases 72.8 and 50.6. Only the noise scale: 56.7, 53.9, 53.3 and 55.3.
+- Sixteen times the updates, exploratory, 20 runs with the fixed learner. Can: selected 74.3, all phases 82.6. Square: 67.0 and 71.6. Selected minus all: -8 [-12, -4] and -5 [-9, -1].
+- Other methods with four times the updates, exploratory. Number of phases (1, 2, 3, 4): Square 67.0, 68.7, 67.4, 64.9, Can 76.1, 74.2, 78.8, 80.5. PSS-style: Can 79.7, Square 59.4. Eight random
+  directions: Can 70.6, Square 56.5.
+- Fewer source episodes with four times the updates, exploratory. 300 episodes: Can selected 57.8, all phases 69.1, Square 56.1 and 56.8. 100 episodes: Can 48.7 and 55.3, Square 53.9 and 47.5.
+  With the phase that all 1200 episodes select, trained on 300 episodes: Can 65.7 (four times the updates 62.8), Square 56.7 (56.9). On 100 episodes: Can 56.8 (53.7), Square 53.3 (53.1).
+- Second policy, precise, four times the updates, exploratory: place phase 58.2, all phases 71.8.

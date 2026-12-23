@@ -1,0 +1,20 @@
+{
+ "can": {
+  "decode_ms": 0.411592500313418,
+  "rule_ms": 0.009241997759090737,
+  "actor_ms": 0.04554299812298268,
+  "policy_parameters": 575564,
+  "actor_parameters": 27448,
+  "train_10k_min": 0.6830669171904447,
+  "score_min": 1.2686280948000785
+ },
+ "square": {
+  "decode_ms": 2.6187759976892266,
+  "rule_ms": 0.00949700188357383,
+  "actor_ms": 0.04765299672726542,
+  "policy_parameters": 2305212,
+  "actor_parameters": 27448,
+  "train_10k_min": 0.7126612502664406,
+  "score_min": 1.2960969186082365
+ }
+}

@@ -1,14 +1,25 @@
-STYLE_URL := https://media.icml.cc/Conferences/ICML2027/styles/icml2027.zip
-STYLE_SHA256 := d0160e57f2814c65bbe5cf6ac2acfb001e4a3abc0b3061f16e00c5ce76823905
-BUILD := $(CURDIR)/build
+# Everything in the paper that is computed comes from ../results. Frames need the simulator (scripts/render_frames.py) and are committed.
+PY ?= python
+export PYTHONPATH := $(abspath ..)
 
-.PHONY: all
-all: $(BUILD)/icml2027/icml2027.sty
-	TEXINPUTS="$(BUILD)/icml2027:" BSTINPUTS="$(BUILD)/icml2027:" \
-		latexmk -pdf -interaction=nonstopmode -halt-on-error -outdir="$(BUILD)" -jobname=reframe main.tex
+all: main.pdf
 
-$(BUILD)/icml2027/icml2027.sty:
-	mkdir -p "$(BUILD)"
-	curl --fail --location --silent --show-error "$(STYLE_URL)" -o "$(BUILD)/icml2027.zip"
-	printf '%s  %s\n' "$(STYLE_SHA256)" "$(BUILD)/icml2027.zip" | sha256sum --check
-	unzip -o "$(BUILD)/icml2027.zip" 'icml2027/*.sty' 'icml2027/*.bst' -d "$(BUILD)"
+../results/summary.json: ../results/main.jsonl.gz ../results/scores.json $(wildcard ../results/online.jsonl.gz ../results/extra.json ../results/grasps.json) ../reframe/steer/analysis.py
+	$(PY) ../scripts/analyze.py
+
+numbers.tex: ../results/summary.json ../scripts/make_tables.py
+	$(PY) ../scripts/make_tables.py
+
+figures/teaser.pdf: ../results/summary.json ../scripts/make_figures.py
+	$(PY) ../scripts/make_figures.py
+
+figures/method.pdf: figures/method.tex
+	cd figures && pdflatex -interaction=nonstopmode -halt-on-error method.tex > /dev/null && rm -f method.aux method.log
+
+main.pdf: main.tex references.bib numbers.tex figures/teaser.pdf figures/method.pdf $(wildcard sections/*.tex)
+	latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
+clean:
+	latexmk -C main.tex
+
+.PHONY: all clean

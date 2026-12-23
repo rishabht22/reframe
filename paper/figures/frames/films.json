@@ -1,0 +1,88 @@
+{
+ "can": {
+  "ckpt": "can_dppo_e5000",
+  "replicate": 1,
+  "steered_phase": "grasp",
+  "episodes": {
+   "rescued_frozen": {
+    "seed": 50100002,
+    "success": false,
+    "steps": {
+     "closes": 68,
+     "later": 108,
+     "end": 300
+    }
+   },
+   "rescued_steered": {
+    "seed": 50100002,
+    "success": true,
+    "steps": {
+     "closes": 68,
+     "later": 108,
+     "end": 183
+    }
+   },
+   "harmed_frozen": {
+    "seed": 50100025,
+    "success": true,
+    "steps": {
+     "closes": 84,
+     "later": 124,
+     "end": 159
+    }
+   },
+   "harmed_steered": {
+    "seed": 50100025,
+    "success": false,
+    "steps": {
+     "closes": 84,
+     "later": 124,
+     "end": 300
+    }
+   }
+  }
+ },
+ "square": {
+  "ckpt": "square_dsrl_td100_e3000",
+  "replicate": 1,
+  "steered_phase": "reach",
+  "episodes": {
+   "rescued_frozen": {
+    "seed": 50100000,
+    "success": false,
+    "steps": {
+     "closes": 72,
+     "later": 112,
+     "end": 400
+    }
+   },
+   "rescued_steered": {
+    "seed": 50100000,
+    "success": true,
+    "steps": {
+     "closes": 88,
+     "later": 128,
+     "end": 305
+    }
+   },
+   "harmed_frozen": {
+    "seed": 50100004,
+    "success": true,
+    "steps": {
+     "closes": 184,
+     "later": 224,
+     "end": 295
+    }
+   },
+   "harmed_steered": {
+    "seed": 50100004,
+    "success": false,
+    "steps": {
+     "closes": 96,
+     "later": 136,
+     "end": 400
+    }
+   }
+  }
+ }
+}

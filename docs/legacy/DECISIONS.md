@@ -1,0 +1,598 @@
+# REFRAME Decisions and Deviations
+
+Every choice that is not fixed by `REFRAME_Research_Proposal.pdf`, and every departure from it, is recorded here before the affected work starts. A decision that resolves an entry in RESEARCH_PLAN.md section 14 (Ambiguities) cites its A-number. A deviation changes or drops something the PDF requires and must say so explicitly; it never edits RESEARCH_PLAN.md rows (mark the row `dropped (D-nnn)` instead).
+
+## Template (copy for each new entry)
+
+```
+### D-nnn: short title
+- Date: YYYY-MM-DD
+- Decision:
+- PDF reference: page / section / requirement ID(s) (or "none: operational")
+- Reason:
+- Consequences:
+- Deviation from the PDF: yes / no (if yes, state exactly which requirement is changed)
+- Status: proposed / active / superseded by D-nnn
+```
+
+## Index
+
+| ID | Date | Title | Deviation | Status |
+|---|---|---|---|---|
+| D-001 | 2026-12-12 | Large artifacts under /ICONAS | no | active |
+| D-002 | 2026-12-12 | GPU usage policy | no | active |
+| D-003 | 2026-12-12 | Initial checkpoint candidates | no | verified, superseded by D-018 |
+| D-004 | 2026-12-12 | Which methods share the basis U | no | active |
+| D-005 | 2026-12-12 | Primary map takes no observation input | no | active |
+| D-006 | 2026-12-12 | Interaction accounting | no | active |
+| D-007 | 2026-12-12 | Checkpoints and target objectives | no | active |
+| D-008 | 2026-12-12 | Probe size and state splits | no | active |
+| D-009 | 2026-12-12 | Operational go/no-go definitions | no | active |
+| D-010 | 2026-12-12 | Evidence required for RQ4 | no (stricter) | active |
+| D-011 | 2026-12-12 | Seeds and random streams | no | active |
+| D-012 | 2026-12-12 | Order of external baselines and PPO stability test | no | active |
+| D-013 | 2026-12-12 | Dates | no | active |
+| D-014 | 2026-12-12 | GPU 3 only, one job at a time | no | active (replaces the GPU selection rule in D-002) |
+| D-015 | 2026-12-12 | Do not start GPU jobs beside another user's job | no | active (tightens D-014) |
+| D-016 | 2026-12-12 | Claims narrowed after the novelty review | no | active |
+| D-017 | 2026-12-12 | Controls added by the novelty review | no (additional controls) | active |
+| D-018 | 2026-12-12 | Frozen generator settings locked | no | active (verifies and replaces D-003) |
+| D-019 | 2026-12-12 | Map initialization and the headroom bound | no (one added variant) | active |
+| D-020 | 2026-12-12 | Reward registry: span problem and added objectives | no | active |
+| D-021 | 2026-12-12 | CPU quota of 6 cores and scheduling | no | active |
+| D-022 | 2026-12-12 | Success criteria must reach the labels; offline and online rewards must agree | no | active |
+| D-023 | 2026-12-12 | The one validation extension: more draws per state, design fixed in advance | no | active |
+| D-024 | 2026-12-12 | Amendment to D-023: a failed fit is not a no-go; tune map training before real data | no | active |
+| D-025 | 2026-12-12 | Angle networks must be shared across pairs, as the PDF specifies | corrects one | active |
+| D-026 | 2026-12-12 | Disclosure: progress check read metadata of nine sealed test states | no | active |
+| D-027 | 2026-12-12 | GPU 2 allowed as well as GPU 3 | no | active |
+| D-028 | 2026-12-12 | Power study: planted structure must not be aligned with the fitted map | no | active |
+| D-029 | 2026-12-12 | Repeated noise draws caused by 32-bit seeding | no | active |
+| D-030 | 2026-12-12 | Frozen basis limits the map; signal check on fit and validation data; correction to D-024 | no | active |
+| D-031 | 2026-12-12 | Signal check result; one last bounded change to the map, then the verdict | no | active |
+| D-032 | 2026-12-12 | Pilot of the linear baselines in RL on the source objective | no | active |
+| D-033 | 2026-12-12 | Linear comparator and normalization of the energy | no | active |
+| D-034 | 2026-12-12 | Per-state correction of the advantage baseline | yes, small | active |
+| D-035 | 2026-12-12 | Result of the linear pilot; match the KL spent per update, not only its cap | no | active |
+| D-036 | 2026-12-12 | Freeze for the go/no-go test, and how each outcome is read | no | active |
+| D-037 | 2026-12-12 | Go criteria not met: the project narrows; question and plan | no | active |
+| D-038 | 2026-12-12 | Matched-KL RL result on Can, and the generality check on two more policies | no | active |
+| D-039 | 2026-12-14 | Can e8000 matched-KL result; random was not slower | no | active |
+| D-040 | 2026-12-13 | ICON Lab GPU cap, occupancy, and Slack notice | no | active |
+| D-041 | 2026-12-14 | New phase: nonlinear questions reopened; D-037 outcome unchanged | yes | active |
+| D-042 | 2026-12-14 | Pack environment reset indices after a SeedSequence collision | yes, small | active |
+| D-043 | 2026-12-14 | Square matched-KL result; linear generality stop rule closes | no | active |
+| D-044 | 2026-12-14 | Empty GPUs, up to two; no Slack gate | yes | active |
+
+## Entries
+
+### D-001: Large artifacts live under /ICONAS/users/rishabh/reframe
+- Date: 2026-12-12
+- Decision: Large artifacts (checkpoints, datasets, source trajectories, replay buffers, logs, caches, run outputs, external reference repositories) are stored under `/ICONAS/users/rishabh/reframe` (subdirectories currently: cache, checkpoints, data, external, logs, runs). The repository holds code, configs, manifests and small summaries. The in-repo `artifacts/` path from the PDF layout is gitignored and may be a symlink into the /ICONAS tree.
+- PDF reference: p.12 section 11 ("Store large replay buffers outside the repository and save reproducible manifests"; layout lists `artifacts/` as gitignored); MAN-03, SW-03.
+- Reason: keeps the repository small and satisfies the PDF rule on replay buffers; compatible with the layout.
+- Consequences: manifests must record absolute paths and SHA-256 hashes so runs are reproducible from the repository plus the /ICONAS tree. Resolves Ambiguity A-18.
+- Deviation from the PDF: no.
+- Status: active
+
+### D-002: GPU usage policy
+- Date: 2026-12-12
+- Decision: Use at most two GPUs in total, and only GPUs that are completely idle at launch (no other users' processes). Every GPU job sets `CUDA_VISIBLE_DEVICES` explicitly and records the IDs in its run manifest. Prefer one GPU per independent run; no multi-GPU training. CPU-only work is done first. Host as observed 2026-12-12: 64 CPUs, 377 GiB RAM, 7 NVIDIA L40S GPUs, all shared with other users' processes at 00:36.
+- PDF reference: p.1 ("One to two GPUs"); p.12 MAN-04 ("Run all experiments with explicit GPU IDs and avoid multi-GPU training unless profiling shows a clear need"); p.17 CFG-11 ("one GPU per independent run").
+- Reason: the GPUs are shared; the PDF caps the plan at one to two GPUs and requires explicit IDs.
+- Consequences: GPU runs may be delayed when no GPU is idle; schedule GPU stages (S3 onward) against availability and record waits in PROGRESS.md. Profiling (RES-01) must use the same policy.
+- Deviation from the PDF: no (stricter than the PDF, which does not require idle GPUs).
+- Status: active
+
+### D-003: Initial checkpoint candidates (pending verification)
+- Date: 2026-12-12
+- Decision: Initial candidates for the frozen generator are the released DSRL / DPPO Robomimic checkpoints with H = 4, da = 7, D = 28 and an 8-step DDIM sampler. These values are taken from the starting configuration in the PDF and from the plan to use these checkpoints; they are not yet verified against the actual checkpoints.
+- PDF reference: p.9 BEN-01, BEN-02; p.17 CFG-02, CFG-03 ("Example H = 4, da = 7, D = 28"; "Infer from actual checkpoint"; "Published checkpoint architecture, normalizers and sampler settings take precedence").
+- Reason: the PDF names released DSRL or DPPO-compatible checkpoints as the primary path.
+- Consequences: Before use, verify checkpoint SHA-256, H, da, D, executed prefix he, sampler (DDIM steps), normalizers, observation horizon and deterministic sampling; reload test TST-01 must pass. If any value differs, the checkpoint values take precedence over this entry and a new decision supersedes it. If compatibility fails see RSK-08 and BEN-04.
+- Deviation from the PDF: no.
+- Status: verified, superseded by D-018
+
+### D-004: Which methods share the basis U
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: U_R denotes the reward-linear top-k basis estimated on the fit split. Reward-linear-k, REFRAME-k and the random-nonlinear ablation all use the same frozen U_R. Full mean uses U = I (k = D), random-k a seeded random orthonormal basis, PSS-style its own response basis. The random-nonlinear map has the trained map's architecture with random weights, scaled so its RMS angle on N(0, I) matches the trained map.
+- PDF reference: p.7, p.10; A-01, A-09
+- Reason: The p.7 rule exists to separate map effects from basis selection, which concerns the REFRAME versus reward-linear contrast. The p.10 baselines are defined by their own bases.
+- Consequences: REFRAME minus reward-linear measures only the map. Random-nonlinear matches the amount of distortion, so it tests learning and not magnitude.
+- Deviation from the PDF: no
+- Status: active
+
+### D-005: Primary map takes no observation input
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The primary T_phi receives only z. The observation-conditioned map is an ablation, always paired with an observation-conditioned linear comparator.
+- PDF reference: p.3, p.7; A-02
+- Reason: p.7 states a global (state-independent) map for the primary method.
+- Consequences: None beyond the ablation plan.
+- Deviation from the PDF: no
+- Status: active
+
+### D-006: Interaction accounting
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The executed prefix he is the released checkpoint's own act_steps. The per-run budget counts training low-level simulator actions. Evaluation steps do not consume the budget but are logged separately and included in total cost. All source, probe-branch and validation steps are counted in source cost. Evaluation runs on the current policy when training first crosses each 10,000-step mark, and the actual step count is recorded.
+- PDF reference: p.3, p.10, p.14, p.17; A-06
+- Reason: Evaluation does not inform the learner. Charging it would only rescale the axis equally for all methods.
+- Consequences: If he = 4, 100,000 steps is about 12 PPO updates of 2048 decisions. Whether that is enough is decided on validation objectives only, as p.14 allows, and applied equally to every method.
+- Deviation from the PDF: no
+- Status: active
+
+### D-007: Checkpoints and target objectives
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Can and Square are the two primary tasks. Confirmation uses two checkpoints per task where a second released one exists; otherwise the gap is reported. The target suite has at least three objectives in total with both tasks represented, and aims for two per task if measured throughput allows. The exact list is frozen with a hash before any target run.
+- PDF reference: p.9, p.14; A-07, A-08
+- Reason: Takes the stronger reading of the PDF where affordable and its stated minimum otherwise.
+- Consequences: Any reduction follows the p.14 resource rule and is recorded here.
+- Deviation from the PDF: no
+- Status: active
+
+### D-008: Probe size and state splits
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Fit, validation and test states come from disjoint episodes. 64 states x 16 draws per split is for pipeline checks only. Confirmatory evaluation aims for about 256 states x 64 draws, set by measured throughput. Every go/no-go statement reports the minimum detectable effect.
+- PDF reference: p.9, p.14; A-11; docs/design/PROBE_POWER.md
+- Reason: Simulation shows 64 x 16 has 11-65% power for a 15% relative gain even when the map is known.
+- Consequences: Higher source cost, fully counted and identical for all reward-informed methods. The PDF conditions larger probes on runtime, so an unaffordable size is reported as a limitation.
+- Deviation from the PDF: no
+- Status: active
+
+### D-009: Operational go/no-go definitions
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Headroom: base success on the objective lies in [10%, 90%], and at least one small local-search shift improves it. Stable denominator: the 95% interval of the reward-linear energy excludes zero. Repeatable gain: pooled relative gain of at least 15%, a paired 95% interval above zero with episodes as clusters, and a positive sign in at least two of three independent continuation-seed replicates. Only one validation extension is allowed. The hierarchical bootstrap is used only with at least 5 seeds and 3 targets; otherwise raw per-seed results are shown.
+- PDF reference: p.9, p.10, p.14; A-13
+- Reason: The PDF leaves these terms undefined; fixing them before data prevents post hoc choices.
+- Consequences: If the interval includes zero and the minimum detectable effect exceeds 15%, the outcome is called inconclusive, not negative.
+- Deviation from the PDF: no
+- Status: active
+
+### D-010: Evidence required for RQ4
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Natural-gradient / exact local-KL steps are mandatory in the toy study and are also computed in the Experiment B local-gain test. A larger actor and learned covariance for both reward-linear and REFRAME are run on at least one Can target, although the PDF lists them as a stretch test.
+- PDF reference: p.2, p.10, p.11; A-05, A-10
+- Reason: RQ4 asks whether a stronger controller removes the advantage and cannot be answered otherwise.
+- Consequences: Extra runs, scheduled after the primary suite and before optional ablations.
+- Deviation from the PDF: no (stricter)
+- Status: active
+
+### D-011: Seeds and random streams
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: RL seeds are 0, 1, 2, then 3 and 4 if affordable. Named independent streams (environment, evaluation, policy noise, network init, minibatch, map init, probe noise, continuation) derive from numpy SeedSequence. Environment and evaluation streams are shared across methods for a given seed and target.
+- PDF reference: p.7, p.10, p.12, p.17; A-12
+- Reason: Gives the paired comparisons p.10 requires.
+- Consequences: Stream definitions are stored in every manifest.
+- Deviation from the PDF: no
+- Status: active
+
+### D-012: Order of external baselines and PPO stability test
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Original DSRL/PSS (SAC) and LARBRID are attempted after the primary suite and before optional ablations. PPO counts as stable when, on validation objectives with 3 seeds, no run diverges, the mean update KL stays within twice the target, and full-mean steering improves on the base.
+- PDF reference: p.8, p.10, p.17; A-15
+- Reason: The PDF calls them priority external baselines but gates SAC on a stable primary pipeline.
+- Consequences: Failures to reproduce are disclosed, and modified versions are never given the published name.
+- Deviation from the PDF: no
+- Status: active
+
+### D-013: Dates
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Stage 0 is the literature check. The kill-test map uses the full architecture. No new research direction starts after January 13; later runs are limited to missing seeds and independent reruns.
+- PDF reference: p.1, p.4, p.14; A-03, A-04
+- Reason: The narrowest reading consistent with every passage.
+- Consequences: None.
+- Deviation from the PDF: no
+- Status: active
+
+### D-014: GPU 3 only, one job at a time
+- Date: 2026-12-12
+- Decision: GPU work runs only on GPU 3, one job at a time, started through `scripts/run_gpu3.py`. Alone on the GPU a job runs uncapped. If another user's process is present, our compute share is held near 25%, the job pauses when the GPU is busy, and it is stopped above 4 GiB or when free memory gets low. The GPU is not held with placeholder jobs.
+- PDF reference: p.1, p.12, p.17; operational
+- Reason: project owner's instruction of 2026-12-12. It replaces the rule in D-002 that allowed up to two completely idle GPUs.
+- Consequences: GPU jobs queue behind each other. Wall-clock results must report paused time, which the launcher logs. Timing comparisons are valid only for runs without sharing.
+- Incident: another user's job on GPU 3 ended within about 20 seconds of our first 17-second, 528 MiB launcher test (00:48:51 to 00:49:08). No signal was sent to it and no uncorrected GPU memory errors were recorded; the cause is unknown.
+- Deviation from the PDF: no
+- Status: active
+
+### D-015: Do not start GPU jobs beside another user's job
+- Date: 2026-12-12
+- Decision: Until the job that ended near our first GPU test (D-014, incident) is known to have ended normally, no REFRAME job starts on GPU 3 while another user's process is on it. If someone joins during one of our runs, the D-014 sharing limits apply. Work that can run on CPU does so instead of waiting.
+- PDF reference: none: operational
+- Reason: the other user returned to GPU 3 at about 00:54 and the cause of the earlier ending is unknown.
+- Consequences: GPU availability is uncertain, so plans and budgets assume CPU inference unless profiling shows a GPU is needed.
+- Deviation from the PDF: no
+- Status: active
+
+### D-016: Claims narrowed after the novelty review
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: The paper claims only the combination: exact prior preservation by construction, source training on first-order accessible energy, and evaluation on held-out rewards against the best reward-aware linear subspace at matched capacity. Pair rotations, learned noise maps, reward-aware linear noise subspaces and source-trained invertible noise maps are cited as prior work. Contribution 2 is described as the objective and protocol, not as a new architecture.
+- PDF reference: p.2, p.4, p.15; docs/literature/REVIEW.md section E
+- Reason: No equivalent method was found, but every ingredient has precedent (LP-DS, Noise Hypernetworks, Parrot, ASNS, LAW). The spot-checked quotes match the papers.
+- Consequences: STOP-03 is not triggered. 'Rotations on Latent Hyperspheres' (NeurIPS 2026) could not be read in full and remains an open novelty risk that must be closed before submission.
+- Deviation from the PDF: no
+- Status: active
+
+### D-017: Controls added by the novelty review
+- Date: 2026-12-12 (before any robot probe or RL data)
+- Decision: Added to the plan: (a) a non-preserving residual map with the same capacity and source training, (b) an LP-DS-style state- and noise-conditioned controller at matched parameter count, (c) a second estimator of the linear comparator based on an average gradient outer product of a fitted advantage model. The stronger of the two linear bases on source validation is the main comparator. (a) and (b) run on at least one Can target after the primary suite.
+- PDF reference: p.4, p.10, p.11; D-012
+- Reason: These answer the strongest expected objection: that preservation is unnecessary, or that the gain only reflects a weak controller.
+- Consequences: Extra source fitting and runs. They come before optional ablations and after the primary matched suite.
+- Deviation from the PDF: no (additional controls)
+- Status: active
+
+### D-018: Frozen generator settings locked
+- Date: 2026-12-12 (after base evaluation, before any probe or RL data)
+- Decision: All experiments use the DSRL release settings: EMA weights, 8-step DDIM with eta = 0, unclipped N(0, I) initial noise, H = he = 4, D = 28. Checkpoints: can_dppo_e5000 (screening), can_dppo_e8000, square_dppo_td20_e8000 and square_dsrl_td100_e3000. Lift e5000 is for integration tests only; Lift e8000 is excluded because its success is at the ceiling (97%).
+- PDF reference: p.9, p.17 (published sampler settings take precedence); D-007
+- Reason: These are the published latent-steering settings for this setup. All four main checkpoints fall inside the D-009 headroom range with them.
+- Consequences: Base success depends strongly on these settings. Can e5000: 48% as locked, 60.0% with 10 DDIM steps, 72.5% with non-EMA weights. Can e8000: 74.5% as locked, 91% with 10 steps. Results therefore describe this deployed policy, not the best sampler for the checkpoint. This is stated in the paper, and the alternative sampler is a robustness check if the primary result is positive.
+- Deviation from the PDF: no
+- Status: active
+
+### D-019: Map initialization and the headroom bound
+- Date: 2026-12-12 (before any robot map is trained)
+- Decision: The primary map keeps the identity initialization the PDF specifies. One additional variant is pre-registered: the same architecture with a small random last layer (a single scale fixed in advance, 0.1), trained on the same source data. The choice between the two uses source-validation groups only and is made once. Both are reported. The pilot also reports the normal-score bound rho_NS, the largest first-order energy any Gaussian-preserving map could reach for the measured advantages.
+- PDF reference: p.7, p.16 step 4, p.17; docs/theory/DERIVATIONS.md sections 10 and 11
+- Reason: The identity is a stationary point of eq. 8 when an advantage has zero linear Gaussian projection, which is where a nonlinear map could help most. With a nonzero linear projection inside U it is generally not stationary, so the PDF default may work. This is measured, not assumed. A non-identity start still preserves the prior exactly.
+- Consequences: One extra map fit per checkpoint, counted in source cost. Selecting between two variants adds a little validation optimism, so the final estimate uses test states only.
+- Caveat: the bound applies per state and objective. A single map shared across states and objectives can reach much less, and noisy returns inflate or deflate the estimate, so it is a diagnostic and not a target.
+- Deviation from the PDF: no for the primary map; the variant is an addition
+- Status: active
+
+### D-020: Reward registry: span problem and added objectives
+- Date: 2026-12-12 (before any map is fitted and before any test-objective statistic is computed)
+- Finding: The example weights of proposal p.17 make the held-out combination (1, 1, 0.15, 0.02) an exact linear combination of the three training weights, with coefficients (-2.5, 1.5, 2). The same holds for the validation weights (0, 0.5, 0.5). For a fixed base policy the advantage is linear in the reward, so these held-out advantages are the same combinations of training advantages. First-order transfer to them is close to automatic and is not evidence of generalization.
+- Decision: (1) Every result is reported separately for in-span and out-of-span objectives, and the out-of-span held-out criteria carry the transfer claim. (2) The training set gains the clearance and path-efficiency preferences that the p.9 table lists for Can, and an alignment preference for Square. (3) Validation gains one out-of-span criterion of a different type from the test criteria: success before a deadline. (4) The test criteria (tighter placement for Can, tighter insertion for Square) stay as registered, subject to the pre-declared feasibility rule D-009. (5) The p.17 example weights stay in the registry.
+- PDF reference: p.3, p.9 (task table), p.17 (registry values are "starting examples, not validated")
+- Reason: RQ2 asks about unseen objectives. An in-span target would answer it trivially.
+- Consequences: More training objectives for every reward-informed method, the same for all. No new simulation is needed, because the raw features are stored per step. The registry is frozen by hash after the pilot and before the confirmatory fit.
+- Note: an episode ends at the first benchmark success, so a tight criterion is judged at that moment, without a chance to correct. This is part of the objective's definition and is stated in the paper.
+- Deviation from the PDF: no
+- Status: active
+
+### D-021: CPU quota of 6 cores and scheduling
+- Date: 2026-12-12
+- Finding: The host limits this account to 6 CPU cores in total (cgroup `cpu.max` = 600000/100000), shared by all our processes. A Can simulator step costs about 7 ms of CPU, so the ceiling is about 800 low-level steps/s across all jobs. Running more workers than that only adds waiting.
+- Decision: Treat the quota as the lab's allocation and do not work around it. Run one simulation-heavy job at a time with 6 to 8 workers and one thread each. Plan from the total of about 800 steps/s. Move network inference, map fitting and PPO updates to GPU 3 whenever it is available, since that frees CPU for simulation.
+- PDF reference: p.14 (resource rule: plan from measured throughput), p.17 (4 to 16 workers, adjust after the benchmark)
+- Consequences: With 50 episodes every 10,000 steps, evaluation costs more simulation than the 100,000 training steps. A 45-run suite needs roughly 11 million steps, about 4 hours at the ceiling, and a 256 x 64 probe about 1 hour. Both fit the research window. Timings taken while jobs overlapped are not valid performance measurements.
+- Deviation from the PDF: no
+- Status: active
+
+### D-022: Success criteria must reach the labels; offline and online rewards must agree
+- Date: 2026-12-12 (found in code review, before the pilot analysis and before any run on a registry objective)
+- Finding: Three faults in committed code. (1) The offline label path (`reward_matrix`, `load_source`) ignored the success criterion, so the deadline objective had the same labels as ordinary success, and the tight-placement and tight-insertion tests would have too. (2) The learner's online reward used only the first four of seven weights, dropping clearance, path and alignment penalties. (3) The learner evaluated criteria on one-step traces, so a deadline always counted as met.
+- Affected results: none. The finished Lift run and the running Can check use the plain success objective.
+- Decision: Both paths compute rewards through the same functions. An objective whose criterion or weight has no matching channel raises an error and never falls back to ordinary success. A test compares offline and online rewards for every registered objective on real rollouts. Deadlines count low-level steps from the start of the episode, also for probes that branch in mid-episode.
+- PDF reference: p.9 (task table), p.13 (splits and isolation), p.17 (registry)
+- Consequences: No result on a registry objective is valid unless it was produced after this fix. The pilot simulation is unaffected, because it stores raw features.
+- Deviation from the PDF: no
+- Status: active; fixes verified 2026-12-12. Commits f402064 (offline labels) and 382b67e (online reward). The agreement test covers every registered objective on real Lift, Can and Square rollouts and passed in an independent rerun (19 passed). In the Can pilot's fit split the deadline criterion now changes the label of 372 of 786 successful branches, across 44 of 64 states.
+
+### D-023: The one validation extension: more draws per state, design fixed in advance
+- Date: 2026-12-12, before any extension data exists
+- Finding: The 64 x 16 pilot on can_dppo_e5000 detects no linear accessible energy on held-out states for any basis. An independent estimate from all 128 fit and validation states gives 0.043 of Var(G) over all 28 directions, 95% interval [-0.020, 0.106]. Randomness after the first chunk accounts for most of Var(G). The go criterion of p.14 needs a stable denominator, so the pilot is inconclusive: neither go nor no-go.
+- Why more draws: the noise of the energy estimate falls roughly as 1/draws but only as 1/sqrt(states). In simulation (`docs/design/checks/power_draws_vs_states.py`), power for a true 15% gain is 0.31, 0.74 and 0.99 for 256 x 64 and 0.91, 1.00 and 1.00 for 128 x 256, at linear energies 0.02, 0.04 and 0.08. The simulation is optimistic: the map is known, the states are identical in strength and the noise is Gaussian. It replaces the pilot report's statement that the sample size is unattainable.
+- Decision: This is the single extension that p.14 permits. There will be no second one for this go/no-go.
+  1. Policy can_dppo_e5000, new run directory, new episodes disjoint from the pilot. States: 128 fit, 64 validation, 128 test. Draws per state: 256 for estimation plus 32 for the normalizer, one continuation each, in three disjoint blocks with independent continuation seeds.
+  2. Map training keeps eq. 7 and eq. 8 with the A/B split. Evaluation uses the all-pairs version of the same cross-product, which has the same expectation and lower variance. Estimates are never clipped.
+  3. Validation states select the map checkpoint, the initialization variant (D-019) and the stronger linear basis (D-017). Test states are read once, after the maps, the bases and the registry are frozen by hash.
+  4. Primary quantity: relative gain in mean normalized energy on test states over the selected linear basis, averaged over the validation objectives. Also reported: each objective separately, in-span and out-of-span, and all controls.
+  5. Go: the linear energy's 95% interval lies above zero, the gain is at least 15%, its paired interval clustered by episode lies above zero, and the gain is positive in at least two of the three blocks. No-go: the interval for the gain lies below 15%. Anything else is inconclusive and is reported as such, and under p.14 the project then narrows rather than searching further.
+- Discount: stays at 0.99 per low-level step (p.17). Changing it did not reveal a stronger signal in the pilot.
+- Known limitation: an episode ends at the first success, so finishing early improves every reward term together. The training and validation advantages correlate at 0.75 to 1.00. Transfer between them is therefore a weak test, and the held-out placement criterion carries the claim (D-020).
+- Cost: about 92,000 branches, about 166,000 CPU-seconds, about 8 hours on the 6-core quota.
+- PDF reference: p.8 (eq. 7 and 8), p.9 (64 x 16 is a start), p.14 (go criteria, one extension)
+- Consequences: supersedes the 256 x 64 size in D-008. Only one policy is covered; Square and the second Can policy follow only after a go.
+- Deviation from the PDF: no
+- Status: active
+
+### D-024: Amendment to D-023: a failed fit is not a no-go; tune map training before real data
+- Date: 2026-12-12, before any extension data exists
+- Finding: On synthetic data of the D-023 size with a planted useful map, training with the starting values of p.8 overfits. Validation energy peaks at about 2% above the start at update 400 and falls to half by update 2,000. The selected map is then close to the identity, its gain is close to zero, and D-023 would say no-go although a useful map exists. The information is in the data: without any training, the cross-state mean of the second-order Hermite coefficients finds the planted coordinate pair in 12 of 12 datasets (`docs/design/checks/shared_quadratic_energy.py`).
+- Decision:
+  1. Tune the training procedure on synthetic data only, over learning rate, angle penalty, hidden width, group batch size and weight decay, with several kinds of planted structure, so the settings do not fit a single example. The map family, the objective (eq. 7 and 8), the A/B split and the frozen basis stay as they are.
+  2. On real data at most two settings are fitted, the p.8 starting values and the tuned one, each with the two initializations of D-019. Validation states choose among them. All of them are reported.
+  3. A no-go as defined in D-023 counts as one only if the tuned procedure reaches a go in at least 80% of synthetic datasets whose ideal map gives a 30% gain. Otherwise the outcome is inconclusive.
+  4. A diagnostic that needs no training is reported beside the verdict, for fit and validation states, and for test states after the freeze: second-order Hermite energy of the advantages, per state and shared across states, with a permutation null. Shared energy close to zero means that a map common to all states has no quadratic structure to expose. Clear shared energy together with a failed map means that the training failed. The diagnostic does not change the verdict and covers second order only.
+- Unchanged: data, states, primary quantity, threshold, blocks, single extension, sealed test states.
+- PDF reference: p.8 (values are starting points, tuned only on source validation), p.14 (go criteria)
+- Consequences: the pilot's map fit, which used the starting values, is not evidence against nonlinear maps.
+- Deviation from the PDF: no
+- Status: active
+
+### D-025: Angle networks must be shared across pairs, as the PDF specifies
+- Date: 2026-12-12, while the extension is being simulated and before any map is fitted to it
+- Finding: The proposal's practical configuration (p.7) asks for shared two-layer 64-unit angle MLPs. The code had this option but defaulted to a separate network for each rotated pair, and no test covered the shared form. At D = 28 the map had 146,972 parameters. This departure from the PDF was not recorded, and the stage audit missed it. It probably contributes to the overfitting in D-024; that is to be measured, not assumed.
+- Decision: The default becomes one network per layer, shared by its pairs, with a one-hot pair label as an extra input so that pairs can still rotate differently. The label is a constant, not a coordinate, so the Gaussian-preservation proof is unchanged. The separate-network form stays available only as a labelled capacity ablation.
+- Affected results: the D = 28 part of Experiment A (`hd-shared`, `hd-disjoint`), all other default four-layer map results there, the map fit in the Can pilot, and the first tuning runs. They remain on record as separate-network results. The D = 28 part and the default four-layer fits are to be rerun with shared networks. The closed-form checks, the single-layer results with one pair, the source probes and the PPO runs are not affected.
+- PDF reference: p.7 (practical configuration), p.17 (map settings)
+- Consequences: the random-nonlinear control and the residual control must match the new capacity.
+- Deviation from the PDF: this entry removes one
+- Status: active; fix assigned, not yet verified
+
+### D-026: Disclosure: progress check read metadata of nine sealed test states
+- Date: 2026-12-12, 06:27, during the extension simulation
+- What happened: While checking the speed of the run, the lead opened the state files directly, outside `load_source`, and printed the chunk index and the total number of simulated steps of the 22 states finished so far. Nine of them were test states (test_0000 to test_0007 and test_0009). This broke the rule in D-023 that nothing reads the test split before the freeze.
+- What it revealed: no noise, rewards, advantages or comparison between methods. The step total does carry some outcome information, because episodes end at success. For example, the total of test_0009 equals the maximum, so none of its branches succeeded.
+- Effect: no design choice, setting, threshold or objective was changed because of it, and none will be. The states stay in the test set, because dropping them now would itself be a choice based on what was seen. The final report states this, and also gives the primary result without these nine states as a sensitivity check.
+- Prevention: progress is checked only through file counts and the run log.
+- PDF reference: p.13 (isolation)
+- Deviation from the PDF: no; a lapse in our own sealing rule
+- Status: active
+
+### D-027: GPU 2 allowed as well as GPU 3
+- Date: 2026-12-12, 10:04
+- Decision: The project owner offered GPU 2. `scripts/run_gpu3.py` now accepts `REFRAME_GPU=2`; GPU 3 remains the default and every other GPU is refused. One REFRAME job runs at a time over both GPUs, with one lock. The rules of D-014 and D-015 apply on both: no start while anyone else is on the GPU, uncapped when alone, reduced share and pausing when someone joins.
+- Evidence: at 10:04 GPU 2 had no process, 2 MiB in use and 0% load in repeated readings. A short job through the launcher ran on it, GPU 4 was refused, and GPU 3 was refused because it was occupied.
+- PDF reference: p.1 and p.14 (one to two GPUs, explicit device IDs)
+- Consequences: updates D-014. Map tuning, the synthetic power study and the Experiment A rerun move to GPU 2.
+- Deviation from the PDF: no
+- Status: active
+
+### D-028: Power study: planted structure must not be aligned with the fitted map
+- Date: 2026-12-12, 10:42, after the first tuning results on synthetic data and before the freeze or any analysis of the extension data
+- Finding: The synthetic study plants its structure on a coordinate pair that the first layer of the fitted map rotates, with the right coordinate as context, because both use map seed 0. With other seeds tried (17, 1017, 2017, 3017, 4017, 5017), no layer has that combination. Real structure has no reason to match the arbitrary pairing of our map, so power measured this way is too optimistic.
+- Decision:
+  1. The coordinates of the planted structure are drawn at random for each dataset, independently of the map's pairing. Tuning and the power study use this random layout. The aligned layout is reported separately as a best case.
+  2. D-024 item 3 did not say how to combine the planted structures. The stricter reading applies: the tuned procedure must reach a go in at least 80% of datasets at a 30% ideal gain for each of the three structures, under the random layout. If it does not, a no-go on real data is reported as inconclusive about nonlinear maps in general.
+  3. The ideal gain is measured in the true planted subspace. An earlier definition, through the estimated basis, let learned maps appear to gain about 100%. Those runs are discarded for power but kept on file.
+- Seen before this decision: aligned tuning runs at a 30% ideal gain with the starting values, six datasets per structure (go in 3, 6 and 5). No real extension result was seen. The choice makes a claimed no-go harder, and does not change what counts as a go.
+- Also recorded: sharing the angle networks (D-025) did not reduce overfitting in these runs. It stays because the PDF specifies it.
+- PDF reference: p.14 (go criteria)
+- Deviation from the PDF: no
+- Status: active
+
+### D-029: Repeated noise draws caused by 32-bit seeding
+- Date: 2026-12-12, 11:05, after the extension simulation and before any analysis of its returns
+- Finding: In the 192 fit and validation states, 354 noise vectors occur more than once among 55,296 draws. In the pilot it is 1 vector among 3,072. The seed of each draw is a 64-bit number from numpy's SeedSequence, but PyTorch's CPU generator uses only its lowest 32 bits, and for our structured keys those bits collide about a thousand times more often than chance. The noise distribution itself is correct (largest mean 0.012, largest covariance error 0.013).
+- Effect: 181 of the 354 repeats link a fit state with a validation state, and 2 occur inside one state. A repeat between states shares the noise but not the state, the continuation or the advantage. A repeat inside a state adds to the energy estimate. In the worst case one such repeat changes the mean energy over 128 states by about 7e-6 of Var(b), against a linear energy of about 4e-2 in the pilot estimate. The data remain usable.
+- Decision:
+  1. The primary analysis uses all draws, as registered in D-023.
+  2. A sensitivity analysis keeps only the first occurrence of each repeated vector, in the order fit, validation, test, with the correct number of draws per state. If the verdict differs, the result is reported as inconclusive.
+  3. New probe runs draw their noise with numpy generators that use the full SeedSequence state. Hashing into a 32-bit PyTorch seed was tried and still gave 2 repeats in 55,296 draws. A test checks that the streams have no repeats at the size of the extension.
+  4. The PPO code derives its PyTorch seeds in the same way. Its policy noise comes from one generator per run, so it is not affected. Its evaluation streams use few indices. The new seeding applies to runs started after the learning checks, and the version is recorded in each manifest.
+- Extension data: 320 state files, combined sha256 6b94db34909435458c1ca01c489bed1d83fc5cf1f9c91a2467db5dd9c66e7304. All 192 fit and validation files passed the checks on shapes, blocks, missing values and distinct episodes. Test files were only hashed.
+- PDF reference: p.16 (independent noise draws), p.12 (seeds in the manifest)
+- Deviation from the PDF: no
+- Status: active; new seeding assigned, not yet implemented
+
+### D-030: Frozen basis limits the map; signal check on fit and validation data; correction to D-024
+- Date: 2026-12-12, 11:25, before any return of the extension data has been analysed
+- Finding on synthetic data: No training setting reached a go on the random layout (9 settings, 5 datasets for each of 3 structures, 30% ideal gain). The frozen reward-linear basis contains the linear direction (squared projection 0.92 to 0.98) but the planted nonlinear pair only about as much as a random basis would (0.23 to 0.74, chance 0.29). The ideal map, read through that basis, gains 14%, 2% and 10% instead of 30%. A map that also turns the nonlinear signal into the basis could do better, but the fixed random pairing often cannot.
+- Correction to D-024 item 4: It said that second-order energy shared across states must be non-zero for a common map to help. That is wrong. The energy is averaged over states after squaring, and the actor can choose the sign of its shift in each state. A common map can expose a feature whose effect changes sign between states. The relevant quantity is the per-state energy, and whether a few features carry it in all states. The shared mean is only a special case.
+- Decision: Before more engineering, measure on the real fit and validation states whether there is a signal to work with. Test states stay sealed. Reported for every training and validation objective, with episode-clustered intervals and a within-state permutation null:
+  1. linear energy over all 28 directions, and in the basis fitted on fit states and evaluated on validation states;
+  2. per-state second-order Hermite energy;
+  3. second-order energy in the best 8 features, chosen on fit states and evaluated on validation states.
+- Use: these numbers guide the next engineering step. They are not the verdict. Two readings are fixed now. If the lower end of the linear interval is not above zero, the go rule of D-023 cannot be met with this policy. If the second-order energy is also indistinguishable from zero, changes to the map are not justified by this data, and the project moves to the narrowing step of p.14.
+- PDF reference: p.7 (the basis may be learned or fixed; frozen for the primary comparison), p.8 (tuning on source validation), p.14 (kill or narrow)
+- Deviation from the PDF: no
+- Status: active
+
+### D-031: Signal check result; one last bounded change to the map, then the verdict
+- Date: 2026-12-12, 11:30. Test states are still sealed.
+- Result of D-030 on 128 fit and 64 validation states (`docs/design/checks/extension_signal.py`), objective can_val_a, as a share of the return variance:
+  - linear energy 0.041 [0.028, 0.055], permutation null SD 0.003. The other six objectives give 0.030 to 0.047, and every interval is above zero.
+  - The basis fitted on fit states captures the linear energy on validation states: 0.051 [0.029, 0.074].
+  - second-order energy 0.023 [-0.002, 0.047], null SD 0.013. The intervals of all seven objectives include zero, most of them only just.
+  - second-order energy in the best 8 features, chosen on fit states and read on validation states: 0.003 [-0.003, 0.009].
+- Reading: D-030 fixed readings for two cases, and neither fits exactly. Linear signal is clearly present, so a go is possible. Second-order signal is weak and not established, and no common second-order features were found. For scale, a 15% gain on can_val_a needs about 0.006. The held-out estimate is 0.003, and its interval includes 0.006. This suggests a small effect or none, but does not settle it. Orders above two are not covered by this check.
+- Decision: one last change to the map, with a fixed end.
+  1. The map works in coordinates adapted to the frozen basis: T' = Q T Q^T, where the first 8 columns of the fixed orthogonal matrix Q are the basis and the rest complete it. T' is Gaussian-preserving, because Q is orthogonal. The pairs join one coordinate inside the basis with one outside, so that a rotation can carry nonlinear signal into the basis. U itself, the objective and the controls do not change.
+  2. Exactly two forms are tried on synthetic data: parallel pairs in four layers as now, and one pair per layer with all other coordinates as context. p.7 allows both. Nothing else is added.
+  3. If one form passes the gate of D-028, it becomes the tuned setting of D-024. If none passes, the tuned setting is the better of the two on synthetic validation energy, and a no-go on real data can only be reported as inconclusive.
+  4. In either case the methods are then frozen and the test states are opened once. There is no further round.
+- If the verdict is not a go, the project narrows as p.14 and p.15 require. The main question becomes whether linear, reward-aware steering is already sufficient for a naturally trained policy, as a bounded negative result supported by the theory, the diagnostics and matched RL runs. The proposal allows this only if it is robust and informative (p.15).
+- PDF reference: p.7 (eq. 6, fixed or learned U, one pair at a time or parallel pairs), p.14, p.15
+- Deviation from the PDF: no
+- Status: active
+
+- Addendum, 2026-12-12, 13:25: After its noiseless fits finished at 12:33, the sequential form was dropped from the power study because it stayed below a 15% gain in U_R even without noise (0.093, 0.128 and 0.126 for flip, smooth and varying). That shortcut conflicts with item 3, which needs both forms compared on synthetic validation energy. The first four datasets of the parallel form gave 0.02 to 0.11, which is lower. The sequential form is therefore back in the tuning step. The form and setting with the highest mean validation gain over the 15 tuning datasets is used, and a dataset without a selected map counts as zero gain.
+
+### D-032: Pilot of the linear baselines in RL on the source objective
+- Date: 2026-12-12, before any of these runs
+- Purpose: The matched linear baselines are needed whatever the verdict on the map is. The pilot also gives a first test of RQ3: does accessible energy measured on probes predict how fast RL learns?
+- Design: can_dppo_e5000, plain success (a source objective), 100,000 steps, seeds 0, 1 and 2, the same PPO settings for all. Methods: full mean (k = 28, the three finished runs), reward-linear (k = 8), PSS-style (k = 8), random basis (k = 8, one fixed basis for each seed). The bases are built from the extension's fit states only.
+- Fixed before training: the bases with their hashes, and the energy of each basis on the validation states for can_train_a, the registered objective closest to plain success. The predicted order follows from those energies.
+- Primary quantity: normalized area under the success curve up to 100,000 steps (D-012), as paired differences per seed. Raw values are shown for every seed. With three seeds no significance is claimed.
+- Seeds: these runs keep the first seeding version (D-029), so that they pair with the finished full-mean runs. The main suite uses the new version.
+- Not used for: choosing map settings, thresholds or held-out objectives.
+- Budget: from the 500,000-step run, 100,000 steps stays the primary budget. It measures early learning speed, at a little under half of the gain seen by 500,000 steps. A 250,000-step secondary run for the two strongest methods is optional.
+- PDF reference: p.10 (baselines, endpoints), p.14 (controlled pilot)
+- Deviation from the PDF: no
+- Status: active
+
+### D-033: Linear comparator and normalization of the energy
+- Date: 2026-12-12, 12:10. Based on fit and validation states only. Test states are sealed.
+- Question: The D-030 check gave the reward-linear basis a validation energy of 0.054 for can_train_a. The predictions of the RL pilot gave 0.026, below the PSS-style basis (0.044).
+- Finding (`docs/design/checks/linear_basis_comparison.py`, can_train_a, 64 validation states, 95% intervals by episode):
+
+| Basis | Pooled: mean energy / mean variance | Eq. 8: mean of energy / (variance + eps) |
+|---|---|---|
+| reward-linear, all pairs, eq. 8 weights | 0.058 [0.032, 0.083] | 0.035 [0.019, 0.054] |
+| reward-linear, all pairs, pooled weights | 0.055 [0.033, 0.077] | 0.048 [0.020, 0.094] |
+| reward-linear, one A/B split, three seeds | 0.050 to 0.053 | 0.028 to 0.041 |
+| reward-linear as saved for the pilot (one A/B split) | 0.046 [0.024, 0.068] | 0.026 [0.014, 0.040] |
+| PSS-style as saved for the pilot | 0.060 [0.034, 0.087] | 0.044 [0.022, 0.071] |
+| random, three bases | 0.008 to 0.015 | -0.002 to 0.040 |
+| all 28 directions | 0.066 [0.039, 0.096] | 0.079 [0.026, 0.177] |
+
+  1. The normalizations differ. With the per-state normalization of eq. 8, the 6 heaviest of 64 states hold 32% of the weight, and for all 28 directions one state supplies 48% of the summed absolute energy.
+  2. The saved basis uses a single random A/B split, which adds noise to the basis.
+  3. The PSS-style basis, which uses no reward, has the higher point estimate than the saved reward-linear basis in both normalizations. Against the all-pairs estimates the differences are small compared with the intervals. No ranking of the two is established.
+- Decision:
+  1. The registered primary quantity (per-state normalization, D-023) does not change. The pooled ratio is reported beside it. A go also requires a pooled gain with a point estimate above zero.
+  2. U_R is estimated from all pairs of draws with the eq. 8 weights. This has the same expectation as the A/B estimate and no split noise. The choice was made after seeing the validation scores above, and it is not the variant with the highest score.
+  3. The comparator is the stronger of U_R and the PSS-style basis on validation states, by the primary quantity on the validation objectives. The gain over the other basis is reported too.
+  4. The synthetic gate uses the same estimator for U_R. The synthetic problem has no decoder, so it has no PSS-style candidate. That is a limitation of the gate.
+- RL pilot (D-032): it continues with the saved bases and the committed predictions. A secondary prediction is added now: by the pooled energy, the random bases (0.008 to 0.015) learn more slowly than the PSS-style and reward-linear bases (0.060 and 0.046). When this was written, the reward-linear run of seed 0 had finished (57/100) and the PSS-style run of seed 0 had reached 81,630 steps (31/50). No random-basis run had trained yet. PPO normalizes advantages over the whole batch and not per state, so the pooled energy may be the better predictor. The pilot can test that.
+- PDF reference: p.8 (eq. 8), p.10 (strongest matched linear baseline), p.14 (gain where the denominator is stable)
+- Deviation from the PDF: no
+- Status: active; code change assigned
+
+### D-034: Per-state correction of the advantage baseline
+- Date: 2026-12-12. Based on fit and validation states only. Test states are sealed.
+- Finding: The final analysis subtracted a baseline fitted on separate episodes, as p.16 step 3 says. On the real validation states this leaves an offset in each state. The squared per-state mean of b is 49% to 55% of the mean of b^2 for six of seven objectives, and 18% for can_train_clear. In the synthetic data it is 0.5%, so the synthetic tests could not show the problem.
+- Why it matters: Eq. 3 defines b with mean zero in every state. The offset does not bias the energy in the numerator (p.16 says the same). It does enter the denominator E b^2, which then measures baseline error as well as the advantage, and it adds noise to the numerator. Simulation with 28 dimensions and 32 draws: an offset of 1.5 nearly doubles the standard deviation of the energy estimate (1.25 against 0.67) without bias.
+- Effect on validation states (validation objectives, eq. 8 normalization, centred on the state's own draws): U_R 0.024 to 0.033, PSS-style 0.020 to 0.042. The order of the two bases flips.
+- Decision:
+  1. The baseline of each state and objective is the mean return over its 32 independent normalizer draws. The fitted baseline does not depend on the draw, so it would cancel exactly if it were subtracted first. This therefore replaces it in the main analysis. The normalizer draws are not used in the numerator, so the estimate stays exactly unbiased. The simulation confirms this: 0.2473 +- 0.0033 for a true value of 0.25.
+  2. The normalizer v is the sample variance over the same 32 draws.
+  3. Centring on the state's own estimation draws is not used. It shrinks the energy by a factor of about 1 - 2/n, and it reuses the draws of the numerator.
+  4. The same code is used for U_R, map training, selection, the test stage and the synthetic gate. The synthetic data get a per-state offset of realistic size.
+  5. The analysis with the fitted baseline alone is reported beside the result. It does not change the verdict.
+- What was known when this was decided: the table above, including the flip in the order. The scores of the chosen variant had not been computed. The reason for the choice is eq. 3, not the scores. The correction raises the energy of both linear bases, so it does not make the comparison easier for the map.
+- Consequence for the basis: D-033 uses the basis with the higher validation energy for the comparator and for the map, so that only T differs between the two. If that is the PSS-style basis, the map is not built on the reward-linear basis that p.16 step 4 names. This is recorded with the result, and the gain over U_R is reported too.
+- PDF reference: p.5 (eq. 3), p.8 (baseline on disjoint episodes, eq. 7 and 8), p.16 (steps 3 and 4, reward estimation details)
+- Deviation from the PDF: yes, small. The baseline comes from disjoint draws at the same state, and not from a model fitted on separate episodes. Independence from the draws in the numerator, which is the reason for the rule on p.8, is kept. The price is that this baseline needs repeated draws per state, which only the probe data have.
+- Status: active; code change assigned
+
+### D-035: Result of the linear pilot; match the KL spent per update, not only its cap
+- Date: 2026-12-12, after all nine runs of D-032. Recomputed from the raw records.
+- Result (normalized area under the success curve to 100,000 steps, seeds 0, 1, 2): full mean 0.511, 0.497, 0.567; reward-linear 0.477, 0.436, 0.572; PSS-style 0.508, 0.511, 0.549; random 0.407, 0.418, 0.477.
+- Predictions:
+  1. The committed prediction was a tie among the three k = 8 methods (eq. 8 normalization). It holds for reward-linear against PSS-style and fails for the random bases, which are lower in all three seeds. The predicted order among the random bases also failed.
+  2. The secondary prediction (pooled energy, D-033) was that random bases learn more slowly. It holds in all three seeds against both other bases.
+  3. Three seeds of one checkpoint support no significance claim. The secondary prediction was added after the fit of the two normalizations on validation data was known, and before any random run had trained.
+- Flaw in the design: All methods had the same KL cap but did not spend the same KL. The mean KL per update was 0.014 for full mean, which stopped early in 2 to 5 of 13 updates, and 0.008 for every k = 8 run, which never stopped early. Comparisons among the k = 8 methods are at equal KL. Comparisons of k = 8 with full mean are not, and no conclusion is drawn from them.
+- Decision for the main suite: match the KL that is spent. In each update the actor takes minibatch steps until the latent KL to the old policy reaches the target of 0.01, with at most 20 epochs. The critic keeps its 4 epochs. The number of updates, the data per update and the network sizes stay equal. The KL actually spent is reported for every run. Whether the target is reached by all methods is checked on the source objective first.
+- PDF reference: p.8 (latent KL target, initially 0.01 per update; matched update count), p.10 (matched protocol)
+- Deviation from the PDF: no. The PDF asks for a KL target; the earlier implementation used it only as a cap.
+- Status: active; code change and check assigned
+
+### D-036: Freeze for the go/no-go test, and how each outcome is read
+- Date: 2026-12-12, 17:26, before the test states are opened
+- Synthetic gate: failed (2/20, 2/20 and 1/20 go at a 30% ideal gain, 0/100 at zero gain; docs/results/gonogo_gate_results.md).
+- Selected on fit and validation states:
+  1. Linear basis and comparator: PSS-style (0.0429, against 0.0365 for U_R). The map therefore uses the PSS-style basis and not the reward-linear one of p.16 step 4 (D-034).
+  2. Map: basis-adapted sequential form with the p.8 values, 100 updates, validation energy 0.0488.
+- Audit before the freeze (`docs/design/checks/freeze_audit.py`, separate numpy code): both energies reproduced. Inverse error 8e-15 in double precision, largest covariance error 0.005 at a sampling level of 0.006.
+- State of the evidence before the test: the validation gain is 14% with a 95% interval of [-29%, 42%], on the same states that selected the checkpoint. The pooled gain is -6% [-15%, 9%]. No gain is established on validation.
+- Frozen: registry, basis, other basis, map, settings and selection file, by hash, with the git commit, in freeze.json of the run. The test states are read once. The arrays of that read are saved for audit.
+- Reading, fixed now:
+  1. Go (all conditions of D-023 and D-033): continue with the second Can policy and Square.
+  2. No-go or no map selected: reported as inconclusive about nonlinear maps, because the gate failed. The statement that this trained map does not reach a 15% gain is still reported.
+  3. Inconclusive: reported as such.
+  4. After 2 or 3 there is no further extension, tuning round or new data for this question (D-023, D-031). The project narrows as p.14 and p.15 require.
+- PDF reference: p.8, p.14, p.15
+- Deviation from the PDF: no new one
+- Status: active
+
+### D-037: Go criteria not met: the project narrows; question and plan
+- Date: 2026-12-12, 17:43, after the go/no-go test (docs/results/gonogo_result.md)
+- Result: The trained map has a gain of -9.7% [-22.0%, 4.9%] over the PSS-style basis. The go criteria of p.14 are not met. The one permitted extension is used. The reported verdict is inconclusive about nonlinear maps, because the training procedure misses good maps on synthetic data.
+- Decision: The claim that a source-trained nonlinear map improves adaptation is dropped for this project, unless the RL runs below contradict the energy result. No further map forms, tuning rounds or probe data are used to rescue it. The project narrows to what p.15 allows: a bounded negative result, only if it is robust and informative.
+- Narrowed question: For naturally trained policies, is linear steering in a few directions already sufficient, does accessible energy predict learning speed, and what makes a nonlinear interface hard to learn from realistic source data?
+- Work needed before that can be claimed:
+  1. RL at matched KL on Can: full mean, PSS-style, reward-linear, random and the frozen trained map, three seeds each, source objective first. p.15 asks for a match in energy and in RL learning curves, so the energy result alone is not enough.
+  2. The link between energy and learning speed, over bases that cover a wide range of energies.
+  3. Generality for the linear question: the second Can policy and Square. These runs measure linear energy and RL with linear bases. They do not reopen the map test.
+  4. Synthetic study of why fitting fails although a good map exists (sample size, optimization, choice of basis), and the rerun of the D = 28 part of Experiment A.
+  5. The theory section with its limits.
+- Stop rule: If items 1 to 3 do not give a consistent picture, the outcome is a documented no-go report and no paper is forced (p.15).
+- Predictions for item 1, fixed before the runs: pooled energies on the test states are 0.037 for PSS-style, 0.032 for the trained map and 0.029 for reward-linear. Random bases had 0.008 to 0.015 on validation for can_train_a. Learning speed should scale with the square root of the energy. Expected: the trained map does not learn faster than the PSS-style basis (paired AUC difference within 0.05), and random bases are slowest. Full mean against PSS-style is predicted in docs/results/kl_matched_check.md.
+- PDF reference: p.14 (kill or narrow, go criteria), p.15 (linear steering already sufficient; do not force a paper)
+- Deviation from the PDF: no
+- Status: active
+
+### D-038: Matched-KL RL result on Can, and the generality check on two more policies
+- Date: 2026-12-12, 20:10, after the 15 runs of D-037 item 1. Recomputed from the raw records.
+- Result (normalized AUC to 100,000 steps, seeds 10, 11 and 12, KL 0.0100 to 0.0110 in every update):
+
+| Method | AUC per seed | Mean | Minus PSS-style, per seed |
+|---|---|---|---|
+| reward-linear | 0.586, 0.540, 0.628 | 0.585 | +0.056, -0.013, +0.039 |
+| PSS-style | 0.530, 0.554, 0.590 | 0.558 | 0 |
+| full mean | 0.481, 0.560, 0.597 | 0.546 | -0.049, +0.007, +0.007 |
+| trained map | 0.531, 0.515, 0.503 | 0.516 | +0.001, -0.038, -0.087 |
+| random | 0.422, 0.479, 0.504 | 0.468 | -0.108, -0.075, -0.086 |
+
+- Reading:
+  1. The trained map was within 0.001 AUC of PSS-style in seed 10 and trailed in seeds 11 and 12. Together with the energy result, this supports the p.15 narrowing on this policy.
+  2. The mean AUCs of the informed 8-direction bases were within 0.05 of full steering at equal KL. Random was below both informed bases in every seed. Accessible energy predicted that difference again, as in the pilot. Reward-linear had the lowest pooled energy among the informed variants and the highest AUC.
+  3. Three seeds and one policy support no significance claim. Evaluation noise per point is about 0.07.
+- Predictions missed: the ratio of actor steps (3.0 to 3.7 against 1.3 to 2), the clip fraction, and the order of the informed bases. Random was not slowest in seed 12. These are listed in docs/results/kl_matched_check.md.
+- Next, D-037 item 3, generality of the linear finding:
+  1. Policies: the second Can checkpoint (can_dppo_e8000, base success 74.5%) and one Square checkpoint (td100 e3000, base success 48.5%). Both meet the headroom rule of D-009.
+  2. For each policy: a probe run in the D-023 format (128 fit, 64 validation and 128 test states, 256 plus 32 draws), the D-034 baseline, U_R and PSS-style bases from fit states, the comparator chosen on validation states, linear energies of all bases on test states read once after the bases are frozen. Then matched-KL RL with full mean, PSS-style, reward-linear and random, three new seeds each, plain success.
+  3. Square first needs the calibrated weight for square_train_align and the deadline of square_val_deadline, both from fit-split episodes, as the registry requires.
+  4. No nonlinear map is trained or tested on these policies. The map question is closed for this project (D-037).
+- Predictions, fixed now: on both policies the informed 8-direction bases have test energy and AUC similar to full mean, PSS-style and reward-linear are within 0.05 of each other in AUC, and random bases are slower in at least two of three seeds.
+- PDF reference: p.9 (two checkpoints for confirmation), p.14, p.15
+- Deviation from the PDF: no
+- Status: active
+
+### D-039: Can e8000 matched-KL result; random was not slower
+- Date: 2026-12-14, 00:43 PST, after all 12 runs. Recomputed from the raw records by `docs/design/checks/linear_generality_audit.py`.
+- Result: Mean normalized AUC is full mean 0.7681, PSS-style 0.7667, reward-linear 0.7573, random 0.7639. Seeds 20, 21, 22. Every run ended after update 13, past 100,000 steps. The identity gate held. Per-seed numbers and the prediction score are in `docs/results/linear_generality.md`.
+- Reading:
+  1. The informed 8-direction means are within 0.05 AUC of full steering. Reward-linear seed 20 is the one comparison outside ±0.07 (−0.0729).
+  2. PSS-style and reward-linear are within 0.05 on every seed.
+  3. Prediction 3 is missed. Random is below both informed bases only on seed 20. On seeds 21 and 22 it has the highest AUC. Its success energy is still about a third of the PSS-style energy, so energy did not order these learning curves.
+  4. Start-to-final success for the informed bases is mostly near zero or negative. The policy already succeeds on 36/50 to 40/50 at the start. A 100,000-step budget does not separate the bases here.
+  5. PSS-style seed 20 spent one update at KL 0.009789 and hit the 20-epoch cap once. Full-mean seed 21 clip fraction is 0.039. Actor steps stayed in the registered bands. Three seeds support no significance claim.
+- Stop rule: closed by D-043. Square energy and Square matched-KL were still required when this entry was written.
+- PDF reference: p.15 (linear steering already sufficient; do not force a paper)
+- Deviation from the PDF: no
+- Status: active
+
+### D-040: ICON Lab GPU cap, occupancy, and Slack notice
+- Date: 2026-12-13, 23:40 PST, after the owner's persistent-goal instruction and the statement that every GPU except GPU 2 was available
+- Decision: REFRAME uses at most two physical GPUs in total. A new job starts only on a GPU that `nvidia-smi` shows has no other user's process. GPU 2 stays unused while another lab user is on it. A Slack `#server` notice is required before any two-GPU use; it has not been sent, so the working cap is one GPU until it is. `scripts/run_gpu3.py` remains the only launcher and still accepts only GPU 2 or 3. Extend that launcher before using any other free device. Do not hold a GPU with a dummy process. CPU jobs set `CUDA_VISIBLE_DEVICES=""`. D-014's sharing cap and D-015's refusal to start beside another user stay in force. D-014's "one GPU job at a time" is widened only up to this two-GPU cap, and only after the Slack notice.
+- PDF reference: none: operational
+- Reason: the owner's server rules of 2026-12-13, together with the existing allow-list in D-014 and D-027. The availability statement does not by itself authorize a third GPU or a launch beside another user.
+- Consequences: current Can e8000 RL stays on CPU. No GPU is taken for it. Two-GPU work waits on the Slack notice and on a launcher that can see every permitted device.
+- Deviation from the PDF: no
+- Status: superseded in part by D-044. The two-GPU cap and the refusal to start on an occupied GPU stay. The Slack gate and the GPU 2/3 allow-list do not.
+
+### D-044: Use empty GPUs, up to two; no Slack note
+- Date: 2026-12-14, 15:53 PST
+- Context: The owner withdrew the Slack `#server` requirement and the earlier device allow-list. The instruction is to run work on a GPU when one or two are empty, and on CPU only when none are.
+- Decision:
+  1. No Slack note is required before using one or two GPUs.
+  2. A GPU is usable only when `nvidia-smi` shows no other user's compute process. Low utilization does not make an occupied GPU empty.
+  3. REFRAME may hold at most two such GPUs at once. Any empty index is allowed. `scripts/run_gpu3.py` is still the only launcher. It refuses an occupied GPU and a third GPU.
+  4. If one or two GPUs are empty, the job runs on them. If none are empty, it runs on CPU. That is the standing choice for new launches.
+  5. Do not reserve a GPU with a dummy process. CPU-only processes still set `CUDA_VISIBLE_DEVICES=""`.
+- This supersedes the Slack sentence and the one-GPU waiting rule in D-040, and the GPU 2/3 allow-list in D-027, for new launches. Finished runs stay as they were.
+- Status: active
+
+### D-041: New phase authorized; the D-037 go/no-go outcome stays
+- Date: 2026-12-14, 02:20 PST, before any phase-2 run
+- Context: The owner directed a new research phase that supersedes the ban on further nonlinear-map work in D-037, GOAL.md, and AGENTS.md. The completed go/no-go experiment is not to be rewritten.
+- Decision:
+  1. D-037's measured outcome stands. The map trained for `ext_can_e5000_v1` gained −9.7% [−22.0%, +4.9%] over the PSS-style basis and did not meet the go rule. That result is not regraded. `ext_can_e5000_v1` and `ext_can_e8000_v2` test states stay sealed. No file from those runs is overwritten.
+  2. D-037's ban on new nonlinear maps applies to that study. It does not apply to a separately registered phase. New maps, new objectives, and new runs are allowed only under `docs/phase2/`, with predictions committed before each run.
+  3. D-038 and D-039 stay in force for the linear generality study. Square `ext_square_td100_e3000_v2` is not retargeted. Its test split is not read early.
+  4. Phase 2 starts with P2-A, a controlled mean-shift example that uses no robot data (`configs/phase2/p2a_controlled_v1.json`). Robot nonlinear runs wait until a revised learner passes a pre-registered synthetic gate on new data.
+  5. An oracle map is reported as an oracle. It is not evidence that a map can be learned.
+- PDF reference: p.14–15 (kill or narrow). The owner's 2026-12-14 directive restores the original hypotheses as questions for the new phase.
+- Reason: the owner explicitly authorized the new phase and required the historical negative result to remain.
+- Consequences: agents may train new Gaussian-preserving maps on new synthetic problems and, later, on newly registered real runs. They may not use a sealed test split, the old trained map's test arrays, or target rewards to choose a map.
+- Deviation from the PDF: yes. The PDF stop rule was applied in D-037. Continuing nonlinear-map research after that stop is a deviation authorized by the owner, not a revision of the old experiment.
+- Status: active
+
+### D-042: Pack environment reset indices after a SeedSequence collision
+- Date: 2026-12-14, 11:53 PST, after the Square matched-KL driver refused seed 30
+- Context: `check_reset_seeds` found one repeated simulator reset seed for `square_dsrl_td100_e3000|success_original`, seed 30. The pair is environment indices (slot 6, episode 377) and (slot 7, episode 899). Both `SeedSequence` pools are identical, so this is a spawn-key collision, not a chance 32-bit draw. Seeds 31 and 32 do not collide. No run directory was created. The frozen Square bases stay seeds 30–32.
+- Decision: For the environment stream only, the spawn key is `(environment, slot * 100000 + episode)` instead of `(environment, slot, episode)`. Episode indices at or above 100000 are refused. The check is not weakened. Finished Can runs are not redone. Square seeds stay 30, 31, and 32, so the frozen random bases still match.
+- PDF reference: none. D-029 required distinct reset seeds and said to change the seed rather than ignore a collision. The registered seeds cannot change without a second test read of the random bases.
+- Reason: appending another spawn-key field does not separate this pair, because the two keys already hash equal and stay equal when extended the same way. Packing slot and episode into one integer does separate them.
+- Consequences: new runs draw different simulator reset integers than they would have under the old key. Methods of one run still share streams. The identity gate is unchanged.
+- Deviation from the PDF: no
+- Status: active
+
+### D-043: Square matched-KL result; the linear generality stop rule closes
+- Date: 2026-12-14, 14:06 PST, after the driver printed `all done` at 14:03 PST. Recomputed from the raw records by `docs/design/checks/linear_generality_audit.py --policy square_e3000`.
+- Result: Mean normalized AUC is full mean 0.4975, PSS-style 0.4893, reward-linear 0.5043, random 0.4859. Seeds 30, 31, 32. Every run ended after update 13, past 100,000 steps. The identity gate held. Per-seed numbers and the prediction score are in `docs/results/linear_generality.md`. The sealed Square test states were not read again.
+- Reading:
+  1. The informed 8-direction means are within 0.05 AUC of full steering. No seed is outside ±0.07.
+  2. PSS-style and reward-linear are within 0.05 on every seed.
+  3. Prediction 3 is missed. Random is below both informed bases only on seed 32. On seeds 30 and 31 it has the highest AUC. The same miss is already recorded for Can e8000.
+  4. Prediction 5 is missed. Informed start-to-final gains lie between −0.08 and +0.02. Every final Wilson interval contains that run's start rate. A 100,000-step budget does not move Square success. The AUC match is a match of flat curves.
+  5. Explained variance is 0.564 to 0.623, below the Can band and inside the factor-of-1.5 allowance. KL, actor steps, and the epoch cap match the registration. Random seed 30's clip fraction sits just under 0.06.
+- Stop rule: D-037 items 1 to 3 are measured. The consistent statement is that informed 8-direction steering stays within 0.05 mean AUC of full 28-direction steering on Can e5000, Can e8000, and Square. The statements that random frames are slower, and that accessible energy orders these learning curves, hold on Can e5000 and fail on the two later policies. That is the bounded linear result. It does not by itself make a paper, which is the p.15 outcome recorded in `docs/results/NO_GO_REPORT.md`. D-037's nonlinear no-go is unchanged. No further linear run is added to chase the missed random-slower prediction. Phase 2 continues under D-041 as a separate question.
+- PDF reference: p.15 (do not force a paper when the picture is inconsistent)
+- Deviation from the PDF: no new one. D-041 remains the owner's authorization for the later phase.
+- Status: active

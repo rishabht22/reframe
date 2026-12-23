@@ -1,126 +1,375 @@
 {
-  "generated": "2026-12-14",
-  "sealed_arrays_reopened": false,
-  "claims": [
-    {
-      "id": "C-d16-identity",
-      "location": "paper/main.tex abstract, before b54e013",
-      "claimed": "At D=16 the selected map is the identity",
-      "experiment": "p2f_sched16_v1",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/phase2/p2f_sched16_v1/result.json",
-      "source_commit": "c180017",
-      "config_sha256": "372efcbb4efe720c2797f674b08bdeee36fd4b8cf60d3f09ab6ff52527d1b55e",
-      "seeds": [70, 71, 72, 73, 74],
-      "reproduction_command": "not reproduced; weights were not saved. Audit rerun: scripts/run_gpu3.py python scripts/run_p2f_dim.py --config configs/phase2/p2f_sched16_audit_v1.json",
-      "recomputed": "seed 70 rho 0.862479, J5 0.898385, J40 5.656694; identity J5 0.707107, J40 5.656854",
-      "discrepancy": "terminal return matches; path and energy do not",
-      "status": "Incorrect",
-      "limitations": "Weights were not in the original artifact. The manuscript was corrected in b54e013. The retraining below repeats the returns and shows the map is not the identity."
-    },
-    {
-      "id": "C-d16-displacement",
-      "location": "paper/sections/results.tex residual subsection",
-      "claimed": "D=16 selected schedule is not the identity; mean displacement 5.35",
-      "experiment": "p2f_sched16_audit_v1",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/phase2/p2f_sched16_audit_v1/result.json",
-      "source_commit": "981b255",
-      "config_sha256": null,
-      "seeds": [70, 71, 72, 73, 74],
-      "reproduction_command": "scripts/run_gpu3.py python scripts/run_p2f_dim.py --config configs/phase2/p2f_sched16_audit_v1.json",
-      "recomputed": "all five seeds match the original rho and all 41 returns with max abs difference 0; seed 70 mean_disp 5.3508, max_angle 3.1416, max_abs_W3 0.4349, inverse roundtrip 1.316e-13",
-      "discrepancy": null,
-      "status": "Independently verified",
-      "limitations": "This is a retraining, not the original weight file. It matches the original returns exactly. The original result file was not edited."
-    },
-    {
-      "id": "C-draws-fourfold",
-      "location": "paper/sections/results.tex fit-failure paragraph",
-      "claimed": "eight times as many draws",
-      "experiment": "fit-failure c4_noisy_128x1024",
-      "artifact": "configs/probes/fitfail_jobs.json and scripts/probe_fitfail.py",
-      "source_commit": null,
-      "config_sha256": null,
-      "seeds": null,
-      "reproduction_command": "inspect n_est default 256 versus c4 n_est 1024",
-      "recomputed": "1024/256 = 4; state scale 8 is a separate cell",
-      "discrepancy": "fourfold draws were described as eightfold",
-      "status": "Incorrect",
-      "limitations": "Corrected in the manuscript in b54e013. Cell outcomes were not re-fit."
-    },
-    {
-      "id": "C-budget-overshoot",
-      "location": "paper/sections/method.tex reinforcement learning",
-      "claimed": "budget is 100000 environment steps",
-      "experiment": "matched-KL Can e5000, Can e8000, Square",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/adapt/*/done.json",
-      "source_commit": null,
-      "config_sha256": null,
-      "seeds": "10-12, 20-22, 30-32",
-      "reproduction_command": "read done.json steps fields",
-      "recomputed": "Can e5000 106141-106253; Can e8000 105827-105919; Square 106266-106313",
-      "discrepancy": "executed totals exceed the nominal budget; AUC is clipped to 100000",
-      "status": "Independently verified",
-      "limitations": "The nominal budget and the AUC limit are real. The manuscript now states the overshoot."
-    },
-    {
-      "id": "C-far-oracle-learned",
-      "location": "paper/sections/results.tex residual subsection",
-      "claimed": "oracle residual lead 59.2; learned lead 51.5",
-      "experiment": "p2f_loop_far_v1",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/phase2/p2f_loop_far_v1/result.json",
-      "source_commit": "183e16e",
-      "config_sha256": null,
-      "seeds": [90, 91, 92, 93, 94, 95, 96, 97, 98, 99],
-      "reproduction_command": "average per-seed J40 in result.json",
-      "recomputed": "F40 59.19386; L40 51.53481; mean J40 identity -91.362, residual -32.168, learned -39.827",
-      "discrepancy": null,
-      "status": "Independently verified",
-      "limitations": "Recomputed from saved per-seed returns, not by rerunning the tracker. Learned maps were told the pair."
-    },
-    {
-      "id": "C-gonogo-gain",
-      "location": "paper/sections/results.tex Table gonogo",
-      "claimed": "-9.7% [-22.0%, 4.9%] over the validation-selected basis",
-      "experiment": "ext_can_e5000_v1 go/no-go",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/gonogo_real/result.json",
-      "source_commit": null,
-      "config_sha256": null,
-      "seeds": null,
-      "reproduction_command": "round result.json gain fields; do not reopen result.test_arrays.npz",
-      "recomputed": "est -0.096924, lo -0.219876, hi 0.049287; basis PSS",
-      "discrepancy": null,
-      "status": "Supported but not independently reproduced",
-      "limitations": "Rounding of the frozen analysis output. The sealed test arrays were not reopened, so the estimator was not rerun."
-    },
-    {
-      "id": "C-gonogo-map-interval",
-      "location": "paper/sections/results.tex Table gonogo, trained map row",
-      "claimed": "0.0236 [0.0150, 0.0336]",
-      "experiment": "ext_can_e5000_v1 go/no-go",
-      "artifact": "/ICONAS/users/rishabh/reframe/runs/gonogo_real/result.json",
-      "source_commit": null,
-      "config_sha256": null,
-      "seeds": null,
-      "reproduction_command": "mean of per_objective map energies; interval not located",
-      "recomputed": "point 0.023559 from 0.024776 and 0.022342; interval not a field of result.json",
-      "discrepancy": "interval source not found in the frozen json",
-      "status": "Supported but not independently reproduced",
-      "limitations": "Point estimate matches result.json. The interval is the freeze_audit.py bootstrap (4000 resamples, seed 99). The test arrays were not reopened, so the bootstrap was not rerun."
-    },
-    {
-      "id": "C-d029-repeats",
-      "location": "DECISIONS.md D-029",
-      "claimed": "354 repeated noise vectors among 55296 fit and validation draws; 181 cross the two splits; 2 inside one state",
-      "experiment": "ext_can_e5000_v1 probe",
-      "artifact": "/ICONAS/users/rishabh/reframe/data/probes/ext_can_e5000_v1/states/fit_*.npz and validation_*.npz",
-      "source_commit": null,
-      "config_sha256": null,
-      "seeds": [20261215],
-      "reproduction_command": "hash rows of x in fit and validation npz only",
-      "recomputed": "354 repeated vectors, 54939 unique, 181 cross-split, 2 within-state extras; 281 estimation-only, 4 normalizer-only, 69 cross the draw boundary",
-      "discrepancy": null,
-      "status": "Independently verified",
-      "limitations": "Test states were not opened. The low 32 bits of one reproduced colliding pair differ, so the mechanism is not equality of those bits. Version 2 separates that pair."
-    }
-  ]
+ "claims": [
+  {
+   "id": "onephase-can",
+   "where": "abstract, results A",
+   "claim": "On Can, with 10,000 gradient updates, steering only the grasp gives about the same benchmark success as steering all phases (the 95% interval of the difference contains zero), and far more than any other single phase.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['against']['can_success']['everywhere']['lo'] < 0 < S['against']['can_success']['everywhere']['hi']",
+    "all(S['against']['can_success'][m]['lo'] > 0.15 for m in ('frozen', 'reach', 'transport', 'place'))"
+   ]
+  },
+  {
+   "id": "onephase-square",
+   "where": "abstract, results A",
+   "claim": "On Square, steering only the reach improves benchmark success, and steering all phases does not, both with 10,000 gradient updates.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['against']['square_success']['frozen']['lo'] > 0",
+    "S['against']['square_success']['everywhere']['lo'] > 0.05",
+    "S['additivity']['square_success']['everywhere']['lo'] < 0"
+   ]
+  },
+  {
+   "id": "prediction",
+   "where": "abstract, results B",
+   "claim": "The phase with the highest steering score gains more than the average of the other phases (registered comparison P1).",
+   "evidence": [
+    "results/main.jsonl.gz",
+    "results/scores.json"
+   ],
+   "checks": [
+    "S['prediction']['rules']['score']['advantage']['lo'] > 0",
+    "S['prediction']['rules']['score']['spearman'] > 0.6"
+   ]
+  },
+  {
+   "id": "prediction-every-replicate",
+   "where": "results B",
+   "claim": "For benchmark success the score selects the grasp on Can and the reach on Square in every replicate.",
+   "evidence": [
+    "results/scores.json"
+   ],
+   "checks": [
+    "set(S['prediction']['picks']['score']['can_success']) == {'grasp'}",
+    "set(S['prediction']['picks']['score']['square_success']) == {'reach'}"
+   ]
+  },
+  {
+   "id": "simple-rule",
+   "where": "results B",
+   "claim": "Taking the phase in which most failed episodes end is almost as good as the score.",
+   "evidence": [
+    "results/main.jsonl.gz",
+    "results/scores.json"
+   ],
+   "checks": [
+    "S['prediction']['rules']['failure']['score_minus']['lo'] < 0",
+    "S['prediction']['rules']['failure']['advantage']['lo'] > 0",
+    "S['prediction']['rules']['score']['gain']['mean'] >= S['prediction']['rules']['failure']['gain']['mean']"
+   ]
+  },
+  {
+   "id": "strict-objectives",
+   "where": "abstract, results A",
+   "claim": "For the fast and the precise objective on Can, steering all phases is better than steering the selected phase.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['against']['can_fast']['everywhere']['hi'] < 0",
+    "S['against']['can_precise']['everywhere']['hi'] < 0"
+   ]
+  },
+  {
+   "id": "original-task",
+   "where": "results A",
+   "claim": "Adapting Square to the fast objective with all phases steered lowers its benchmark success. Steering the selected phase does not.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['cells']['square_fast']['everywhere']['success']['mean'] < S['cells']['square_fast']['frozen']['success']['mean'] - 0.05",
+    "S['cells']['square_fast']['selected']['success']['mean'] >= S['cells']['square_fast']['frozen']['success']['mean']"
+   ]
+  },
+  {
+   "id": "deeper-grasp",
+   "where": "abstract, analysis A",
+   "claim": "On Can the steered robot closes lower on the can, well-placed closings become more than twice as frequent, and they succeed equally often with and without steering.",
+   "evidence": [
+    "results/grasps.json"
+   ],
+   "checks": [
+    "S['grasps']['can_success']['methods']['selected']['mean']['hi'] < S['grasps']['can_success']['methods']['frozen']['mean']['lo']",
+    "S['grasps']['can_success']['methods']['selected']['placed']['mean'] > 2 * S['grasps']['can_success']['methods']['frozen']['placed']['mean']",
+    "abs(S['grasps']['can_success']['methods']['selected']['success_placed']['mean'] - S['grasps']['can_success']['methods']['frozen']['success_placed']['mean']) < 0.05"
+   ]
+  },
+  {
+   "id": "handle",
+   "where": "analysis A",
+   "claim": "On Square, steering the reach makes closings on the handle more frequent. Steering the grasp does not.",
+   "evidence": [
+    "results/grasps.json"
+   ],
+   "checks": [
+    "S['grasps']['square_success']['methods']['reach']['placed']['mean'] > S['grasps']['square_success']['methods']['frozen']['placed']['mean'] + 0.08",
+    "abs(S['grasps']['square_success']['methods']['grasp']['placed']['mean'] - S['grasps']['square_success']['methods']['frozen']['placed']['mean']) < 0.05"
+   ]
+  },
+  {
+   "id": "budget-square",
+   "where": "abstract, results, conclusion",
+   "claim": "On Square the advantage of the selected phase over steering all phases disappears with four times the updates, and the selected phase with 10,000 updates is as good as all phases with 40,000 (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['budget']['square_success']['minus_everywhere']['selected']['40000']['lo'] < 0 < S['budget']['square_success']['minus_everywhere']['selected']['40000']['hi']",
+    "S['budget']['square_success']['more']['everywhere']['lo'] > 0",
+    "S['budget']['square_success']['rate']['selected']['10000']['mean'] >= S['budget']['square_success']['rate']['everywhere']['40000']['mean']"
+   ]
+  },
+  {
+   "id": "budget-can",
+   "where": "abstract, results, conclusion",
+   "claim": "On Can steering all phases is better than the grasp alone with four times the updates, and the grasp alone with 10,000 updates gives most (more than 70 percent) of that gain (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['budget']['can_success']['minus_everywhere']['selected']['40000']['hi'] < 0",
+    "(S['budget']['can_success']['rate']['selected']['10000']['mean'] - S['cells']['can_success']['frozen']['objective']['mean']) / (S['budget']['can_success']['rate']['everywhere']['40000']['mean'] - S['cells']['can_success']['frozen']['objective']['mean']) > 0.7"
+   ]
+  },
+  {
+   "id": "baselines-can",
+   "where": "results",
+   "claim": "On Can the DSRL-style actor is better than the selected phase.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['against']['can_success']['dsrl_style']['hi'] < 0"
+   ]
+  },
+  {
+   "id": "baselines-square",
+   "where": "results",
+   "claim": "On Square, with 10,000 updates, the selected phase is better than every interface that steers all phases, in every replicate.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['against']['square_success'][m]['wins'] == 5 and S['against']['square_success'][m]['lo'] > 0 for m in ('dsrl_style', 'pss_style', 'random_k8', 'everywhere'))"
+   ]
+  },
+  {
+   "id": "repair-break",
+   "where": "analysis",
+   "claim": "On Square the selected phase repairs more episodes than it breaks, steering all phases does not (10,000 updates).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['repair']['square_success']['selected']['repaired']['mean'] > S['repair']['square_success']['selected']['broken']['mean'] + 0.05",
+    "S['repair']['square_success']['everywhere']['repaired']['mean'] < S['repair']['square_success']['everywhere']['broken']['mean']"
+   ]
+  },
+  {
+   "id": "phases-square",
+   "where": "analysis, number of phases",
+   "claim": "On Square, with 10,000 updates, success falls with every further steered phase.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "(c := S['cells']['square_success'])['selected']['objective']['mean'] > c['top2']['objective']['mean'] > c['top3']['objective']['mean'] > c['everywhere_phase']['objective']['mean']"
+   ]
+  },
+  {
+   "id": "directions",
+   "where": "analysis, directions",
+   "claim": "Noise directions computed for each phase are not better than the same directions assigned to the wrong phases, and on Square random directions are better.",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['pairs'][k]['phase_k8-shuffled_k8']['lo'] < 0 for k in ('can_success', 'square_success'))",
+    "S['pairs']['square_success']['randphase_k8-phase_k8']['lo'] > 0"
+   ]
+  },
+  {
+   "id": "few-episodes",
+   "where": "introduction, analysis, conclusion",
+   "claim": "With 300 source episodes the selected phase has no advantage over steering all phases, and the score names the phase of the full data in only 4 (Can) and 3 (Square) of 5 replicates, with 600 in all.",
+   "evidence": [
+    "results/main.jsonl.gz",
+    "results/scores.json"
+   ],
+   "checks": [
+    "S['pairs']['can_success']['selected_n300-everywhere_n300']['mean'] < 0",
+    "S['pairs']['square_success']['selected_n300-everywhere_n300']['lo'] < 0",
+    "[S['sensitivity'][k]['first_episodes'][n] for k in ('can_success', 'square_success') for n in ('300', '600')] == [0.8, 1.0, 0.6, 1.0]"
+   ]
+  },
+  {
+   "id": "online",
+   "where": "results, online",
+   "claim": "Online, all three noise methods end at the same level on Square, and the selected phase has the higher learning curve than all phases. On Can the DSRL-style actor ends higher than the selected phase.",
+   "evidence": [
+    "results/online.jsonl.gz"
+   ],
+   "checks": [
+    "all(abs(S['online']['square_success']['against'][m]['mean']) < 0.02 for m in ('everywhere', 'dsrl_style'))",
+    "S['online']['square_success']['against_auc']['everywhere']['lo'] > 0",
+    "S['online']['can_success']['against']['dsrl_style']['hi'] < 0"
+   ]
+  },
+  {
+   "id": "second-policy",
+   "where": "abstract, introduction, results, conclusion",
+   "claim": "For the second Can policy and precise placing the score selects the place phase in every replicate, this phase gains most, and the mean score orders all four phases like the gains.",
+   "evidence": [
+    "results/main.jsonl.gz",
+    "results/scores.json"
+   ],
+   "checks": [
+    "set(S['second_policy']['prediction']['picks']['score']['can8_precise']) == {'place'}",
+    "S['second_policy']['prediction']['rules']['score']['spearman'] == 1",
+    "S['second_policy']['prediction']['rules']['score']['advantage']['lo'] > 0.15"
+   ]
+  },
+  {
+   "id": "thresholds",
+   "where": "analysis, robustness",
+   "claim": "For benchmark success the selected phase does not change under any of the six changed thresholds of the phase rule.",
+   "evidence": [
+    "results/scores.json"
+   ],
+   "checks": [
+    "all(v == 1 for k in ('can_success', 'square_success') for v in S['sensitivity'][k]['rule'].values())"
+   ]
+  },
+  {
+   "id": "budget-long",
+   "where": "abstract, introduction, results, conclusion",
+   "claim": "With 160,000 updates steering all phases is better than the selected phase on both tasks (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['budget'][k]['minus_everywhere']['selected']['160000']['hi'] < 0 for k in ('can_success', 'square_success'))"
+   ]
+  },
+  {
+   "id": "eight-directions-long",
+   "where": "results, interfaces",
+   "claim": "On Square the two interfaces with eight directions stay below the selected phase also with 40,000 updates (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['cells']['square_success'][m]['objective']['mean'] < S['budget']['square_success']['rate']['selected']['40000']['mean'] - 0.05 for m in ('pss_style_x4', 'random_k8_x4'))"
+   ]
+  },
+  {
+   "id": "phases-long",
+   "where": "analysis, number of phases",
+   "claim": "With 40,000 updates one, two, three and four steered phases are level on Square, all within four points (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "max(v := [S['budget']['square_success']['rate']['selected']['40000']['mean'], *(S['cells']['square_success'][m]['objective']['mean'] for m in ('top2_x4', 'top3_x4', 'everywhere_phase_x4'))]) - min(v) < 0.04"
+   ]
+  },
+  {
+   "id": "less-noise-can",
+   "where": "abstract, introduction, results, conclusion",
+   "claim": "On Can half the noise, without learning, raises benchmark success by more than 20 points, everywhere and in the grasp phase alone. The trained actor of the grasp is better by about five points (exploratory).",
+   "evidence": [
+    "results/extra.json",
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "S['mixed']['can_success']['half_noise']['minus']['frozen']['lo'] > 0.2",
+    "S['mixed']['can_success']['half_noise_selected']['minus']['frozen']['mean'] > 0.2",
+    "-0.1 < S['mixed']['can_success']['half_noise_selected']['minus']['selected']['mean'] < 0",
+    "S['mixed']['can_success']['half_noise_selected']['minus']['selected']['hi'] < 0",
+    "max(S['mixed']['can_success'][n]['mean'] for n in ('zero_noise', 'quarter_noise', 'most_noise')) < S['mixed']['can_success']['half_noise']['mean']"
+   ]
+  },
+  {
+   "id": "less-noise-others",
+   "where": "abstract, introduction, results",
+   "claim": "Less noise does not help on Square or, in the selected phase, for precise placing with the second Can policy. The trained actors of the selected phase do (exploratory).",
+   "evidence": [
+    "results/extra.json",
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['mixed']['square_success'][n]['minus']['frozen']['lo'] < 0 for n in ('zero_noise', 'quarter_noise', 'half_noise', 'most_noise', 'half_noise_selected', 'zero_noise_selected'))",
+    "all(S['mixed']['square_success'][n]['minus']['selected']['hi'] < 0 for n in ('half_noise', 'most_noise', 'half_noise_selected'))",
+    "all(S['second_policy']['mixed'][n]['selected_minus']['lo'] > 0.2 for n in ('half_noise', 'half_noise_selected'))",
+    "abs(S['second_policy']['mixed']['half_noise_selected']['mean'] - S['second_policy']['cells']['frozen']['objective']['mean']) < 0.03"
+   ]
+  },
+  {
+   "id": "less-noise-where",
+   "where": "results, less noise",
+   "claim": "On Can half the noise in one phase only helps in the grasp and in no other phase (exploratory).",
+   "evidence": [
+    "results/extra.json"
+   ],
+   "checks": [
+    "S['mixed']['can_success']['half_noise_grasp']['minus']['frozen']['lo'] > 0.15",
+    "all(S['mixed']['can_success'][f'half_noise_{p}']['minus']['frozen']['mean'] < 0.05 for p in ('reach', 'transport', 'place'))"
+   ]
+  },
+  {
+   "id": "shift-not-scale",
+   "where": "results, less noise",
+   "claim": "The learned shift of the noise alone gives most of the gain of the actor of the selected phase, the learned noise scale alone less, on both tasks (exploratory).",
+   "evidence": [
+    "results/extra.json"
+   ],
+   "checks": [
+    "all((x := S['mixed'][k])['selected_mean']['minus']['frozen']['mean'] > 0.7 * S['against'][k]['frozen']['mean'] and x['selected_scale']['minus']['frozen']['mean'] < 0.45 * S['against'][k]['frozen']['mean'] for k in ('can_success', 'square_success'))"
+   ]
+  },
+  {
+   "id": "data-not-training",
+   "where": "analysis, data",
+   "claim": "With 300 source episodes, four times the updates do not raise the success of the selected phase to that with 1200 episodes and 10,000 updates (exploratory).",
+   "evidence": [
+    "results/main.jsonl.gz"
+   ],
+   "checks": [
+    "all(S['cells'][k]['selected_n300_x4']['objective']['mean'] < S['cells'][k]['selected']['objective']['mean'] - 0.08 for k in ('can_success', 'square_success'))"
+   ]
+  },
+  {
+   "id": "less-noise-grasp",
+   "where": "analysis, what steering changes",
+   "claim": "On Can half the noise in the grasp phase, without an actor, lowers the closing point and makes well-placed closings as frequent as the trained actor does, within ten points (exploratory).",
+   "evidence": [
+    "results/grasps.json"
+   ],
+   "checks": [
+    "(g := S['grasps']['can_success']['methods'])['half_noise_selected']['mean']['hi'] < g['frozen']['mean']['lo']",
+    "abs((g := S['grasps']['can_success']['methods'])['half_noise_selected']['placed']['mean'] - g['selected']['placed']['mean']) < 0.1"
+   ]
+  },
+  {
+   "id": "robust-position",
+   "where": "analysis, robustness",
+   "claim": "With a position error of 10 mm (s.d.) the selected phase stays better than no steering on both tasks. With 20 mm it does on Can and not on Square, where every method is below 15 percent.",
+   "evidence": [
+    "results/extra.json"
+   ],
+   "checks": [
+    "all(S['offsets'][k]['gain']['selected']['0.01']['lo'] > 0 for k in ('can_success', 'square_success'))",
+    "S['offsets']['can_success']['gain']['selected']['0.02']['lo'] > 0",
+    "S['offsets']['square_success']['gain']['selected']['0.02']['lo'] < 0.02",
+    "all(v['0.02']['mean'] < 0.15 for v in S['offsets']['square_success']['rate'].values())"
+   ]
+  }
+ ]
 }

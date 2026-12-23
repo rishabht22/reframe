@@ -1,0 +1,102 @@
+\section{Analysis and Ablations}
+\label{sec:analysis}
+
+\subsection{What does steering change?}
+\label{sec:physical}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.96\textwidth]{paths.pdf}
+  \caption{Paths of the gripper around the object until it closes for the first time, in the first 60 evaluation episodes of replicate 1. Both
+  policies see the same initial positions and the same noise. Gray: the can from the side and the nut from above. The frozen policy often closes at
+  the rim of the can or beside the handle of the nut. Illustrative, aggregate numbers are in \cref{fig:grasps}.}
+  \label{fig:paths}
+\end{figure*}
+
+We replayed 100 evaluation episodes per replicate and recorded where the
+gripper closes on the object for the first time (\cref{fig:paths,fig:grasps}).
+
+On Can the frozen policy closes too early. On average the gripper is \CloseCanSuccessFrozen{} mm above the centre of the can at that moment, close to the
+height of its rim (40 mm). The actor in the grasp phase lets the gripper descend further, to \CloseCanSuccessSelected{} mm. We call a
+closing \emph{well placed} if the gripper centre is inside the outline of the can and at least 10 mm below the rim. This holds in
+\HeldCanSuccessFrozen\% of the episodes without steering and in \HeldCanSuccessSelected\% with it, and well-placed closings lead to success equally
+often in both cases (\HeldOkCanSuccessFrozen\% and \HeldOkCanSuccessSelected\%). Steering thus does not teach the robot anything new. It makes a grasp common that
+the policy already knew. Halving the noise in the grasp phase without an actor (\cref{sec:noise}) does the same: the gripper closes at \CloseCanSuccessHalfNoise{} mm, and
+the closing is well placed in \HeldCanSuccessHalfNoise\% of the episodes. A good grasp also pays later in the episode: \CarriedCanSuccessSelected\% instead of \CarriedCanSuccessFrozen\% of the lifted cans arrive
+near the goal, so fewer are lost on the way (\cref{tab:behaviour}).
+
+On Square the gripper has to close on the handle of the nut. The frozen policy does so in \HeldSquareSuccessFrozen\% of the episodes, and with steering in the
+reach phase in \HeldSquareSuccessReach\%. Steering in the grasp phase leaves this number at \HeldSquareSuccessGrasp\%, although the actions react most strongly
+to the noise there. Whether the gripper meets the handle is decided by the way it arrives. A strong reaction to the noise is therefore not
+a sign that steering helps.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{films.pdf}
+  \caption{Single episodes from replicate 1, for illustration. Both rows of a pair start from the same state and use the same noise wherever the
+  policy is not steered. Top: the first evaluation episode that only the steered policy solves. The frozen policy closes 18 mm higher on the can and loses it on the
+  way, and it leaves the nut lying on top of the peg. Bottom: the first episode that only the frozen policy solves.}
+  \label{fig:films}
+\end{figure*}
+
+\subsection{Is it better to train the phases separately?}
+\label{sec:why}
+One actor for all phases may suffer from sharing its network and its updates. We therefore trained four actors, one for each phase, and used them together without further
+training, each in its own phase. We compare them with one actor for all phases at the same total number of updates. With 10\,000 updates the four actors reach \BudgetCanSuccessComposedMid\% on
+Can and \BudgetSquareSuccessComposedMid\% on Square (one actor: \BudgetCanSuccessAllMid\% and \BudgetSquareSuccessAllMid\%). With 40\,000 updates they reach \BudgetCanSuccessComposedHigh\% and
+\BudgetSquareSuccessComposedHigh\% (one actor: \BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%). In the other three conditions the difference at 40\,000 updates is also small
+(four actors minus one: \BudgetDiffCanFastComposedHigh, \BudgetDiffCanPreciseComposedHigh{} and \BudgetDiffSquareFastComposedHigh). The phases can thus be trained one by one and
+combined later, but we see no clear benefit. What steering
+everywhere lacks at the registered budget is training, not structure.
+
+\subsection{How many phases, and which directions?}
+\label{sec:ablations}
+\textbf{Number of phases.} We added phases in the order of their score, with the KL limit in each phase (\cref{app:ablations}). On Square every further phase lowers the
+success at 10\,000 updates, from \SquareSuccessSelected\% for one phase over \SquareSuccessTopTwo\% and \SquareSuccessTopThree\% to \SquareSuccessAllPhase\% for four. On Can the
+number of phases makes no clear difference (\CanSuccessSelected\%, \CanSuccessTopTwo\%, \CanSuccessTopThree\% and \CanSuccessAllPhase\%). With 40\,000 updates the order on Square disappears
+(\BudgetSquareSuccessSelectedHigh\%, \SquareSuccessTopTwoLong\%, \SquareSuccessTopThreeLong\% and \SquareSuccessAllPhaseLong\%). More phases need more training, they do not harm by themselves.
+
+\textbf{Different directions for each phase.} One could also expect that an actor with only eight noise directions needs its own directions in each phase. It does not. Directions that were
+computed for each phase are not better than the same directions assigned to the wrong phases (\cref{app:ablations}). In our tasks \emph{when} to steer matters more than along which directions.
+
+\subsection{How much data is needed?}
+\label{sec:data}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{data.pdf}
+  \caption{Success after the offline stage against the number of source episodes. With fewer episodes the phase is also selected
+  from fewer episodes. Filled: 10k updates (registered). Open: 40k updates.}
+  \label{fig:data}
+\end{figure}
+The advantage of a selected phase depends on many recorded episodes (\cref{fig:data}). With 300 instead of 1200 source episodes no method is clearly better than the frozen policy on Square:
+the selected phase reaches \SquareSuccessSelectedNB\% and all phases \SquareSuccessAllNB\% (frozen: \SquareSuccessFrozen\%). On Can both still help, but steering all phases (\CanSuccessAllNB\%) now has the
+higher mean than the selected phase (\CanSuccessSelectedNB\%). With 100 episodes little is left of the gains.
+
+One reason is the choice of the phase. For benchmark success, the first 600 episodes name the same phase as all 1200 in every replicate. The first 300 do so in
+\SameCanSuccessNB{} of five replicates on Can and \SameSquareSuccessNB{} on Square, and the first 100 in \SameCanSuccessNA{} and \SameSquareSuccessNA.
+The wrong phase explains only a part of the loss. An actor that is trained on 300 episodes in the phase that all episodes select reaches \CanSuccessBestNB\% on Can and \SquareSuccessBestNB\%
+on Square. More training does not replace data either: with 40\,000 updates on 300 episodes the selected phase has \CanSuccessSelectedNBLong\% and \SquareSuccessSelectedNBLong\%, and all phases have
+\CanSuccessAllNBLong\% and \SquareSuccessAllNBLong\%. On Can, half the noise (\cref{sec:noise}) needs no recorded episodes and does as well as the actors that learned from 300.
+
+\subsection{Robustness}
+\label{sec:robustness}
+\textbf{Phase thresholds.} We computed the score again with other distances in the phase rule: 8 or \SI{12}{\centi\metre} for the start of the grasp, 10 or
+\SI{25}{\milli\metre} for a lifted object, and a goal radius that is \SI{3}{\centi\metre} smaller or larger. For benchmark success the selected phase never changed. Over all five
+conditions it stayed the same in \SameRuleMin\% to \SameRuleMax\% of the replicates, depending on the threshold.
+
+\textbf{Object position.} In each of 100 evaluation episodes per replicate we added a constant error to the observed object position, with a standard deviation of 10 or \SI{20}{\milli\metre} per horizontal
+axis (\cref{fig:offsets}). All policies suffer. With \SI{10}{\milli\metre} the advantage of steering remains: the selected phase has \OffsetOneCanSuccessSelected\% on Can (not steered
+\OffsetOneCanSuccessFrozen\%) and \OffsetOneSquareSuccessSelected\% on Square (\OffsetOneSquareSuccessFrozen\%). With \SI{20}{\milli\metre} a part of it is left on Can (\OffsetTwoCanSuccessSelected\% against
+\OffsetTwoCanSuccessFrozen\%) and nothing on Square, where every method falls below 15\%. Steering makes the grasp more reliable, but it does not repair a wrong estimate of the object pose.
+
+\subsection{Failure cases}
+\label{sec:failures}
+Without steering most failures on Can end in the grasp phase (\FailCanSuccessFrozenGrasp\% of all episodes). The selected actor reduces them to
+\FailCanSuccessSelectedGrasp\%. The remaining failures are spread over all phases, and most of them follow a grasp that did not hold: the can was lifted and
+then lost. On Square \FailSquareSuccessSelectedReach\% of the episodes still end while the robot reaches for the nut, in most cases to pick it up again after it
+was dropped or placed beside the peg, and \FailSquareSuccessSelectedPlace\% end above the peg with a nut that does not slide down. Steering the reach improves the grasp
+that precedes these failures, but it cannot correct the placing itself.
+
+Steering also breaks episodes that the frozen policy solves (\cref{fig:films}, bottom). On Square the selected actor repairs \RepairSquareSuccessSelected\% of the episodes and breaks
+\BreakSquareSuccessSelected\%, with the same start and the same noise. With all phases steered it repairs \RepairSquareSuccessAll\% and breaks \BreakSquareSuccessAll\%. Part of this is chance, because
+any change of the noise moves the episode onto another course. A steering actor should therefore be judged by its success rate, not by the episodes that it repairs.

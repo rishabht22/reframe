@@ -1,13 +1,49 @@
 \section{Introduction}
-\label{sec:intro}
+\label{sec:introduction}
 
-Diffusion and flow policies represent an action chunk as a frozen map from state and Gaussian noise. Online adaptation can leave that map fixed and change only the noise distribution \citep{wagenmaker2025dsrl,ren2024dppo}. A linear subspace of the noise, chosen from reward or from the decoder's local response, is already a strong control interface \citep{ni2026pss}. The question we study is narrower. If the controller is restricted to a low-dimensional mean shift, can a fixed nonlinear reparameterization of the noise, trained on source rewards and required to preserve the standard Gaussian exactly, expose reward structure that no linear subspace of the same dimension can reach?
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{teaser.pdf}
+  \caption{The four phases of both tasks, and benchmark success after steering the noise of the frozen policy \emph{only} in that phase (bars). Dashed
+  line: not steered. Violet lines: steering in all phases, the usual setting, with the same number of updates (solid) and with four times as many (dotted). Bars and lines are means over five replicates with 200 episodes
+  each, error bars are 95\% intervals.}
+  \label{fig:teaser}
+\end{figure*}
 
-Section~\ref{sec:theory} states when such a map can help and when it cannot. The useful quantity is the accessible energy of the mean shift. It is unchanged by orthogonal remixing of the noise, it is zero for some rewards that a single pair rotation can expose, and it is bounded for every Gaussian-preserving map by a normal-score functional of the advantage. Those statements are about one state and a local KL ball. They do not by themselves rank learning curves.
+Robots learn manipulation skills from demonstrations with diffusion policies \cite{chi2023diffusion}, but the result often succeeds only
+part of the time, or it solves the task in another way than the user wants. Retraining a large policy is expensive and can destroy what it
+already does well. A light alternative is to keep the policy frozen and to \emph{steer its noise}. A diffusion policy turns random
+noise into actions, and different noise gives different actions. A small actor that chooses the noise can therefore select better
+behaviour among the motions that the policy already knows \cite{wagenmaker2025dsrl}.
 
-On the Can policy where that comparison was fully run, the trained map loses to the validation-selected linear basis, and matched-KL learning agrees. A synthetic gate run beforehand shows that the same procedure usually misses a planted map of $30\%$ ideal gain, so the Can result is about this procedure. Square success does not move under a nominal $100{,}000$-step budget for any linear basis. The geometry can still change learnability when the reward makes it do so. A pair rotation exposes a sign reward that has gradient zero for every linear interface at the origin, and a layer told that pair can be trained from source rewards through $D=28$ and through moderate reward noise. An untold schedule does not recover that pair. At $D=16$ its selected terminal return matches the identity, and its source energy does not. A coordinate scan recovers it through $D=28$ after a permutation and misses a dense rotation. Searching directions recovers that rotation through $D=16$; at $D=28$ the mean is $6.965$, short of a pre-registered $7$. In a closed loop the extra slope matters when one linear direction cannot reach the target in the budget, and not when it can. The far-target gap is $59.2$ for the oracle residual and $51.5$ for maps that were told the pair.
+Existing methods steer the noise from the beginning of an episode to its end. Yet a manipulation task consists of phases that differ a lot. While
+the arm moves toward an object, many motions are equally good. When the gripper closes, a centimetre decides between success and
+failure. The learner does not know this. It sees one success or failure after 50 to 100 decisions and has to find out which of them
+mattered. Every steered decision that did not matter is a chance to learn something wrong from this weak signal, and to move the policy
+away from behaviour that worked.
 
-\section{Related interfaces}
-\label{sec:related}
+This paper asks whether the physical phases of a task tell us \emph{where} to steer. We split pick-and-place tasks into reach, grasp, transport
+and place, steer the noise of a frozen policy in one phase at a time, and compare with steering everywhere (\cref{fig:teaser}). We also ask
+whether the right phase can be found \emph{before} any adaptation. The frozen policy draws new noise at every decision, so its own recorded
+rollouts already contain thousands of small experiments with the noise. Our \emph{steering score} reads from them how much success a
+learner could gain in each phase.
 
-Latent-space reinforcement learning for diffusion policies optimizes a noise-space actor on top of a frozen decoder \citep{wagenmaker2025dsrl}. Principal steering subspaces select a reward-aware or response-aware basis for that actor \citep{ni2026pss}. Other work perturbs diffusion latents, edits actions, or fine-tunes a low-dimensional representation of the noise \citep{simsir2026lpds,liang2026larbrid,zhang2026pdp}. Exact Gaussian preservation is available from known constructions \citep{morel2023gpf}; it is not a new primitive. What we test is the combination that the energy objective suggests: freeze a source-trained, exactly Gaussian-preserving map, then compare mean-shift learning against the best linear subspace at the same KL and the same interaction budget. We do not claim that noise steering itself is new, and we do not claim that no other nonlinear interface can help.
+We find that one phase carries most of the benefit, and that it is a different phase in each task: the grasp when the robot picks up a can, and the
+reach when it picks up a nut by its handle. The steering score names this phase in every repetition. For a second policy that we did not use in
+development it finds the best phase as well, the placing this time. An actor for one phase needs little training. On the nut
+task it is as good as an actor for all phases that was trained four times as long, and on the can task it gives most of the gain.
+
+The study also shows where this stops. With enough training, steering all phases goes beyond the best single phase on both tasks. When the robot must be fast or precise, the improvement is spread over several phases,
+and steering all of them is usually better. The score needs several hundred recorded episodes. With fewer it often names the wrong phase. And a simple control
+without any learning, half the noise in the same phase, comes close to the actor for one of our three policies, though it does nothing for the other two.
+
+\noindent Our contributions are:
+\begin{itemize}
+  \item the first study, to our knowledge, of phase-selective noise steering for frozen diffusion policies: which phases are worth steering,
+    how many, and whether they need different steering directions;
+  \item a steering score that ranks the phases from recorded rollouts of the frozen policy, without new robot interaction, an expert or labels
+    other than success;
+  \item an evaluation with \runs{} adaptation runs on two robosuite tasks under five objectives, with five independent
+    repetitions, a registered protocol and comparisons with steering everywhere, with published noise interfaces and with action residuals. It also shows
+    that the ranking of steering methods can change with the amount of training.
+\end{itemize}

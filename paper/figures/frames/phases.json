@@ -1,0 +1,24 @@
+{
+ "can": {
+  "ckpt": "can_dppo_e5000",
+  "seed": 10000001,
+  "decisions": {
+   "reach": 4,
+   "grasp": 17,
+   "transport": 27,
+   "place": 37
+  },
+  "episode": "source rollout of the frozen policy"
+ },
+ "square": {
+  "ckpt": "square_dsrl_td100_e3000",
+  "seed": 10000000,
+  "decisions": {
+   "reach": 6,
+   "grasp": 33,
+   "transport": 41,
+   "place": 54
+  },
+  "episode": "source rollout of the frozen policy"
+ }
+}

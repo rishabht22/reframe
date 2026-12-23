@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{microtype,graphicx,booktabs}
+\usepackage{hyperref}
+\usepackage{xurl}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2027}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\input{macros}
+\icmltitlerunning{Reward Steering in Frozen Diffusion Policies}
+\begin{document}
+\twocolumn[
+\icmltitle{Reward Steering in Frozen Diffusion Policies}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous Institution}
+\icmlcorrespondingauthor{Anonymous}{anon.email@domain.com}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+A frozen diffusion policy decodes Gaussian noise into an action chunk. A zero mean shift leaves the initial action law unchanged. We ask whether an exactly Gaussian-preserving nonlinear reparameterization, fit on source rewards and then frozen, makes later mean-shift learning faster than linear steering at the same latent KL. On a Can policy it does not. The map's held-out gain over the validation-selected linear basis is $-9.7\%$ [$-22.0\%$, $4.9\%$], and its matched-KL curve is not faster. On Square, a nominal $100{,}000$-step budget does not move success for any basis we tried. The geometry can still matter. A pair rotation turns a sign reward into a coordinate: exact natural gradient reaches $5.657$ while every linear interface stays at $0$, and a learned map reaches $5.068$. The same comparison reverses on a product reward. When the reward also has a linear term, a rotation that leaves that term fixed reaches $8$ against $5.657$ for full-space identity, and a layer told the pair keeps return $7.675$ in $D=28$. An untold schedule does not find the pair. At $D=16$ the selected terminal return matches the identity, $5.657$, while its source energy and early path do not, and at $D=28$ the selected return is $4.889$. A coordinate scan finds that pair after a permutation (mean return $7.98$ through $D=28$) and misses a dense rotation. A direction search recovers the rotation at $D=16$ and reaches $6.965$ at $D=28$, short of a pre-registered $7$. In closed loop a nearby target erases the gap. For a far target the oracle residual leads by $59.2$ return points at update $40$; maps trained on the one-step reward, and told the pair, lead by $51.5$.
+\end{abstract}
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/theory}
+\input{sections/results}
+\clearpage
+\section*{Impact Statement}
+The study examines post-training steering of frozen diffusion policies in simulation. Its analysis concerns local
+reward gains and early learning under a fixed interaction budget. Deployment on physical robots requires evidence
+about behavior outside these simulators and about the effects of reward choices on safety.
+\section*{AI Disclosure Statement}
+We used Claude Code, Codex, and Grok to help design experiments, develop and check mathematical arguments, implement and
+debug code, review literature, analyze run records, and draft text. The project verifies these outputs through numerical
+tests, separate implementations of the reported calculations, frozen run records, and checks against primary sources.
+The experimental policies use frozen diffusion decoders and PPO steering. The robot data come from simulation and the
+synthetic data come from specified probability models.
+\bibliographystyle{icml2027}
+\bibliography{references}
+\appendix
+\input{appendix/proofs}
+\end{document}

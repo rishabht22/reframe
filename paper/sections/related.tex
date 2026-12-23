@@ -1,0 +1,36 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Steering frozen generative policies.} DSRL \cite{wagenmaker2025dsrl} trains an actor on the initial noise of a frozen diffusion
+policy. Later work changes the interface: PSS \cite{ni2026pss} steers the few noise directions to which the action responds most,
+LoRN \cite{liu2026lorn} uses a random low-dimensional projection, LP-DS \cite{simsir2026lpds} limits a learned noise perturbation, and
+ZPRL \cite{yu2026zprl} steers a bottleneck latent. TMRL \cite{hong2026tmrl} also varies how strongly the policy sees its context, RFS
+\cite{su2026rfs} adds an action residual, FRS \cite{tang2026frs} inverts coarse actions, and AWLS \cite{tang2026awls} and DS-GRPO
+\cite{huang2026dsgrpo} train the noise actor from demonstrations. All of them steer during the whole episode. PSS names steering
+directions that change with the state as future work. We ask an earlier question: in which part of the task should the noise be
+steered at all?
+
+\textbf{Changing the noise without an actor.} Patil et al.\ \cite{patil2026golden} replace the random noise of a frozen policy by one constant
+vector that they find by random search in the simulator. For the DPPO policies on robomimic they test 5000 vectors in 100 environments each. On Can the best
+vector raises success from 42.8\% to 80.8\%, on Square no vector beats the original policy. Clemente et al.\ \cite{clemente2025genetic} reduce
+the noise that is injected during denoising. We therefore also test how far smaller noise alone gets, without any learning.
+
+\textbf{Residual reinforcement learning.} A residual policy adds a learned correction to the actions of a base controller
+\cite{johannink2019residual,silver2018residual}, also for diffusion policies \cite{ankile2024resip,yuan2024decorator,ma2026dawn}. We
+include such a baseline.
+
+\textbf{Choosing where to adapt.} Enwerem et al.\ \cite{enwerem2026allocation} estimate in which phase a residual would help by
+replacing the policy with an expert controller, one phase at a time. RouteRLT \cite{zhu2026routerlt} and RL Token
+\cite{xu2026rltoken} train specialists for precision stages that people label or select, and ARC \cite{singh2026arc} learns from human
+corrections when to act. Probabilistic Chunk Masking \cite{bagaria2026pcm} saves computation when it fine-tunes a
+vision-language-action policy: it spends gradients mainly in phases where the actions of successful and failed rollouts differ. We use
+its signal as an alternative predictor. DreamAvoid \cite{fan2026dreamavoid} searches for better actions only in critical phases, which it
+learns from labels. Yang et al.\ \cite{yang2026notwhere} push vision-language-action policies in different phases and find
+that the approach is more fragile than the grasp. We need no expert, annotation or perturbation, and we study noise steering
+instead of action corrections.
+
+\textbf{Critical states.} The idea that few states decide the outcome is older \cite{huang2018critical,jacq2022lazy}. CODA
+\cite{dieckow2026coda} finds them with a budget of interventions. Critical-State RL \cite{chen2026critical} trains
+tool-using language models only at calls whose own effect on the reward can be separated from later randomness. Our score applies
+a similar idea to a robot policy. It also asks whether the available data suffice to learn which noise is better, because a phase
+that matters is of no use if the learner cannot find the improvement.

@@ -1,0 +1,28 @@
+\section{Limitations}
+\label{sec:limitations}
+
+\textbf{Simulation and state observations.} All results come from two simulated pick-and-place tasks with one robot arm and three policies that
+observe the object pose. We did not test images, contact-rich assembly, long tasks with many stages, or a real robot. The policies
+are small networks. Large vision-language-action models may respond differently to noise.
+
+\textbf{Phases by hand.} The phase rule needs the object position, a goal position and a few distances. It fits tasks in which one object is
+picked and placed. Other tasks need other phases, and a real robot needs an estimate of the object pose. We test how errors of that
+estimate affect the result, but not learned phases.
+
+\textbf{Data.} The score and the offline stage need rollouts in which the frozen policy sometimes succeeds and sometimes fails, and here
+they needed several hundred of them. A policy that almost always fails gives no signal. In simulation these rollouts are cheap,
+on a robot 1200 episodes would take days.
+
+\textbf{First-order prediction.} The score assumes a small change of the noise and looks at each phase alone. It does not predict how phases act
+together, or how far an actor can go before it leaves the behaviour that the critic knows.
+
+\textbf{Comparison methods.} The DSRL-style and PSS-style baselines are our implementations inside one learner. They are not reproductions of
+the published systems, which use other networks, more interaction and other tasks. We tuned them on development episodes with one seed. We did not compare with fine-tuning the
+weights of the policy.
+
+\textbf{Choice of the noise scale.} The control in \cref{sec:noise} was evaluated at five scales and we did not choose the scale on separate episodes. Its best result on Can is therefore slightly
+optimistic. A search for a single good noise vector, which works on Can \cite{patil2026golden}, was not repeated here because it needs many more simulated episodes.
+
+\textbf{Statistics.} Five independent repetitions with 200 evaluation episodes each detect differences of roughly ten points. Smaller
+differences between methods remain open. Only the two registered comparisons are confirmatory, and the other intervals are not corrected for their number. All repetitions of a condition adapt
+the same pretrained checkpoint, so the intervals do not cover differences between pretrained policies.

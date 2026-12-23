@@ -1,10 +1,74 @@
-\section{Estimation and control}
+\section{Method}
 \label{sec:method}
 
-The decoder is a released diffusion or flow policy, run with eight DDIM steps. The action chunk has horizon $4$ and action dimension $7$, so the noise dimension is $D=28$. The initial noise is not clipped. At zero shift the linear controllers pass the decoder the same noise sample, and the implementation checks that their initial evaluation episodes match.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=.98\textwidth]{method.pdf}
+  \caption{Phase-selective steering. A fixed rule reads the manipulation phase from the observation. In the selected phase a small
+  actor chooses the noise of the frozen diffusion policy. In all other phases the policy receives ordinary Gaussian noise and
+  behaves as it was trained.}
+  \label{fig:method}
+\end{figure*}
 
-\textbf{Probe.} For each checkpoint we draw disjoint fit, validation, and test states ($128$, $64$, and $128$), with $256$ estimation draws and $32$ independent normalizer draws per state. The advantage in a state is the return minus the mean return of that state's normalizer draws. Accessible energy uses the all-pairs estimator, normalized by the per-state second moment, with an episode-clustered bootstrap interval. The linear comparator is whichever of the all-pairs reward-linear basis and the PSS-style response basis has higher validation energy. Random bases are Haar frames tied to the reinforcement-learning seeds. The numerical test read of the Can e5000 extension happened once, after the bases and the map were frozen. Before that freeze, a progress check read the chunk index and the simulated step total of nine test states, indices 0--7 and 9. Those totals carry outcome information, because episodes end at success. The check did not read noise, rewards, or advantages, and no design choice was changed afterward. The nine states were kept. Dropping them leaves the gain at $-9.3\%$ $[-22.9\%, 6.6\%]$. That split is not read again.
+The method first records rollouts of the frozen policy. From these it decides in which phase to steer, and with the same rollouts it
+trains an actor that steers only there (\cref{fig:method}).
 
-\textbf{Map.} The nonlinear interface is a stack of Gaussian-preserving pair rotations with shared angle networks. It is trained only on source states, then frozen. The go rule, fixed before the test read, required a gain of at least $15\%$ over the selected linear basis, a paired $95\%$ interval above zero, and a positive sign in at least two of three draw blocks. A synthetic gate with a known map of $30\%$ ideal gain was required to recover that gain often enough before a positive real-data result would be read as evidence for nonlinear maps in general. The gate was not passed. No further map is trained on the sealed Can or Square splits. Later synthetic maps use new rewards and are not a second look at those test states.
+\subsection{Phases}
+A pick-and-place episode passes through four phases: \emph{reach}, \emph{grasp}, \emph{transport} and \emph{place}. We read the
+phase from the observation that the policy receives anyway. If the gripper is more than \SI{10}{\centi\metre} away from the object,
+the phase is reach. If it is closer and the object rests on the table, the phase is grasp. If the object is lifted by more than
+\SI{1.5}{\centi\metre}, the phase is place within a fixed distance of the goal and transport elsewhere. The rule has no memory. A robot
+that misses the object and moves away is in the reach phase again.
 
-\textbf{Reinforcement learning.} The actor is a small state-dependent mean $\mu(s)$ in the chosen $k$-dimensional coordinates. The critic is separate. Each update samples $2048$ decisions and steps the actor until the mean latent KL from the previous policy is $0.01$, or for at most $20$ epochs. The nominal budget is $100{,}000$ training environment steps. An update is not truncated, so the executed count overshoots that budget. On the matched-KL runs here the executed totals are $106{,}141$ to $106{,}253$ on Can e5000, $105{,}827$ to $105{,}919$ on Can e8000, and $106{,}266$ to $106{,}313$ on Square. Evaluation is $50$ episodes every $10{,}000$ steps and $100$ at the end, and evaluation steps are not charged to the budget. The reward is task success. Normalized AUC integrates the piecewise-linear success curve only up to $100{,}000$, using the post-budget evaluation as the last interpolation knot. Final success is the evaluation after the last update. Three seeds are not a significance claim. Full steering ($k=28$) is reported beside the $k=8$ methods and is not given extra KL.
+\subsection{Steering score: where will steering pay off?}
+\label{sec:score}
+The frozen policy draws new noise at every decision, so its own rollouts already contain many small experiments: some noise draws were
+followed by success and others were not. We use them in two steps.
+
+\textbf{Fit.} On one part of the source episodes we fit critics $Q(s, a)$ that predict the outcome from the observation and the executed
+chunk. On a second part we fit a value function $V(s)$ that sees only the observation.
+
+\textbf{Test.} On a third part we compute for every decision how much the critics prefer the executed chunk to chunks from fresh noise,
+\begin{equation}
+  A_t = Q(s_t, a_t) - \tfrac{1}{n} \textstyle\sum_{i=1}^{n} Q\big(s_t, \pi(s_t, w_i)\big), \quad w_i \sim \mathcal{N}(0, I),
+  \label{eq:advantage}
+\end{equation}
+and check whether preferred chunks were really followed by a better course of the episode. We measure the course by $R_t$, the rise of $V$ over
+the decisions after $t$, where later decisions count less and the final value is the outcome itself (the generalised advantage estimate
+\cite{schulman2016gae} with $\lambda = 0.8$). The steering score of phase $p$ is
+\begin{equation}
+  S_p = b_p\, \mathbb{E}\Big[ \sum_{t:\,\mathrm{phase}(s_t) = p} A_t\, R_t \Big],
+  \label{eq:score}
+\end{equation}
+where the expectation is an average over the tested episodes. By the policy gradient theorem, the expectation is the rate at which success
+rises if the noise in phase $p$ is shifted toward what the critics prefer. The factor $b_p = \sqrt{2\kappa / \operatorname{mean}_t
+\operatorname{Var}(Q)}$ sets the size of that shift to $\kappa = 1$ nat per decision, the same limit that we later give the actor. $S_p$ is
+therefore a first-order prediction of the gain in success.
+
+The score is high only if three things hold: the noise changes the action in this phase, the change matters for the outcome, and a
+critic can learn which change is good from the available data. A useless critic scores zero, because it is tested on episodes that it
+has not seen, and $V$ comes from separate episodes so that shared errors of $V$ and $Q$ cannot pass for an effect. The parts rotate
+over four folds, and we average four critics and three random splits. The score needs success labels but no new robot interaction, no expert and no
+adapted policy. We select the phase with the highest score.
+
+\subsection{Steering only in the selected phase}
+The actor is a Gaussian $z \sim \mathcal{N}(\mu_\theta(s), \sigma_\theta(s)^2)$ over the noise. The policy receives
+\begin{equation}
+  w = \begin{cases} z & \text{if } s \text{ is in the selected phase,}\\ \epsilon \sim \mathcal{N}(0, I) & \text{otherwise.}\end{cases}
+  \label{eq:gate}
+\end{equation}
+The actor starts at $\mu = 0$, $\sigma = 1$, which is exactly the frozen policy. Only decisions in the selected phase train the actor.
+
+\textbf{Learning.} We use an off-policy actor-critic. The critic predicts the discounted outcome of the episode. Following
+DSRL \cite{wagenmaker2025dsrl}, it is learned on decoded action chunks and then distilled into a critic $Q(s, z)$ on the noise. The actor
+maximises
+\begin{equation}
+  \mathbb{E}\big[Q(s, z)\big] - \alpha\, \mathrm{KL}\big(\mathcal{N}(\mu_\theta, \sigma_\theta^2)\,\|\,\mathcal{N}(0, I)\big),
+  \label{eq:actor}
+\end{equation}
+where $\alpha$ is adjusted so that the mean KL stays at $\kappa$ per steered decision. This limits how far a single decision moves from
+the pretrained policy. The limit is the same for every interface that we compare, except for the DSRL-style actor of \cref{sec:setup}, which has an entropy bonus instead
+(\cref{app:kl}).
+
+\textbf{Offline stage.} The source rollouts train critic and actor before the robot moves again. For a new objective we only recompute the
+outcomes of the same rollouts. The critic then describes the frozen policy that recorded them, so this stage is a single step of policy improvement. An optional \textbf{online stage} continues with new episodes of the adapted policy.

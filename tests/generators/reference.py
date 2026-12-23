@@ -1,9 +1,12 @@
 """Load the released DPPO / DSRL-fork inference classes in isolation (test-only; never imported by reframe)."""
 import importlib
+import os
 import sys
 from pathlib import Path
 
-EXT = Path("/ICONAS/users/rishabh/reframe/external")
+import pytest
+
+EXT = Path(os.environ.get("REFRAME_EXTERNAL", "external"))       # clones of the DPPO repository (dppo) and of DSRL's fork (dppo-dsrl)
 DSRL_FORK = EXT / "dppo-dsrl"
 DPPO_ORIG = EXT / "dppo"
 
@@ -15,6 +18,8 @@ def _purge():
 
 def load_reference(root: Path, spec, ckpt_path, device="cpu"):
     """Instantiate released DiffusionEval(+DiffusionMLP) exactly as the eval configs do."""
+    if not (root / "model").is_dir():
+        pytest.skip(f"reference code not found at {root} (set REFRAME_EXTERNAL)")
     _purge()
     sys.path.insert(0, str(root))
     try:
