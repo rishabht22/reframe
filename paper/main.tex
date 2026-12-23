@@ -89,7 +89,8 @@ outputs $k$ numbers. As in LP-DS~\cite{simsir2026lpds}, they are added to the sa
 w = \epsilon + U\mu(s),\qquad \epsilon\sim\mathcal{N}(0,I).
 \label{eq:steer}
 \end{equation}
-Only $\mu$ is trained. With $\mu=0$ the robot behaves exactly like the frozen policy, so this is where training starts. With $k=D$ all
+Only $\mu$ is trained. With $\mu=0$ the robot behaves exactly like the frozen policy, so this is where training starts. The noise along the steered
+directions stays random: the controller moves its center. In PSS the output of the controller replaces this part of the noise~\cite{ni2026pss}. With $k=D$ all
 noise directions can be steered. Fig.~\ref{fig:method} shows the whole method.
 
 \subsection{Choosing the directions}

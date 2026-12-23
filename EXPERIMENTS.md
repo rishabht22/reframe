@@ -246,7 +246,7 @@ Interruptions are noted here, as the plan requires. None of them depended on a r
 - 2026-12-23, 02:17 UTC: the container restarted. Six D1 runs of seed 200 were finished. The runs in progress had no checkpoint yet (balanced and raw, seed 201; constant noise, seed 200) and were
   started again from step 0 with the same seeds. The C3 case in progress was also repeated from its start.
 
-### C4, C4b and E5 (2026-12-23, 04:25 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
+### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 
 **Why.** In C3 the best of the eight conditions on both Can policies was the one that keeps all noise *except* the part inside the four balanced directions: success 0.655 against 0.405 with
 all noise (Can e5000) and 0.895 against 0.765 (Can e8000), without any training. It was the best of several conditions, so it needs new episodes and controls. If it is real it matters for the
