@@ -73,3 +73,11 @@ on Can (four replicates at that time). A planned follow-up on new replicates for
 runs, and its code was removed. The same control changes the reading of P2 on Square: the selected phase is better than steering everywhere
 only at the registered budget. The paper reports the registered result together with the budget curve, and it does not claim that steering less gives a better
 final policy.
+
+**R-017 Less noise as a baseline.** While reviewing the results I asked whether the gains need an actor at all, because a trained Gaussian also makes the noise smaller. Halving the
+noise of the frozen policy gave 72% on Can without any learning (frozen 45%, trained actor of the grasp 75%). It gave nothing on Square or in the place phase of the second policy. The control
+is exploratory, but it changes the message for Can, so it is in the abstract, in a results subsection and in the limitations. A follow-up halved the noise in one phase at a
+time. On Can only the grasp responds, which supports the finding about phases without any learner.
+
+**R-018 One phase has a ceiling.** With sixteen times the updates steering all phases is ahead of the selected phase on both tasks (72% against 67% on Square, 83% against 74% on Can). The paper
+now says that selecting a phase saves training and does not give a better final policy. The registered comparison P2 is still reported as registered.

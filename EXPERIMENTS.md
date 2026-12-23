@@ -60,7 +60,7 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   all phases -2.2 [-7.2, 2.8] on Can and +13.4 [10.0, 16.8] on Square. Can fast -16.1, Can precise -18.3, Square fast +1.2.
 - Baselines, 30 runs, registered. Can: DSRL-style 80.1, PSS-style 78.5, random directions 69.9, selected phase 74.8. Square: 52.8, 43.4, 54.6 and 66.1, frozen 54.8.
 - Budget study, exploratory. With four times the updates: Can selected 76.1, all phases 84.7, DSRL-style 89.0. Square 67.0, 65.4, 64.4. The advantage of the selected phase on
-  Square belongs to the small budget (R-016). Further runs in progress.
+  Square belongs to the small budget (R-016). 
 - Separate actors, exploratory. Four single-phase actors used together against one actor with the same total of 10,000 updates: Can 81.0 against 77.0, Square 54.5 against 52.7.
   With 40,000 updates in total no difference either.
 - Sixteen times the updates, exploratory, first attempt invalid. Both finished runs (Square replicate 1, reach and all phases) reported 0% success because the actor
@@ -81,5 +81,12 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   0.5 in the grasp only 69.9, trained actor of the grasp 74.8. Can precise: 0.5 gives 35.8 (frozen 18.1, selected actor 31.0, all phases 49.3). Can fast: 33.3 (27.0, 46.1, 62.2). Square success: 23.9, 39.7, 51.6, 56.4
   (frozen 54.8), 0.5 in the reach only 56.0, trained actor of the reach 66.1. Second Can policy, precise: 32.6, in the place phase only 27.5 (frozen 27.9, trained actor 60.9). So on the first Can policy a large
   part of the gain needs no learning, for the other two policies it does. The fast and precise rates of the first policies come from the same episodes, judged under the other objective.
+- Half the noise in one phase only, exploratory. Can: reach 46.8, grasp 69.9, transport 46.1, place 41.9 (frozen 44.7). Square: 56.0, 55.2, 54.4, 52.0 (frozen 54.8).
 - Untrained DSRL-style noise (1.5 tanh), exploratory: Can 46.6, Square 55.9. The bounded noise alone does not help.
 - Trained actors taken apart, exploratory. Only the shift: selected phase Can 68.6, Square 66.2, all phases 72.8 and 50.6. Only the noise scale: 56.7, 53.9, 53.3 and 55.3.
+- Sixteen times the updates, exploratory, 20 runs with the fixed learner. Can: selected 74.3, all phases 82.6. Square: 67.0 and 71.6. Selected minus all: -8 [-12, -4] and -5 [-9, -1].
+- Other methods with four times the updates, exploratory. Number of phases (1, 2, 3, 4): Square 67.0, 68.7, 67.4, 64.9, Can 76.1, 74.2, 78.8, 80.5. PSS-style: Can 79.7, Square 59.4. Eight random
+  directions: Can 70.6, Square 56.5.
+- Fewer source episodes with four times the updates, exploratory. 300 episodes: Can selected 57.8, all phases 69.1, Square 56.1 and 56.8. 100 episodes: Can 48.7 and 55.3, Square 53.9 and 47.5.
+  With the phase that all 1200 episodes select, trained on 300 episodes: Can 65.7 (four times the updates 62.8), Square 56.7 (56.9). On 100 episodes: Can 56.8 (53.7), Square 53.3 (53.1).
+- Second policy, precise, four times the updates, exploratory: place phase 58.2, all phases 71.8.

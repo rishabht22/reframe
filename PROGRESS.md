@@ -27,3 +27,5 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - 04:58 UTC: registered ablations finished (50 runs). 05:37 UTC: registered runs with fewer source episodes finished (40 runs). Online stage started.
 - 07:06 UTC: registered online stage finished (40 runs). Second policy started.
 - 08:00 UTC: second policy finished (30 runs). All registered stages complete. Exploratory runs with larger update budgets started from commit c473d3f.
+- 10:18 UTC: the new control with less noise and no actor changes the reading of Can (R-017). Follow-ups registered as exploratory before they ran.
+- 14:02 UTC: all 278 exploratory training runs complete. 14:04 UTC: all evaluations of the noise control complete. Robustness evaluations started, the last experiment.
