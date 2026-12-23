@@ -1,0 +1,19 @@
+{
+ "analysis": "results/confirmatory/analysis.json",
+ "out": "paper/figures/performance.pdf",
+ "titles": {
+  "D1": "Can (5000), success",
+  "D2": "Can (8000), precise",
+  "D3": "Can (8000), deadline"
+ },
+ "xlabels": {
+  "D1": "Gain in success (points)",
+  "D2": "Gain in objective (points)",
+  "D3": "Gain in objective (points)"
+ },
+ "short": {
+  "D1": "Success",
+  "D2": "Precise",
+  "D3": "Deadline"
+ }
+}

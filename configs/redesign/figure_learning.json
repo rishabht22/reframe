@@ -1,0 +1,39 @@
+{
+ "ylabel": "Objective met (%)",
+ "out": "paper/figures/learning.pdf",
+ "panels": [
+  {
+   "title": "Can (5000), success",
+   "config": "configs/redesign/d1_can_success.json",
+   "metric": "success",
+   "methods": {
+    "raw": "raw_k4",
+    "balanced": "balanced_k4",
+    "full": "full",
+    "random": "random_k4"
+   }
+  },
+  {
+   "title": "Can (8000), precise",
+   "config": "configs/redesign/d2_can_precise.json",
+   "metric": "objective",
+   "methods": {
+    "raw": "raw_k4",
+    "balanced": "balanced_k4",
+    "full": "full",
+    "random": "random_k4"
+   }
+  },
+  {
+   "title": "Can (8000), deadline",
+   "config": "configs/redesign/d3_can_fast.json",
+   "metric": "objective",
+   "methods": {
+    "raw": "raw_k4",
+    "balanced": "balanced_k4",
+    "full": "full",
+    "random": "random_k4"
+   }
+  }
+ ]
+}

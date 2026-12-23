@@ -1,0 +1,40 @@
+{
+ "experiment": "d2_can_precise",
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "target_xy": [
+  0.1975,
+  0.4025
+ ],
+ "out": "paper/figures/placement.pdf",
+ "panels": [
+  {
+   "title": "Frozen policy",
+   "method": "balanced_k4",
+   "when": 0
+  },
+  {
+   "title": "Raw ranking",
+   "method": "raw_k4",
+   "when": -1,
+   "color": "raw"
+  },
+  {
+   "title": "Balanced ranking (ours)",
+   "method": "balanced_k4",
+   "when": -1,
+   "color": "balanced"
+  },
+  {
+   "title": "All 28 directions",
+   "method": "full",
+   "when": -1,
+   "color": "full"
+  }
+ ]
+}
