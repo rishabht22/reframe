@@ -37,6 +37,17 @@ def noise_filter(cond, folder, d=28):
     return U @ U.T if "keep" in cond else np.eye(d) - U @ U.T
 
 
+class LiftDetector:
+    """Was the object raised by more than ``lift`` after it had come to rest?  Square drops its nut from 6 cm above the table at the start of every episode."""
+
+    def __init__(self, rest_z, lift):
+        self.limit, self.settled, self.lifted = rest_z + lift, False, False
+
+    def update(self, height):
+        self.settled |= bool(height <= self.limit)
+        self.lifted |= bool(self.settled and height > self.limit)
+
+
 def rollouts(cfg, policy, condition, dst):
     import torch
     torch.set_num_threads(1)
@@ -48,16 +59,17 @@ def rollouts(cfg, policy, condition, dst):
     gen, streams = load_generator(p["ckpt"], ddim_steps=8), SeedStreamsV2(cfg["seed"], f"{p['ckpt']}|{cfg['name']}")
     env, P, rows = RobomimicLowdimEnv(task_of(p["ckpt"]), max_episode_steps(p["ckpt"])), torch.as_tensor(noise_filter(cfg["conditions"][condition], p["interfaces"]), dtype=torch.float32), []
     for e in range(cfg["episodes"]):
-        obs, noise, lifted, path = env.reset(streams.int_seed("evaluation", e, 0)), streams.stream("evaluation", e, 1), False, 0.0
+        obs, noise, lift, path = env.reset(streams.int_seed("evaluation", e, 0)), streams.stream("evaluation", e, 1), LiftDetector(rule["rest_z"], rule["lift"]), 0.0
+        lift.update(obs[11])
         while not env.done:
             for a in gen.decode(torch.as_tensor(obs, dtype=torch.float32)[None], (P @ noise.randn(28))[None])[0].numpy().astype(np.float64):
                 last, res = obs, env.step(a)
                 obs = res.obs
                 path += float(np.linalg.norm(obs[:3] - last[:3]))
-                lifted |= bool(obs[11] > rule["rest_z"] + rule["lift"])
+                lift.update(obs[11])
                 if env.done:
                     break
-        rows.append(dict(success=bool(res.success), lifted=lifted, steps=env.t, hand_path_m=round(path, 3)))
+        rows.append(dict(success=bool(res.success), lifted=lift.lifted, steps=env.t, hand_path_m=round(path, 3)))
     code = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(dict(policy=policy, condition=condition, setting=cfg["conditions"][condition], seed=cfg["seed"], commit=code, checkpoint_sha256=gen.checkpoint_sha256, episodes=rows)))

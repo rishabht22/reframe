@@ -22,7 +22,8 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | completed | `results/b7_can_fast_full/table.json` | Yes: the objective rises from 0.34 to 0.51, benchmark success stays (0.82, 0.80). It becomes setting D3 |
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
-| C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
+| C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | completed | `results/c3_noise_parts/table.json` | Without noise all three policies do much worse. Noise in any four directions restores most of it on Can, random ones included. Without the noise in the balanced directions both Can policies do better than with all noise. "Lifted" is not valid for Square, see C3b |
+| C3b | Repeat of two Square cases of C3 (all noise, none) with a corrected measure of "lifted" | `configs/redesign/c3b_square_lift.json` | this commit | 103 | registered | `results/c3b_square_lift/table.json` | |
 | C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | registered | `results/c4_noise_removed/table.json` | |
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | registered | `results/c4b_own_noise_removed/table.json` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
@@ -316,6 +317,29 @@ to the can and then stays there with the gripper open. So the noise seems to tri
 - Predictions, for each of the two Can policies: (1) without noise the object is lifted in fewer than 20% of the episodes (85%); (2) noise in the 4 gripper-only directions brings
   back at least half of the lifts lost without noise (60%); (3) noise in 4 random directions brings back less than half (60%). For Square: (1) holds as well (55%).
 - Descriptive. It decides nothing about the training experiments and is meant to explain what steering a direction can achieve.
+
+**C3 outcome** (2026-12-23, 05:18 UTC; 200 episodes per cell, success / lifted in percent; a 95% interval is about 5 to 7 points to either side):
+
+| Noise | Can e5000 | Can e8000 | Square (success only) |
+|---|---|---|---|
+| All 28 directions | 40.5 / 67.5 | 76.5 / 88.0 | 49.0 |
+| None | 6.5 / 11.0 | 34.0 / 39.0 | 20.0 |
+| Only 4 gripper-only | 54.0 / 73.0 | 83.0 / 91.0 | 43.5 |
+| Only 4 raw | 51.0 / 73.0 | 84.0 / 93.0 | 48.5 |
+| Only 4 balanced | 42.0 / 67.0 | 82.5 / 92.0 | 45.5 |
+| Only 4 random | 45.5 / 73.0 | 79.5 / 89.0 | 34.5 |
+| All but 4 gripper-only | 51.5 / 70.5 | 75.5 / 87.0 | 36.5 |
+| All but 4 balanced | 65.5 / 88.5 | 89.5 / 96.5 | 45.5 |
+
+- Prediction (1), no noise means fewer than 20% lifts: **held on Can e5000, failed on Can e8000** (39%). Not measured on Square (see below).
+- Prediction (2), the gripper-only directions bring back at least half of the lost lifts: held on both Can policies; they bring back all of them.
+- Prediction (3), four random directions bring back less than half: **failed on both Can policies**; they also bring back all of them.
+- **Measurement error, Square.** The simulator releases the nut 6 cm above the table, so the rule "2 cm above its resting height" was met in the first step of every episode and "lifted" reads
+  100% everywhere. The Square column of "lifted" in the committed table is invalid and is not used. Success is not affected, nor is Can, where the can starts at rest. The phase labels of B1 also require
+  the hand to be near the object and are not affected. The script now counts a lift only after the object has come to rest, with a test. C3b repeats the two Square cases that prediction (1) needs, on new
+  episodes of the same seed. The prediction stays as registered (fewer than 20% lifts without noise, 55%).
+- Reading: the policies need *some* randomness, but on Can it hardly matters in which directions. The idea that the noise acts through the gripper directions in particular is not supported.
+  Removing the noise in the balanced directions helps on both Can policies (+25 and +13 points) and not on Square (-3.5). C4 tests this on new episodes.
 
 ### C2 (2026-12-22, before it was computed; B3 still running)
 

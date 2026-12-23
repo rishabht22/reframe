@@ -1,0 +1,20 @@
+{
+ "name": "c3b_square_lift",
+ "policies": {
+  "square": {
+   "ckpt": "square_dsrl_td100_e3000",
+   "interfaces": "square_v1",
+   "rule": "configs/redesign/c1_square.json"
+  }
+ },
+ "conditions": {
+  "all": {
+   "scale": 1
+  },
+  "none": {
+   "scale": 0
+  }
+ },
+ "seed": 103,
+ "episodes": 200
+}

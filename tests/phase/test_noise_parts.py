@@ -39,3 +39,12 @@ def test_replay_removes_the_noise_a_run_steers(tmp_path):
     eps = np.random.default_rng(1).standard_normal(28)
     rest = replay_controllers.outside(tmp_path) @ eps
     assert np.allclose(U.T @ rest, 0) and np.allclose(rest + U @ (U.T @ eps), eps)
+
+
+def test_an_object_that_falls_into_place_is_not_lifted():
+    def lifted(heights):
+        d = noise_parts.LiftDetector(rest_z=0.83, lift=0.02)
+        for h in heights:
+            d.update(h)
+        return d.lifted
+    assert not lifted([0.89, 0.86, 0.826, 0.83]) and lifted([0.89, 0.83, 0.86]) and lifted([0.83, 0.86, 0.83]) and not lifted([0.83, 0.845])

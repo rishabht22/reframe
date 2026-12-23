@@ -4,7 +4,7 @@
   python scripts/figures/mechanism.py [--only a|b]     # -> paper/figures/mechanism.pdf
 
 a: means over five training seeds, bars are 95% t intervals.  b: 200 episodes per point, bars are 95% Wilson intervals; hollow marks give the
-share of episodes in which the object was lifted.
+share of episodes in which the can was lifted.
 """
 import argparse
 import json
@@ -46,7 +46,8 @@ def noise(axes, table):
         for i, (c, _) in enumerate(ROWS):
             r = table[p][c]
             ax.plot(100 * np.array(r["success_ci95"]), [i, i], color=INK, linewidth=1.3, solid_capstyle="round")
-            ax.plot(100 * r["lifted"], i, "o", color=MUTED, markerfacecolor="white", markersize=4, markeredgewidth=0.8)
+            if p != "square":                                                    # C3 counted the falling nut as lifted (EXPERIMENTS.md, C3 outcome)
+                ax.plot(100 * r["lifted"], i, "o", color=MUTED, markerfacecolor="white", markersize=4, markeredgewidth=0.8)
             ax.plot(100 * r["success"], i, "o", color=INK, markeredgecolor="white", markeredgewidth=0.6, markersize=5)
         ax.axvline(100 * table[p]["all"]["success"], color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)), zorder=0)
         ax.set_ylim(len(ROWS) - 0.5, -0.5); ax.set_xlim(0, 100); ax.set_yticks(range(len(ROWS)), [r[1] for r in ROWS] if ax is axes[0] else [])
