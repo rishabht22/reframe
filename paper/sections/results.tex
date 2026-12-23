@@ -53,7 +53,13 @@ DSRL-style actor from \BudgetSquareSuccessDsrlMid\% to \BudgetSquareSuccessDsrlH
 
 On Can the actor for the grasp gains little from more training (\BudgetCanSuccessSelectedMid\% to \BudgetCanSuccessSelectedHigh\%), while steering everywhere rises to \BudgetCanSuccessAllHigh\% and the
 DSRL-style actor to \BudgetCanSuccessDsrlHigh\%. The grasp alone thus gives most of the possible gain with little training, but not all of it.
-\todo{160k; phases at 40k; fast and precise at 40k}
+\todo{160k}
+
+Three further observations support this reading. First, the best phase does not depend on the budget. With 40\,000 updates the grasp on Can and the reach on Square still gain more than the
+average of the other single phases, by \BudgetAdvantageCanSuccess{} and \BudgetAdvantageSquareSuccess. Second, for the fast and the precise objective more training helps
+steering everywhere most. The selected phase minus all phases is then \BudgetDiffCanFastSelectedHigh{} for Can fast, \BudgetDiffCanPreciseSelectedHigh{} for Can precise and
+\BudgetDiffSquareFastSelectedHigh{} for Square fast. Third, too little training can do harm. With 2500 updates steering everywhere lowers success on Square to
+\BudgetSquareSuccessAllLow\%, below the frozen policy, while the selected phase has \BudgetSquareSuccessSelectedLow\%.
 
 \subsection{Can the right phase be found before adaptation?}
 \label{sec:prediction}
