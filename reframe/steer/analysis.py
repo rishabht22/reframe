@@ -15,7 +15,7 @@ CAN, CAN8, SQUARE = "can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000
 CONDITIONS = [(CAN, "success"), (CAN, "fast"), (CAN, "precise"), (SQUARE, "success"), (SQUARE, "fast")]
 MAIN = [(CAN, "success"), (SQUARE, "success")]
 PAIRS = [("phase_k8", "shuffled_k8"), ("phase_k8", "pss_style"), ("randphase_k8", "phase_k8"), ("pss_style", "random_k8"), ("pss_style_x4", "random_k8_x4"),
-         ("everywhere_phase", "everywhere"), ("top2_x4", "everywhere_x4"), ("top3_x4", "everywhere_x4"), ("selected_n100", "everywhere_n100"), ("selected_n300", "everywhere_n300"),
+         ("everywhere_phase", "everywhere"), ("everywhere_phase_x4", "everywhere_x4"), ("selected_n100", "everywhere_n100"), ("selected_n300", "everywhere_n300"),
          ("selected_n100_x4", "everywhere_n100_x4"), ("selected_n300_x4", "everywhere_n300_x4")]                 # compared in the text
 LABEL = {(CAN, "success"): "can_success", (CAN, "fast"): "can_fast", (CAN, "precise"): "can_precise", (SQUARE, "success"): "square_success",
          (SQUARE, "fast"): "square_fast", (CAN8, "precise"): "can8_precise", (CAN8, "success"): "can8_success"}

@@ -110,7 +110,7 @@ def budget():
             J += [job(c, o, r, "everywhere_x4", "full", **x4)]
         for c, o in MAIN:
             top, x16 = ranking(c, o, r), dict(critic_updates=80_000, actor_updates=80_000)
-            J += [job(c, o, r, f"top{n}_x4", gate(top[:n]), agent=PHASE, **x4) for n in (2, 3)]
+            J += [job(c, o, r, f"top{n}_x4", gate(top[:n]), agent=PHASE, **x4) for n in (2, 3)] + [job(c, o, r, "everywhere_phase_x4", "full", agent=PHASE, **x4)]
             J += [job(c, o, r, f"{top[0]}_x16", f"gate_{top[0]}", **x16), job(c, o, r, "everywhere_x16", "full", **x16)]
             J += [job(c, o, r, f"{m}_x4", i, **x4) for m, i in (("pss_style", "global_k8"), ("random_k8", "random_k8"))]
             J += [job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4), job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
