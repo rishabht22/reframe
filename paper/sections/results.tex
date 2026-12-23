@@ -77,8 +77,7 @@ precise and \BudgetDiffSquareFastSelectedHigh{} for Square fast. Third, too litt
 
 The first primary comparison asks whether the steering score picks a better phase than chance. It does. Averaged over the five
 conditions, the selected phase gains \GainScore{} points over the frozen policy, and \AdvantageScore{} more than the average of the other three phases. The difference is positive in all five replicates.
-This is close to the \GainHindsight{} points of the best phase in hindsight. For benchmark success the score names the grasp on Can and the reach on Square in
-every replicate (counts in \cref{fig:conditions}). Over all 20 pairs of phase and condition, score and measured gain have a rank correlation of \RankScore{}
+This is close to the \GainHindsight{} points of the best phase in hindsight. Over all 20 pairs of phase and condition, score and measured gain have a rank correlation of \RankScore{}
 (\cref{fig:prediction}, left).
 
 \Cref{fig:prediction} (right) compares the score with simpler rules that use the same rollouts. Three common intuitions mislead. The phase in which the
@@ -94,9 +93,9 @@ raises the precise placements to \SecondPlace\%. The other phases reach \SecondT
 predicts. The selected phase gains \SecondAdvantage{} more than the average of the others, and steering all phases reaches \SecondAll\%. The best phase is thus a property of the policy and the
 objective, not only of the task.
 
-\textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. With 5 trial
-episodes per actor this gains \TrialGainFive{} points, with 20 episodes \TrialGainTwenty, and with 50 episodes \TrialGainFifty. The score reaches \TrialGainScore{} on the
-same test episodes and needs no trial. It therefore saves on the order of a hundred robot episodes, not the adaptation itself.
+\textbf{Trying instead of predicting.} One could also train all four actors, try each on the robot, and keep the best. This gains \TrialGainFive{} points with 5 trial
+episodes per actor, \TrialGainTwenty{} with 20 and \TrialGainFifty{} with 50. The score reaches \TrialGainScore{} on the
+same test episodes without any trial. It saves on the order of a hundred robot episodes, not the adaptation itself.
 
 \subsection{Comparison with other steering interfaces}
 \label{sec:baselines}
@@ -163,12 +162,3 @@ more training.
 The action residual starts from the frozen policy, because the recorded rollouts contain no corrected actions, and it learns little with this number of steps
 (\OnlineCanSuccessResidual\% and \OnlineSquareSuccessResidual\%). It has the same small budget as the other methods, so this is no
 general statement about residual policies.
-
-\begin{table}[t]
-  \centering
-  \caption{Success (\%) before, during (mean of the learning curve) and after the online stage. Means over five replicates, for the final policy with the 95\% interval.}
-  \label{tab:online}
-  \footnotesize
-  \setlength{\tabcolsep}{2.5pt}
-  \input{tables/online}
-\end{table}

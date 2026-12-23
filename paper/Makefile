@@ -4,7 +4,7 @@ export PYTHONPATH := $(abspath ..)
 
 all: main.pdf
 
-../results/summary.json: ../results/main.jsonl.gz ../results/scores.json $(wildcard ../results/online.jsonl.gz) ../reframe/steer/analysis.py
+../results/summary.json: ../results/main.jsonl.gz ../results/scores.json $(wildcard ../results/online.jsonl.gz ../results/extra.json ../results/grasps.json) ../reframe/steer/analysis.py
 	$(PY) ../scripts/analyze.py
 
 numbers.tex: ../results/summary.json ../scripts/make_tables.py

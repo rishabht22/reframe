@@ -94,6 +94,28 @@ prior of 28 entries. It is thus the interface that leaves the pretrained noise d
   \input{tables/kl}
 \end{table}
 
+\subsection{Behaviour and online results}
+\Cref{tab:behaviour} describes what the robot does in the evaluation episodes, and \cref{tab:online} gives the numbers behind \cref{fig:online}.
+
+\begin{table}[h]
+  \centering
+  \caption{What the robot does without steering (frozen), with the selected phase steered and with all phases steered. The shares in the second and third line refer to the line above.
+  Steps and path are those of successful episodes. Means over five replicates.}
+  \label{tab:behaviour}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/behaviour}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{Success (\%) before, during (mean of the learning curve) and after the online stage. Means over five replicates, for the final policy with the 95\% interval.}
+  \label{tab:online}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \input{tables/online}
+\end{table}
+
 \subsection{All results of the single-phase experiments}
 \Cref{tab:main} gives the numbers behind \cref{fig:conditions}, and the same comparison with 40\,000 updates.
 
