@@ -67,3 +67,7 @@ All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from t
   parameters were NaN. Cause: Adam's second moment of a weight without gradient falls into the subnormal range after about 65,000 updates, and with `-ffast-math` the root of a
   subnormal number is NaN. A repeat of the run showed the first NaN after 141,000 updates, 61,000 of them with the actor, when the smallest second moment reached 1.2e-38. Fixed in `fastnet.cpp`, with a test. Training now stops with an error when parameters are not finite. The parameters of the other 299 runs were
   checked, all are finite. The two runs are not used and are repeated with the fixed learner.
+- Ablations, 50 runs, registered. Number of phases (1, 2, 3, 4, limit per phase): Square 66.1, 62.0, 56.8, 54.1. Can 74.8, 77.4, 75.6, 72.9. Eight directions per phase 76.0 on Can and
+  46.3 on Square, the same given to the wrong phases 80.1 and 45.0, random per phase 71.0 and 58.0.
+- Fewer source episodes, 40 runs, registered. 300 episodes: Can selected 61.2, all phases 72.9. Square 54.4 and 51.4 (frozen 54.8). 100 episodes: Can 51.6 and 57.1, Square 52.2 and
+  51.0. The score names the phase of the full data in 2 of 5 replicates with 100 episodes, in 4 (Can) and 3 (Square) with 300, in all with 600.
