@@ -51,7 +51,9 @@ a sign that steering helps.
 One actor for all phases may suffer from sharing its network and its updates. We therefore trained four actors, one for each phase, and used them together without further
 training, each in its own phase. We compare them with one actor for all phases at the same total number of updates. With 10\,000 updates the four actors reach \BudgetCanSuccessComposedMid\% on
 Can and \BudgetSquareSuccessComposedMid\% on Square (one actor: \BudgetCanSuccessAllMid\% and \BudgetSquareSuccessAllMid\%). With 40\,000 updates they reach \BudgetCanSuccessComposedHigh\% and
-\BudgetSquareSuccessComposedHigh\% (one actor: \BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%). The phases can thus be trained one by one and combined later, but we see no clear benefit. What steering
+\BudgetSquareSuccessComposedHigh\% (one actor: \BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%). In the other three conditions the difference at 40\,000 updates is also small
+(four actors minus one: \BudgetDiffCanFastComposedHigh, \BudgetDiffCanPreciseComposedHigh{} and \BudgetDiffSquareFastComposedHigh). The phases can thus be trained one by one and
+combined later, but we see no clear benefit. What steering
 everywhere lacks at the registered budget is training, not structure.
 
 \subsection{How many phases, and which directions?}
