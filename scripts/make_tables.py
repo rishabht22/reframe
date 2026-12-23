@@ -67,6 +67,17 @@ def online_table(S):
     return table([head + " ", *("before", "during", "after") * 2], rows, "lcccccc")
 
 
+def kl_table(S):
+    """How far each decision moves from the pretrained policy during the evaluation [nats], by phase."""
+    rows = []
+    for m in (*PHASES, "everywhere", "everywhere_phase", "pss_style", "random_k8"):
+        v = [x for k in ("can_success", "square_success") for x in S["kl"][k][m]]
+        rows.append([NAME[m], *("--" if m in PHASES and i % 4 != PHASES.index(m) else f"{x:.1f}" for i, x in enumerate(v))])
+    rows.insert(4, None)
+    head = "& \\multicolumn{4}{c}{Can} & \\multicolumn{4}{c}{Square} \\\\\n\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
+    return table([head + " ", *("reach", "grasp", "transp.", "place") * 2], rows, "lcccccccc")
+
+
 def macros(S) -> dict:
     """Numbers used in the text. Macro names are letters only."""
     P, M = S["prediction"], {}
@@ -118,7 +129,8 @@ def macros(S) -> dict:
                 M[f"Offset{n}{word[k]}{short[m]}"] = pct(v[sd])
     for k, d in S.get("mixed", {}).items():
         for m, v in d.items():
-            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter", selected_quarter="SelectedQuarter")[m]
+            n = dict(composed="Composed", composed_top2="ComposedTwo", everywhere_gated="Gated", composed_quarter="ComposedQuarter", selected_quarter="SelectedQuarter",
+                     zero_noise="Zero", half_noise="Half", box_noise="Box", zero_noise_selected="ZeroSelected", half_noise_selected="HalfSelected", box_noise_selected="BoxSelected")[m]
             M[word[k] + n] = pct(v)
             for q, x in v["minus"].items():
                 M[f"Diff{word[k]}{n}{short[q]}"] = interval(x)
@@ -165,7 +177,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     S = json.loads(a.summary.read_text())
     (a.out / "tables").mkdir(parents=True, exist_ok=True)
-    for n, f in dict(main=main_table, behaviour=behaviour_table, online=online_table).items():
+    for n, f in dict(main=main_table, behaviour=behaviour_table, kl=kl_table, online=online_table).items():
         if n != "online" or "online" in S:
             (a.out / "tables" / f"{n}.tex").write_text("% written by scripts/make_tables.py\n" + f(S))
     M = macros(S)

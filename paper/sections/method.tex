@@ -67,7 +67,8 @@ maximises
   \label{eq:actor}
 \end{equation}
 where $\alpha$ is adjusted so that the mean KL stays at $\kappa$ per steered decision. This limits how far a single decision moves from
-the pretrained policy, and the limit is the same for every interface that we compare.
+the pretrained policy. The limit is the same for every interface that we compare, except for the DSRL-style actor of \cref{sec:setup}, which has an entropy bonus instead
+(\cref{app:kl}).
 
 \textbf{Offline stage.} The source rollouts train critic and actor before the robot moves again. For a new objective we only recompute the
 outcomes of the same rollouts. An optional \textbf{online stage} continues with new episodes of the adapted policy.

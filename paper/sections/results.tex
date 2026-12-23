@@ -103,7 +103,7 @@ same test episodes and needs no trial. It therefore saves on the order of a hund
 \end{figure}
 All methods in \cref{fig:baselines} learn from the same source rollouts with the same number of updates. They differ in what the actor may do to
 the noise. On Can every one of them improves the frozen policy by a wide margin. The best is the DSRL-style actor with \CanSuccessDsrl\%. It
-steers the whole episode and may also leave the range of typical Gaussian noise. The selected phase alone is slightly worse (selected minus DSRL-style: \DiffCanSuccessDsrl).
+steers the whole episode and moves further from the pretrained noise distribution than the other actors (\cref{app:kl}). The selected phase alone is slightly worse (selected minus DSRL-style: \DiffCanSuccessDsrl).
 Steering only the eight directions that change the actions most (PSS-style) gives \CanSuccessPss\%, and eight random directions give \CanSuccessRandom\%.
 
 On Square none of the interfaces that steer the whole episode helps with this number of updates. The DSRL-style actor reaches \SquareSuccessDsrl\%, random directions \SquareSuccessRandom\%, and

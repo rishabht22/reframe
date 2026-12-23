@@ -7,10 +7,12 @@
   composed_quarter   composed, but every actor was trained with a quarter of the updates (Can success and Square success, needs the runs of
                      make_jobs.py budget)
   selected_quarter   only the actor of the selected phase, trained with a quarter of the updates (the same two)
+  zero_noise, half_noise, box_noise   no actor: the noise eps is replaced by 0, by eps / 2 or by 1.5 tanh(eps), the untrained DSRL-style actor
+                     (the same two). With _selected at the end only in the selected phase
   everywhere_gated   the actor that was trained to steer everywhere (limit per phase), used only in the selected phase (the same two)
 
-They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained. Resets and
-noise are those of the main runs. Writes eval.jsonl and done.json to mixed/<ckpt>/<objective>/<name>/r<replicate>.
+They tell whether steering everywhere fails because of what the actor does in the other phases, or because of how it was trained, and whether a
+smaller noise alone explains the gains. Resets and noise are those of the main runs. Writes eval.jsonl and done.json to mixed/<ckpt>/<objective>/<name>/r<replicate>.
 """
 import argparse
 import json
@@ -18,6 +20,20 @@ import multiprocessing as mp
 import os
 
 os.environ.setdefault("OMP_NUM_THREADS", "1")
+import numpy as np
+
+
+NOISE = dict(zero_noise=lambda e: 0 * e, half_noise=lambda e: 0.5 * e, box_noise=lambda e: 1.5 * np.tanh(e))
+
+
+class NoActor:
+    """Transforms the noise in the same way in every state."""
+
+    def __init__(self, f):
+        self.f, self.last_kl = f, 0.0
+
+    def act(self, s, xi):
+        return self.f(xi)
 
 
 class ByPhase:
@@ -30,7 +46,6 @@ class ByPhase:
         return getattr(next(iter(self.agents.values())), name)
 
     def act(self, s, xi):
-        import numpy as np
         a = self.agents[int(np.argmax(s[24:28]))]
         out = a.act(s, xi)
         self.last_kl = a.last_kl
@@ -38,7 +53,6 @@ class ByPhase:
 
 
 def work(job):
-    import numpy as np
     from reframe.steer.phases import PHASES
     from reframe.steer.seeds import runs_root
     from reframe.steer.train import load_run, replay
@@ -47,9 +61,12 @@ def work(job):
     runs = runs_root() / "main" / ckpt / objective
     if (out / "done.json").exists():
         return job, "exists"
-    on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") else ranked[:2] if name == "composed_top2" else ranked
+    on = ranked[:1] if name in ("everywhere_gated", "selected_quarter") or name.endswith("_selected") else ranked[:2] if name == "composed_top2" else ranked
     if name == "everywhere_gated":
         run = load_run(runs / "everywhere_phase" / f"r{r}")
+    elif (f := NOISE.get(name.removesuffix("_selected"))) is not None:
+        run = load_run(runs / "everywhere" / f"r{r}")
+        run.agent = NoActor(f)
     else:
         part = lambda p: runs_root() / "parts" / ckpt / objective / f"{p}_quarter" / f"r{r}" if name.endswith("_quarter") else runs / p / f"r{r}"
         parts = {p: load_run(part(p)) for p in on}

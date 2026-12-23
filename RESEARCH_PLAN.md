@@ -113,3 +113,6 @@ No registered run or analysis was changed so far. Exploratory additions, decided
   updates were added for the selected phase and for steering everywhere, to see whether these are final values, and four times the updates for two and
   three phases and for the two interfaces with eight directions. The registered analyses stay as they are and are reported together with this result. Two further
   controls (limit per phase with four times the updates, wider network) were dropped after replicate 1 of the first.
+- Smaller noise without learning (decided 2026-12-23 04:12 UTC, before any run of it): the actors may help only because they draw shorter noise vectors than
+  the Gaussian prior, which needs no learning. The frozen policy is therefore also evaluated with zero noise, half the noise and the bounded noise of the
+  untrained DSRL-style actor, in all phases and in the selected phase only (`eval_mixed.py`), on both benchmark objectives.
