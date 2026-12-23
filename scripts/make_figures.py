@@ -167,7 +167,7 @@ def ablations(S):
 
 
 def data(S):
-    """Success against the number of source episodes, and learning curves of the online stage."""
+    """Success against the number of source episodes. Filled: 10,000 gradient updates. Open: 40,000."""
     fig, axs = plt.subplots(1, 2, figsize=(COL, 1.85), sharey=True)
     for ax, key in zip(axs, ("can_success", "square_success")):
         c = S["cells"][key]
@@ -179,6 +179,12 @@ def data(S):
             ax.plot(x, [100 * d["mean"] for d in D], color=col, lw=1.6, zorder=3, label=lab)
             for a, d in zip(x, D):
                 interval(ax, a, {k: 100 * v for k, v in d.items() if k != "values"}, col)
+            if f"{m}_n100_x4" in c:                        # the same with 40,000 updates
+                D, x = [*(c[f"{m}_n{k}_x4"]["objective"] for k in n[:2]), S["budget"][key]["rate"][m]["40000"]], x * (1.13 if j else 1 / 1.13)
+                ax.plot(x, [100 * d["mean"] for d in D], color=col, lw=1.2, ls=(0, (3, 1.5)), zorder=3)
+                for a, d in zip(x, D):
+                    ax.plot([a, a], [100 * d["lo"], 100 * d["hi"]], color=col, lw=1, zorder=3)
+                    ax.plot(a, 100 * d["mean"], "o", mfc="white", mec=col, mew=1.1, ms=4, zorder=4)
         ax.set_xscale("log")
         ax.minorticks_off()
         ax.set(title=TITLE[key], xticks=n, xticklabels=n, xlabel="source episodes", ylim=(0, 100))
