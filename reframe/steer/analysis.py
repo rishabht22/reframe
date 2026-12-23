@@ -197,7 +197,7 @@ def repairs(ix, cond, picks, reps) -> dict:
 def budgets(ix, extra, picks, reps) -> dict:
     """Success against the total number of gradient updates (exploratory). Composed actors count the updates of all four actors."""
     out = {}
-    for k in MAIN:
+    for k in CONDITIONS:
         l, E = LABEL[k], extra.get("mixed", {}).get(LABEL[k], {})
         run = lambda name: [eval_rate(ix[(*k, n, r)]) if (*k, n, r) in ix else np.nan for n, r in zip(name, reps)]
         put = lambda m: [float(np.mean(E[m][str(r)])) if str(r) in E.get(m, {}) else np.nan for r in reps]
@@ -210,6 +210,12 @@ def budgets(ix, extra, picks, reps) -> dict:
         out[l] = dict(rate={m: {n: describe(v) for n, v in d.items()} for m, d in rate.items()},
                       minus_everywhere={m: {n: compare(v, rate["everywhere"][n]) for n, v in d.items() if n in rate["everywhere"]} for m, d in rate.items() if m != "everywhere"},
                       more={m: compare(d["40000"], d["10000"]) for m, d in rate.items() if {"10000", "40000"} <= set(d)})
+        phases = {p: same(f"{p}_x4") for p in PHASES}                      # does the best phase depend on the budget?
+        if not np.isnan(list(phases.values())).any():
+            pick = [PHASES.index(p) for p in picks[l]]
+            Y = np.array([phases[p] for p in PHASES])
+            out[l]["phases"] = {p: describe(v) for p, v in phases.items()}
+            out[l]["advantage"] = describe([Y[i, r] - np.delete(Y[:, r], i).mean() for r, i in enumerate(pick)])
     return out
 
 

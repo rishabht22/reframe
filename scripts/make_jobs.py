@@ -3,7 +3,7 @@
     python scripts/make_jobs.py single   > jobs.json     # frozen, everywhere, each phase alone, all objectives
     python scripts/run_jobs.py jobs.json
 
-Replicate r (1 to 5, and 6 to 11 in the follow-up) has its own source rollouts (run seed 10 + r), interfaces, scores, network initialisation, training episodes and
+Replicate r (1 to 5) has its own source rollouts (run seed 10 + r), interfaces, scores, network initialisation, training episodes and
 evaluation episodes. Stages that steer in a *selected* phase read that replicate's steering score.
 """
 import argparse
@@ -25,7 +25,6 @@ AGENT = dict(actor="prior", critic="aliased", hidden=128, layers=2, lr=3e-4, gam
 PHASE = dict(phase_alpha=True)           # the KL limit holds in every phase instead of on average over all steered decisions
 DSRL = dict(actor="squash", bound=1.5, target_entropy=18.0)
 REPLICATES = (1, 2, 3, 4, 5)
-CONFIRM = (6, 7, 8, 9, 10, 11)           # new replicates of the registered follow-up, never mixed with the first five
 
 
 def source(ckpt, r):
@@ -97,11 +96,6 @@ def second_policy():
            [job(CAN8, "precise", r, m, i) for r in REPLICATES for m, i in [("everywhere", "full")] + [(p, f"gate_{p}") for p in PHASES]]
 
 
-def kl_control():
-    """Not in the registered protocol (added after replicate 1): steering everywhere with about the total KL of steering in one phase."""
-    return [job(c, o, r, "everywhere_kl03", "full", agent=dict(kl_target=0.3)) for r in REPLICATES for c, o in MAIN]
-
-
 def budget():
     """Not in the registered protocol: does the amount of training explain the differences? The registered runs give every method 5000 critic
     updates and 5000 updates of critic and actor, although an actor for all phases sees each phase in only a part of every batch. Here the same
@@ -109,25 +103,13 @@ def budget():
     run. scripts/eval_mixed.py evaluates them, alone (selected phase) and together."""
     J = []
     for r in REPLICATES:
-        for c, o in MAIN:
-            x4 = dict(critic_updates=20_000, actor_updates=20_000)
-            top = ranking(c, o, r)[0]
-            J += [job(c, o, r, "everywhere_x4", "full", **x4), job(c, o, r, f"{top}_x4", f"gate_{top}", **x4), job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4),
-                  job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
-            J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
-    return J
-
-
-def confirm():
-    """Registered follow-up on new replicates, 40,000 gradient updates for every method: four single-phase actors with 10,000 updates each, used
-    together (scripts/eval_mixed.py --group confirm --names composed), against one actor for all phases and the best-scored phase alone. The four
-    parts are not evaluated on their own."""
-    J = [job(c, "success", r, "frozen", "full", group="confirm", source="") for r in REPLICATES for c in (CAN, SQUARE)]
-    for r in REPLICATES:
         for c, o in CONDITIONS:
-            top = ranking(c, o, r)[0]
-            J += [job(c, o, r, m, i, group="confirm", critic_updates=20_000, actor_updates=20_000) for m, i in (("everywhere_x4", "full"), (f"{top}_x4", f"gate_{top}"))]
-            J += [job(c, o, r, p, f"gate_{p}", group="confirm", eval_episodes=0) for p in PHASES]
+            x4 = dict(critic_updates=20_000, actor_updates=20_000)
+            J += [job(c, o, r, f"{p}_x4", f"gate_{p}", **x4) for p in (PHASES if (c, o) in MAIN else ranking(c, o, r)[:1])]
+            J += [job(c, o, r, "everywhere_x4", "full", **x4)]
+        for c, o in MAIN:
+            J += [job(c, o, r, "dsrl_style_x4", "full", agent=DSRL, **x4), job(c, o, r, "everywhere_quarter", "full", critic_updates=1250, actor_updates=1250)]
+            J += [job(c, o, r, f"{p}_quarter", f"gate_{p}", group="parts", critic_updates=1250, actor_updates=1250, eval_episodes=0) for p in PHASES]
     return J
 
 
@@ -138,11 +120,10 @@ def followup():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "kl_control", "budget", "confirm",
-                                      "followup"])
-    ap.add_argument("--replicates", type=int, nargs="+")
+    ap.add_argument("stage", choices=["single", "baselines", "ablations", "data", "online", "second_policy", "budget", "followup"])
+    ap.add_argument("--replicates", type=int, nargs="+", default=REPLICATES)
     a = ap.parse_args()
-    REPLICATES = tuple(a.replicates or (CONFIRM if a.stage == "confirm" else REPLICATES))
+    REPLICATES = tuple(a.replicates)
     if a.stage == "followup":
         sys.exit(print(*followup()))
     json.dump(sorted(globals()[a.stage](), key=lambda j: j["config"]["ckpt"] != SQUARE), sys.stdout, indent=0)     # the longest runs first

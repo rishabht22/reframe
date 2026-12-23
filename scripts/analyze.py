@@ -58,6 +58,8 @@ if __name__ == "__main__":
             print(f"  {m:12s} " + "   ".join(f"{n}: {show(v)}" for n, v in c.items()))
         for m, c in d["minus_everywhere"].items():
             print(f"  {m:12s} minus everywhere " + "   ".join(f"{n}: {show(v)}" for n, v in c.items()))
+        if "phases" in d:
+            print("  40000 updates: " + "   ".join(f"{p} {show(v)}" for p, v in d["phases"].items()) + f"   selected minus the others {show(d['advantage'])}")
     if "confirm" in S:
         d = S["confirm"]
         print(f"\nfollow-up on {len(d['replicates'])} new replicates")

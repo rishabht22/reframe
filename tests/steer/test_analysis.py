@@ -79,14 +79,15 @@ def test_update_budgets_are_compared_at_equal_totals(data):
     rng = np.random.default_rng(3)
     more = [record(c, o, m, r, x, rng) for c, o in MAIN for r in REPS
             for m, x in (("everywhere_quarter", 0.3), ("everywhere_x4", 0.8), (f"{PHASES[BEST[LABEL[c, o]]]}_x4", 0.7), ("dsrl_style", 0.5), ("dsrl_style_x4", 0.6))]
+    more += [record(c, o, f"{p}_x4", r, 0.4, rng) for c, o in MAIN for r in REPS for p in PHASES if p != PHASES[BEST[LABEL[c, o]]]]
     ones = lambda k: {str(r): [1] * k + [0] * (10 - k) for r in REPS}
     extra = dict(mixed={LABEL[k]: dict(selected_quarter=ones(4), composed=ones(9)) for k in MAIN})       # composed_quarter is missing
-    picks = {LABEL[k]: [PHASES[BEST[LABEL[k]]]] * 5 for k in MAIN}
+    picks = {LABEL[k]: [PHASES[BEST[LABEL[k]]]] * 5 for k in CONDITIONS}
     d = budgets(index(main + more), extra, picks, REPS)["square_success"]
     rate = {m: {n: round(v["mean"], 2) for n, v in x.items()} for m, x in d["rate"].items()}
     assert rate["everywhere"] == {"2500": 0.3, "10000": 0.6, "40000": 0.8} and rate["composed"] == {"40000": 0.9} and rate["dsrl_style"] == {"10000": 0.5, "40000": 0.6}
     assert d["minus_everywhere"]["selected"]["40000"]["mean"] == pytest.approx(-0.1) and d["minus_everywhere"]["selected"]["2500"]["mean"] == pytest.approx(0.1)
-    assert d["more"]["everywhere"]["mean"] == pytest.approx(0.2) and "composed" not in d["more"]
+    assert d["more"]["everywhere"]["mean"] == pytest.approx(0.2) and "composed" not in d["more"] and d["advantage"]["mean"] == pytest.approx(0.3)
 
 
 def test_robustness_analyses(data):

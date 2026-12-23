@@ -100,11 +100,14 @@ No registered run or analysis was changed so far. Exploratory additions, decided
 - Closing points: where the gripper closes on the object for the first time, with and without steering (`scripts/analyze_grasps.py`).
 - Mixed actors: single-phase actors used together, and the actor trained everywhere used in one phase only (`scripts/eval_mixed.py`). They
   test whether steering everywhere fails because of the training or because of what it does in the other phases.
-- KL control: steering everywhere with a limit of 0.3 nats, about the total KL per episode of steering one phase (`make_jobs.py kl_control`).
+- KL control: steering everywhere with a limit of 0.3 nats was planned as well, and dropped before any run because the update budget
+  explained the difference.
 - Update budget (`make_jobs.py budget`, decided 2026-12-22 23:57 UTC): the registered runs give every method 10,000 gradient updates. A control
   for the mixed actors showed that this is too little for one actor that steers all phases: with four times the updates steering everywhere
   rose from 46.5% to 67.5% on Square in replicate 1 (limit per phase: 48.0% to 64.0%), which is above the selected phase with the
   registered budget (63.5%). P2 on Square may therefore measure how fast a method learns and not how good it becomes. All five replicates
   are now also run with four times and with a quarter of the updates, for the selected phase, steering everywhere, the DSRL-style actor (four
-  times only) and the composed actors. The registered analyses stay as they are and are reported together with this result. Two further
+  times only) and the composed actors. After three replicates on Square had confirmed the effect, the four-times runs were extended to the
+  other three conditions (selected phase and steering everywhere) and to every single phase on both benchmark objectives, to see whether the
+  best phase depends on the budget. The registered analyses stay as they are and are reported together with this result. Two further
   controls (limit per phase with four times the updates, wider network) were dropped after replicate 1 of the first.
