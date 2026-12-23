@@ -94,8 +94,31 @@ prior of 28 entries. It is thus the interface that leaves the pretrained noise d
   \input{tables/kl}
 \end{table}
 
+\subsection{Ablations}
+\label{app:ablations}
+\Cref{fig:ablations} shows the number of steered phases and the actors with 8 noise directions (\cref{sec:ablations}). The actions respond most to other directions in each phase. Still, eight directions that
+were computed for each phase are not better than the same directions assigned to the wrong
+phases (difference on Can \PairCanSuccessPhaseDirWrongDir, on Square \PairSquareSuccessPhaseDirWrongDir). On Square the directions with the strongest response are even a bad choice. Eight random directions
+per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{ablations.pdf}
+  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions.}
+  \label{fig:ablations}
+\end{figure}
+
 \subsection{Behaviour and online results}
-\Cref{tab:behaviour} describes what the robot does in the evaluation episodes, and \cref{tab:online} gives the numbers behind \cref{fig:online}.
+\Cref{fig:grasps} shows where the gripper closes, \cref{tab:behaviour} describes what the robot does in the evaluation episodes, and \cref{tab:online} gives the numbers behind \cref{fig:online}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\columnwidth]{grasps.pdf}
+  \caption{Where the gripper closes on the object for the first time. Top: success of the frozen policy in five equally large groups of
+  its source episodes. Bottom: distribution of the closing point without steering, with steering in all phases and in the selected phase
+  (500 episodes each).}
+  \label{fig:grasps}
+\end{figure}
 
 \begin{table}[h]
   \centering

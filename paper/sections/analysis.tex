@@ -13,14 +13,6 @@
   \label{fig:paths}
 \end{figure*}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{grasps.pdf}
-  \caption{Where the gripper closes on the object for the first time. Top: success of the frozen policy in five equally large groups of
-  its source episodes. Bottom: distribution of the closing point without steering, with steering in all phases and in the selected phase
-  (500 episodes each).}
-  \label{fig:grasps}
-\end{figure}
 We replayed 100 evaluation episodes per replicate and recorded where the
 gripper closes on the object for the first time (\cref{fig:paths,fig:grasps}).
 
@@ -58,21 +50,13 @@ everywhere lacks at the registered budget is training, not structure.
 
 \subsection{How many phases, and which directions?}
 \label{sec:ablations}
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{ablations.pdf}
-  \caption{Ablations. Top four rows: number of steered phases. Bottom four rows: actors limited to 8 noise directions.}
-  \label{fig:ablations}
-\end{figure}
-\textbf{Number of phases.} We added phases in the order of their score, with the KL limit in each phase (\cref{fig:ablations}, top). On Square every further phase lowers the
+\textbf{Number of phases.} We added phases in the order of their score, with the KL limit in each phase (\cref{app:ablations}). On Square every further phase lowers the
 success at 10\,000 updates, from \SquareSuccessSelected\% for one phase over \SquareSuccessTopTwo\% and \SquareSuccessTopThree\% to \SquareSuccessAllPhase\% for four. On Can the
 number of phases makes no clear difference (\CanSuccessSelected\%, \CanSuccessTopTwo\%, \CanSuccessTopThree\% and \CanSuccessAllPhase\%). With 40\,000 updates the order on Square disappears
 (\BudgetSquareSuccessSelectedHigh\%, \SquareSuccessTopTwoLong\%, \SquareSuccessTopThreeLong\% and \SquareSuccessAllPhaseLong\%). More phases need more training, they do not harm by themselves.
 
-\textbf{Different directions for each phase.} The actions respond most to other noise directions in each phase, so one could expect that an actor with few directions needs its own
-set in each phase. This is not the case (\cref{fig:ablations}, bottom). Eight directions that were computed for each phase are not better than the same directions assigned to the wrong
-phases (difference on Can \PairCanSuccessPhaseDirWrongDir, on Square \PairSquareSuccessPhaseDirWrongDir). On Square the directions with the strongest response are even a bad choice. Eight random directions
-per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir. In our tasks \emph{when} to steer matters more than along which directions.
+\textbf{Different directions for each phase.} One could also expect that an actor with only eight noise directions needs its own directions in each phase. It does not. Directions that were
+computed for each phase are not better than the same directions assigned to the wrong phases (\cref{app:ablations}). In our tasks \emph{when} to steer matters more than along which directions.
 
 \subsection{How much data is needed?}
 \label{sec:data}
