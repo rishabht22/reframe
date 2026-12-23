@@ -113,13 +113,13 @@ No registered run or analysis was changed so far. Exploratory additions, decided
   updates were added for the selected phase and for steering everywhere, to see whether these are final values, and four times the updates for two and
   three phases and for the two interfaces with eight directions. The registered analyses stay as they are and are reported together with this result. Two further
   controls (limit per phase with four times the updates, wider network) were dropped after replicate 1 of the first. The first was taken up again on
-  2026-12-23 (05:02 UTC) for all replicates, because the runs with two and three phases use this limit and need it for a comparison with four.
+  2026-12-23 (05:00 UTC) for all replicates, because the runs with two and three phases use this limit and need it for a comparison with four.
 - Smaller noise without learning (decided 2026-12-23 04:12 UTC, before any run of it): the actors may help only because they draw shorter noise vectors than
   the Gaussian prior, which needs no learning. The frozen policy is therefore also evaluated with zero noise, half the noise and the bounded noise of the
   untrained DSRL-style actor, in all phases and in the selected phase only (`eval_mixed.py`), on both benchmark objectives.
 - Fewer source episodes with four times the updates (decided 2026-12-23 04:15 UTC, before any run of the registered data stage): the registered runs with 100 and
   300 source episodes use the small update budget as well, so they mix two effects. On a robot the episodes are the scarce resource. The same runs
   are therefore repeated with 40,000 updates.
-- Selection and training with few episodes, separated (decided 2026-12-23 05:25 UTC, after three replicates of the data stage): with 100 or 300 episodes the score
+- Selection and training with few episodes, separated (decided 2026-12-23 05:20 UTC, after three replicates of the data stage): with 100 or 300 episodes the score
   often names another phase than with 1200. Where it does, the phase of the 1200 episodes is also trained on the few episodes (`best_n100`, `best_n300`), with both
   update budgets. This shows how much is lost by the wrong phase and how much by the smaller training set. It is not a method, because it uses the score of all episodes.
