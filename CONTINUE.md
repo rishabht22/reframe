@@ -47,6 +47,10 @@ Updated 2026-12-23, 04:20 UTC. Read this first after an interruption, then act o
    the grasp), ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
 6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), and a last literature check.
 
+## Safety net
+
+A scheduled task, "REFRAME run check-in", wakes the working session every three hours to see whether the runs are alive. Delete it when the project is finished.
+
 ## Care while training runs
 
 Creating a camera context changes the physics in the last digit, so never render inside a run that is measured. Replay first, save the
