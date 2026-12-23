@@ -38,6 +38,9 @@ def main_table(S):
     rows = []
     for m in ("frozen", None, *PHASES, None, "selected", "everywhere", "everywhere_phase"):
         rows.append(None if m is None else [NAME[m], *(ci(S["cells"][c][m]["objective"]) for c in CONDITIONS)])
+    B = {c: S.get("budget", {}).get(c, {}).get("rate", {}) for c in CONDITIONS}
+    if all("40000" in B[c].get(m, {}) for c in CONDITIONS for m in ("selected", "everywhere")):
+        rows += [None, *([f"{NAME[m]}, 40k updates", *(ci(B[c][m]["40000"]) for c in CONDITIONS)] for m in ("selected", "everywhere"))]
     return table(["", "Can, success", "Can, fast", "Can, precise", "Square, success", "Square, fast"], rows, "lccccc")
 
 
