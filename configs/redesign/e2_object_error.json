@@ -1,0 +1,26 @@
+{
+ "name": "e2_object_error",
+ "source": "configs/redesign/d1_can_success.json",
+ "methods": [
+  "frozen",
+  "raw_k4",
+  "balanced_k4",
+  "full"
+ ],
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "episodes": 100,
+ "conditions": {
+  "error_10mm": {
+   "object_error_mm": 10
+  },
+  "error_20mm": {
+   "object_error_mm": 20
+  }
+ }
+}

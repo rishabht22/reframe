@@ -18,11 +18,16 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B4 | Does **full** steering improve the Square policy within 200,000 steps, so that a comparison of directions there is informative? | `configs/redesign/b4_square_full.json` | ace53ce | 100, 101 | completed | `results/b4_square_full/table.json` | No: 0.54 at the start, 0.48 after 100,000 steps, 0.43 after 200,000. Square is left out of the training comparison |
 | B5 | Does **full** steering improve a new objective, placing the can near the centre of its bin, with the stronger Can policy? | `configs/redesign/b5_can_precise_full.json` | ace53ce | 100, 101 | completed | `results/b5_can_precise_full/table.json` | Yes: the objective rises from 0.40 to 0.68, benchmark success from 0.76 to 0.83. Setting D2 stays |
 | B6 | Which correction size suits the residual-action baseline, and does the constant-noise baseline run as intended? Can e5000 | `configs/redesign/b6_can_residual.json` | ace53ce | 100, 101 | completed | `results/b6_can_residual/table.json` | No size improved the policy when evaluated with its exploration noise (0.05 is least harmful; see B6b). Constant noise reached 0.69 on average, about level with full steering |
-| B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | registered | `results/b6b_can_residual_mean/table.json` | |
+| B6b | The same choice of correction size, with the residual controller evaluated without its exploration noise. Can e5000 | `configs/redesign/b6b_can_residual_mean.json` | 4dbca64 | 100, 101 | completed | `results/b6b_can_residual_mean/table.json` | No size improves the policy in 100,000 steps (0.46 at the start, 0.39 to 0.41 at the end). Size 0.05 by the tie rule |
 | B7 | Does **full** steering improve a second new objective, finishing before a deadline, with the stronger Can policy? | `configs/redesign/b7_can_fast_full.json` | 4dbca64 | 100, 101 | completed | `results/b7_can_fast_full/table.json` | Yes: the objective rises from 0.34 to 0.51, benchmark success stays (0.82, 0.80). It becomes setting D3 |
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
+| D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | pending | 200 to 209 | registered | `results/d1_can_success/` | |
+| D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | pending | 200 to 209 | registered | `results/d2_can_precise/` | |
+| D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | pending | 200 to 209 | registered | `results/d3_can_fast/` | |
+| E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | pending | 200 to 204 | registered | `results/e1_number_of_directions/` | |
+| E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | pending | 200 to 204 | registered | `results/e2_object_error/` | |
 
 ## Registration notes
 
@@ -194,6 +199,17 @@ of B6, not a result. B6 is finished and reported as registered, but it no longer
 - Sizes 0.025, 0.05 and 0.1. Size 0.2 is replaced by 0.025, because with 0.2 only 15% of the training episodes succeed.
 - Rule: the size with the highest mean success AUC, ties within 0.02 go to 0.05, the middle one. It is used in all confirmatory settings.
 - Prediction: the best size gains less than full steering's 0.19 after 100,000 steps (60%).
+
+**B6b outcome.** Means of two seeds; the untrained score is exactly that of the frozen policy (0.50 and 0.42), as intended.
+
+| Size | Start | After 100,000 steps | Success AUC |
+|---|---|---|---|
+| 0.025 | 0.46 | 0.405 | 0.408 |
+| 0.05 | 0.46 | 0.390 | 0.409 |
+| 0.1 | 0.46 | 0.395 | 0.420 |
+
+All three lie within 0.02, so 0.05 is used. The prediction held. Residual actions learn nothing useful in this budget with this learner. That is no statement about
+residual reinforcement learning at its usual scale of millions of steps.
 
 **B7, a second new objective.** Reward 1 if the can is placed (benchmark success) within 173 steps, which is 8.65 s at 20 Hz, else 0. 173 is the median successful time of the
 frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it meets the deadline in 38.5% of the episodes.

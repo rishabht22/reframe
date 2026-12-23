@@ -1,7 +1,7 @@
 # Research plan
 
-Version 1.0-pre: only the residual size is still open (B6b). Section 9 is the confirmatory protocol. A first version (0.9) was written after B3 and before any result of B4, B5 or B6; the choices it left open
-were settled by the registered rules of B4 to B7. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are
+Version 1.0, frozen 2026-12-23, 00:40 UTC, before any confirmatory seed was used. Section 9 is the confirmatory protocol. A first version (0.9) was written after B3 and before any result of B4, B5 or B6; the choices it left open
+were settled by the registered rules of B4 to B7 and B6b. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are
 recorded in `DECISIONS.md`.
 
 ## 1. What the first phase leaves us
@@ -117,7 +117,7 @@ took its place (D-053, B7). 173 steps is the median successful time of the froze
 | raw, k = 4 (PSS-style) | 200 to 209 | PSS ranking rule, our learner |
 | gripper-only, random, k = 4 | 200 to 204 | controls |
 | all 28 directions | 200 to 204 | strongest simple alternative |
-| residual actions, size from B6b (running) | 200 to 204 | size chosen by B6b, evaluated without exploration noise |
+| residual actions, size 0.05 | 200 to 204 | size chosen by B6b, evaluated without exploration noise |
 | constant noise (golden-ticket-style, small budget) | 200 to 204 | 48 candidates, at most about 100,000 steps |
 | frozen policy | all | the score at step 0, on the same episodes |
 

@@ -1,0 +1,28 @@
+{
+ "settings": [
+  {
+   "name": "D1",
+   "config": "configs/redesign/d1_can_success.json",
+   "metric": "success_auc"
+  },
+  {
+   "name": "D2",
+   "config": "configs/redesign/d2_can_precise.json",
+   "metric": "objective_auc"
+  },
+  {
+   "name": "D3",
+   "config": "configs/redesign/d3_can_fast.json",
+   "metric": "objective_auc"
+  }
+ ],
+ "ours": "balanced_k4",
+ "reference": "raw_k4",
+ "others": [
+  "gripper_k4",
+  "random_k4",
+  "full",
+  "residual",
+  "constant_noise"
+ ]
+}
