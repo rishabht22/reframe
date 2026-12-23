@@ -122,4 +122,22 @@ with four times the updates. We did not repeat the two interfaces with eight dir
   Dashed line: the frozen policy.}
   \label{fig:online}
 \end{figure}
-\todo{online}
+After the offline stage the actors keep learning from new episodes, 40\,000 robot steps on Can and 60\,000 on Square (\cref{fig:online}, \cref{tab:online}). All actors that steer the noise improve
+further. On Square the three methods end at the same level (selected phase \OnlineSquareSuccessSelected\%, all phases \OnlineSquareSuccessAll\%, DSRL-style
+\OnlineSquareSuccessDsrl\%). The selected phase starts higher, so the robot succeeds more often while it learns. Over the whole online stage \AucSquareSuccessSelected\% of its episodes succeed, against
+\AucSquareSuccessAll\% with all phases (difference \AucDiffSquareSuccessAll). On Can steering all phases ends higher, with \OnlineCanSuccessAll\% and \OnlineCanSuccessDsrl\% for the DSRL-style
+actor against \OnlineCanSuccessSelected\% for the selected phase. This is the pattern of the budget study again: the right phase gives an early gain, and the other phases add to it on Can when there is
+more training.
+
+The action residual starts from the frozen policy, because the recorded rollouts contain no corrected actions, and it learns little with this number of steps
+(\OnlineCanSuccessResidual\% and \OnlineSquareSuccessResidual\%). It has the same small budget as the other methods, so this is no
+general statement about residual policies.
+
+\begin{table}[t]
+  \centering
+  \caption{Success (\%) before, during and after the online stage. Mean over five replicates, for the final policy with the 95\% interval.}
+  \label{tab:online}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \input{tables/online}
+\end{table}

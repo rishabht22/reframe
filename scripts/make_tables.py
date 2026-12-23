@@ -110,6 +110,8 @@ def macros(S) -> dict:
         for m, d in o["final"].items():
             M[f"Online{word[k]}{short[m]}"] = pct(d)
             M[f"Auc{word[k]}{short[m]}"] = pct(o["auc"][m])
+        for m in o["against"]:
+            M[f"OnlineDiff{word[k]}{short[m]}"], M[f"AucDiff{word[k]}{short[m]}"] = interval(o["against"][m]), interval(o["against_auc"][m])
     for n, d in S["trials"].items():
         M["TrialGain" + {"score": "Score", "5": "Five", "10": "Ten", "20": "Twenty", "50": "Fifty", "100": "Hundred"}[n]] = pct(d, 1)
     plain = lambda d, f=100, n=0: f"{f * d['mean']:.{n}f}"
