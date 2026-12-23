@@ -29,9 +29,11 @@ rollouts already contain thousands of small experiments with the noise. Our \emp
 learner could gain in each phase.
 
 We find that one phase carries most of the benefit, and that it is a different phase in each task: the grasp when the robot picks up a can, and the
-reach when it picks up a nut by its handle. The steering score names this phase in every repetition. An actor for this phase alone also needs little training. On the nut
+reach when it picks up a nut by its handle. The steering score names this phase in every repetition, and it also finds the best phase, the placing this time, for a second policy that we did not use in
+development. An actor for one phase alone needs little training. On the nut
 task it is as good as an actor for all phases that was trained four times as long. On the can task it gives most of the gain, and longer training
-of all phases goes beyond it. When the robot must also be fast or precise, the improvement is spread over several phases, and then all of them should be steered.
+of all phases goes beyond it. When the robot must also be fast or precise, the improvement is spread over several phases, and steering all of them is usually better. The score needs
+several hundred recorded episodes. With fewer it often names the wrong phase, and steering everywhere is the safer choice.
 
 \noindent Our contributions are:
 \begin{itemize}

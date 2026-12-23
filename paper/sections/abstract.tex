@@ -1,12 +1,12 @@
 \begin{abstract}
 A pretrained diffusion policy can be adapted without changing its weights by choosing its input noise instead of drawing it at random.
 Existing methods steer the noise during the whole episode. We ask in which phase of a manipulation task this steering pays off, and whether the phase can be found
-in advance. We split two simulated pick-and-place tasks into reach, grasp, transport and place, and train a small noise actor for one phase at a
-time or for all phases, from the same recorded rollouts. One phase carries most of the improvement in benchmark success, and it is a different one in each
+in advance. We split two simulated pick-and-place tasks into reach, grasp, transport and place, and train a small noise actor for one phase or for all phases from the same
+recorded rollouts. One phase carries most of the improvement in benchmark success, and it is a different one in each
 task: steering only the grasp raises success on Can from \CanSuccessFrozen\% to \CanSuccessGrasp\%, and steering only the reach raises it on Square from
-\SquareSuccessFrozen\% to \SquareSuccessReach\%. A \emph{steering score}, computed from the rollouts of the frozen policy, names this phase before any adaptation in all five
-replicates. Averaged over five objectives, the phase that it selects gains \AdvantageScoreLong{} more than the other phases. Selecting a phase mainly saves training: with the
-same small budget, steering everywhere reaches \CanSuccessAll\% and \SquareSuccessAll\%, and with four times the budget \BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%. When the robot must also be fast or
-precise, several phases have to improve and steering all of them is better. The effect is physical: on Can the actor
-does not find new motions, it makes a deep, centred grasp common that the policy already knew.
+\SquareSuccessFrozen\% to \SquareSuccessReach\%. A \emph{steering score}, computed from 1200 rollouts of the frozen policy, names this phase before any adaptation in all five
+replicates. Averaged over five objectives, the phase that it selects gains \AdvantageScoreLong{} more than the other phases, and it also finds the best phase for a policy that was not used
+in development. Selecting a phase mainly saves training: with the same small budget, steering everywhere reaches \CanSuccessAll\% and \SquareSuccessAll\%, and with four times the budget
+\BudgetCanSuccessAllHigh\% and \BudgetSquareSuccessAllHigh\%. When the robot must also be fast or precise, several phases have to improve and steering all of them is usually better. The
+effect is physical: on Can the actor does not find new motions, it makes a deep, centred grasp common that the policy already knew.
 \end{abstract}
