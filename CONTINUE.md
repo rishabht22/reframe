@@ -43,9 +43,8 @@ Updated 2026-12-23, 08:15 UTC. Read this first after an interruption, then act o
    - E5: `replay_controllers.py` with the three `e5_d*_own_noise_removed.json` and the three `e5_d*_frozen_noise_removed.json`, then `python scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`.
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
-4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Table: `scripts/make_tables.py`.
-5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. Still to be written: the main result, C3 and B8 (random noise triggers
-   the grasp), ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
+4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Tables: `scripts/make_tables.py` (the main table and the E5 table; run it after E5).
+5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing. The noise section is drafted from C3 and C3b and waits for C4. Still to be written: the main result, E5, ablations, robustness, failures, limitations of the training study, conclusion, the outcome in the abstract. New numbers go through `scripts/make_numbers.py`.
 6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), and a last literature check.
 
 ## Safety net
