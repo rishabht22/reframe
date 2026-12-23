@@ -29,3 +29,6 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - 08:00 UTC: second policy finished (30 runs). All registered stages complete. Exploratory runs with larger update budgets started from commit c473d3f.
 - 10:18 UTC: the new control with less noise and no actor changes the reading of Can (R-017). Follow-ups registered as exploratory before they ran.
 - 14:02 UTC: all 278 exploratory training runs complete. 14:04 UTC: all evaluations of the noise control complete. Robustness evaluations started, the last experiment.
+- 14:39 UTC: last evaluation finished, no run is left. Final results packed, cost measured on the idle machine, paper built.
+- 14:48 UTC: tests: `tests/steer` 51 passed, `tests/envs` 28 passed and 1 skipped, generators, geometry, probes, rewards and scripts 113 passed and 21 skipped, examples, steering and
+  transforms 141 passed and 5 skipped, experiments 31 passed and 1 skipped (together 364 passed, 28 skipped). 30 of 30 claims hold, second independent recomputation without a difference, rebuild from a fresh clone identical.

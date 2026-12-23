@@ -12,7 +12,7 @@
 
 \subsection{Is one phase enough?}
 \label{sec:onephase}
-On both benchmark objectives a single phase carries almost all of the possible improvement, and it is a different phase in each task
+On both benchmark objectives a single phase carries most of the improvement, and it is a different phase in each task
 (\cref{fig:conditions}, all numbers in \cref{tab:main}). On Can, steering only the grasp raises success from \CanSuccessFrozen\% to \CanSuccessGrasp\%. The other three phases
 alone reach \CanSuccessReach\%, \CanSuccessTransport\% and \CanSuccessPlace\%. On Square the reach phase does this, from
 \SquareSuccessFrozen\% to \SquareSuccessReach\%.
@@ -43,7 +43,7 @@ Steering for a new objective can also harm the original one. When the policy is 
 
 All registered runs make 10\,000 gradient updates. An actor for one phase
 learns only from the decisions of that phase. An actor for all phases spreads the same updates over all decisions of the episode.
-We therefore repeated the runs with a quarter and with four times the updates (\cref{fig:budget}). This check was added after the registered runs had been seen.
+We therefore repeated the runs with a quarter, four times and sixteen times the updates (\cref{fig:budget}). This check was added after the registered runs had been seen.
 
 The check changes the picture on Square. With 40\,000 updates steering everywhere rises from \BudgetSquareSuccessAllMid\% to \BudgetSquareSuccessAllHigh\% and the
 DSRL-style actor from \BudgetSquareSuccessDsrlMid\% to \BudgetSquareSuccessDsrlHigh\%. They are then level with the reach phase alone, which has \BudgetSquareSuccessSelectedMid\% after 10\,000 updates and
@@ -132,7 +132,7 @@ halve the noise in the grasp phase (\CanSuccessHalfSelected\%). The trained acto
 it helps little when the robot must be fast (\CanFastHalf\%, selected phase \CanFastSelected\%). No noise at all ruins the policy (\CanSuccessZero\%).
 
 The control does not carry over to the other policies. On Square no scale helps: half the noise gives \SquareSuccessHalf\% everywhere and \SquareSuccessHalfSelected\% in the reach phase, against
-\SquareSuccessFrozen\% for the frozen policy and \SquareSuccessSelected\% for the trained actor. For precise placing with the later Can checkpoint it gives \SecondHalf\%, and the trained actor of the place phase
+\SquareSuccessFrozen\% for the frozen policy and \SquareSuccessSelected\% for the trained actor. For precise placing with the later Can checkpoint it gives \SecondHalf\% (not steered \SecondFrozen\%), and the trained actor of the place phase
 \SecondPlace\%.
 
 Do the actors just learn to use less noise? No. We ran the trained actors of the selected phase with only their shift $\mu_\theta$, and with only their scale $\sigma_\theta$. The shift alone reaches

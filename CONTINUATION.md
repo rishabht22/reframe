@@ -14,20 +14,17 @@ Read `REFRAME_REDESIGN.md` and `GOAL.md` first. This file is the state of the wo
 Finished runs are also saved in the project's shared folder as `redesign/redesign_runs.tar.gz` (without rollouts). Unpack it into
 `$REFRAME_RUNS` before starting `run_main.sh`, and only the missing runs are made. Missing rollouts are recorded again from the same seeds.
 
-## State (2026-12-23, 07:30 UTC)
+## State (2026-12-23, 14:50 UTC)
 
-- The protocol is registered (`RESEARCH_PLAN.md`, exploratory additions listed at its end), pilots and tuning are complete.
-- Finished and packed in `results/`: single-phase stage (160 runs), baselines (30), ablations (50), fewer source episodes (40), online stage (40), and
-  most of the budget study with four times the updates.
-- Running: second Can policy (35 runs, registered). After it: the rest of `make_jobs.py budget` (sixteen times the updates, two to four phases, eight-direction
-  interfaces, few source episodes with more updates), then the evaluations at the end of `scripts/run_main.sh`.
-- The update budget of the registered runs was too small for steering all phases (R-016).
-- Runs with 160,000 updates need the learner from commit b4c0560 or later (numerical failure, see `EXPERIMENTS.md`).
-- Written: all sections of the paper except the places marked with `\todo`.
+- All registered runs (350), all exploratory runs (278) and all evaluations are complete. `results/` holds the final packed records.
+- The paper is complete (`paper/main.pdf`, 13 pages, main part nine). `docs/COMPLETION.md` lists the evidence for every completion criterion, `docs/REVIEW.md` the review.
+- Main findings: one phase carries most of the gain in benchmark success and the steering score finds it before adaptation. Selecting a phase saves training, with 40,000 (Can) or 160,000
+  (Square) updates steering all phases is better (R-016, R-018). On Can, half the noise in the grasp gives most of the gain without learning (R-017).
 
 ## Next action
 
-1. When the runs are complete: `bash scripts/run_main.sh` skips finished runs and does what is missing. Then `python scripts/measure_cost.py` on an idle machine,
-   `bash scripts/pack_results.sh` and `make -C paper`. Commit `results/`.
-2. Fill the `\todo` places, extend `claim_manifest.json`, run `scripts/check_claims.py`.
-3. Review rounds (`docs/REVIEW.md`, section 21 of the specification).
+Nothing is running and nothing is required. Possible next steps, all of them new decisions:
+
+1. Cut the main part to eight pages if the venue asks for it, and fill in the authors.
+2. An outside reader for the paper.
+3. Extensions named in the conclusion: image policies, learned phases, a real robot.

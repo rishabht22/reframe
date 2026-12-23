@@ -67,3 +67,13 @@ some states or phases matter more is not new, and Enwerem et al., Probabilistic 
 closest work.
 
 Two rounds of searches were run on 2026-12-22.
+
+## Third search (2026-12-23)
+
+Question: does anybody improve a frozen diffusion policy by changing its noise without a learned actor? The search followed from the control with less noise (`DECISIONS.md`, R-017).
+
+| Paper | What it does | Relation |
+|---|---|---|
+| Golden Ticket, Patil et al., arXiv 2603.15757 (full text read) | One constant noise vector per task, found by random search. On robomimic with the DPPO policies: 5000 vectors, 100 environments each. Can 42.8% to 80.8%, no vector beats the original policy on Square | Same policies for Can. Same pattern as our control: a large gain on Can without an actor, none on Square. No phases, and a much larger search budget. Cited |
+| Two-Steps Diffusion Policy via Genetic Denoising, Clemente et al., NeurIPS 2025, arXiv 2510.21991 (R) | Fewer denoising steps, smaller injected noise during denoising, selection among samples | Gains on Adroit, small ones on robomimic. About the noise inside the denoiser, not about where in the episode. Cited |
+| Much Ado About Noising, Pan et al., arXiv 2512.01809 (R) | Flow policies on Push-T, Kitchen and Tool-Hang work as well with zero noise as with random noise | Different from our two policies, which fail without noise. Not cited, a remark on another question |
