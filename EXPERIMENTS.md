@@ -51,3 +51,15 @@ Action residuals with scale 0.03 and 0.1 stayed near the frozen rate (0.3 to 0.5
 What follows for the main runs: KL 1 for all interfaces, DSRL-style with target entropy 18 (the maximum is 19.4), and an action residual only in
 the online stage, because source rollouts contain no corrected actions to learn from. Where all phases share one average KL limit, the actor
 spends most of it in transport and place (for example 3.6 and 3.9 nats against 0.2 in reach and grasp on Can, precise).
+
+## Main experiments (split `main`, five replicates, 200 evaluation episodes each)
+
+All numbers are in `results/summary.txt`, written by `scripts/analyze.py` from the packed runs. Mean success in percent, [95% interval] for differences.
+
+- Single-phase stage, 160 runs, registered. P1: the selected phase gains 11.1 [8.1, 14.1] points more than the other phases. P2: selected phase minus
+  all phases -2.2 [-7.2, 2.8] on Can and +13.4 [10.0, 16.8] on Square. Can fast -16.1, Can precise -18.3, Square fast +1.2.
+- Baselines, 30 runs, registered. Can: DSRL-style 80.1, PSS-style 78.5, random directions 69.9, selected phase 74.8. Square: 52.8, 43.4, 54.6 and 66.1, frozen 54.8.
+- Budget study, exploratory. With four times the updates: Can selected 76.1, all phases 84.7, DSRL-style 89.0. Square 67.0, 65.4, 64.4. The advantage of the selected phase on
+  Square belongs to the small budget (R-016). Further runs in progress.
+- Separate actors, exploratory. Four single-phase actors used together against one actor with the same total of 10,000 updates: Can 81.0 against 77.0, Square 54.5 against 52.7.
+  With 40,000 updates in total no difference either.

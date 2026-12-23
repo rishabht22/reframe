@@ -17,3 +17,9 @@ Facts only. Reasons are in `DECISIONS.md`, runs in `EXPERIMENTS.md`.
 - 15:46 UTC: main experiments started.
 - 16:12 UTC: `environment/setup.sh` tested in an empty workspace (23 minutes, mostly downloads), simulator, decoder and learner tests pass there.
 - Older test suite: 203 passed, 28 skipped (reference repositories or first-project data not present).
+
+## 2026-12-23
+
+- 23:50 UTC (22 December): single-phase stage and baselines finished, 190 runs without errors.
+- 00:00 UTC: a control showed that 10,000 updates are too few for steering all phases (R-016). Registered stages paused, budget study first.
+- Paper text for the finished stages, abstract, introduction and conclusion written around the corrected finding.
