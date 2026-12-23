@@ -83,7 +83,10 @@ on Square. More training does not replace data either: with 40\,000 updates on 3
 \SI{25}{\milli\metre} for a lifted object, and a goal radius that is \SI{3}{\centi\metre} smaller or larger. For benchmark success the selected phase never changed. Over all five
 conditions it stayed the same in \SameRuleMin\% to \SameRuleMax\% of the replicates, depending on the threshold.
 
-\todo{offsets}
+\textbf{Object position.} In each of 100 evaluation episodes per replicate we added a constant error to the observed object position, with a standard deviation of 10 or \SI{20}{\milli\metre} per horizontal
+axis (\cref{fig:offsets}). All policies suffer. With \SI{10}{\milli\metre} the advantage of steering remains: the selected phase has \OffsetOneCanSuccessSelected\% on Can (not steered
+\OffsetOneCanSuccessFrozen\%) and \OffsetOneSquareSuccessSelected\% on Square (\OffsetOneSquareSuccessFrozen\%). With \SI{20}{\milli\metre} a part of it is left on Can (\OffsetTwoCanSuccessSelected\% against
+\OffsetTwoCanSuccessFrozen\%) and nothing on Square, where every method falls below 15\%. Steering makes the grasp more reliable, but it does not repair a wrong estimate of the object pose.
 
 \subsection{Failure cases}
 \label{sec:failures}
