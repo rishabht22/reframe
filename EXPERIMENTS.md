@@ -23,11 +23,11 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | B8 | How much of the gain comes from removing the random part of the noise? Finished B3 controllers and the frozen policy, evaluated with and without it | `configs/redesign/b8_noise_free.json` | 954d254 | 100 to 102 | completed | `results/b8_noise_free/` | None of it. Without noise every controller and the frozen policy fail almost always (0.01 to 0.07): the robot stops at the can with the gripper open |
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | registered | `results/c3_noise_parts/table.json` | |
-| D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | pending | 200 to 209 | registered | `results/d1_can_success/` | |
-| D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | pending | 200 to 209 | registered | `results/d2_can_precise/` | |
-| D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | pending | 200 to 209 | registered | `results/d3_can_fast/` | |
-| E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | pending | 200 to 204 | registered | `results/e1_number_of_directions/` | |
-| E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | pending | 200 to 204 | registered | `results/e2_object_error/` | |
+| D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
+| D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
+| D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
+| E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | registered | `results/e1_number_of_directions/` | |
+| E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
 
 ## Registration notes
 
