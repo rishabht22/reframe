@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 12:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-23, 13:05 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -24,7 +24,7 @@ Updated 2026-12-23, 12:20 UTC. Read this first after an interruption, then act o
 - **C4b done, large effect** (development seeds): balanced controllers acting without the noise in their own directions reach 0.85 instead of 0.64; raw ones fall from 0.58 to 0.11. E5 repeats this on the
   final controllers of D1 to D3 (predictions registered). It is a secondary result; the primary comparison does not change.
 - C4 done: on Can the frozen policy gains 20 and 14.5 points without the noise in the balanced directions, 12 and 10 without random ones; on all three policies removing the raw part is worse than removing random ones.
-  C5 (scale all of the noise) is running; E6 follows after D1 to D3.
+  C5 (scale all of the noise): halving it brings Can e5000 from 47 to 67.5 without training; Can e8000 gains 5.5 at 0.75. Square is running. E6 follows after D1 to D3.
 - **Plan 1.0 is frozen** (commit 3f7ba8d). D1 is finished (45 runs). **Running: D2, D3** (90 runs, seeds 200 to 209).
 
 ## Next action
@@ -43,7 +43,7 @@ Updated 2026-12-23, 12:20 UTC. Read this first after an interruption, then act o
    - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
    - E5: `replay_controllers.py` with the three `e5_d*_own_noise_removed.json` and the three `e5_d*_frozen_noise_removed.json`, then `python scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`.
-   - E6: write three configs like `e4_d*_noise_free.json` with methods frozen, balanced_k4, raw_k4, seeds 200 to 204 and `noise_scale` from C5 (rule in `EXPERIMENTS.md`), then `replay_table.py`.
+   - E6: `replay_controllers.py` with `e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json`, then `replay_table.py` for each.
    - `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast`, with nothing else running.
    Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. Figures, tested on development data (the E1 panel of `mechanism.py` only with placeholder values): `scripts/figures/learning.py`, `performance.py`, `placement.py`, `behaviour.py` (after E3), `mechanism.py` (after C3 and E1). Tables: `scripts/make_tables.py` (the main table and the E5 table; run it after E5).

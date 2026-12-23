@@ -1,0 +1,28 @@
+{
+ "name": "e6_d3_noise_scaled",
+ "source": "configs/redesign/d3_can_fast.json",
+ "methods": [
+  "frozen",
+  "balanced_k4",
+  "raw_k4"
+ ],
+ "seeds": [
+  200,
+  201,
+  202,
+  203,
+  204
+ ],
+ "episodes": 100,
+ "conditions": {
+  "scaled": {
+   "noise_scale": 0.75
+  }
+ },
+ "pairs": [
+  [
+   "balanced_k4",
+   "raw_k4"
+  ]
+ ]
+}

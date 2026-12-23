@@ -15,3 +15,10 @@ def test_pairs_and_extra_seeds():
     assert t["a"]["n"] == 3 and t["b"]["n"] == 2
     assert t["a"]["minus_frozen"]["mean"] == pytest.approx(0.1) and t["b"]["minus_frozen"]["mean"] == pytest.approx(0.2)
     assert all(t[m]["minus_trained"]["mean"] == pytest.approx(-0.05) for m in t) and "minus_frozen" not in t["frozen"]
+
+
+def test_named_pairs_are_compared_seed_by_seed():
+    cfg = dict(methods=["a", "b"], seeds=[1, 2], conditions={"c": {}}, pairs=[["a", "b"]])
+    score = {("a", 1): 0.5, ("a", 2): 0.7, ("b", 1): 0.4, ("b", 2): 0.2}
+    t = build(cfg, lambda c, m, s: score[m, s], lambda m, s: 0.0)["c"]
+    assert t["a"]["minus_b"]["mean"] == pytest.approx(0.3) and "minus_a" not in t["b"]

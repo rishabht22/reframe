@@ -28,7 +28,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
 | E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
 | C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | registered | `results/c5_noise_scale/table.json` | |
-| E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | written after C5 by the rule below | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
+| E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
@@ -333,6 +333,15 @@ method, ours included, should be compared with. We did not have it.
   comparison does not change.
 - E6 predictions: (1) the frozen policy gains at least 0.05 in all three settings (60%); (2) the balanced controllers with scaled noise beat the frozen policy with the same scale by at least 0.05 in at least two of the
   three settings (65%); (3) with scaled noise, balanced minus raw is positive in at least two settings (70%). If (2) fails, training for 100,000 steps gives little that turning down the noise does not, and the paper says so.
+
+**C5, Can cases** (2026-12-23, 13:02 UTC; 200 episodes per cell, success in percent; Square still running):
+
+| Noise multiplied by | 1 | 0.9 | 0.75 | 0.5 | 0.25 |
+|---|---|---|---|---|---|
+| Can e5000 | 47.0 | 50.5 | 63.5 | 67.5 | 47.0 |
+| Can e8000 | 84.5 | 87.5 | 90.0 | 90.0 | 85.0 |
+
+- By the rule, E6 uses 0.5 for Can e5000 (D1) and 0.75 for Can e8000 (D2, D3; a tie with 0.5, so the larger one). The three configurations were written now, before any replay.
 
 ### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 

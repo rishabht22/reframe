@@ -4,7 +4,8 @@
   python scripts/replay_table.py --config configs/redesign/e2_object_error.json     # -> results/<name>/table.json
 
 The score is the objective the controllers were trained for.  "minus_frozen" compares with the frozen policy under the same condition, "minus_trained" with the
-last evaluation of the training run ("frozen": its first one), i.e. the same episodes under normal conditions.  Pairs share a training seed; 95% t intervals over seeds.
+last evaluation of the training run ("frozen": its first one), i.e. the same episodes under normal conditions.  An optional "pairs" entry in the config, [[a, b], ...],
+adds method a minus method b under the same condition.  Pairs share a training seed; 95% t intervals over seeds.
 """
 import argparse
 import json
@@ -26,6 +27,8 @@ def build(cfg, replay, trained) -> dict:
         for m in cfg["methods"]:
             if m != "frozen" and "frozen" in score:
                 out[c][m]["minus_frozen"] = t_interval([v - score["frozen"][s] for s, v in score[m].items()])
+        for a, b in cfg.get("pairs", []):
+            out[c][a][f"minus_{b}"] = t_interval([v - score[b][s] for s, v in score[a].items()])
     return out
 
 
@@ -47,7 +50,7 @@ def main():
     for c, rows in t.items():
         print(c)
         for m, d in rows.items():
-            print(f"   {m:12s} n={d['n']:2d} score {100 * d['mean']:5.1f}  against normal conditions {f(d['minus_trained'])}" + (f"  against frozen {f(d['minus_frozen'])}" if "minus_frozen" in d else ""))
+            print(f"   {m:12s} n={d['n']:2d} score {100 * d['mean']:5.1f}" + "".join(f"  {k} {f(v)}" for k, v in d.items() if k.startswith("minus_")))
 
 
 if __name__ == "__main__":
