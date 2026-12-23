@@ -83,9 +83,13 @@ per phase do better than they do by \PairSquareSuccessRandPhaseDirPhaseDir. In o
   from fewer episodes. Filled: 10k updates (registered). Open: 40k updates.}
   \label{fig:data}
 \end{figure}
-The score needs several hundred episodes. For benchmark success, the first 600 episodes name the same phase as all 1200 in every replicate. The first 300 do so in
+The advantage of a selected phase depends on many recorded episodes (\cref{fig:data}). With 300 instead of 1200 source episodes no method is clearly better than the frozen policy on Square:
+the selected phase reaches \SquareSuccessSelectedNB\% and all phases \SquareSuccessAllNB\% (frozen: \SquareSuccessFrozen\%). On Can both still help, but steering all phases (\CanSuccessAllNB\%) now has the
+higher mean than the selected phase (\CanSuccessSelectedNB\%). With 100 episodes little is left of the gains.
+
+One reason is the choice of the phase. For benchmark success, the first 600 episodes name the same phase as all 1200 in every replicate. The first 300 do so in
 \SameCanSuccessNB{} of five replicates on Can and \SameSquareSuccessNB{} on Square, and the first 100 in \SameCanSuccessNA{} and \SameSquareSuccessNA.
-\todo{data}
+\todo{best, x4}
 
 \subsection{Robustness}
 \label{sec:robustness}
