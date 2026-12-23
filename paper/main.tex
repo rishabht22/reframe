@@ -128,7 +128,9 @@ peg. We use two training stages of the Can policy, 5000 and 8000 epochs. Without
 inside the middle half of its bin compartment when the task first succeeds. For the \emph{deadline} the task must succeed within 8.65~s, the median successful time of the frozen Can (8000) policy.
 The reward is 1 when the objective is met and 0 otherwise. The directions were ranked without knowledge of any objective.
 
-\textbf{Methods.} We compare balanced and raw rankings with $k=4$; gripper-only and random directions, also with $k=4$; and steering all 28 directions. Two baselines
+\textbf{Methods.} We compare balanced and raw rankings with $k=4$; gripper-only and random directions, also with $k=4$; and steering all 28 directions. For training, the
+directions of a policy were ranked once, from \PrepStatesCanA{} states of \PrepEpisodesCanA{} rollouts, and are the same for all training seeds. These rollouts took \PrepStepsCanA{} robot steps
+for Can (5000) and \PrepStepsCanB{} for Can (8000). This cost is the same for all rankings, is not needed for random or all directions, and is not part of the training budget below. Two baselines
 do without noise directions. \emph{Residual actions} add a learned correction to the actions of the frozen policy, with the same learner; the size of the correction was chosen among
 three values during development. \emph{Constant noise}, in the style of golden
 tickets~\cite{patil2026ticket}, replaces the random noise by the best of 48 fixed vectors, found by repeatedly dropping the worse half.

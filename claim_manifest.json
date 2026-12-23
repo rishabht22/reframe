@@ -315,6 +315,54 @@
    "status": "verified"
   },
   {
+   "id": "PrepStepsCanA",
+   "text": "Can (5000): robot steps of the rollouts used to rank the training directions",
+   "value": "7{,}958",
+   "source": "results/can_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrepEpisodesCanA",
+   "text": "Can (5000): rollouts used to rank the training directions",
+   "value": "30",
+   "source": "results/can_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrepStatesCanA",
+   "text": "Can (5000): states used to rank the training directions",
+   "value": "512",
+   "source": "results/can_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrepStepsCanB",
+   "text": "Can (8000): robot steps of the rollouts used to rank the training directions",
+   "value": "5{,}789",
+   "source": "results/can_e8000_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrepEpisodesCanB",
+   "text": "Can (8000): rollouts used to rank the training directions",
+   "value": "30",
+   "source": "results/can_e8000_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrepStatesCanB",
+   "text": "Can (8000): states used to rank the training directions",
+   "value": "512",
+   "source": "results/can_e8000_v1/interfaces.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "SacDropLow",
    "text": "Can (5000), soft actor-critic, all 28 directions: smallest loss of success among four settings, points, two seeds",
    "value": "17",

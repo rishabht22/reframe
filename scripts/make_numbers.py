@@ -52,6 +52,12 @@ def claims():
     add("EpGripHigh", f"{grip.max():.0f}", "Can (5000), example episode: largest gripper response", src)
     add("EpSpikes", str(int((grip > arm).sum())), "Can (5000), example episode: decisions where the gripper response exceeds the arm response", src)
     add("EpDecisions", str(len(grip)), "Can (5000), example episode: number of decisions", src)
+    for tag, run, name in (("CanA", "can_v1", "Can (5000)"), ("CanB", "can_e8000_v1", "Can (8000)")):
+        src = f"results/{run}/interfaces.json"
+        m = json.loads((REPO / src).read_text())
+        add(f"PrepSteps{tag}", f"{m['source_environment_steps']:,}".replace(",", "{,}"), f"{name}: robot steps of the rollouts used to rank the training directions", src)
+        add(f"PrepEpisodes{tag}", str(len(m["config"]["source_episodes"])), f"{name}: rollouts used to rank the training directions", src)
+        add(f"PrepStates{tag}", str(m["config"]["n_states"]), f"{name}: states used to rank the training directions", src)
     src = "results/b2_can_learner/table.json"
     t = json.loads((REPO / src).read_text())["methods"]
     mean = lambda d: sum(d.values()) / len(d)
