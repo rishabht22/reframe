@@ -24,7 +24,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C2 | In physical units, what does a typical learned shift do inside each set of directions? Three policies, no training | `configs/redesign/c2_shift_effect.json` | 4ce176e | 102 | completed | `results/c2_shift_effect/result.json` | Balanced directions move the hand 1.7 to 4.2 times as far. They flip the gripper much less often on Square, but nearly as often as raw ones on Can |
 | C3 | Which part of its random noise does the frozen policy need to grasp and succeed? Three policies, no training | `configs/redesign/c3_noise_parts.json` | 57e95a5 | 103 | completed | `results/c3_noise_parts/table.json` | Without noise all three policies do much worse. Noise in any four directions restores most of it on Can, random ones included. Without the noise in the balanced directions both Can policies do better than with all noise. "Lifted" is not valid for Square, see C3b |
 | C3b | Repeat of two Square cases of C3 (all noise, none) with a corrected measure of "lifted" | `configs/redesign/c3b_square_lift.json` | 75a256e | 103 | completed | `results/c3b_square_lift/table.json` | Square lifts the nut in 82.5% of episodes with all noise and in 52.5% without noise. The prediction of fewer than 20% failed |
-| C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | registered | `results/c4_noise_removed/table.json` | |
+| C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | completed | `results/c4_noise_removed/table.json` | Yes on Can (+20 and +14.5 points), not on Square. Removing four random directions also helps on Can (+12 and +10), so a part of the gain is general. Removing raw or gripper-only directions is worse than removing random ones on all three policies |
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
 | E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
 | C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | registered | `results/c5_noise_scale/table.json` | |
@@ -267,6 +267,27 @@ while PSS and DSRL replace it there; the trained controllers may therefore be be
   same two evaluations are made for D1 to D3 with seeds 200 to 204, on the evaluation episodes of the runs: the frozen policy without the part inside the balanced, raw, gripper-only and random
   directions, and the final controllers with k = 4 without the noise in their own directions. They are reported for all these methods as a secondary result, marked as added after C3. The primary
   comparison, its metric and its seeds do not change.
+
+**C4 outcome** (2026-12-23, 11:02 UTC; success in percent, 200 new episodes per cell; changes are paired by episode, 95% intervals in brackets; `results/c4_noise_removed/changes.json`):
+
+| Noise removed inside | Can e5000 | Can e8000 | Square |
+|---|---|---|---|
+| Nothing (all noise) | 45.0 | 74.0 | 51.0 |
+| 4 balanced | 65.0, +20.0 [+10.3, +29.7] | 88.5, +14.5 [+8.3, +20.7] | 48.5, -2.5 [-11.3, +6.3] |
+| 4 random (mean of 3 draws) | 56.7, +11.7 [+5.8, +17.6] | 83.7, +9.7 [+4.2, +15.2] | 51.3, +0.3 [-6.1, +6.7] |
+| 4 gripper-only | 43.5, -1.5 [-11.0, +8.0] | 76.0, +2.0 [-5.4, +9.4] | 42.0, -9.0 [-16.9, -1.1] |
+| 4 raw | 32.5, -12.5 [-21.7, -3.3] | 66.0, -8.0 [-15.4, -0.6] | 41.0, -10.0 [-18.4, -1.6] |
+
+- Prediction (1), +0.10 on Can e5000 and +0.05 on Can e8000: held.
+- Prediction (2): larger than without the raw part, held on both; larger than the mean of the random draws by at least 0.05, held on Can e5000 (+8.3) and **failed on Can e8000** (+4.8). The prediction asked for both,
+  so this half failed.
+- Prediction (3), at least +0.05 on Square (35%): did not happen (-2.5).
+- Not predicted, but the clearest result: removing the noise in the raw directions is worse than removing it in random ones on all three policies, by 24, 18 and 10 points, and the intervals exclude zero. The same holds for
+  the gripper-only directions (13, 8 and 9 points).
+- Reading: more than half of the gain on Can comes from having less noise in any directions; C5 tests the simplest form of that. The noise is not equally useful everywhere. The part in the gripper directions helps the policy, the
+  rest does not, and on Can it hurts, most of all in the balanced directions. This fits C4b, where controllers with raw or gripper-only directions fail without the noise in their own directions.
+- It corrects the reading of C3 ("it hardly matters in which directions"). C3 showed that four directions of any of the tested kinds are enough *on their own*. It did not test all noise but the raw part, which is worse
+  than any four directions alone on Can e5000.
 
 **C4b outcome** (2026-12-23, 06:13 UTC; success in percent, mean of seeds 100 to 102, 300 episodes per cell; the frozen policy scores 45.0 on them):
 
