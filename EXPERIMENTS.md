@@ -237,7 +237,7 @@ frozen Can e8000 policy in the 200 episodes of `results/base_success`, so it mee
 **B7 outcome.** Objective, seeds 100 / 101: 0.32 / 0.35 at the start, 0.44 / 0.57 after 100,000 steps (mean gain 0.17). Benchmark success 0.78 / 0.85 at the start,
 0.73 / 0.87 at the end. The median time of a successful episode fell from 176 / 178 to 161 / 162 steps. Passed, so it becomes D3. Both predictions held.
 
-### E2, E3 and E4 (2026-12-23, 02:05 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
+### E2, E3 and E4 (2026-12-23, 02:00 UTC; three of the 135 final runs were seen: D1 seed 200, balanced, raw and gripper-only)
 
 E1 to E4 are part of the frozen plan. This note fixes what the plan left open. Nothing here changes D1 to D3.
 
