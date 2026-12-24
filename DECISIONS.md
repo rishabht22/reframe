@@ -682,7 +682,7 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Status: active
 
 ### D-054: New title and the ICML 2027 paper format
-- Date: 2026-12-24, 15:40 UTC, at the owner's request
+- Date: 2026-12-24, 15:36 UTC, at the owner's request
 - Decision: the title is "Strongest Is Not Best: The Gripper Hijacks Noise Steering in Diffusion Policies". The manuscript uses the official ICML 2027 style files, unchanged, in `paper/`.
 - Rules read on icml.cc on this day: at most 8 pages for the main part (longer papers are rejected); references, impact statement, AI disclosure statement and appendices do not count; one file; anonymous; no acknowledgements and no link to a
   public repository in the submitted version; abstract of four to six sentences; an AI disclosure statement is required and has to say how the tools were used and how the results were checked.
