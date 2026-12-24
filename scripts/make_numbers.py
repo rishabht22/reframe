@@ -121,6 +121,45 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
+    out += confirmatory()
+    return out
+
+
+def confirmatory():
+    """Results of D1 to D3: areas under the curve (AUC) and final scores in percent, differences in points."""
+    out, src, src2 = [], "results/confirmatory/analysis.json", "results/confirmatory/secondary.json"
+    a, b = json.loads((REPO / src).read_text()), json.loads((REPO / src2).read_text())
+
+    def add(macro, value, text, source=src):
+        out.append(dict(id=macro, text=text, value=value, source=source, command="python scripts/make_numbers.py", status="verified"))
+
+    def interval(macro, d, text, source=src):
+        for word, x, what in (("", d["mean"], "mean"), ("Low", d["ci95"][0], "lower end of the 95% interval"), ("High", d["ci95"][1], "upper end of the 95% interval")):
+            v = f"{100 * x:.1f}"
+            add(macro + word, "0.0" if v == "-0.0" else v.replace("-", "$-$"), f"{text}: {what}, points", source)
+
+    interval("Primary", a["primary"], "Primary comparison, AUC of balanced minus raw, averaged over D1 to D3, ten seeds")
+    each = a["primary"]["per_seed"].values()
+    add("PrimaryMin", f"{100 * min(each):.1f}", "Smallest of the ten seed differences of the primary comparison, points")
+    add("PrimaryMax", f"{100 * max(each):.1f}", "Largest of the ten seed differences of the primary comparison, points")
+    names = dict(balanced_k4="Bal", raw_k4="Raw", gripper_k4="Grip", random_k4="Random", full="Full", residual="Residual", constant_noise="Constant")
+    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+        r = a["settings"][s]
+        interval(f"Auc{tag}", r["difference"], f"{what}: AUC of balanced minus raw, ten seeds")
+        add(f"EndFrozen{tag}", half_up(100 * r["start"]["mean"]), f"{what}: score of the frozen policy on the evaluation episodes of ten seeds, percent")
+        for m, word in names.items():
+            d = r["methods"][m]
+            add(f"End{word}{tag}", half_up(100 * d["final"]["mean"]), f"{what}: final score of {m}, percent")
+            interval(f"Gain{word}{tag}", d["gain"], f"{what}: final score of {m} minus frozen policy, paired by seed")
+            if "ours_minus_this_auc" in d:
+                interval(f"Over{word}{tag}", d["ours_minus_this_auc"], f"{what}: AUC of balanced minus {m}, paired, five seeds")
+        interval(f"BenchBal{tag}", b[s]["methods"]["balanced_k4"]["benchmark"]["minus_frozen"], f"{what}: benchmark success of balanced after training minus frozen policy", src2)
+        add(f"TimeBal{tag}", f"{b[s]['methods']['balanced_k4']['seconds']['mean']:.1f}", f"{what}: median time of a successful episode with balanced directions, seconds, mean over seeds", src2)
+        add(f"TimeFrozen{tag}", f"{b[s]['frozen']['seconds']['mean']:.1f}", f"{what}: median time of a successful episode with the frozen policy, seconds, mean over seeds", src2)
+    for word, run, seeds in (("Dev", "b6_can_residual", range(100, 102)), ("Final", "d1_can_success", range(200, 205))):
+        v = [json.loads((REPO / f"results/{run}/constant_noise_s{s}.json").read_text())["summary"]["final_success"] for s in seeds]
+        for end, x in (("Low", min(v)), ("High", max(v))):
+            add(f"Constant{word}{end}", half_up(100 * x), f"Can (5000), constant noise found by search, {end.lower()}est success of {len(v)} searches ({run}), percent", f"results/{run}/")
     return out
 
 

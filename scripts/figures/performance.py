@@ -52,15 +52,15 @@ def main():
     rows = [(spec["short"][s], r["settings"][s]["difference"]) for s in names] + [("Average", r["primary"])]
     for i, (_, d) in enumerate(rows):
         last = i == len(rows) - 1
-        v, c = np.array(list(d["per_seed"].values())), INK if last else MUTED
+        v, c = 100 * np.array(list(d["per_seed"].values())), INK if last else MUTED
         ax.plot(v, np.full(len(v), i) + 0.26, ".", color=c, alpha=0.5, markersize=4, markeredgewidth=0)
-        ax.plot(d["ci95"], [i, i], color=c, linewidth=2 if last else 1.5, solid_capstyle="round")
-        ax.plot(d["mean"], i, "o", color=c, markeredgecolor="white", markeredgewidth=0.6, markersize=6 if last else 5)
+        ax.plot(100 * np.array(d["ci95"]), [i, i], color=c, linewidth=2 if last else 1.5, solid_capstyle="round")
+        ax.plot(100 * d["mean"], i, "o", color=c, markeredgecolor="white", markeredgewidth=0.6, markersize=6 if last else 5)
     ax.axvline(0, color=INK, linewidth=0.8)
-    lim = 1.08 * max(abs(x) for _, d in rows for x in [*d["per_seed"].values(), *d["ci95"]])
+    lim = 108 * max(abs(x) for _, d in rows for x in [*d["per_seed"].values(), *d["ci95"]])
     ax.set_xlim(-lim, lim); ax.set_ylim(len(rows) - 0.45, -0.6); ax.set_yticks(range(len(rows)), [x[0] for x in rows])
     ax.tick_params(axis="y", length=0, labelcolor=INK); ax.grid(axis="y", visible=False)
-    ax.set_title("Paired difference per seed", loc="left"); ax.set_xlabel("AUC, balanced minus raw")
+    ax.set_title("Paired difference per seed", loc="left"); ax.set_xlabel("AUC, balanced minus raw (points)")
     fig.tight_layout(w_pad=0.9)
     fig.savefig(REPO / spec["out"])
     fig.savefig(REPO / "artifacts/figures" / (Path(spec["out"]).stem + ".png"), dpi=200)

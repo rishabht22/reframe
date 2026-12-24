@@ -1073,6 +1073,1254 @@
    "source": "results/c3b_square_lift/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "Primary",
+   "text": "Primary comparison, AUC of balanced minus raw, averaged over D1 to D3, ten seeds: mean, points",
+   "value": "8.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrimaryLow",
+   "text": "Primary comparison, AUC of balanced minus raw, averaged over D1 to D3, ten seeds: lower end of the 95% interval, points",
+   "value": "6.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrimaryHigh",
+   "text": "Primary comparison, AUC of balanced minus raw, averaged over D1 to D3, ten seeds: upper end of the 95% interval, points",
+   "value": "9.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrimaryMin",
+   "text": "Smallest of the ten seed differences of the primary comparison, points",
+   "value": "5.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PrimaryMax",
+   "text": "Largest of the ten seed differences of the primary comparison, points",
+   "value": "11.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucSuccess",
+   "text": "Can (5000), benchmark success: AUC of balanced minus raw, ten seeds: mean, points",
+   "value": "3.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucSuccessLow",
+   "text": "Can (5000), benchmark success: AUC of balanced minus raw, ten seeds: lower end of the 95% interval, points",
+   "value": "1.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucSuccessHigh",
+   "text": "Can (5000), benchmark success: AUC of balanced minus raw, ten seeds: upper end of the 95% interval, points",
+   "value": "5.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFrozenSuccess",
+   "text": "Can (5000), benchmark success: score of the frozen policy on the evaluation episodes of ten seeds, percent",
+   "value": "45",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndBalSuccess",
+   "text": "Can (5000), benchmark success: final score of balanced_k4, percent",
+   "value": "68",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalSuccess",
+   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "22.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalSuccessLow",
+   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "19.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "26.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRawSuccess",
+   "text": "Can (5000), benchmark success: final score of raw_k4, percent",
+   "value": "57",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawSuccess",
+   "text": "Can (5000), benchmark success: final score of raw_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "12.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawSuccessLow",
+   "text": "Can (5000), benchmark success: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "6.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "17.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndGripSuccess",
+   "text": "Can (5000), benchmark success: final score of gripper_k4, percent",
+   "value": "60",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripSuccess",
+   "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "15.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripSuccessLow",
+   "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "6.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "24.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripSuccess",
+   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
+   "value": "3.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripSuccessLow",
+   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "$-$1.7",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripSuccessHigh",
+   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "7.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRandomSuccess",
+   "text": "Can (5000), benchmark success: final score of random_k4, percent",
+   "value": "43",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomSuccess",
+   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "$-$1.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomSuccessLow",
+   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$3.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "1.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomSuccess",
+   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: mean, points",
+   "value": "14.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomSuccessLow",
+   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "11.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomSuccessHigh",
+   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "16.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFullSuccess",
+   "text": "Can (5000), benchmark success: final score of full, percent",
+   "value": "63",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullSuccess",
+   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: mean, points",
+   "value": "18.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullSuccessLow",
+   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "8.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "28.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullSuccess",
+   "text": "Can (5000), benchmark success: AUC of balanced minus full, paired, five seeds: mean, points",
+   "value": "1.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullSuccessLow",
+   "text": "Can (5000), benchmark success: AUC of balanced minus full, paired, five seeds: lower end of the 95% interval, points",
+   "value": "$-$4.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullSuccessHigh",
+   "text": "Can (5000), benchmark success: AUC of balanced minus full, paired, five seeds: upper end of the 95% interval, points",
+   "value": "8.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndResidualSuccess",
+   "text": "Can (5000), benchmark success: final score of residual, percent",
+   "value": "48",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualSuccess",
+   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: mean, points",
+   "value": "3.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualSuccessLow",
+   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$4.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "11.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualSuccess",
+   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: mean, points",
+   "value": "12.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualSuccessLow",
+   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
+   "value": "9.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualSuccessHigh",
+   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
+   "value": "16.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndConstantSuccess",
+   "text": "Can (5000), benchmark success: final score of constant_noise, percent",
+   "value": "28",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantSuccess",
+   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: mean, points",
+   "value": "$-$16.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantSuccessLow",
+   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$40.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantSuccessHigh",
+   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "7.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalSuccess",
+   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: mean, points",
+   "value": "22.8",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalSuccessLow",
+   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: lower end of the 95% interval, points",
+   "value": "19.3",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalSuccessHigh",
+   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: upper end of the 95% interval, points",
+   "value": "26.3",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeBalSuccess",
+   "text": "Can (5000), benchmark success: median time of a successful episode with balanced directions, seconds, mean over seeds",
+   "value": "8.0",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeFrozenSuccess",
+   "text": "Can (5000), benchmark success: median time of a successful episode with the frozen policy, seconds, mean over seeds",
+   "value": "9.1",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucPrecise",
+   "text": "Can (8000), precise placement: AUC of balanced minus raw, ten seeds: mean, points",
+   "value": "11.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucPreciseLow",
+   "text": "Can (8000), precise placement: AUC of balanced minus raw, ten seeds: lower end of the 95% interval, points",
+   "value": "6.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucPreciseHigh",
+   "text": "Can (8000), precise placement: AUC of balanced minus raw, ten seeds: upper end of the 95% interval, points",
+   "value": "16.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFrozenPrecise",
+   "text": "Can (8000), precise placement: score of the frozen policy on the evaluation episodes of ten seeds, percent",
+   "value": "41",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndBalPrecise",
+   "text": "Can (8000), precise placement: final score of balanced_k4, percent",
+   "value": "68",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalPrecise",
+   "text": "Can (8000), precise placement: final score of balanced_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "26.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalPreciseLow",
+   "text": "Can (8000), precise placement: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "21.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalPreciseHigh",
+   "text": "Can (8000), precise placement: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "31.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRawPrecise",
+   "text": "Can (8000), precise placement: final score of raw_k4, percent",
+   "value": "44",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawPrecise",
+   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "3.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawPreciseLow",
+   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "0.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawPreciseHigh",
+   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "6.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndGripPrecise",
+   "text": "Can (8000), precise placement: final score of gripper_k4, percent",
+   "value": "46",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripPrecise",
+   "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "4.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripPreciseLow",
+   "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$6.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripPreciseHigh",
+   "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "16.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripPrecise",
+   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
+   "value": "8.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripPreciseLow",
+   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "2.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripPreciseHigh",
+   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "14.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRandomPrecise",
+   "text": "Can (8000), precise placement: final score of random_k4, percent",
+   "value": "44",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomPrecise",
+   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "2.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomPreciseLow",
+   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$7.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomPreciseHigh",
+   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "12.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomPrecise",
+   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: mean, points",
+   "value": "12.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomPreciseLow",
+   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "5.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomPreciseHigh",
+   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "19.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFullPrecise",
+   "text": "Can (8000), precise placement: final score of full, percent",
+   "value": "60",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullPrecise",
+   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: mean, points",
+   "value": "18.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullPreciseLow",
+   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "9.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullPreciseHigh",
+   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "27.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullPrecise",
+   "text": "Can (8000), precise placement: AUC of balanced minus full, paired, five seeds: mean, points",
+   "value": "1.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullPreciseLow",
+   "text": "Can (8000), precise placement: AUC of balanced minus full, paired, five seeds: lower end of the 95% interval, points",
+   "value": "$-$2.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullPreciseHigh",
+   "text": "Can (8000), precise placement: AUC of balanced minus full, paired, five seeds: upper end of the 95% interval, points",
+   "value": "5.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndResidualPrecise",
+   "text": "Can (8000), precise placement: final score of residual, percent",
+   "value": "44",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualPrecise",
+   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: mean, points",
+   "value": "2.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualPreciseLow",
+   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$8.3",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualPreciseHigh",
+   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "13.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualPrecise",
+   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: mean, points",
+   "value": "9.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualPreciseLow",
+   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
+   "value": "0.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualPreciseHigh",
+   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
+   "value": "18.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndConstantPrecise",
+   "text": "Can (8000), precise placement: final score of constant_noise, percent",
+   "value": "26",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantPrecise",
+   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: mean, points",
+   "value": "$-$15.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantPreciseLow",
+   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$32.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantPreciseHigh",
+   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "1.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalPrecise",
+   "text": "Can (8000), precise placement: benchmark success of balanced after training minus frozen policy: mean, points",
+   "value": "5.3",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalPreciseLow",
+   "text": "Can (8000), precise placement: benchmark success of balanced after training minus frozen policy: lower end of the 95% interval, points",
+   "value": "1.7",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalPreciseHigh",
+   "text": "Can (8000), precise placement: benchmark success of balanced after training minus frozen policy: upper end of the 95% interval, points",
+   "value": "8.9",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeBalPrecise",
+   "text": "Can (8000), precise placement: median time of a successful episode with balanced directions, seconds, mean over seeds",
+   "value": "7.7",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeFrozenPrecise",
+   "text": "Can (8000), precise placement: median time of a successful episode with the frozen policy, seconds, mean over seeds",
+   "value": "8.9",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucFast",
+   "text": "Can (8000), deadline: AUC of balanced minus raw, ten seeds: mean, points",
+   "value": "9.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucFastLow",
+   "text": "Can (8000), deadline: AUC of balanced minus raw, ten seeds: lower end of the 95% interval, points",
+   "value": "6.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AucFastHigh",
+   "text": "Can (8000), deadline: AUC of balanced minus raw, ten seeds: upper end of the 95% interval, points",
+   "value": "11.7",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFrozenFast",
+   "text": "Can (8000), deadline: score of the frozen policy on the evaluation episodes of ten seeds, percent",
+   "value": "34",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndBalFast",
+   "text": "Can (8000), deadline: final score of balanced_k4, percent",
+   "value": "54",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalFast",
+   "text": "Can (8000), deadline: final score of balanced_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "19.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalFastLow",
+   "text": "Can (8000), deadline: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "14.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainBalFastHigh",
+   "text": "Can (8000), deadline: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "24.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRawFast",
+   "text": "Can (8000), deadline: final score of raw_k4, percent",
+   "value": "38",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawFast",
+   "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "4.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawFastLow",
+   "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "0.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRawFastHigh",
+   "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "7.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndGripFast",
+   "text": "Can (8000), deadline: final score of gripper_k4, percent",
+   "value": "37",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripFast",
+   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "2.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripFastLow",
+   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$3.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainGripFastHigh",
+   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "8.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripFast",
+   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
+   "value": "10.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripFastLow",
+   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "7.7",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverGripFastHigh",
+   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "13.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndRandomFast",
+   "text": "Can (8000), deadline: final score of random_k4, percent",
+   "value": "37",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomFast",
+   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: mean, points",
+   "value": "3.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomFastLow",
+   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$0.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainRandomFastHigh",
+   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "7.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomFast",
+   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: mean, points",
+   "value": "13.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomFastLow",
+   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
+   "value": "7.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverRandomFastHigh",
+   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
+   "value": "18.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndFullFast",
+   "text": "Can (8000), deadline: final score of full, percent",
+   "value": "50",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullFast",
+   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: mean, points",
+   "value": "15.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullFastLow",
+   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "4.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainFullFastHigh",
+   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "27.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullFast",
+   "text": "Can (8000), deadline: AUC of balanced minus full, paired, five seeds: mean, points",
+   "value": "6.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullFastLow",
+   "text": "Can (8000), deadline: AUC of balanced minus full, paired, five seeds: lower end of the 95% interval, points",
+   "value": "0.9",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverFullFastHigh",
+   "text": "Can (8000), deadline: AUC of balanced minus full, paired, five seeds: upper end of the 95% interval, points",
+   "value": "11.5",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndResidualFast",
+   "text": "Can (8000), deadline: final score of residual, percent",
+   "value": "37",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualFast",
+   "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: mean, points",
+   "value": "3.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualFastLow",
+   "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$0.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainResidualFastHigh",
+   "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "7.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualFast",
+   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: mean, points",
+   "value": "10.6",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualFastLow",
+   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
+   "value": "7.1",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OverResidualFastHigh",
+   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
+   "value": "14.2",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EndConstantFast",
+   "text": "Can (8000), deadline: final score of constant_noise, percent",
+   "value": "34",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantFast",
+   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: mean, points",
+   "value": "$-$0.4",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantFastLow",
+   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
+   "value": "$-$5.8",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "GainConstantFastHigh",
+   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
+   "value": "5.0",
+   "source": "results/confirmatory/analysis.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalFast",
+   "text": "Can (8000), deadline: benchmark success of balanced after training minus frozen policy: mean, points",
+   "value": "$-$4.0",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalFastLow",
+   "text": "Can (8000), deadline: benchmark success of balanced after training minus frozen policy: lower end of the 95% interval, points",
+   "value": "$-$8.2",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BenchBalFastHigh",
+   "text": "Can (8000), deadline: benchmark success of balanced after training minus frozen policy: upper end of the 95% interval, points",
+   "value": "0.2",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeBalFast",
+   "text": "Can (8000), deadline: median time of a successful episode with balanced directions, seconds, mean over seeds",
+   "value": "7.6",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TimeFrozenFast",
+   "text": "Can (8000), deadline: median time of a successful episode with the frozen policy, seconds, mean over seeds",
+   "value": "8.9",
+   "source": "results/confirmatory/secondary.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ConstantDevLow",
+   "text": "Can (5000), constant noise found by search, lowest success of 2 searches (b6_can_residual), percent",
+   "value": "58",
+   "source": "results/b6_can_residual/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ConstantDevHigh",
+   "text": "Can (5000), constant noise found by search, highest success of 2 searches (b6_can_residual), percent",
+   "value": "79",
+   "source": "results/b6_can_residual/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ConstantFinalLow",
+   "text": "Can (5000), constant noise found by search, lowest success of 5 searches (d1_can_success), percent",
+   "value": "12",
+   "source": "results/d1_can_success/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ConstantFinalHigh",
+   "text": "Can (5000), constant noise found by search, highest success of 5 searches (d1_can_success), percent",
+   "value": "47",
+   "source": "results/d1_can_success/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }
