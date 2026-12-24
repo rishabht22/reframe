@@ -67,25 +67,9 @@
    "status": "verified"
   },
   {
-   "id": "RepRawEightCanA",
-   "text": "Can (5000): overlap of raw bases from different probe sets, k = 8",
-   "value": "0.79",
-   "source": "results/c1_can/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ArmBalEightCanA",
    "text": "Can (5000): arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
    "value": "0.87",
-   "source": "results/c1_can/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "RepBalEightCanA",
-   "text": "Can (5000): overlap of balanced bases from different probe sets, k = 8",
-   "value": "0.88",
    "source": "results/c1_can/result.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -155,25 +139,9 @@
    "status": "verified"
   },
   {
-   "id": "RepRawEightCanB",
-   "text": "Can (8000): overlap of raw bases from different probe sets, k = 8",
-   "value": "0.80",
-   "source": "results/c1_can_e8000/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ArmBalEightCanB",
    "text": "Can (8000): arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
    "value": "0.89",
-   "source": "results/c1_can_e8000/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "RepBalEightCanB",
-   "text": "Can (8000): overlap of balanced bases from different probe sets, k = 8",
-   "value": "0.93",
    "source": "results/c1_can_e8000/result.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -243,25 +211,9 @@
    "status": "verified"
   },
   {
-   "id": "RepRawEightSquare",
-   "text": "Square: overlap of raw bases from different probe sets, k = 8",
-   "value": "0.80",
-   "source": "results/c1_square/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ArmBalEightSquare",
    "text": "Square: arm response kept by the balanced basis, k = 8, mean over 20 probe sets",
    "value": "0.80",
-   "source": "results/c1_square/result.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "RepBalEightSquare",
-   "text": "Square: overlap of balanced bases from different probe sets, k = 8",
-   "value": "0.95",
    "source": "results/c1_square/result.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -342,22 +294,6 @@
    "id": "PrepStepsCanB",
    "text": "Can (8000): robot steps of the rollouts used to rank the training directions",
    "value": "5{,}789",
-   "source": "results/can_e8000_v1/interfaces.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "PrepEpisodesCanB",
-   "text": "Can (8000): rollouts used to rank the training directions",
-   "value": "30",
-   "source": "results/can_e8000_v1/interfaces.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "PrepStatesCanB",
-   "text": "Can (8000): states used to rank the training directions",
-   "value": "512",
    "source": "results/can_e8000_v1/interfaces.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -619,14 +555,6 @@
    "status": "verified"
   },
   {
-   "id": "LiftRandomCanA",
-   "text": "Can (5000), frozen policy with only the noise inside 4 random directions: episodes in which the can was lifted, percent",
-   "value": "73",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "NoiseAllCanB",
    "text": "Can (8000), frozen policy with all noise: success in percent, 200 episodes",
    "value": "77",
@@ -667,14 +595,6 @@
    "status": "verified"
   },
   {
-   "id": "LiftRandomCanB",
-   "text": "Can (8000), frozen policy with only the noise inside 4 random directions: episodes in which the can was lifted, percent",
-   "value": "89",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "NoiseAllSquare",
    "text": "Square, frozen policy with all noise: success in percent, 200 episodes",
    "value": "49",
@@ -686,14 +606,6 @@
    "id": "NoiseNoneSquare",
    "text": "Square, frozen policy with no noise: success in percent, 200 episodes",
    "value": "20",
-   "source": "results/c3_noise_parts/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoiseRandomSquare",
-   "text": "Square, frozen policy with only the noise inside 4 random directions: success in percent, 200 episodes",
-   "value": "35",
    "source": "results/c3_noise_parts/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -734,14 +646,6 @@
    "id": "DropRandomCanA",
    "text": "Can (5000), frozen policy without the noise in 4 directions (random; random: mean of 3 draws): success in percent, 200 episodes",
    "value": "57",
-   "source": "results/c4_noise_removed/changes.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DropBalGainCanA",
-   "text": "Can (5000): success without the noise in the balanced directions minus without random ones, points, paired by episode",
-   "value": "8",
    "source": "results/c4_noise_removed/changes.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -795,14 +699,6 @@
    "status": "verified"
   },
   {
-   "id": "DropBalGainCanB",
-   "text": "Can (8000): success without the noise in the balanced directions minus without random ones, points, paired by episode",
-   "value": "5",
-   "source": "results/c4_noise_removed/changes.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "DropRawLossCanB",
    "text": "Can (8000): success without the noise in random directions minus without the raw ones, points, paired by episode",
    "value": "18",
@@ -846,14 +742,6 @@
    "id": "DropRandomSquare",
    "text": "Square, frozen policy without the noise in 4 directions (random; random: mean of 3 draws): success in percent, 200 episodes",
    "value": "51",
-   "source": "results/c4_noise_removed/changes.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DropBalGainSquare",
-   "text": "Square: success without the noise in the balanced directions minus without random ones, points, paired by episode",
-   "value": "-3",
    "source": "results/c4_noise_removed/changes.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1099,22 +987,6 @@
    "status": "verified"
   },
   {
-   "id": "PrimaryMin",
-   "text": "Smallest of the ten seed differences of the primary comparison, points",
-   "value": "5.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "PrimaryMax",
-   "text": "Largest of the ten seed differences of the primary comparison, points",
-   "value": "11.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "AucSuccess",
    "text": "Can (5000), benchmark success: AUC of balanced minus raw, ten seeds: mean, points",
    "value": "3.4",
@@ -1155,30 +1027,6 @@
    "status": "verified"
   },
   {
-   "id": "GainBalSuccess",
-   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "22.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainBalSuccessLow",
-   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "19.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainBalSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "26.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "EndRawSuccess",
    "text": "Can (5000), benchmark success: final score of raw_k4, percent",
    "value": "57",
@@ -1195,161 +1043,9 @@
    "status": "verified"
   },
   {
-   "id": "GainRawSuccessLow",
-   "text": "Can (5000), benchmark success: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "6.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRawSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "17.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndGripSuccess",
-   "text": "Can (5000), benchmark success: final score of gripper_k4, percent",
-   "value": "60",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "GainGripSuccess",
    "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
    "value": "15.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripSuccessLow",
-   "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "6.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "24.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripSuccess",
-   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
-   "value": "3.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripSuccessLow",
-   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}1.7",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripSuccessHigh",
-   "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "7.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndRandomSuccess",
-   "text": "Can (5000), benchmark success: final score of random_k4, percent",
-   "value": "43",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomSuccess",
-   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "\\ensuremath{-}1.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomSuccessLow",
-   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}3.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "1.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomSuccess",
-   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: mean, points",
-   "value": "14.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomSuccessLow",
-   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "11.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomSuccessHigh",
-   "text": "Can (5000), benchmark success: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "16.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndFullSuccess",
-   "text": "Can (5000), benchmark success: final score of full, percent",
-   "value": "63",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullSuccess",
-   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: mean, points",
-   "value": "18.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullSuccessLow",
-   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "8.9",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "28.3",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1375,134 +1071,6 @@
    "text": "Can (5000), benchmark success: AUC of balanced minus full, paired, five seeds: upper end of the 95% interval, points",
    "value": "8.6",
    "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndResidualSuccess",
-   "text": "Can (5000), benchmark success: final score of residual, percent",
-   "value": "48",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualSuccess",
-   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: mean, points",
-   "value": "3.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualSuccessLow",
-   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}4.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "11.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualSuccess",
-   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: mean, points",
-   "value": "12.9",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualSuccessLow",
-   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
-   "value": "9.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualSuccessHigh",
-   "text": "Can (5000), benchmark success: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
-   "value": "16.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndConstantSuccess",
-   "text": "Can (5000), benchmark success: final score of constant_noise, percent",
-   "value": "28",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantSuccess",
-   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "\\ensuremath{-}16.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantSuccessLow",
-   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}40.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantSuccessHigh",
-   "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "7.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "BenchBalSuccess",
-   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: mean, points",
-   "value": "22.8",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "BenchBalSuccessLow",
-   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: lower end of the 95% interval, points",
-   "value": "19.3",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "BenchBalSuccessHigh",
-   "text": "Can (5000), benchmark success: benchmark success of balanced after training minus frozen policy: upper end of the 95% interval, points",
-   "value": "26.3",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "TimeBalSuccess",
-   "text": "Can (5000), benchmark success: median time of a successful episode with balanced directions, seconds, mean over seeds",
-   "value": "8.0",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "TimeFrozenSuccess",
-   "text": "Can (5000), benchmark success: median time of a successful episode with the frozen policy, seconds, mean over seeds",
-   "value": "9.1",
-   "source": "results/confirmatory/secondary.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -1555,22 +1123,6 @@
    "status": "verified"
   },
   {
-   "id": "GainBalPreciseLow",
-   "text": "Can (8000), precise placement: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "21.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainBalPreciseHigh",
-   "text": "Can (8000), precise placement: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "31.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "EndRawPrecise",
    "text": "Can (8000), precise placement: final score of raw_k4, percent",
    "value": "44",
@@ -1579,169 +1131,9 @@
    "status": "verified"
   },
   {
-   "id": "GainRawPrecise",
-   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "3.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRawPreciseLow",
-   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "0.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRawPreciseHigh",
-   "text": "Can (8000), precise placement: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "6.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndGripPrecise",
-   "text": "Can (8000), precise placement: final score of gripper_k4, percent",
-   "value": "46",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "GainGripPrecise",
    "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
    "value": "4.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripPreciseLow",
-   "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}6.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripPreciseHigh",
-   "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "16.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripPrecise",
-   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
-   "value": "8.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripPreciseLow",
-   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "2.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripPreciseHigh",
-   "text": "Can (8000), precise placement: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "14.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndRandomPrecise",
-   "text": "Can (8000), precise placement: final score of random_k4, percent",
-   "value": "44",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomPrecise",
-   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "2.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomPreciseLow",
-   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}7.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomPreciseHigh",
-   "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "12.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomPrecise",
-   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: mean, points",
-   "value": "12.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomPreciseLow",
-   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "5.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomPreciseHigh",
-   "text": "Can (8000), precise placement: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "19.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndFullPrecise",
-   "text": "Can (8000), precise placement: final score of full, percent",
-   "value": "60",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullPrecise",
-   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: mean, points",
-   "value": "18.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullPreciseLow",
-   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "9.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullPreciseHigh",
-   "text": "Can (8000), precise placement: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "27.6",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1771,94 +1163,6 @@
    "status": "verified"
   },
   {
-   "id": "EndResidualPrecise",
-   "text": "Can (8000), precise placement: final score of residual, percent",
-   "value": "44",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualPrecise",
-   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: mean, points",
-   "value": "2.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualPreciseLow",
-   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}8.3",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualPreciseHigh",
-   "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "13.5",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualPrecise",
-   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: mean, points",
-   "value": "9.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualPreciseLow",
-   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
-   "value": "0.9",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualPreciseHigh",
-   "text": "Can (8000), precise placement: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
-   "value": "18.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndConstantPrecise",
-   "text": "Can (8000), precise placement: final score of constant_noise, percent",
-   "value": "26",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantPrecise",
-   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "\\ensuremath{-}15.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantPreciseLow",
-   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}32.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantPreciseHigh",
-   "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "1.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "BenchBalPrecise",
    "text": "Can (8000), precise placement: benchmark success of balanced after training minus frozen policy: mean, points",
    "value": "5.3",
@@ -1877,22 +1181,6 @@
   {
    "id": "BenchBalPreciseHigh",
    "text": "Can (8000), precise placement: benchmark success of balanced after training minus frozen policy: upper end of the 95% interval, points",
-   "value": "8.9",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "TimeBalPrecise",
-   "text": "Can (8000), precise placement: median time of a successful episode with balanced directions, seconds, mean over seeds",
-   "value": "7.7",
-   "source": "results/confirmatory/secondary.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "TimeFrozenPrecise",
-   "text": "Can (8000), precise placement: median time of a successful episode with the frozen policy, seconds, mean over seeds",
    "value": "8.9",
    "source": "results/confirmatory/secondary.json",
    "command": "python scripts/make_numbers.py",
@@ -1947,22 +1235,6 @@
    "status": "verified"
   },
   {
-   "id": "GainBalFastLow",
-   "text": "Can (8000), deadline: final score of balanced_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "14.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainBalFastHigh",
-   "text": "Can (8000), deadline: final score of balanced_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "24.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "EndRawFast",
    "text": "Can (8000), deadline: final score of raw_k4, percent",
    "value": "38",
@@ -1974,166 +1246,6 @@
    "id": "GainRawFast",
    "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: mean, points",
    "value": "4.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRawFastLow",
-   "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "0.9",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRawFastHigh",
-   "text": "Can (8000), deadline: final score of raw_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "7.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndGripFast",
-   "text": "Can (8000), deadline: final score of gripper_k4, percent",
-   "value": "37",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripFast",
-   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "2.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripFastLow",
-   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}3.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainGripFastHigh",
-   "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "8.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripFast",
-   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: mean, points",
-   "value": "10.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripFastLow",
-   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "7.7",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverGripFastHigh",
-   "text": "Can (8000), deadline: AUC of balanced minus gripper_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "13.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndRandomFast",
-   "text": "Can (8000), deadline: final score of random_k4, percent",
-   "value": "37",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomFast",
-   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "3.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomFastLow",
-   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}0.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainRandomFastHigh",
-   "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "7.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomFast",
-   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: mean, points",
-   "value": "13.0",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomFastLow",
-   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "7.9",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverRandomFastHigh",
-   "text": "Can (8000), deadline: AUC of balanced minus random_k4, paired, five seeds: upper end of the 95% interval, points",
-   "value": "18.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndFullFast",
-   "text": "Can (8000), deadline: final score of full, percent",
-   "value": "50",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullFast",
-   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: mean, points",
-   "value": "15.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullFastLow",
-   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "4.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainFullFastHigh",
-   "text": "Can (8000), deadline: final score of full minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "27.5",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2163,89 +1275,9 @@
    "status": "verified"
   },
   {
-   "id": "EndResidualFast",
-   "text": "Can (8000), deadline: final score of residual, percent",
-   "value": "37",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "GainResidualFast",
    "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: mean, points",
    "value": "3.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualFastLow",
-   "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}0.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainResidualFastHigh",
-   "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "7.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualFast",
-   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: mean, points",
-   "value": "10.6",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualFastLow",
-   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: lower end of the 95% interval, points",
-   "value": "7.1",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OverResidualFastHigh",
-   "text": "Can (8000), deadline: AUC of balanced minus residual, paired, five seeds: upper end of the 95% interval, points",
-   "value": "14.2",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "EndConstantFast",
-   "text": "Can (8000), deadline: final score of constant_noise, percent",
-   "value": "34",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantFast",
-   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "\\ensuremath{-}0.4",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantFastLow",
-   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}5.8",
-   "source": "results/confirmatory/analysis.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "GainConstantFastHigh",
-   "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: upper end of the 95% interval, points",
-   "value": "5.0",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2315,30 +1347,6 @@
    "status": "verified"
   },
   {
-   "id": "SizeEndTwo",
-   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: mean, points",
-   "value": "16.8",
-   "source": "results/e1_number_of_directions/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndTwoLow",
-   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "6.4",
-   "source": "results/e1_number_of_directions/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndTwoHigh",
-   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
-   "value": "27.2",
-   "source": "results/e1_number_of_directions/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "SizeFour",
    "text": "Can (5000), benchmark success, k = 4: AUC of balanced minus raw, five seeds: mean, points",
    "value": "3.3",
@@ -2363,30 +1371,6 @@
    "status": "verified"
   },
   {
-   "id": "SizeEndFour",
-   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: mean, points",
-   "value": "10.8",
-   "source": "results/d1_can_success/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndFourLow",
-   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "1.2",
-   "source": "results/d1_can_success/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndFourHigh",
-   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
-   "value": "20.4",
-   "source": "results/d1_can_success/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "SizeEight",
    "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: mean, points",
    "value": "\\ensuremath{-}0.3",
@@ -2407,30 +1391,6 @@
    "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: upper end of the 95% interval, points",
    "value": "5.5",
    "source": "results/e1_number_of_directions/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndEight",
-   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: mean, points",
-   "value": "\\ensuremath{-}1.0",
-   "source": "results/e1_number_of_directions/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndEightLow",
-   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "\\ensuremath{-}14.4",
-   "source": "results/e1_number_of_directions/",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SizeEndEightHigh",
-   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
-   "value": "12.4",
-   "source": "results/e1_number_of_directions/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -2475,81 +1435,9 @@
    "status": "verified"
   },
   {
-   "id": "ShiftTenLossFrozen",
-   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}7.6",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossFrozenLow",
-   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}13.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossFrozenHigh",
-   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}2.2",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ShiftTenBal",
    "text": "Can (5000), object position wrong by 10 mm: success of balanced_k4, percent, five seeds",
    "value": "56",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossBal",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}10.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossBalLow",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}16.4",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossBalHigh",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}3.6",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverBal",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen, points, five seeds",
-   "value": "19.4",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverBalLow",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
-   "value": "12.1",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverBalHigh",
-   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
-   "value": "26.7",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2563,105 +1451,9 @@
    "status": "verified"
   },
   {
-   "id": "ShiftTenLossRaw",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}6.4",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossRawLow",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}11.7",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossRawHigh",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}1.1",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverRaw",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen, points, five seeds",
-   "value": "12.2",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverRawLow",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen (95% interval), points, five seeds",
-   "value": "6.3",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverRawHigh",
-   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen (95% interval), points, five seeds",
-   "value": "18.1",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ShiftTenFull",
    "text": "Can (5000), object position wrong by 10 mm: success of full, percent, five seeds",
    "value": "53",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossFull",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}9.6",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossFullLow",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}18.8",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenLossFullHigh",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}0.4",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverFull",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen, points, five seeds",
-   "value": "16.6",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverFullLow",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen (95% interval), points, five seeds",
-   "value": "2.5",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTenOverFullHigh",
-   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen (95% interval), points, five seeds",
-   "value": "30.7",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2731,81 +1523,9 @@
    "status": "verified"
   },
   {
-   "id": "ShiftTwentyOverBal",
-   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen, points, five seeds",
-   "value": "13.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverBalLow",
-   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
-   "value": "7.7",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverBalHigh",
-   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
-   "value": "18.3",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "ShiftTwentyRaw",
    "text": "Can (5000), object position wrong by 20 mm: success of raw_k4, percent, five seeds",
    "value": "31",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyLossRaw",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}24.4",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyLossRawLow",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}29.3",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyLossRawHigh",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}19.5",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverRaw",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen, points, five seeds",
-   "value": "5.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverRawLow",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen (95% interval), points, five seeds",
-   "value": "0.8",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverRawHigh",
-   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen (95% interval), points, five seeds",
-   "value": "9.2",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2819,113 +1539,9 @@
    "status": "verified"
   },
   {
-   "id": "ShiftTwentyLossFull",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus trained, points, five seeds",
-   "value": "\\ensuremath{-}24.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyLossFullLow",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}34.7",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyLossFullHigh",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}13.3",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverFull",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen, points, five seeds",
-   "value": "13.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverFullLow",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen (95% interval), points, five seeds",
-   "value": "9.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "ShiftTwentyOverFullHigh",
-   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen (95% interval), points, five seeds",
-   "value": "17.0",
-   "source": "results/e2_object_error/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedFrozenSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'missed', frozen, percent, five seeds",
-   "value": "0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldFrozenSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'held', frozen, percent, five seeds",
-   "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFrozenSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', frozen, percent, five seeds",
-   "value": "11",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "NoLiftFrozenSuccess",
    "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', frozen, percent, five seeds",
    "value": "30",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedBalSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'missed', balanced_k4, percent, five seeds",
-   "value": "0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalSuccess",
-   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
-   "value": "0.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalSuccessLow",
-   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "0.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalSuccessHigh",
-   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "0.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2939,97 +1555,9 @@
    "status": "verified"
   },
   {
-   "id": "HeldChangeBalSuccess",
-   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}6.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalSuccessLow",
-   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}11.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalSuccessHigh",
-   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}2.2",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "DroppedBalSuccess",
    "text": "Can (5000), benchmark success: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
    "value": "12",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalSuccess",
-   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
-   "value": "0.8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalSuccessLow",
-   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}0.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalSuccessHigh",
-   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "2.2",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftBalSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
-   "value": "13",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalSuccess",
-   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}16.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalSuccessLow",
-   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}21.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalSuccessHigh",
-   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}11.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedRawSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'missed', raw_k4, percent, five seeds",
-   "value": "0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3051,105 +1579,9 @@
    "status": "verified"
   },
   {
-   "id": "NoLiftRawSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
-   "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedGripSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'missed', gripper_k4, percent, five seeds",
-   "value": "0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldGripSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'held', gripper_k4, percent, five seeds",
-   "value": "11",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedGripSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
-   "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftGripSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
-   "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedFullSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'missed', full, percent, five seeds",
-   "value": "0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldFullSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'held', full, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFullSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', full, percent, five seeds",
-   "value": "12",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftFullSuccess",
-   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', full, percent, five seeds",
-   "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "MissedFrozenPrecise",
    "text": "Can (8000), precise placement: share of episodes that end 'missed', frozen, percent, five seeds",
    "value": "35",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldFrozenPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'held', frozen, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFrozenPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'dropped', frozen, percent, five seeds",
-   "value": "8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftFrozenPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', frozen, percent, five seeds",
-   "value": "10",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3163,217 +1595,9 @@
    "status": "verified"
   },
   {
-   "id": "MissedChangeBalPrecise",
-   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}21.8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalPreciseLow",
-   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}29.5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalPreciseHigh",
-   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}14.1",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldBalPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'held', balanced_k4, percent, five seeds",
-   "value": "4",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalPrecise",
-   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}2.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalPreciseLow",
-   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}7.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalPreciseHigh",
-   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "3.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedBalPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
-   "value": "4",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalPrecise",
-   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}3.6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalPreciseLow",
-   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}7.3",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalPreciseHigh",
-   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "0.1",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftBalPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalPrecise",
-   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}0.8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalPreciseLow",
-   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}6.1",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftChangeBalPreciseHigh",
-   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "4.5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "MissedRawPrecise",
    "text": "Can (8000), precise placement: share of episodes that end 'missed', raw_k4, percent, five seeds",
    "value": "32",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldRawPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'held', raw_k4, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedRawPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'dropped', raw_k4, percent, five seeds",
-   "value": "5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftRawPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedGripPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'missed', gripper_k4, percent, five seeds",
-   "value": "32",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldGripPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'held', gripper_k4, percent, five seeds",
-   "value": "7",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedGripPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftGripPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
-   "value": "10",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedFullPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'missed', full, percent, five seeds",
-   "value": "17",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldFullPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'held', full, percent, five seeds",
-   "value": "5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFullPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'dropped', full, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftFullPrecise",
-   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', full, percent, five seeds",
-   "value": "11",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3387,129 +1611,9 @@
    "status": "verified"
   },
   {
-   "id": "HeldFrozenFast",
-   "text": "Can (8000), deadline: share of episodes that end 'held', frozen, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFrozenFast",
-   "text": "Can (8000), deadline: share of episodes that end 'dropped', frozen, percent, five seeds",
-   "value": "8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftFrozenFast",
-   "text": "Can (8000), deadline: share of episodes that end 'not lifted', frozen, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "MissedBalFast",
    "text": "Can (8000), deadline: share of episodes that end 'missed', balanced_k4, percent, five seeds",
    "value": "15",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalFast",
-   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}28.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalFastLow",
-   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}34.1",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedChangeBalFastHigh",
-   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}21.9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldBalFast",
-   "text": "Can (8000), deadline: share of episodes that end 'held', balanced_k4, percent, five seeds",
-   "value": "5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalFast",
-   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "\\ensuremath{-}1.0",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalFastLow",
-   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}6.2",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldChangeBalFastHigh",
-   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "4.2",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedBalFast",
-   "text": "Can (8000), deadline: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
-   "value": "8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalFast",
-   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
-   "value": "0.2",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalFastLow",
-   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "\\ensuremath{-}3.9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedChangeBalFastHigh",
-   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "4.3",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftBalFast",
-   "text": "Can (8000), deadline: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
-   "value": "14",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3542,94 +1646,6 @@
    "id": "MissedRawFast",
    "text": "Can (8000), deadline: share of episodes that end 'missed', raw_k4, percent, five seeds",
    "value": "40",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldRawFast",
-   "text": "Can (8000), deadline: share of episodes that end 'held', raw_k4, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedRawFast",
-   "text": "Can (8000), deadline: share of episodes that end 'dropped', raw_k4, percent, five seeds",
-   "value": "8",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftRawFast",
-   "text": "Can (8000), deadline: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
-   "value": "10",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedGripFast",
-   "text": "Can (8000), deadline: share of episodes that end 'missed', gripper_k4, percent, five seeds",
-   "value": "39",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldGripFast",
-   "text": "Can (8000), deadline: share of episodes that end 'held', gripper_k4, percent, five seeds",
-   "value": "5",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedGripFast",
-   "text": "Can (8000), deadline: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
-   "value": "9",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftGripFast",
-   "text": "Can (8000), deadline: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
-   "value": "11",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "MissedFullFast",
-   "text": "Can (8000), deadline: share of episodes that end 'missed', full, percent, five seeds",
-   "value": "25",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "HeldFullFast",
-   "text": "Can (8000), deadline: share of episodes that end 'held', full, percent, five seeds",
-   "value": "4",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "DroppedFullFast",
-   "text": "Can (8000), deadline: share of episodes that end 'dropped', full, percent, five seeds",
-   "value": "6",
-   "source": "results/e3_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "NoLiftFullFast",
-   "text": "Can (8000), deadline: share of episodes that end 'not lifted', full, percent, five seeds",
-   "value": "15",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3715,78 +1731,6 @@
    "status": "verified"
   },
   {
-   "id": "SilentBalSuccess",
-   "text": "Can (5000), benchmark success: score of balanced_k4 without any random noise, percent",
-   "value": "9",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRawSuccess",
-   "text": "Can (5000), benchmark success: score of raw_k4 without any random noise, percent",
-   "value": "6",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentGripSuccess",
-   "text": "Can (5000), benchmark success: score of gripper_k4 without any random noise, percent",
-   "value": "2",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRandomSuccess",
-   "text": "Can (5000), benchmark success: score of random_k4 without any random noise, percent",
-   "value": "5",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFullSuccess",
-   "text": "Can (5000), benchmark success: score of full without any random noise, percent",
-   "value": "0",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentResidualSuccess",
-   "text": "Can (5000), benchmark success: score of residual without any random noise, percent",
-   "value": "8",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFrozenSuccess",
-   "text": "Can (5000), benchmark success: score of frozen without any random noise, percent",
-   "value": "6",
-   "source": "results/e4_d1_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnBalSuccess",
-   "text": "Can (5000), benchmark success: balanced_k4 without the random noise in its own directions, percent",
-   "value": "79",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithBalSuccess",
-   "text": "Can (5000), benchmark success: balanced_k4 with all noise, the same five seeds, percent",
-   "value": "66",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnFrozenBalSuccess",
    "text": "Can (5000), benchmark success: balanced_k4: frozen policy without the noise in these directions, percent",
    "value": "68",
@@ -3843,30 +1787,6 @@
    "status": "verified"
   },
   {
-   "id": "OwnRawSuccess",
-   "text": "Can (5000), benchmark success: raw_k4 without the random noise in its own directions, percent",
-   "value": "12",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRawSuccess",
-   "text": "Can (5000), benchmark success: raw_k4 with all noise, the same five seeds, percent",
-   "value": "55",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRawSuccess",
-   "text": "Can (5000), benchmark success: raw_k4: frozen policy without the noise in these directions, percent",
-   "value": "32",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnChangeRawSuccess",
    "text": "Can (5000), benchmark success: raw_k4: change from removing the noise in its own directions, points",
    "value": "\\ensuremath{-}43.0",
@@ -3886,174 +1806,6 @@
    "id": "OwnChangeRawSuccessHigh",
    "text": "Can (5000), benchmark success: raw_k4: change from removing the noise in its own directions (95% interval), points",
    "value": "\\ensuremath{-}23.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawSuccess",
-   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise, points",
-   "value": "\\ensuremath{-}19.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawSuccessLow",
-   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}33.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawSuccessHigh",
-   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}5.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnGripSuccess",
-   "text": "Can (5000), benchmark success: gripper_k4 without the random noise in its own directions, percent",
-   "value": "18",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithGripSuccess",
-   "text": "Can (5000), benchmark success: gripper_k4 with all noise, the same five seeds, percent",
-   "value": "60",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenGripSuccess",
-   "text": "Can (5000), benchmark success: gripper_k4: frozen policy without the noise in these directions, percent",
-   "value": "46",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripSuccess",
-   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions, points",
-   "value": "\\ensuremath{-}41.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripSuccessLow",
-   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}60.1",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripSuccessHigh",
-   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}22.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripSuccess",
-   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise, points",
-   "value": "\\ensuremath{-}27.6",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripSuccessLow",
-   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}47.8",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripSuccessHigh",
-   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}7.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnRandomSuccess",
-   "text": "Can (5000), benchmark success: random_k4 without the random noise in its own directions, percent",
-   "value": "49",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRandomSuccess",
-   "text": "Can (5000), benchmark success: random_k4 with all noise, the same five seeds, percent",
-   "value": "43",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRandomSuccess",
-   "text": "Can (5000), benchmark success: random_k4: frozen policy without the noise in these directions, percent",
-   "value": "47",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomSuccess",
-   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions, points",
-   "value": "6.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomSuccessLow",
-   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "1.1",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomSuccessHigh",
-   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "10.9",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomSuccess",
-   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise, points",
-   "value": "2.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomSuccessLow",
-   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}7.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomSuccessHigh",
-   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "11.3",
    "source": "results/e5_acting_without_own_noise/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -4083,22 +1835,6 @@
    "status": "verified"
   },
   {
-   "id": "OwnNoLiftFrozenBalSuccess",
-   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
-   "value": "11",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftFrozenRawSuccess",
-   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
-   "value": "49",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnBetterSuccess",
    "text": "Can (5000), benchmark success: balanced minus raw, each in its better way of acting, points",
    "value": "23.4",
@@ -4118,86 +1854,6 @@
    "id": "OwnBetterSuccessHigh",
    "text": "Can (5000), benchmark success: balanced minus raw, each in its better way of acting (95% interval), points",
    "value": "35.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentBalPrecise",
-   "text": "Can (8000), precise placement: score of balanced_k4 without any random noise, percent",
-   "value": "44",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRawPrecise",
-   "text": "Can (8000), precise placement: score of raw_k4 without any random noise, percent",
-   "value": "30",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentGripPrecise",
-   "text": "Can (8000), precise placement: score of gripper_k4 without any random noise, percent",
-   "value": "32",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRandomPrecise",
-   "text": "Can (8000), precise placement: score of random_k4 without any random noise, percent",
-   "value": "34",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFullPrecise",
-   "text": "Can (8000), precise placement: score of full without any random noise, percent",
-   "value": "39",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentResidualPrecise",
-   "text": "Can (8000), precise placement: score of residual without any random noise, percent",
-   "value": "31",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFrozenPrecise",
-   "text": "Can (8000), precise placement: score of frozen without any random noise, percent",
-   "value": "28",
-   "source": "results/e4_d2_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnBalPrecise",
-   "text": "Can (8000), precise placement: balanced_k4 without the random noise in its own directions, percent",
-   "value": "87",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithBalPrecise",
-   "text": "Can (8000), precise placement: balanced_k4 with all noise, the same five seeds, percent",
-   "value": "70",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenBalPrecise",
-   "text": "Can (8000), precise placement: balanced_k4: frozen policy without the noise in these directions, percent",
-   "value": "60",
    "source": "results/e5_acting_without_own_noise/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -4251,30 +1907,6 @@
    "status": "verified"
   },
   {
-   "id": "OwnRawPrecise",
-   "text": "Can (8000), precise placement: raw_k4 without the random noise in its own directions, percent",
-   "value": "47",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRawPrecise",
-   "text": "Can (8000), precise placement: raw_k4 with all noise, the same five seeds, percent",
-   "value": "45",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRawPrecise",
-   "text": "Can (8000), precise placement: raw_k4: frozen policy without the noise in these directions, percent",
-   "value": "40",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnChangeRawPrecise",
    "text": "Can (8000), precise placement: raw_k4: change from removing the noise in its own directions, points",
    "value": "1.6",
@@ -4299,210 +1931,10 @@
    "status": "verified"
   },
   {
-   "id": "OwnTrainedRawPrecise",
-   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise, points",
-   "value": "6.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawPreciseLow",
-   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}17.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawPreciseHigh",
-   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "30.1",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnGripPrecise",
-   "text": "Can (8000), precise placement: gripper_k4 without the random noise in its own directions, percent",
-   "value": "53",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithGripPrecise",
-   "text": "Can (8000), precise placement: gripper_k4 with all noise, the same five seeds, percent",
-   "value": "46",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenGripPrecise",
-   "text": "Can (8000), precise placement: gripper_k4: frozen policy without the noise in these directions, percent",
-   "value": "52",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripPrecise",
-   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions, points",
-   "value": "7.2",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripPreciseLow",
-   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}11.4",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripPreciseHigh",
-   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "25.8",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripPrecise",
-   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise, points",
-   "value": "0.8",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripPreciseLow",
-   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}14.1",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripPreciseHigh",
-   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "15.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnRandomPrecise",
-   "text": "Can (8000), precise placement: random_k4 without the random noise in its own directions, percent",
-   "value": "46",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRandomPrecise",
-   "text": "Can (8000), precise placement: random_k4 with all noise, the same five seeds, percent",
-   "value": "44",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRandomPrecise",
-   "text": "Can (8000), precise placement: random_k4: frozen policy without the noise in these directions, percent",
-   "value": "43",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomPrecise",
-   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions, points",
-   "value": "2.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomPreciseLow",
-   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}1.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomPreciseHigh",
-   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "5.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomPrecise",
-   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise, points",
-   "value": "3.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomPreciseLow",
-   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}10.2",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomPreciseHigh",
-   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "16.2",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnStartPrecise",
    "text": "Can (8000), precise placement: frozen policy with all noise, the same five seeds, percent",
    "value": "41",
    "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftBalPrecise",
-   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, balanced_k4, controllers without the noise in their own directions, percent",
-   "value": "5",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftRawPrecise",
-   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, raw_k4, controllers without the noise in their own directions, percent",
-   "value": "28",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftFrozenBalPrecise",
-   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
-   "value": "4",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftFrozenRawPrecise",
-   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
-   "value": "24",
-   "source": "results/e5_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -4526,86 +1958,6 @@
    "id": "OwnBetterPreciseHigh",
    "text": "Can (8000), precise placement: balanced minus raw, each in its better way of acting (95% interval), points",
    "value": "59.8",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentBalFast",
-   "text": "Can (8000), deadline: score of balanced_k4 without any random noise, percent",
-   "value": "31",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRawFast",
-   "text": "Can (8000), deadline: score of raw_k4 without any random noise, percent",
-   "value": "8",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentGripFast",
-   "text": "Can (8000), deadline: score of gripper_k4 without any random noise, percent",
-   "value": "6",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentRandomFast",
-   "text": "Can (8000), deadline: score of random_k4 without any random noise, percent",
-   "value": "3",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFullFast",
-   "text": "Can (8000), deadline: score of full without any random noise, percent",
-   "value": "12",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentResidualFast",
-   "text": "Can (8000), deadline: score of residual without any random noise, percent",
-   "value": "3",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SilentFrozenFast",
-   "text": "Can (8000), deadline: score of frozen without any random noise, percent",
-   "value": "2",
-   "source": "results/e4_d3_noise_free/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnBalFast",
-   "text": "Can (8000), deadline: balanced_k4 without the random noise in its own directions, percent",
-   "value": "66",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithBalFast",
-   "text": "Can (8000), deadline: balanced_k4 with all noise, the same five seeds, percent",
-   "value": "58",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenBalFast",
-   "text": "Can (8000), deadline: balanced_k4: frozen policy without the noise in these directions, percent",
-   "value": "19",
    "source": "results/e5_acting_without_own_noise/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -4659,30 +2011,6 @@
    "status": "verified"
   },
   {
-   "id": "OwnRawFast",
-   "text": "Can (8000), deadline: raw_k4 without the random noise in its own directions, percent",
-   "value": "21",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRawFast",
-   "text": "Can (8000), deadline: raw_k4 with all noise, the same five seeds, percent",
-   "value": "37",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRawFast",
-   "text": "Can (8000), deadline: raw_k4: frozen policy without the noise in these directions, percent",
-   "value": "11",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnChangeRawFast",
    "text": "Can (8000), deadline: raw_k4: change from removing the noise in its own directions, points",
    "value": "\\ensuremath{-}16.6",
@@ -4707,210 +2035,10 @@
    "status": "verified"
   },
   {
-   "id": "OwnTrainedRawFast",
-   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise, points",
-   "value": "10.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawFastLow",
-   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "1.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRawFastHigh",
-   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "18.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnGripFast",
-   "text": "Can (8000), deadline: gripper_k4 without the random noise in its own directions, percent",
-   "value": "21",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithGripFast",
-   "text": "Can (8000), deadline: gripper_k4 with all noise, the same five seeds, percent",
-   "value": "37",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenGripFast",
-   "text": "Can (8000), deadline: gripper_k4: frozen policy without the noise in these directions, percent",
-   "value": "15",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripFast",
-   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions, points",
-   "value": "\\ensuremath{-}16.2",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripFastLow",
-   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}27.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeGripFastHigh",
-   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}4.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripFast",
-   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise, points",
-   "value": "6.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripFastLow",
-   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "\\ensuremath{-}1.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedGripFastHigh",
-   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "13.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnRandomFast",
-   "text": "Can (8000), deadline: random_k4 without the random noise in its own directions, percent",
-   "value": "37",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnWithRandomFast",
-   "text": "Can (8000), deadline: random_k4 with all noise, the same five seeds, percent",
-   "value": "37",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnFrozenRandomFast",
-   "text": "Can (8000), deadline: random_k4: frozen policy without the noise in these directions, percent",
-   "value": "35",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomFast",
-   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions, points",
-   "value": "0.2",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomFastLow",
-   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "\\ensuremath{-}4.3",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnChangeRandomFastHigh",
-   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions (95% interval), points",
-   "value": "4.7",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomFast",
-   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise, points",
-   "value": "2.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomFastLow",
-   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "0.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnTrainedRandomFastHigh",
-   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
-   "value": "4.0",
-   "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
    "id": "OwnStartFast",
    "text": "Can (8000), deadline: frozen policy with all noise, the same five seeds, percent",
    "value": "34",
    "source": "results/e5_acting_without_own_noise/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftBalFast",
-   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, balanced_k4, controllers without the noise in their own directions, percent",
-   "value": "9",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftRawFast",
-   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, raw_k4, controllers without the noise in their own directions, percent",
-   "value": "24",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftFrozenBalFast",
-   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
-   "value": "3",
-   "source": "results/e5_failures/table.json",
-   "command": "python scripts/make_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "OwnNoLiftFrozenRawFast",
-   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
-   "value": "24",
-   "source": "results/e5_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -4935,6 +2063,206 @@
    "text": "Can (8000), deadline: balanced minus raw, each in its better way of acting (95% interval), points",
    "value": "45.0",
    "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledFrozenSuccess",
+   "text": "Can (5000), benchmark success: score of frozen with all random noise scaled down, percent",
+   "value": "72",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedSuccess",
+   "text": "Can (5000), benchmark success: balanced minus frozen policy, both with scaled noise, points",
+   "value": "9.2",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedSuccessLow",
+   "text": "Can (5000), benchmark success: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "\\ensuremath{-}2.2",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedSuccessHigh",
+   "text": "Can (5000), benchmark success: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "20.6",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverSuccess",
+   "text": "Can (5000), benchmark success: balanced minus raw, both with scaled noise, points",
+   "value": "6.2",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverSuccessLow",
+   "text": "Can (5000), benchmark success: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "\\ensuremath{-}7.0",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverSuccessHigh",
+   "text": "Can (5000), benchmark success: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "19.4",
+   "source": "results/e6_d1_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenPrecise",
+   "text": "Can (8000), precise placement: frozen, scaled noise minus normal noise, points",
+   "value": "4.8",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenPreciseLow",
+   "text": "Can (8000), precise placement: frozen, scaled noise minus normal noise (95% interval), points",
+   "value": "\\ensuremath{-}1.9",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenPreciseHigh",
+   "text": "Can (8000), precise placement: frozen, scaled noise minus normal noise (95% interval), points",
+   "value": "11.5",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedPrecise",
+   "text": "Can (8000), precise placement: balanced minus frozen policy, both with scaled noise, points",
+   "value": "34.4",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedPreciseLow",
+   "text": "Can (8000), precise placement: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "25.6",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedPreciseHigh",
+   "text": "Can (8000), precise placement: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "43.2",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverPrecise",
+   "text": "Can (8000), precise placement: balanced minus raw, both with scaled noise, points",
+   "value": "27.8",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverPreciseLow",
+   "text": "Can (8000), precise placement: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "20.4",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverPreciseHigh",
+   "text": "Can (8000), precise placement: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "35.2",
+   "source": "results/e6_d2_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenFast",
+   "text": "Can (8000), deadline: frozen, scaled noise minus normal noise, points",
+   "value": "\\ensuremath{-}1.4",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenFastLow",
+   "text": "Can (8000), deadline: frozen, scaled noise minus normal noise (95% interval), points",
+   "value": "\\ensuremath{-}6.6",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledChangeFrozenFastHigh",
+   "text": "Can (8000), deadline: frozen, scaled noise minus normal noise (95% interval), points",
+   "value": "3.8",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedFast",
+   "text": "Can (8000), deadline: balanced minus frozen policy, both with scaled noise, points",
+   "value": "34.8",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedFastLow",
+   "text": "Can (8000), deadline: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "22.2",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledTrainedFastHigh",
+   "text": "Can (8000), deadline: balanced minus frozen policy, both with scaled noise (95% interval), points",
+   "value": "47.4",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverFast",
+   "text": "Can (8000), deadline: balanced minus raw, both with scaled noise, points",
+   "value": "28.2",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverFastLow",
+   "text": "Can (8000), deadline: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "17.2",
+   "source": "results/e6_d3_noise_scaled/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ScaledOverFastHigh",
+   "text": "Can (8000), deadline: balanced minus raw, both with scaled noise (95% interval), points",
+   "value": "39.2",
+   "source": "results/e6_d3_noise_scaled/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   }

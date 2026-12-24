@@ -6,6 +6,9 @@
 
 so the actor sets k coordinates within [-b, b] and all other directions keep their original Gaussian noise.  Every
 method is a choice of U: a fixed basis repeats the same matrix for all phases, full steering uses the identity.
+
+This rule belongs to the first development runs (B1, B2, soft actor-critic).  The final runs and every number of the paper about training
+take only the directions U from these files; the noise is then w = eps + U mu(s), see ``ppo_run.py``.
 """
 from __future__ import annotations
 
