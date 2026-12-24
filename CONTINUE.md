@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-24, 20:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 21:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -34,23 +34,18 @@ Updated 2026-12-24, 20:30 UTC. Read this first after an interruption, then act o
 - The costs are measured (`results/cost/cost.json`) and in the paper. The behaviour figure is drawn and in the paper.
 - **E4 and E5 are finished** and written up in `EXPERIMENTS.md`. E4: without any random noise every method gets worse on average. E5: without the noise in their own directions balanced controllers gain 8 to 17 points; raw ones
   lose 43 and 17 points in D1 and D3 and often never lift the can. E5 is drafted in the paper.
-- **Running: the replays E6.** 36 of 45 were left at 20:23 UTC on 2026-12-24, at 32 to 39 per hour.
+- **E6 is finished**: with half of its noise the frozen policy reaches 0.72 in D1, more than any controller with full noise; in D2 and D3 less noise does almost nothing and balanced controllers lead by 34 points.
+- **All experiments are done, and the manuscript is complete** except for one sentence in the AI statement (red mark), which only the authors can write.
 
 ## Next action
 
-1. One background command runs `python scripts/replay_controllers.py --workers 4 --config configs/redesign/<name>.json` for `e6_d1_noise_scaled`, `e6_d2_noise_scaled` and `e6_d3_noise_scaled`, one after the other.
-   It stops after two hours at most, then start it again (never two at once); finished files are skipped. Commit finished files at every stop.
-2. Leave `reframe/` and `scripts/replay_controllers.py` alone while the replays run.
-3. When E6 is complete: `replay_table.py` for the three `e6_*` files; write the outcome into `EXPERIMENTS.md` against its registered predictions before touching the manuscript. Then add `scaled_noise()` to `claims()` in
-   `scripts/make_numbers.py`, run `make_tables.py`, and in `paper/main.tex` activate the lines that start with `%E6` (the table) and point the text to it.
-4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: noise scaled down (E6) and the conclusion.
-   New numbers go through `scripts/make_numbers.py`.
-   Format (D-054): ICML 2027 style, main part at most 8 pages, supporting material in the appendix. AI tools are mentioned only in the AI Disclosure Statement at the end, nowhere else (owner's instruction). Leave its red mark for the owner.
-5. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.
+Nothing is running. What is left belongs to the owner:
 
-## Safety net
+1. Read the manuscript (`paper/`, built with `make -C paper`) and be able to explain it.
+2. Write the marked sentence in the AI Disclosure Statement: what the authors checked themselves. No other place in the paper mentions AI tools (owner's instruction).
+3. Decide on authors and on submission. The rules of the format are in D-054; the dates are in the venue's call for papers. The paper is anonymous; this repository is not, so the paper must not link to it.
 
-A scheduled task, "REFRAME run check-in", wakes the working session every three hours to see whether the runs are alive. Delete it when the project is finished.
+If results change: `python scripts/make_numbers.py`, `python scripts/make_tables.py`, the script of the figure in `scripts/figures/`, then `make -C paper`. The main part may have at most 8 pages.
 
 ## Care while training runs
 
@@ -58,7 +53,8 @@ Creating a camera context changes the physics in the last digit, so never render
 states, render afterwards (`scripts/figures/episode.py`). The training driver stops after two hours; start it again to resume.
 
 Four training runs use all cores and about 2.5 GB. Run other heavy work with `nice` and a memory cap, for example
-`(ulimit -v 9000000; nice -n 15 python -m pytest -q tests/transforms)`. No extra simulator processes.
+`(ulimit -v 9000000; nice -n 15 python -m pytest -q tests/transforms)`. No extra simulator processes. Do not use the memory cap for tests that
+start the simulator: MuJoCo reserves a lot of address space, and the tests then fail for no other reason.
 
 ## Restarting in a new container
 

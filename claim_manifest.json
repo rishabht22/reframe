@@ -1963,6 +1963,14 @@
    "status": "verified"
   },
   {
+   "id": "OwnFrozenBalFast",
+   "text": "Can (8000), deadline: balanced_k4: frozen policy without the noise in these directions, percent",
+   "value": "19",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "OwnChangeBalFast",
    "text": "Can (8000), deadline: balanced_k4: change from removing the noise in its own directions, points",
    "value": "7.8",

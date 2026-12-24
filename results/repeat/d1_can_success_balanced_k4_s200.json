@@ -1,0 +1,15 @@
+{
+ "config": "configs/redesign/d1_can_success.json",
+ "run": "balanced_k4_s200",
+ "updates": 6,
+ "compared": {
+  "train_log.jsonl": {
+   "rows_compared": 6,
+   "entries_that_differ": []
+  },
+  "eval_episodes.jsonl": {
+   "rows_compared": 100,
+   "entries_that_differ": []
+  }
+ }
+}

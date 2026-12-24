@@ -5,10 +5,11 @@ usually means retraining. REFRAME studies a lighter option: keep the policy froz
 the random noise the policy starts from. The current question is what a very small controller should steer: the timing of
 the gripper, which the usual ranking of noise directions favours, or the motion of the arm.
 
-**Status (2026-12-24):** all training runs are finished and the follow-up evaluations are running. On three settings of the task Can, four "balanced" directions learn
-better than the four directions the usual ranking picks: +0.080 in the area under the success curve, 95% interval [0.064, 0.095], ten training seeds. The usual
-ranking does about as well as steering the gripper alone. On the task Square no form of steering helped, so it has no training comparison. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every registered run, `RESEARCH_PLAN.md` the protocol and `REFRAME_REDESIGN.md` the
-specification. The first phase, on nonlinear noise maps, ended with a mostly negative result and is preserved in
+**Status (2026-12-24):** all experiments are finished and the manuscript is complete. In three settings of the simulated task Can, four "balanced" directions learn better than the four
+directions the usual ranking picks: +0.080 in the area under the success curve, 95% interval [0.064, 0.095], ten training seeds. The usual ranking does about as well as steering the gripper alone. An
+important limit: on the original task, simply halving the noise of the frozen policy works as well as training. Training pays off for the two new objectives, where less noise hardly helps. On the task Square no form of
+steering helped, so it has no training comparison. `EXPERIMENTS.md` lists every registered run with its prediction and outcome, `RESEARCH_PLAN.md` the protocol, `CONTINUE.md` the current state and `REFRAME_REDESIGN.md` the specification.
+The first phase, on nonlinear noise maps, ended with a mostly negative result and is preserved in
 `docs/legacy/README.md`.
 
 ## Setup
@@ -111,5 +112,5 @@ Finished results are never overwritten. To repeat a run, use a configuration wit
 | `reframe/transforms`, `reframe/geometry`, `reframe/probes`, `reframe/examples` | First-phase code, partly reusable |
 | `configs`, `scripts`, `tests` | Configurations, entry points, tests |
 | `results` | Compact results of the redesigned study, one folder per experiment |
-| `paper` | The manuscript, in progress; `make -C paper` builds it |
+| `paper` | The manuscript; `make -C paper` builds it |
 | `docs` | Literature review; records of the first phase in `docs/legacy` |

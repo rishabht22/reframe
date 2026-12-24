@@ -10,8 +10,8 @@ Produce an original, honest and reproducible experimental paper on this question
 
 The paper makes one contribution, tested on Can and Square in simulation against strong baselines, and written so that the
 owner can explain and defend all of it. The working question is whether a few steering directions should go to the gripper
-or to the arm (`RESEARCH_PLAN.md`, section 2). It replaced phase-conditioned steering after experiment B1 (D-049) and is
-provisional until the learner works (gate G2) and the literature check is finished.
+or to the arm (`RESEARCH_PLAN.md`, section 2). It replaced phase-conditioned steering after experiment B1 (D-049). The learner gate (G2)
+was passed and the literature check is finished.
 
 ## Fixed constraints
 
