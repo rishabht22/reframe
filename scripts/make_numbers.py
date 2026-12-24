@@ -139,7 +139,7 @@ def confirmatory():
     def interval(macro, d, text, source=src):
         for word, x, what in (("", d["mean"], "mean"), ("Low", d["ci95"][0], "lower end of the 95% interval"), ("High", d["ci95"][1], "upper end of the 95% interval")):
             v = f"{100 * x:.1f}"
-            add(macro + word, "0.0" if v == "-0.0" else v.replace("-", "$-$"), f"{text}: {what}, points", source)
+            add(macro + word, "0.0" if v == "-0.0" else v.replace("-", r"\ensuremath{-}"), f"{text}: {what}, points", source)
 
     interval("Primary", a["primary"], "Primary comparison, AUC of balanced minus raw, averaged over D1 to D3, ten seeds")
     each = a["primary"]["per_seed"].values()
@@ -177,7 +177,7 @@ def replays():
     """Finished controllers evaluated again under other conditions (E2): scores in percent, differences in points."""
     out, src = [], "results/e2_object_error/table.json"
     t = json.loads((REPO / src).read_text())["table"]
-    signed = lambda x: f"{100 * x:.1f}".replace("-0.0", "0.0").replace("-", "$-$")
+    signed = lambda x: f"{100 * x:.1f}".replace("-0.0", "0.0").replace("-", r"\ensuremath{-}")
     for c, tag, what in (("error_10mm", "Ten", "object position wrong by 10 mm"), ("error_20mm", "Twenty", "object position wrong by 20 mm")):
         for m, word in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw"), ("full", "Full")):
             d = t[c][m]
@@ -200,7 +200,7 @@ def endings():
                 out.append((f"{k}{word}{tag}", half_up(100 * d["mean"]), f"{what}: share of episodes that end '{key}', {m}, percent, five seeds"))
                 if m == "balanced_k4":
                     for end, x in (("", d["minus_frozen"]["mean"]), ("Low", d["minus_frozen"]["ci95"][0]), ("High", d["minus_frozen"]["ci95"][1])):
-                        out.append((f"{k}ChangeBal{tag}{end}", f"{100 * x:.1f}".replace("-", "$-$"), f"{what}: change of the share '{key}' from the frozen policy, balanced{' (95% interval)' if end else ''}, points, five seeds"))
+                        out.append((f"{k}ChangeBal{tag}{end}", f"{100 * x:.1f}".replace("-", r"\ensuremath{-}"), f"{what}: change of the share '{key}' from the frozen policy, balanced{' (95% interval)' if end else ''}, points, five seeds"))
     return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
 
 

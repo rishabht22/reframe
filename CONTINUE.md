@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-24, 14:25 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 15:40 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -44,7 +44,7 @@ Updated 2026-12-24, 14:25 UTC. Read this first after an interruption, then act o
    write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: acting without noise (E4 to E6) and the conclusion. Also to be added: the E5 table (`scripts/make_tables.py`).
    New numbers go through `scripts/make_numbers.py`.
-   Owner's instruction (2026-12-24): the paper mentions AI tools only in the short Acknowledgments section after the conclusion, nowhere else.
+   Format (D-054): ICML 2027 style, main part at most 8 pages, supporting material in the appendix. AI tools are mentioned only in the AI Disclosure Statement at the end, nowhere else (owner's instruction). Leave its red mark for the owner.
 5. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.
 
 ## Safety net

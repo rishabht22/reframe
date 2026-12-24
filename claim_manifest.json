@@ -1253,7 +1253,7 @@
   {
    "id": "OverGripSuccessLow",
    "text": "Can (5000), benchmark success: AUC of balanced minus gripper_k4, paired, five seeds: lower end of the 95% interval, points",
-   "value": "$-$1.7",
+   "value": "\\ensuremath{-}1.7",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1277,7 +1277,7 @@
   {
    "id": "GainRandomSuccess",
    "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: mean, points",
-   "value": "$-$1.4",
+   "value": "\\ensuremath{-}1.4",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1285,7 +1285,7 @@
   {
    "id": "GainRandomSuccessLow",
    "text": "Can (5000), benchmark success: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$3.8",
+   "value": "\\ensuremath{-}3.8",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1365,7 +1365,7 @@
   {
    "id": "OverFullSuccessLow",
    "text": "Can (5000), benchmark success: AUC of balanced minus full, paired, five seeds: lower end of the 95% interval, points",
-   "value": "$-$4.9",
+   "value": "\\ensuremath{-}4.9",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1397,7 +1397,7 @@
   {
    "id": "GainResidualSuccessLow",
    "text": "Can (5000), benchmark success: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$4.2",
+   "value": "\\ensuremath{-}4.2",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1445,7 +1445,7 @@
   {
    "id": "GainConstantSuccess",
    "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "$-$16.4",
+   "value": "\\ensuremath{-}16.4",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1453,7 +1453,7 @@
   {
    "id": "GainConstantSuccessLow",
    "text": "Can (5000), benchmark success: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$40.2",
+   "value": "\\ensuremath{-}40.2",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1621,7 +1621,7 @@
   {
    "id": "GainGripPreciseLow",
    "text": "Can (8000), precise placement: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$6.5",
+   "value": "\\ensuremath{-}6.5",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1677,7 +1677,7 @@
   {
    "id": "GainRandomPreciseLow",
    "text": "Can (8000), precise placement: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$7.4",
+   "value": "\\ensuremath{-}7.4",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1757,7 +1757,7 @@
   {
    "id": "OverFullPreciseLow",
    "text": "Can (8000), precise placement: AUC of balanced minus full, paired, five seeds: lower end of the 95% interval, points",
-   "value": "$-$2.3",
+   "value": "\\ensuremath{-}2.3",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1789,7 +1789,7 @@
   {
    "id": "GainResidualPreciseLow",
    "text": "Can (8000), precise placement: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$8.3",
+   "value": "\\ensuremath{-}8.3",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1837,7 +1837,7 @@
   {
    "id": "GainConstantPrecise",
    "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "$-$15.6",
+   "value": "\\ensuremath{-}15.6",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -1845,7 +1845,7 @@
   {
    "id": "GainConstantPreciseLow",
    "text": "Can (8000), precise placement: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$32.4",
+   "value": "\\ensuremath{-}32.4",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2013,7 +2013,7 @@
   {
    "id": "GainGripFastLow",
    "text": "Can (8000), deadline: final score of gripper_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$3.0",
+   "value": "\\ensuremath{-}3.0",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2069,7 +2069,7 @@
   {
    "id": "GainRandomFastLow",
    "text": "Can (8000), deadline: final score of random_k4 minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$0.6",
+   "value": "\\ensuremath{-}0.6",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2181,7 +2181,7 @@
   {
    "id": "GainResidualFastLow",
    "text": "Can (8000), deadline: final score of residual minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$0.6",
+   "value": "\\ensuremath{-}0.6",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2229,7 +2229,7 @@
   {
    "id": "GainConstantFast",
    "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: mean, points",
-   "value": "$-$0.4",
+   "value": "\\ensuremath{-}0.4",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2237,7 +2237,7 @@
   {
    "id": "GainConstantFastLow",
    "text": "Can (8000), deadline: final score of constant_noise minus frozen policy, paired by seed: lower end of the 95% interval, points",
-   "value": "$-$5.8",
+   "value": "\\ensuremath{-}5.8",
    "source": "results/confirmatory/analysis.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2253,7 +2253,7 @@
   {
    "id": "BenchBalFast",
    "text": "Can (8000), deadline: benchmark success of balanced after training minus frozen policy: mean, points",
-   "value": "$-$4.0",
+   "value": "\\ensuremath{-}4.0",
    "source": "results/confirmatory/secondary.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2261,7 +2261,7 @@
   {
    "id": "BenchBalFastLow",
    "text": "Can (8000), deadline: benchmark success of balanced after training minus frozen policy: lower end of the 95% interval, points",
-   "value": "$-$8.2",
+   "value": "\\ensuremath{-}8.2",
    "source": "results/confirmatory/secondary.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2301,7 +2301,7 @@
   {
    "id": "SizeTwoLow",
    "text": "Can (5000), benchmark success, k = 2: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "$-$2.6",
+   "value": "\\ensuremath{-}2.6",
    "source": "results/e1_number_of_directions/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2349,7 +2349,7 @@
   {
    "id": "SizeFourLow",
    "text": "Can (5000), benchmark success, k = 4: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "$-$1.0",
+   "value": "\\ensuremath{-}1.0",
    "source": "results/e1_number_of_directions/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2389,7 +2389,7 @@
   {
    "id": "SizeEight",
    "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: mean, points",
-   "value": "$-$0.3",
+   "value": "\\ensuremath{-}0.3",
    "source": "results/e1_number_of_directions/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2397,7 +2397,7 @@
   {
    "id": "SizeEightLow",
    "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "$-$6.1",
+   "value": "\\ensuremath{-}6.1",
    "source": "results/e1_number_of_directions/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2413,7 +2413,7 @@
   {
    "id": "SizeEndEight",
    "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: mean, points",
-   "value": "$-$1.0",
+   "value": "\\ensuremath{-}1.0",
    "source": "results/e1_number_of_directions/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2421,7 +2421,7 @@
   {
    "id": "SizeEndEightLow",
    "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
-   "value": "$-$14.4",
+   "value": "\\ensuremath{-}14.4",
    "source": "results/e1_number_of_directions/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2477,7 +2477,7 @@
   {
    "id": "ShiftTenLossFrozen",
    "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained, points, five seeds",
-   "value": "$-$7.6",
+   "value": "\\ensuremath{-}7.6",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2485,7 +2485,7 @@
   {
    "id": "ShiftTenLossFrozenLow",
    "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "$-$13.0",
+   "value": "\\ensuremath{-}13.0",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2493,7 +2493,7 @@
   {
    "id": "ShiftTenLossFrozenHigh",
    "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "$-$2.2",
+   "value": "\\ensuremath{-}2.2",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2509,7 +2509,7 @@
   {
    "id": "ShiftTenLossBal",
    "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained, points, five seeds",
-   "value": "$-$10.0",
+   "value": "\\ensuremath{-}10.0",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2517,7 +2517,7 @@
   {
    "id": "ShiftTenLossBalLow",
    "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$16.4",
+   "value": "\\ensuremath{-}16.4",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2525,7 +2525,7 @@
   {
    "id": "ShiftTenLossBalHigh",
    "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$3.6",
+   "value": "\\ensuremath{-}3.6",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2565,7 +2565,7 @@
   {
    "id": "ShiftTenLossRaw",
    "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained, points, five seeds",
-   "value": "$-$6.4",
+   "value": "\\ensuremath{-}6.4",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2573,7 +2573,7 @@
   {
    "id": "ShiftTenLossRawLow",
    "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$11.7",
+   "value": "\\ensuremath{-}11.7",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2581,7 +2581,7 @@
   {
    "id": "ShiftTenLossRawHigh",
    "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$1.1",
+   "value": "\\ensuremath{-}1.1",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2621,7 +2621,7 @@
   {
    "id": "ShiftTenLossFull",
    "text": "Can (5000), object position wrong by 10 mm: full, minus trained, points, five seeds",
-   "value": "$-$9.6",
+   "value": "\\ensuremath{-}9.6",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2629,7 +2629,7 @@
   {
    "id": "ShiftTenLossFullLow",
    "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "$-$18.8",
+   "value": "\\ensuremath{-}18.8",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2637,7 +2637,7 @@
   {
    "id": "ShiftTenLossFullHigh",
    "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "$-$0.4",
+   "value": "\\ensuremath{-}0.4",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2677,7 +2677,7 @@
   {
    "id": "ShiftTwentyLossFrozen",
    "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained, points, five seeds",
-   "value": "$-$18.4",
+   "value": "\\ensuremath{-}18.4",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2685,7 +2685,7 @@
   {
    "id": "ShiftTwentyLossFrozenLow",
    "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "$-$21.9",
+   "value": "\\ensuremath{-}21.9",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2693,7 +2693,7 @@
   {
    "id": "ShiftTwentyLossFrozenHigh",
    "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained (95% interval), points, five seeds",
-   "value": "$-$14.9",
+   "value": "\\ensuremath{-}14.9",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2709,7 +2709,7 @@
   {
    "id": "ShiftTwentyLossBal",
    "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained, points, five seeds",
-   "value": "$-$27.2",
+   "value": "\\ensuremath{-}27.2",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2717,7 +2717,7 @@
   {
    "id": "ShiftTwentyLossBalLow",
    "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$35.8",
+   "value": "\\ensuremath{-}35.8",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2725,7 +2725,7 @@
   {
    "id": "ShiftTwentyLossBalHigh",
    "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$18.6",
+   "value": "\\ensuremath{-}18.6",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2765,7 +2765,7 @@
   {
    "id": "ShiftTwentyLossRaw",
    "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained, points, five seeds",
-   "value": "$-$24.4",
+   "value": "\\ensuremath{-}24.4",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2773,7 +2773,7 @@
   {
    "id": "ShiftTwentyLossRawLow",
    "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$29.3",
+   "value": "\\ensuremath{-}29.3",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2781,7 +2781,7 @@
   {
    "id": "ShiftTwentyLossRawHigh",
    "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
-   "value": "$-$19.5",
+   "value": "\\ensuremath{-}19.5",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2821,7 +2821,7 @@
   {
    "id": "ShiftTwentyLossFull",
    "text": "Can (5000), object position wrong by 20 mm: full, minus trained, points, five seeds",
-   "value": "$-$24.0",
+   "value": "\\ensuremath{-}24.0",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2829,7 +2829,7 @@
   {
    "id": "ShiftTwentyLossFullLow",
    "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "$-$34.7",
+   "value": "\\ensuremath{-}34.7",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2837,7 +2837,7 @@
   {
    "id": "ShiftTwentyLossFullHigh",
    "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
-   "value": "$-$13.3",
+   "value": "\\ensuremath{-}13.3",
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2941,7 +2941,7 @@
   {
    "id": "HeldChangeBalSuccess",
    "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$6.6",
+   "value": "\\ensuremath{-}6.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2949,7 +2949,7 @@
   {
    "id": "HeldChangeBalSuccessLow",
    "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$11.0",
+   "value": "\\ensuremath{-}11.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2957,7 +2957,7 @@
   {
    "id": "HeldChangeBalSuccessHigh",
    "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$2.2",
+   "value": "\\ensuremath{-}2.2",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -2981,7 +2981,7 @@
   {
    "id": "DroppedChangeBalSuccessLow",
    "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$0.6",
+   "value": "\\ensuremath{-}0.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3005,7 +3005,7 @@
   {
    "id": "NoLiftChangeBalSuccess",
    "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$16.6",
+   "value": "\\ensuremath{-}16.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3013,7 +3013,7 @@
   {
    "id": "NoLiftChangeBalSuccessLow",
    "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$21.6",
+   "value": "\\ensuremath{-}21.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3021,7 +3021,7 @@
   {
    "id": "NoLiftChangeBalSuccessHigh",
    "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$11.6",
+   "value": "\\ensuremath{-}11.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3165,7 +3165,7 @@
   {
    "id": "MissedChangeBalPrecise",
    "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$21.8",
+   "value": "\\ensuremath{-}21.8",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3173,7 +3173,7 @@
   {
    "id": "MissedChangeBalPreciseLow",
    "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$29.5",
+   "value": "\\ensuremath{-}29.5",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3181,7 +3181,7 @@
   {
    "id": "MissedChangeBalPreciseHigh",
    "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$14.1",
+   "value": "\\ensuremath{-}14.1",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3197,7 +3197,7 @@
   {
    "id": "HeldChangeBalPrecise",
    "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$2.0",
+   "value": "\\ensuremath{-}2.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3205,7 +3205,7 @@
   {
    "id": "HeldChangeBalPreciseLow",
    "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$7.0",
+   "value": "\\ensuremath{-}7.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3229,7 +3229,7 @@
   {
    "id": "DroppedChangeBalPrecise",
    "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$3.6",
+   "value": "\\ensuremath{-}3.6",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3237,7 +3237,7 @@
   {
    "id": "DroppedChangeBalPreciseLow",
    "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$7.3",
+   "value": "\\ensuremath{-}7.3",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3261,7 +3261,7 @@
   {
    "id": "NoLiftChangeBalPrecise",
    "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$0.8",
+   "value": "\\ensuremath{-}0.8",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3269,7 +3269,7 @@
   {
    "id": "NoLiftChangeBalPreciseLow",
    "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$6.1",
+   "value": "\\ensuremath{-}6.1",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3421,7 +3421,7 @@
   {
    "id": "MissedChangeBalFast",
    "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$28.0",
+   "value": "\\ensuremath{-}28.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3429,7 +3429,7 @@
   {
    "id": "MissedChangeBalFastLow",
    "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$34.1",
+   "value": "\\ensuremath{-}34.1",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3437,7 +3437,7 @@
   {
    "id": "MissedChangeBalFastHigh",
    "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$21.9",
+   "value": "\\ensuremath{-}21.9",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3453,7 +3453,7 @@
   {
    "id": "HeldChangeBalFast",
    "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced, points, five seeds",
-   "value": "$-$1.0",
+   "value": "\\ensuremath{-}1.0",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3461,7 +3461,7 @@
   {
    "id": "HeldChangeBalFastLow",
    "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$6.2",
+   "value": "\\ensuremath{-}6.2",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3493,7 +3493,7 @@
   {
    "id": "DroppedChangeBalFastLow",
    "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$3.9",
+   "value": "\\ensuremath{-}3.9",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
@@ -3525,7 +3525,7 @@
   {
    "id": "NoLiftChangeBalFastLow",
    "text": "Can (8000), deadline: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
-   "value": "$-$0.2",
+   "value": "\\ensuremath{-}0.2",
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"

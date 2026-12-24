@@ -32,10 +32,10 @@ def main(out=REPO / "paper/figures/channel_response.pdf"):
                 a.set_title(title)
             if j == 0:
                 a.set_ylabel(label)
-    fig.supxlabel("Number of steered directions k", fontsize=7, y=0.03)
+    fig.supxlabel("Number of steered directions k", fontsize=7, y=0.015)
     h, l = ax[0, 0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.52, 1.045), handlelength=1.8, columnspacing=1.5)
-    fig.subplots_adjust(left=0.15, right=0.99, top=0.86, bottom=0.15, wspace=0.12, hspace=0.18)
+    fig.subplots_adjust(left=0.15, right=0.99, top=0.86, bottom=0.165, wspace=0.12, hspace=0.18)
     fig.savefig(out)
     return fig
 

@@ -50,7 +50,7 @@ def main():
         ax.plot(o[met, 1], o[met, 0], "o", color=c, markersize=2.4, markeredgewidth=0, alpha=0.6)
         ax.set_title(p["title"], loc="left"); ax.set_aspect("equal"); ax.grid(False)
         ax.set_xlim(-h[1] - 1, h[1] + 1); ax.set_ylim(-h[0] - 1, h[0] + 1)
-        ax.set_xlabel(f"cm from the centre\n{100 * met.sum() / n:.0f}% middle, {100 * len(met) / n:.0f}% bin")
+        ax.set_xlabel(f"cm from the center\n{100 * met.sum() / n:.0f}% middle, {100 * len(met) / n:.0f}% bin")
         ax.spines[:].set_visible(False); ax.set_xticks([-10, -5, 0, 5, 10]); ax.set_yticks([-5, 0, 5])
     fig.tight_layout(w_pad=0.8)
     fig.savefig(REPO / spec["out"])

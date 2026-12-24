@@ -9,7 +9,7 @@ COLOR = {"raw": "#257de0", "balanced": "#f47230", "full": "#00b894"}          # 
 NAME = {"raw": "Raw ranking (PSS-style)", "balanced": "Balanced ranking (ours)", "full": "All 28 directions"}
 MARK = {"raw": "o", "balanced": "s", "full": "D"}                            # identity does not rest on colour alone
 CHANNEL = {"gripper": "#6a4ce2", "arm": "#008a17"}                            # action channels, never methods
-COLUMN, PAGE = 3.45, 7.1                                                     # IEEE column and page width in inches
+COLUMN, PAGE = 3.25, 6.75                                                    # ICML column and page width in inches
 
 plt.rcParams.update({
     "font.family": "sans-serif", "font.sans-serif": ["DejaVu Sans"], "font.size": 7, "axes.titlesize": 7.5, "axes.labelsize": 7,

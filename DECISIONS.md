@@ -680,3 +680,13 @@ Entries above this line belong to the first phase and are not edited. They bind 
   benchmark success does, and all training results come from one task family (Can).
 - Alternatives rejected: tuning the learner on Square until it works (open-ended, and only full steering would be tuned); adding seeds instead of a setting (less breadth for the same cost).
 - Status: active
+
+### D-054: New title and the ICML 2027 paper format
+- Date: 2026-12-24, 15:40 UTC, at the owner's request
+- Decision: the title is "Strongest Is Not Best: The Gripper Hijacks Noise Steering in Diffusion Policies". The manuscript uses the official ICML 2027 style files, unchanged, in `paper/`.
+- Rules read on icml.cc on this day: at most 8 pages for the main part (longer papers are rejected); references, impact statement, AI disclosure statement and appendices do not count; one file; anonymous; no acknowledgements and no link to a
+  public repository in the submitted version; abstract of four to six sentences; an AI disclosure statement is required and has to say how the tools were used and how the results were checked.
+- Consequences: the full results table, the placement figure, the noise-scale table, the robustness details, the learner settings and the soft actor-critic note moved to appendices. The Acknowledgments section became the required disclosure,
+  still the only place that mentions AI tools. One sentence in it can only be written by the owner: what they checked themselves.
+- Scope of the title: it is about steering very few directions. With eight directions the two rankings do not differ, and the paper says so.
+- Status: active

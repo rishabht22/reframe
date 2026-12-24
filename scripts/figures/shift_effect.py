@@ -15,7 +15,7 @@ PANELS = (("c1_can", "Can, 5000 epochs"), ("c1_can_e8000", "Can, 8000 epochs"), 
 # interface -> (colour key, label, label offset in points, horizontal alignment)
 POINTS = {"raw_k4": ("raw", "raw", (-6, -2), "right"), "balanced_k4": ("balanced", "balanced", (0, 12), "center"),
           "full_k28": ("full", "all 28", (7, -2), "left"), "gripper_k4": (None, "gripper-only", (7, -2), "left"), "random_k4": (None, "random", (0, -14), "center")}
-SQUARE = {"raw_k4": ((7, -2), "left"), "gripper_k4": ((-8, 14), "left"), "balanced_k4": ((7, -2), "left"), "random_k4": ((-2, -11), "center")}
+SQUARE = {"raw_k4": ((7, -2), "left"), "gripper_k4": ((-8, 14), "left"), "balanced_k4": ((7, -2), "left"), "random_k4": ((1, 6), "center")}
 
 d = json.loads((REPO / "results/c2_shift_effect/result.json").read_text())["policies"]
 fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.95), sharey=True, sharex=True, gridspec_kw=dict(wspace=0.08))
