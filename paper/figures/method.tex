@@ -18,7 +18,7 @@
 \draw[->] (U) -- (plus); \draw[->] (eps) -- (plus);
 \draw[->] (plus) -- node[lab, above] {$w$} (pi);
 \draw[->] (pi) -- (act); \draw[->] (act) -- (env);
-\draw[->] (env.south) -- ++(0,-4mm) -| node[lab, pos=0.25, below] {next state; reward trains the controller only} (obs.south);
+\draw[->] (env.south) -- ++(0,-4mm) -| node[lab, pos=0.25, below=0.6mm] {next state; reward trains the controller only} (obs.south);
 % top row: choosing the directions
 \node[fixed, above=8mm of U] (rank) {average over states:\\\textbf{raw} or \textbf{balanced}};
 \node[box, left=5mm of rank] (resp) {how much does each noise\\entry change the actions?};

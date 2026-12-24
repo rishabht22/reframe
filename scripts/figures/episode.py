@@ -106,9 +106,9 @@ def plot(cfg, src, camera, dst):
     top = 10 ** np.ceil(np.log10(max(m["gripper"]) * 1.3))
     ax.set_ylim(3e-3, top); ax.set_xlim(-2, t[-1] + 6)
     for j, i in enumerate(ev):
-        ax.axvline(4 * i, color=MUTED, lw=0.7, ls=(0, (2, 2)), zorder=0)
+        ax.axvline(4 * i, color=MUTED, lw=0.9, ls=(0, (2, 2)), zorder=1.5)
         ax.text(4 * i + 1, top * 0.93, "abcd"[j], va="top", ha="left", color=INK, fontsize=7.5)
-    ax.set_xlabel("environment step"); ax.set_ylabel("change of the action\nper unit of noise")
+    ax.set_xlabel("robot step"); ax.set_ylabel("change of the action\nper unit of noise")
     ax.legend(loc="upper right", bbox_to_anchor=(1.0, -0.13), ncols=2, frameon=False, borderpad=0)
     fig.savefig(dst); print(dst)
 

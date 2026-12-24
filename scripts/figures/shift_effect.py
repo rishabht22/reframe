@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from reframe.paths import REPO  # noqa: E402
 from style import COLOR, INK, MARK, MUTED, PAGE, plt  # noqa: E402
 
-PANELS = (("c1_can", "Can, 5000 epochs"), ("c1_can_e8000", "Can, 8000 epochs"), ("c1_square", "Square"))
+PANELS = (("c1_can", "Can (5000)"), ("c1_can_e8000", "Can (8000)"), ("c1_square", "Square"))
 # interface -> (colour key, label, label offset in points, horizontal alignment)
 POINTS = {"raw_k4": ("raw", "raw", (-6, -2), "right"), "balanced_k4": ("balanced", "balanced", (0, 12), "center"),
           "full_k28": ("full", "all 28", (7, -2), "left"), "gripper_k4": (None, "gripper-only", (7, -2), "left"), "random_k4": (None, "random", (0, -14), "center")}

@@ -127,7 +127,6 @@ so no choice gains an advantage by taking larger steps. We chose the size of thi
 per update (1{,}024 decisions) while steering all 28 directions on Can, with two seeds for each of four settings, and then used them for every choice of directions. Appendix~\ref{app:details} lists all settings. We first tried soft
 actor-critic, the learner used by DSRL, but at our budget it made the Can policy worse (Appendix~\ref{app:details}).
 
-
 \section{Setup}
 \label{sec:setup}
 We use released diffusion policies for the RoboMimic tasks Can and Square \citep{mandlekar2021robomimic,ren2024dppo,wagenmaker2025dsrl},
@@ -232,6 +231,21 @@ The robot often fails to grasp. It lifts the can in only \LiftNoneCanA\% and \Li
 \LiftAllSquare\%. We expected that noise in the gripper directions is what triggers the grasp. This was wrong. On Can, noise in any four directions is enough, even in four random ones, which bring success back to \NoiseRandomCanA\%
 and \NoiseRandomCanB\%. So a little randomness is enough to trigger the grasp.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/learning.pdf}
+\caption{Learning curves in the three settings. Lines are means over training seeds (ten for the two rankings, five for the others); bands are one standard error. Every curve starts from the frozen policy.}
+\label{fig:learning}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/performance.pdf}
+\caption{Left three panels: final score minus the score of the frozen policy on the same episodes, with 95\% intervals; small dots are single training seeds. Right: AUC of the balanced minus the raw ranking, one dot per seed.
+The bottom row is the comparison fixed before the runs.}
+\label{fig:performance}
+\end{figure*}
+
 We then did the opposite and removed only the noise inside four chosen directions, on \NoiseEpisodes{} new episodes (Table~\ref{tab:drop}). On both Can policies, removing the balanced part helps most, without any training.
 A good part of this gain comes from having less noise: removing four random directions helps as well. Removing the raw part is worse than removing random directions on all three policies, by \DropRawLossCanA, \DropRawLossCanB{} and
 \DropRawLossSquare{} points. So the two rankings pick out noise that plays opposite roles: of these four choices, the balanced part is the best one to remove on Can, and the raw part is the worst one on all three policies.
@@ -266,29 +280,10 @@ precise placement with Can (8000) from \DevStartCanB\% to \DevEndCanB\%, and the
 \SquareFullEnd\% after 200,000. By a rule fixed beforehand, Square was then left out of the comparison. We do not know why it failed. One possible reason is that the same shift of
 the noise changes the actions of the Square policy only about half as much (Figure~\ref{fig:shift}, all 28 directions).
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/learning.pdf}
-\caption{Learning curves in the three settings. Lines are means over training seeds (ten for the two rankings, five for the others); bands are one standard error. Every curve starts from the frozen policy.}
-\label{fig:learning}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/performance.pdf}
-\caption{Left three panels: final score minus the score of the frozen policy on the same episodes, with 95\% intervals; small dots are single training seeds. Right: AUC of the balanced minus the raw ranking, one dot per seed.
-The bottom row is the comparison fixed before the runs.}
-\label{fig:performance}
-\end{figure*}
-
 \textbf{Main comparison.} Averaged over the three settings, the AUC of the balanced ranking is \Primary{} points higher than that of the raw ranking (95\% interval $[\PrimaryLow,\PrimaryHigh]$, ten seeds; Figure~\ref{fig:performance}, right).
 The difference is positive for every seed, and in each setting by itself: \AucSuccess{} points $[\AucSuccessLow,\AucSuccessHigh]$ for benchmark success, \AucPrecise{} $[\AucPreciseLow,\AucPreciseHigh]$ for precise placement and \AucFast{}
 $[\AucFastLow,\AucFastHigh]$ for the deadline. After 100,000 robot steps the balanced controllers meet the three objectives in \EndBalSuccess\%, \EndBalPrecise\% and \EndBalFast\% of the episodes, the raw ones in \EndRawSuccess\%, \EndRawPrecise\% and
 \EndRawFast\%, and the frozen policies in \EndFrozenSuccess\%, \EndFrozenPrecise\% and \EndFrozenFast\% (all numbers: Table~\ref{tab:main} in the appendix).
-
-\textbf{Raw directions behave like gripper directions.} In all three settings, steering the raw directions and steering gripper-only directions give almost the same curve. For benchmark success this is useful: both improve the policy, by \GainRawSuccess{} and
-\GainGripSuccess{} points. For the two new objectives they gain only \GainRawFast{} points or less on average with raw and \GainGripPrecise{} or less with gripper-only directions, hardly more than random directions do. These objectives ask the arm to move differently, and a controller
-that mostly times the gripper cannot do that. They therefore favor the balanced ranking more than benchmark success does, and the average over the settings should be read with this in mind.
 
 \begin{figure*}[t]
 \centering
@@ -298,22 +293,6 @@ b: the frozen policy places the can in the bin, but outside the middle region (d
 \label{fig:behaviour}
 \end{figure*}
 
-Figure~\ref{fig:behaviour}b shows one episode of precise placement, and Figure~\ref{fig:placement} in the appendix all of them. The frozen policy releases most cans near one side of the bin. With raw directions the picture barely changes. With balanced directions the cans land closer to the center.
-
-\textbf{Four directions or all 28.} On average, a controller with four balanced directions learns no worse than one with all 28. The difference in AUC is \OverFullSuccess{} points $[\OverFullSuccessLow,\OverFullSuccessHigh]$, \OverFullPrecise{}
-$[\OverFullPreciseLow,\OverFullPreciseHigh]$ and \OverFullFast{} $[\OverFullFastLow,\OverFullFastHigh]$, over five seeds. So we see no cost of giving up 24 directions, although the first two intervals leave room for one. Only the last interval excludes zero, and we do not claim that four are better in general.
-
-\textbf{Baselines without directions.} Residual actions improve the policies by at most \GainResidualFast{} points in the same number of robot steps. Constant noise ends below the frozen policy in two of the three settings. In development, two searches
-for Can (5000) had reached \ConstantDevLow\% and \ConstantDevHigh\%, while the five final ones reached only \ConstantFinalLow\% to \ConstantFinalHigh\%. With our budget a search stops after 12 to 16 episodes for each of its last candidates, too few to tell good vectors
-from lucky ones. The original work searches far longer \citep{patil2026ticket}, so this result concerns the small budget and not the method.
-
-
-\textbf{Cost.} The controller for four directions has \CostFourParams{} parameters, the frozen policy \CostPolicyParams{}. It adds \CostExtraMs~ms to the \CostPolicyMs~ms that the policy needs per decision. One training run took \CostWallLow{} to
-\CostWallHigh{} minutes on one processor core, whichever directions were steered.
-
-\textbf{Side effects.} Training for a new objective can change benchmark success. With balanced directions it rises by \BenchBalPrecise{} points $[\BenchBalPreciseLow,\BenchBalPreciseHigh]$ when training for precise placement, and changes by \BenchBalFast{}
-$[\BenchBalFastLow,\BenchBalFastHigh]$ when training for the deadline. There the controller becomes faster, with a median successful time of \TimeBalFast~s instead of \TimeFrozenFast~s, and possibly a little less reliable.
-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/mechanism.pdf}
@@ -322,13 +301,14 @@ b: success of the frozen policies when only a part of their noise is kept (\Nois
 \label{fig:mechanism}
 \end{figure*}
 
-\textbf{Number of directions.} We repeated the comparison for benchmark success with two and with eight directions, five seeds each (Figure~\ref{fig:mechanism}a). The balanced ranking leads by \SizeTwo{} points of AUC
-$[\SizeTwoLow,\SizeTwoHigh]$ with two directions, by \SizeFour{} $[\SizeFourLow,\SizeFourHigh]$ with four and not at all with eight (\SizeEight{} $[\SizeEightLow,\SizeEightHigh]$). This is the trend that Figure~\ref{fig:channel}
-predicts: with eight directions the raw ranking reaches the arm as well. It is only a trend, because with five seeds none of these intervals excludes zero. The choice of the ranking matters when very few directions are steered.
+\textbf{Raw directions behave like gripper directions.} In all three settings, steering the raw directions and steering gripper-only directions give almost the same curve. For benchmark success this is useful: both improve the policy, by \GainRawSuccess{} and
+\GainGripSuccess{} points. For the two new objectives they gain only \GainRawFast{} points or less on average with raw and \GainGripPrecise{} or less with gripper-only directions, hardly more than random directions do. These objectives ask the arm to move differently, and a controller
+that mostly times the gripper cannot do that. They therefore favor the balanced ranking more than benchmark success does, and the average over the settings should be read with this in mind.
 
+Figure~\ref{fig:behaviour}b shows one episode of precise placement, and Figure~\ref{fig:placement} in the appendix all of them. The frozen policy releases most cans near one side of the bin. With raw directions the picture barely changes. With balanced directions the cans land closer to the center.
 
-\textbf{Wrong object position.} When the observed position of the can is wrong by 20~mm, all trained controllers and the frozen policy lose success. The trained ones stay ahead, but only because they start higher: training does not make the policy
-more tolerant (Appendix~\ref{app:results}).
+\textbf{Four directions or all 28.} On average, a controller with four balanced directions learns no worse than one with all 28. The difference in AUC is \OverFullSuccess{} points $[\OverFullSuccessLow,\OverFullSuccessHigh]$, \OverFullPrecise{}
+$[\OverFullPreciseLow,\OverFullPreciseHigh]$ and \OverFullFast{} $[\OverFullFastLow,\OverFullFastHigh]$, over five seeds. So we see no cost of giving up 24 directions, although the first two intervals leave room for one. Only the last interval excludes zero, and we do not claim that four are better in general.
 
 \begin{figure}[t]
 \centering
@@ -337,6 +317,23 @@ more tolerant (Appendix~\ref{app:results}).
 air when time runs out.}
 \label{fig:outcomes}
 \end{figure}
+
+\textbf{Baselines without directions.} Residual actions improve the policies by at most \GainResidualFast{} points in the same number of robot steps. Constant noise ends below the frozen policy in two of the three settings. In development, two searches
+for Can (5000) had reached \ConstantDevLow\% and \ConstantDevHigh\%, while the five final ones reached only \ConstantFinalLow\% to \ConstantFinalHigh\%. With our budget a search stops after 12 to 16 episodes for each of its last candidates, too few to tell good vectors
+from lucky ones. The original work searches far longer \citep{patil2026ticket}, so this result concerns the small budget and not the method.
+
+\textbf{Cost.} The controller for four directions has \CostFourParams{} parameters, the frozen policy \CostPolicyParams{}. It adds \CostExtraMs~ms to the \CostPolicyMs~ms that the policy needs per decision. One training run took \CostWallLow{} to
+\CostWallHigh{} minutes on one processor core, whichever directions were steered.
+
+\textbf{Side effects.} Training for a new objective can change benchmark success. With balanced directions it rises by \BenchBalPrecise{} points $[\BenchBalPreciseLow,\BenchBalPreciseHigh]$ when training for precise placement, and changes by \BenchBalFast{}
+$[\BenchBalFastLow,\BenchBalFastHigh]$ when training for the deadline. There the controller becomes faster, with a median successful time of \TimeBalFast~s instead of \TimeFrozenFast~s, and possibly a little less reliable.
+
+\textbf{Number of directions.} We repeated the comparison for benchmark success with two and with eight directions, five seeds each (Figure~\ref{fig:mechanism}a). The balanced ranking leads by \SizeTwo{} points of AUC
+$[\SizeTwoLow,\SizeTwoHigh]$ with two directions, by \SizeFour{} $[\SizeFourLow,\SizeFourHigh]$ with four and not at all with eight (\SizeEight{} $[\SizeEightLow,\SizeEightHigh]$). This is the trend that Figure~\ref{fig:channel}
+predicts: with eight directions the raw ranking reaches the arm as well. It is only a trend, because with five seeds none of these intervals excludes zero. The choice of the ranking matters when very few directions are steered.
+
+\textbf{Wrong object position.} When the observed position of the can is wrong by 20~mm, all trained controllers and the frozen policy lose success. The trained ones stay ahead, but only because they start higher: training does not make the policy
+more tolerant (Appendix~\ref{app:results}).
 
 \textbf{How episodes end.} We replayed the final controllers of five seeds and sorted every episode by how it ended (Figure~\ref{fig:outcomes}). For benchmark success, the frozen policy often fails before it has the can: in \NoLiftFrozenSuccess\% of
 the episodes it never lifts it (Figure~\ref{fig:behaviour}a). All four kinds of steering cut this share to about half. The balanced controllers get ahead of the raw ones after the lift. The can is still in the air at the end in \HeldBalSuccess\% of their episodes and
@@ -353,7 +350,7 @@ the deadline, the balanced controllers fail to lift the can \NoLiftChangeBalFast
 %E6 \input{tables/less_noise}
 %E6 \end{table}
 
-\textbf{Acting with less noise.} Section~\ref{sec:noise} showed that a frozen policy can do better with less noise. We therefore let the final controllers act again with less noise than they were trained with (Table~\ref{tab:own} in the appendix).%E6 tab:less
+\textbf{Acting with less noise.} Section~\ref{sec:noise} showed that a frozen policy can do better with less noise. We therefore let the final controllers act again with less noise than they were trained with (Table~\ref{tab:own} in the appendix). %E6 tab:less
 Without the random noise in the directions they steer, the balanced controllers improve by \OwnChangeBalSuccess{} points $[\OwnChangeBalSuccessLow,\OwnChangeBalSuccessHigh]$ for benchmark success, \OwnChangeBalPrecise{}
 $[\OwnChangeBalPreciseLow,\OwnChangeBalPreciseHigh]$ for precise placement and \OwnChangeBalFast{} $[\OwnChangeBalFastLow,\OwnChangeBalFastHigh]$ for the deadline. The raw controllers change by \OwnChangeRawSuccess{}
 $[\OwnChangeRawSuccessLow,\OwnChangeRawSuccessHigh]$, \OwnChangeRawPrecise{} $[\OwnChangeRawPreciseLow,\OwnChangeRawPreciseHigh]$ and \OwnChangeRawFast{} $[\OwnChangeRawFastLow,\OwnChangeRawFastHigh]$. In the first setting they then
