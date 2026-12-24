@@ -55,15 +55,14 @@ consequence for choosing steering directions has, to our knowledge, not been exa
 
 Whether this is good or bad is not obvious. Diffusion policies on real robots have been reported to fail by opening the gripper too
 early or too late \citep{yang2024equibot}, so steering the gripper may be exactly what is needed. On the other hand, a controller that can only time the gripper cannot correct where the arm
-goes. We therefore compare the two choices directly.
+goes. We therefore compare the two.
 
 Our contributions are:
 \begin{itemize}
 \item a measurement, on three released policies, of what response-ranked noise directions control;
 \item a small change to the ranking, counting every state equally, that gives the controller much more influence on arm motion with the
 same number of directions;
-\item a comparison over several training seeds of both rankings, gripper-only directions, random directions and all 28 directions. In all three settings balanced directions learn better than raw ones, and raw directions do about as well as
-gripper-only ones;
+\item a comparison over several training seeds with gripper-only, random and all 28 directions. In all three settings balanced directions learn better than raw ones, which do about as well as gripper-only ones;
 \item a test of what is gained over simply using less noise: little on the original task, much for new objectives.
 \end{itemize}
 
