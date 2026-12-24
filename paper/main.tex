@@ -17,7 +17,9 @@ A pretrained diffusion policy can be adapted without changing its weights: a sma
 learning, sets the random noise from which the policy generates its actions. Recent work steers only the few noise directions
 that change the actions most. We show that on three released RoboMimic policies this rule mostly selects directions that open or
 close the gripper, because rare states in which the gripper is about to switch dominate the average. Weighting every state
-equally picks directions that, for the same size of shift, move the hand \HandRatioLow{} to \HandRatioHigh{} times as far. \pending{training comparison and its outcome}
+equally picks directions that, for the same size of shift, move the hand \HandRatioLow{} to \HandRatioHigh{} times as far. In three settings of the task Can, a controller that steers four of these directions
+learns better than one that steers the four strongest ones: the area under the success curve is \Primary{} points higher (95\% interval $[\PrimaryLow,\PrimaryHigh]$, ten training seeds). It learns at least as well as a controller
+that steers all 28 directions. The strongest directions could not be told apart from directions ranked by their effect on the gripper alone.
 \end{abstract}
 
 \section{Introduction}
@@ -52,7 +54,8 @@ Our contributions are:
 \item a measurement, on three released policies, of what response-ranked noise directions control;
 \item a small change to the ranking, counting every state equally, that gives the controller much more influence on arm motion with the
 same number of directions;
-\item a comparison over several training seeds of both rankings, gripper-only directions, a random choice and full steering. \pending{result in one sentence}
+\item a comparison over several training seeds of both rankings, gripper-only directions, a random choice and full steering. In all three settings balanced directions learn better than raw ones, and raw directions do about as well as
+gripper-only ones.
 \end{itemize}
 
 \section{Related Work}
@@ -95,8 +98,8 @@ directions stays random: the controller moves its center. In PSS the output of t
 noise directions can be steered. Fig.~\ref{fig:method} shows the whole method.
 
 \subsection{Choosing the directions}
-We roll out the frozen policy and draw states $s_1,\dots,s_N$ from these rollouts. For each state, $R_n$ contains the change of the
-normalized actions when one noise entry is increased by $0.05$, divided by $0.05$. The two rankings differ only in how states are
+We roll out the frozen policy and draw states $s_1,\dots,s_N$ from these rollouts. For each state we also draw one noise vector. Row $i$ of the matrix $R_n$ is the
+change of the normalized actions when noise entry $i$ is increased by $0.05$, divided by $0.05$. The two rankings differ only in how states are
 averaged:
 \begin{equation}
 C_{\text{raw}}=\frac1N\sum_n R_nR_n^\top,\qquad
@@ -334,7 +337,10 @@ $[\BenchBalFastLow,\BenchBalFastHigh]$ when training for the deadline. There the
 All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains
 for one to four million steps on these tasks~\cite{liu2026lorn}, so we study early adaptation, not the final performance of noise steering. The gripper in the simulator is binary; with
 a gripper that uses the size of its command, the raw ranking may be more meaningful. The response is measured at one step size.
-\pending{limitations of the training study}
+
+The training comparison covers one task, Can, because steering did not improve Square at all. The directions of each policy were computed once, and
+\emph{random} stands for a single draw, so our intervals describe the variation between training runs and not the choice of probe states or of the random directions. Two of the
+three settings ask for a different arm motion, which favors directions that move the arm. The settings of the learner were chosen with all 28 directions; other settings might suit four directions better or worse.
 
 \section{Conclusion}
 \pending{conclusion}
