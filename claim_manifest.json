@@ -2465,6 +2465,406 @@
    "source": "results/d1_can_success/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "ShiftTenFrozen",
+   "text": "Can (5000), object position wrong by 10 mm: success of frozen, percent, five seeds",
+   "value": "37",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFrozen",
+   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained, points, five seeds",
+   "value": "$-$7.6",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFrozenLow",
+   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
+   "value": "$-$13.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFrozenHigh",
+   "text": "Can (5000), object position wrong by 10 mm: frozen, minus trained (95% interval), points, five seeds",
+   "value": "$-$2.2",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenBal",
+   "text": "Can (5000), object position wrong by 10 mm: success of balanced_k4, percent, five seeds",
+   "value": "56",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossBal",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained, points, five seeds",
+   "value": "$-$10.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossBalLow",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$16.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossBalHigh",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$3.6",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverBal",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen, points, five seeds",
+   "value": "19.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverBalLow",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
+   "value": "12.1",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverBalHigh",
+   "text": "Can (5000), object position wrong by 10 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
+   "value": "26.7",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenRaw",
+   "text": "Can (5000), object position wrong by 10 mm: success of raw_k4, percent, five seeds",
+   "value": "49",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossRaw",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained, points, five seeds",
+   "value": "$-$6.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossRawLow",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$11.7",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossRawHigh",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$1.1",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverRaw",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen, points, five seeds",
+   "value": "12.2",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverRawLow",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen (95% interval), points, five seeds",
+   "value": "6.3",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverRawHigh",
+   "text": "Can (5000), object position wrong by 10 mm: raw_k4, minus frozen (95% interval), points, five seeds",
+   "value": "18.1",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenFull",
+   "text": "Can (5000), object position wrong by 10 mm: success of full, percent, five seeds",
+   "value": "53",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFull",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus trained, points, five seeds",
+   "value": "$-$9.6",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFullLow",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
+   "value": "$-$18.8",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenLossFullHigh",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus trained (95% interval), points, five seeds",
+   "value": "$-$0.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverFull",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen, points, five seeds",
+   "value": "16.6",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverFullLow",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen (95% interval), points, five seeds",
+   "value": "2.5",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTenOverFullHigh",
+   "text": "Can (5000), object position wrong by 10 mm: full, minus frozen (95% interval), points, five seeds",
+   "value": "30.7",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyFrozen",
+   "text": "Can (5000), object position wrong by 20 mm: success of frozen, percent, five seeds",
+   "value": "26",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFrozen",
+   "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained, points, five seeds",
+   "value": "$-$18.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFrozenLow",
+   "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained (95% interval), points, five seeds",
+   "value": "$-$21.9",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFrozenHigh",
+   "text": "Can (5000), object position wrong by 20 mm: frozen, minus trained (95% interval), points, five seeds",
+   "value": "$-$14.9",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyBal",
+   "text": "Can (5000), object position wrong by 20 mm: success of balanced_k4, percent, five seeds",
+   "value": "39",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossBal",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained, points, five seeds",
+   "value": "$-$27.2",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossBalLow",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$35.8",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossBalHigh",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$18.6",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverBal",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen, points, five seeds",
+   "value": "13.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverBalLow",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
+   "value": "7.7",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverBalHigh",
+   "text": "Can (5000), object position wrong by 20 mm: balanced_k4, minus frozen (95% interval), points, five seeds",
+   "value": "18.3",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyRaw",
+   "text": "Can (5000), object position wrong by 20 mm: success of raw_k4, percent, five seeds",
+   "value": "31",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossRaw",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained, points, five seeds",
+   "value": "$-$24.4",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossRawLow",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$29.3",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossRawHigh",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus trained (95% interval), points, five seeds",
+   "value": "$-$19.5",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverRaw",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen, points, five seeds",
+   "value": "5.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverRawLow",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen (95% interval), points, five seeds",
+   "value": "0.8",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverRawHigh",
+   "text": "Can (5000), object position wrong by 20 mm: raw_k4, minus frozen (95% interval), points, five seeds",
+   "value": "9.2",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyFull",
+   "text": "Can (5000), object position wrong by 20 mm: success of full, percent, five seeds",
+   "value": "39",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFull",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus trained, points, five seeds",
+   "value": "$-$24.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFullLow",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
+   "value": "$-$34.7",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyLossFullHigh",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus trained (95% interval), points, five seeds",
+   "value": "$-$13.3",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverFull",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen, points, five seeds",
+   "value": "13.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverFullLow",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen (95% interval), points, five seeds",
+   "value": "9.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftTwentyOverFullHigh",
+   "text": "Can (5000), object position wrong by 20 mm: full, minus frozen (95% interval), points, five seeds",
+   "value": "17.0",
+   "source": "results/e2_object_error/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

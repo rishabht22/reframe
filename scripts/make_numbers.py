@@ -124,7 +124,7 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
-    out += confirmatory()
+    out += confirmatory() + replays()
     return out
 
 
@@ -171,6 +171,22 @@ def confirmatory():
         for end, x in (("Low", min(v)), ("High", max(v))):
             add(f"Constant{word}{end}", half_up(100 * x), f"Can (5000), constant noise found by search, {end.lower()}est success of {len(v)} searches ({run}), percent", f"results/{run}/")
     return out
+
+
+def replays():
+    """Finished controllers evaluated again under other conditions (E2): scores in percent, differences in points."""
+    out, src = [], "results/e2_object_error/table.json"
+    t = json.loads((REPO / src).read_text())["table"]
+    signed = lambda x: f"{100 * x:.1f}".replace("-0.0", "0.0").replace("-", "$-$")
+    for c, tag, what in (("error_10mm", "Ten", "object position wrong by 10 mm"), ("error_20mm", "Twenty", "object position wrong by 20 mm")):
+        for m, word in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw"), ("full", "Full")):
+            d = t[c][m]
+            out.append((f"Shift{tag}{word}", half_up(100 * d["mean"]), f"Can (5000), {what}: success of {m}, percent, five seeds"))
+            for key, k in (("minus_trained", "Loss"), ("minus_frozen", "Over")):
+                if key in d:
+                    for end, x in (("", d[key]["mean"]), ("Low", d[key]["ci95"][0]), ("High", d[key]["ci95"][1])):
+                        out.append((f"Shift{tag}{k}{word}{end}", signed(x), f"Can (5000), {what}: {m}, {key.replace('_', ' ')}{' (95% interval)' if end else ''}, points, five seeds"))
+    return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
 
 
 def render():

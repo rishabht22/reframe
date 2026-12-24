@@ -33,7 +33,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | completed | `results/d2_can_precise/` | Balanced beats raw by 0.114 AUC [0.068, 0.160]; final objective 0.68 against 0.44, frozen 0.41 |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | completed | `results/d3_can_fast/` | Balanced beats raw by 0.091 AUC [0.066, 0.117]; final objective 0.54 against 0.38, frozen 0.34 |
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e1_number_of_directions/` | Difference in AUC +0.061, +0.033, -0.003 for k = 2, 4, 8: shrinks as predicted, no single interval excludes zero |
-| E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
+| E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e2_object_error/` | An error of 20 mm costs every controller 18 to 27 points; at both sizes every trained controller stays above the frozen policy |
 | E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | registered | `results/e3_failures/table.json` | |
 | E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | registered | `results/e4_*/` | |
 
@@ -305,6 +305,23 @@ Setting D1, seeds 200 to 204; k = 4 is taken from D1 with the same seeds. Script
   +0.065 [-0.010, 0.139]; this number was not registered. H4 is supported in direction, not established.
 - The raw ranking improves with more directions; the balanced one does not need more than two here. Two balanced directions end at 0.73, the highest mean in D1, but this was not a planned comparison.
 - Checks: the numbers were recomputed from the outcomes of the single episodes; at step 0 every run has the same episode outcomes as D1 with the same seed.
+
+### Outcome of E2 (all 40 replays finished 2026-12-24; analysed at 11:03 UTC)
+
+The D1 controllers of seeds 200 to 204 act on a wrong object position: one horizontal offset per episode, of fixed length and random direction. Same 100 episodes as in training evaluation. Script `scripts/replay_table.py`,
+output `results/e2_object_error/table.json`. Success, with 95% t intervals over five seeds for the differences:
+
+| | no error | 10 mm | 20 mm | change at 20 mm | minus frozen at 10 mm | minus frozen at 20 mm |
+|---|---|---|---|---|---|---|
+| Frozen policy | 0.442 | 0.366 | 0.258 | -0.184 [-0.219, -0.149] | | |
+| Balanced, k = 4 | 0.660 | 0.560 | 0.388 | -0.272 [-0.358, -0.186] | +0.194 [0.121, 0.267] | +0.130 [0.077, 0.183] |
+| Raw, k = 4 | 0.552 | 0.488 | 0.308 | -0.244 [-0.293, -0.195] | +0.122 [0.063, 0.181] | +0.050 [0.008, 0.092] |
+| All 28 directions | 0.628 | 0.532 | 0.388 | -0.240 [-0.347, -0.133] | +0.166 [0.025, 0.307] | +0.130 [0.090, 0.170] |
+
+- Prediction, 20 mm costs every controller and the frozen policy at least 0.10 (70%): **held**.
+- Prediction, at 10 mm balanced still beats the frozen policy (75%): **held**.
+- Not registered: balanced minus raw is +0.072 [-0.056, 0.200] at 10 mm and +0.080 [0.030, 0.130] at 20 mm.
+- Training does not make the policy more robust. The controllers lose at least as many points as the frozen policy at 20 mm; they stay ahead because they start higher.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 

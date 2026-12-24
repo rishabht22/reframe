@@ -343,7 +343,12 @@ b: success of the frozen policies when only a part of their noise is kept (\Nois
 $[\SizeTwoLow,\SizeTwoHigh]$ with two directions, by \SizeFour{} $[\SizeFourLow,\SizeFourHigh]$ with four and not at all with eight (\SizeEight{} $[\SizeEightLow,\SizeEightHigh]$). This is the trend that Fig.~\ref{fig:channel}
 predicts: with eight directions the raw ranking reaches the arm as well. It is only a trend, because with five seeds none of these intervals excludes zero. The choice of the ranking matters when very few directions are steered.
 
-\pending{robustness, failure analysis, acting without noise}
+\textbf{Wrong object position.} We ran the trained controllers for benchmark success again while the observed position of the can was wrong by 10 or 20~mm in a random horizontal direction, fixed for each episode. The frozen
+policy falls to \ShiftTenFrozen\% and \ShiftTwentyFrozen\%, controllers with balanced directions to \ShiftTenBal\% and \ShiftTwentyBal\%, with raw directions to \ShiftTenRaw\% and \ShiftTwentyRaw\%, and with all directions to \ShiftTenFull\% and
+\ShiftTwentyFull\%. The benefit of training remains, but training does not make the policy more tolerant: an error of 20~mm changes the success of the balanced controllers by \ShiftTwentyLossBal{} points $[\ShiftTwentyLossBalLow,\ShiftTwentyLossBalHigh]$ and that of the frozen policy by
+\ShiftTwentyLossFrozen{} $[\ShiftTwentyLossFrozenLow,\ShiftTwentyLossFrozenHigh]$.
+
+\pending{failure analysis, acting without noise}
 
 \section{Limitations}
 All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains
