@@ -29,9 +29,9 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
 | C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | done | `results/c5_noise_scale/table.json` | All three predictions failed. Can e5000 47.0 to 67.5 at scale 0.5; Can e8000 84.5 to 90.0; Square 51.0 to 57.0 at 0.75 (interval includes 0). Published before us by DS-GRPO |
 | E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
-| D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | registered | `results/d1_can_success/` | |
-| D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | registered | `results/d2_can_precise/` | |
-| D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | registered | `results/d3_can_fast/` | |
+| D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | completed | `results/d1_can_success/` | Balanced beats raw by 0.034 AUC [0.011, 0.056]; final success 0.68 against 0.57, frozen 0.45 |
+| D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | completed | `results/d2_can_precise/` | Balanced beats raw by 0.114 AUC [0.068, 0.160]; final objective 0.68 against 0.44, frozen 0.41 |
+| D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | completed | `results/d3_can_fast/` | Balanced beats raw by 0.091 AUC [0.066, 0.117]; final objective 0.54 against 0.38, frozen 0.34 |
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | registered | `results/e1_number_of_directions/` | |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
 | E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | registered | `results/e3_failures/table.json` | |
@@ -252,6 +252,43 @@ Interruptions are noted here, as the plan requires. None of them depended on a r
 - 2026-12-23, about 04:18, 06:18, 08:18, 10:18, 12:18, 14:18 and 16:18 UTC: this environment ends every background command after two hours. The driver was started again each time with the same command. Runs with a
   checkpoint (saved every 10,000 steps) continued from it, exactly; the starting point of each is in the run's `resumes.jsonl`. Runs without one, and constant-noise searches, which keep no checkpoint, began again from
   step 0 with the same seed. From 14:19 UTC on the driver uses four processes instead of three; this changes the wall-clock time of a run, not its result. Further stops of this kind are not listed one by one.
+
+### Outcome of D1 to D3 (all 135 runs finished 2026-12-24, 05:23 UTC; analysed once, at 05:24 UTC)
+
+**Primary comparison: balanced minus raw = +0.080 AUC, 95% interval [0.064, 0.095], 10 seeds. H2 is supported.** The difference averaged over the settings is positive for every seed (0.051 to 0.115).
+Script: `scripts/confirmatory.py`, output `results/confirmatory/analysis.json`. A second script written from scratch, which starts from the outcomes of the single episodes, gave the same numbers.
+
+| | D1 benchmark success | | D2 precise placement | | D3 within 173 steps | |
+|---|---|---|---|---|---|---|
+| Method | AUC | end | AUC | end | AUC | end |
+| Balanced, k = 4 (10 seeds) | 0.583 | 0.678 | 0.538 | 0.675 | 0.461 | 0.536 |
+| Raw, k = 4 (10 seeds) | 0.549 | 0.571 | 0.424 | 0.444 | 0.370 | 0.380 |
+| Gripper-only, k = 4 | 0.547 | 0.598 | 0.448 | 0.460 | 0.370 | 0.368 |
+| Random, k = 4 | 0.434 | 0.428 | 0.408 | 0.436 | 0.346 | 0.372 |
+| All 28 directions | 0.559 | 0.628 | 0.517 | 0.596 | 0.414 | 0.498 |
+| Residual actions | 0.449 | 0.476 | 0.437 | 0.438 | 0.370 | 0.374 |
+| Constant noise | - | 0.278 | - | 0.256 | - | 0.336 |
+
+Methods without a note have five seeds. The means of balanced and raw over the same five seeds are within 0.016 AUC of those above.
+
+Predictions (`RESEARCH_PLAN.md`, section 9):
+
+- H2 supported (55%): **held**.
+- Balanced minus raw positive in D1 (65%), D2 (65%) and D3 (60%): **held** in all three, each interval above zero.
+- Random lowest among the k = 4 interfaces in every setting (80%): **held**, but in D2 and D3 only by 0.016 and 0.024 AUC. There raw and gripper-only learn little more than random.
+- Balanced within 0.05 AUC of all 28 directions (70%): held in D1 (+0.019) and D2 (+0.016). **Failed in D3**, where balanced is better by 0.062 [0.009, 0.115].
+- Constant noise at or above balanced at the end (D1 50%, D2 35%, D3 35%): **did not happen** in any setting.
+- H3 (no probability was registered): raw and gripper-only steering do not differ clearly. Raw minus gripper-only over the same five seeds: -0.003 [-0.045, 0.039], -0.021 [-0.056, 0.015] and
+  -0.000 [-0.026, 0.025] AUC. This agrees with H3. The average over the settings (-0.008 [-0.027, 0.011]) was computed afterwards.
+
+Read with care:
+
+- Benchmark success is not improved everywhere. With balanced directions it rises in D1 (+0.228) and D2 (+0.053) and falls in D3 by 0.040 [-0.082, +0.002]: the controller trades some reliability for speed.
+- Balanced against gripper-only in D1 is not resolved (+0.030 [-0.017, +0.078], five seeds).
+- Constant noise was far worse than in B6 (0.58 and 0.79 there, 0.12 to 0.47 in D1), with the same code. The search is short: at this budget it stops with three to six candidates left after 12 to 16 episodes each,
+  and the winner scores lower on fresh episodes in 13 of the 15 searches. The two development seeds were lucky. The original paper uses far larger searches, so this says nothing about the method at its own budget.
+- Checks: at step 0 all learned methods of a seed have identical episode outcomes; all runs used the same `reframe/` source files (the residual runs load one more module); no run crashed. The run D2 raw, seed 200, is marked "dirty"
+  because an unrelated new script had not been committed yet.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 

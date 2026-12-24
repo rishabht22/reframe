@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-23, 21:23 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 05:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -26,18 +26,17 @@ Updated 2026-12-23, 21:23 UTC. Read this first after an interruption, then act o
 - C4 done: on Can the frozen policy gains 20 and 14.5 points without the noise in the balanced directions, 12 and 10 without random ones; on all three policies removing the raw part is worse than removing random ones.
 - C5 done, all three predictions failed: scaling all noise gains 20.5 points on Can e5000 (scale 0.5), 5.5 on Can e8000, and 6.0 on Square (interval includes 0). **It repeats a published test** (DS-GRPO, arXiv 2612.30695,
   Table 9); the paper credits it. What stays ours is which directions the harmful and the needed noise lie in. E6 follows after D1 to D3.
-- **Plan 1.0 is frozen** (commit 3f7ba8d). D1 and D2 are finished (90 runs). **Running: D3** (45 runs, seeds 200 to 209).
+- **D1 to D3 are finished and analysed** (plan 1.0, commit 3f7ba8d). Primary comparison: balanced minus raw = +0.080 AUC [0.064, 0.095], H2 supported, each setting positive by itself. Raw and gripper-only do not differ.
+  Constant noise and residual actions are far below. Outcome and caveats: `EXPERIMENTS.md`, "Outcome of D1 to D3".
+- **Running: E1** (20 runs, seeds 200 to 204).
 
 ## Next action
 
-1. One driver runs D1 to D3; it stops after two hours at most, then run it again (never two at once):
-   `python scripts/run_matrix.py --workers 4 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json`
-   `--status` shows progress.
-   Commit finished runs in `results/d*/` at every stop. Do not change the design, the seeds or the analysis, whatever the numbers look like.
-2. **Do not edit `reframe/`** until D1 to D3 and E1 are finished: a resume is refused if the imported code has changed.
-3. When D1 to D3 are complete, in this order:
-   - `python scripts/confirmatory.py --spec configs/redesign/confirmatory.json` (the registered analysis), then `python scripts/secondary.py --spec configs/redesign/confirmatory.json`.
-   - E1: `run_matrix.py` with `e1_number_of_directions.json`, then `python scripts/number_of_directions.py`.
+1. One driver runs E1; it stops after two hours at most, then run it again (never two at once):
+   `python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json`. Commit finished runs at every stop.
+2. **Do not edit `reframe/`** until E1 is finished: a resume is refused if the imported code has changed.
+3. Then, in this order:
+   - E1: `python scripts/number_of_directions.py`.
    - E2: `replay_controllers.py` with `e2_object_error.json`, then `replay_table.py` with the same config.
    - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.
