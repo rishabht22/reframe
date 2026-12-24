@@ -32,8 +32,8 @@ Updated 2026-12-24, 05:30 UTC. Read this first after an interruption, then act o
 
 ## Next action
 
-1. One driver runs E1; it stops after two hours at most, then run it again (never two at once):
-   `python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json`. Commit finished runs at every stop.
+1. One background command runs E1 and then all replays of E2 to E6, one configuration after the other. It stops after two hours at most, then start it again (never two at once); every part skips what is finished:
+   `python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json`, then `python scripts/replay_controllers.py --workers 4 --config <file>` for the configurations below. Commit finished files at every stop.
 2. **Do not edit `reframe/`** until E1 is finished: a resume is refused if the imported code has changed.
 3. Then, in this order:
    - E1: `python scripts/number_of_directions.py`.
