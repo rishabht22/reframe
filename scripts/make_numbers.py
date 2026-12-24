@@ -73,7 +73,7 @@ def claims():
         m = json.loads((REPO / src).read_text())["methods"][key]
         add(f"DevStart{tag}", half_up(100 * mean(m['start_' + metric])), f"{name}: score of the frozen policy, percent, two development seeds", src)
         add(f"DevEnd{tag}", half_up(100 * m['final_' + metric]['mean']), f"{name}: score after 100,000 steps of full steering, percent, two development seeds", src)
-    src, sq = "results/b4_square_full/full_s100.json and full_s101.json", []
+    src, sq = "results/b4_square_full/", []
     for s in (100, 101):
         ev = json.loads((REPO / f"results/b4_square_full/full_s{s}.json").read_text())["summary"]["evals"]
         sq.append([100 * next(e["success"] for e in ev if e["steps"] >= x) for x in (0, 100_000, 200_000)])

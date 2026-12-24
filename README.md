@@ -5,8 +5,9 @@ usually means retraining. REFRAME studies a lighter option: keep the policy froz
 the random noise the policy starts from. The current question is what a very small controller should steer: the timing of
 the gripper, which the usual ranking of noise directions favours, or the motion of the arm.
 
-**Status (2026-12-23):** the protocol is frozen and the final training runs are in progress; there is no conclusion yet. `CONTINUE.md` has
-the current state, `EXPERIMENTS.md` every registered run, `RESEARCH_PLAN.md` the protocol and `REFRAME_REDESIGN.md` the
+**Status (2026-12-24):** all training runs are finished and the follow-up evaluations are running. On three settings of the task Can, four "balanced" directions learn
+better than the four directions the usual ranking picks: +0.080 in the area under the success curve, 95% interval [0.064, 0.095], ten training seeds. The usual
+ranking does about as well as steering the gripper alone. On the task Square no form of steering helped, so it has no training comparison. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every registered run, `RESEARCH_PLAN.md` the protocol and `REFRAME_REDESIGN.md` the
 specification. The first phase, on nonlinear noise maps, ended with a mostly negative result and is preserved in
 `docs/legacy/README.md`.
 
@@ -61,15 +62,24 @@ python scripts/confirmatory.py --spec configs/redesign/confirmatory.json
 python scripts/secondary.py --spec configs/redesign/confirmatory.json
 ```
 
-4. Follow-up experiments: number of directions (E1), position error (E2), recorded paths (E3), no random noise (E4).
+4. Follow-up experiments. E1 trains with two and eight directions; the others evaluate the finished controllers again.
 
 ```bash
 python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json
 ```
 
 ```bash
-python scripts/replay_controllers.py --config configs/redesign/e2_object_error.json
+for c in configs/redesign/e2_object_error.json configs/redesign/e[3-6]_d*.json; do python scripts/replay_controllers.py --workers 4 --config $c; done
 ```
+
+| | Question | Analysis |
+|---|---|---|
+| E1 | two, four or eight directions | `scripts/number_of_directions.py` |
+| E2 | a wrong object position | `scripts/replay_table.py --config configs/redesign/e2_object_error.json` |
+| E3 | how episodes fail | `scripts/failure_analysis.py --config configs/redesign/e3_failures.json` |
+| E4 | acting without any random noise | `scripts/replay_table.py`, the three `e4_*` files |
+| E5 | acting without the random noise in the steered directions | `scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json` |
+| E6 | acting with less random noise | `scripts/replay_table.py`, the three `e6_*` files |
 
 `EXPERIMENTS.md` names the configuration and the analysis script of every experiment, including the development runs.
 

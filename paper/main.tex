@@ -18,7 +18,7 @@ learning, sets the random noise from which the policy generates its actions. Rec
 that change the actions most. We show that on three released RoboMimic policies this rule mostly selects directions that open or
 close the gripper, because rare states in which the gripper is about to switch dominate the average. Weighting every state
 equally picks directions that, for the same size of shift, move the hand \HandRatioLow{} to \HandRatioHigh{} times as far. In three settings of the task Can, a controller that steers four of these directions
-learns better than one that steers the four strongest ones: the area under the success curve is \Primary{} points higher (95\% interval $[\PrimaryLow,\PrimaryHigh]$, ten training seeds). It learns at least as well as a controller
+learns better than one that steers the four strongest ones: the area under the success curve is \Primary{} points higher (95\% interval $[\PrimaryLow,\PrimaryHigh]$, ten training seeds). On average it does no worse than a controller
 that steers all 28 directions. The strongest directions could not be told apart from directions ranked by their effect on the gripper alone.
 \end{abstract}
 
@@ -321,8 +321,8 @@ episodes of five seeds are drawn (dots: inside the middle, crosses: outside).}
 \label{fig:placement}
 \end{figure*}
 
-\textbf{Four directions or all 28.} With four balanced directions the controller learns at least as well as with all 28. The difference in AUC is \OverFullSuccess{} points $[\OverFullSuccessLow,\OverFullSuccessHigh]$, \OverFullPrecise{}
-$[\OverFullPreciseLow,\OverFullPreciseHigh]$ and \OverFullFast{} $[\OverFullFastLow,\OverFullFastHigh]$, over five seeds. Giving up 24 directions costs nothing that we can measure here, but only the last interval excludes zero, so we do not claim that four are better.
+\textbf{Four directions or all 28.} On average, a controller with four balanced directions learns no worse than one with all 28. The difference in AUC is \OverFullSuccess{} points $[\OverFullSuccessLow,\OverFullSuccessHigh]$, \OverFullPrecise{}
+$[\OverFullPreciseLow,\OverFullPreciseHigh]$ and \OverFullFast{} $[\OverFullFastLow,\OverFullFastHigh]$, over five seeds. So we see no cost of giving up 24 directions, although the first two intervals leave room for one. Only the last interval excludes zero, and we do not claim that four are better in general.
 
 \textbf{Baselines without directions.} Residual actions improve the policies by at most \GainResidualFast{} points in the same number of robot steps. Constant noise ends below the frozen policy in two of the three settings. In development, two searches
 for Can (5000) had reached \ConstantDevLow\% and \ConstantDevHigh\%, while the five final ones reached only \ConstantFinalLow\% to \ConstantFinalHigh\%. With our budget a search stops after 12 to 16 episodes for each of its last candidates, too few to tell good vectors

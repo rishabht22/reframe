@@ -430,7 +430,7 @@
    "id": "SquareFullStart",
    "text": "Square: success of full steering, percent, two development seeds (before training)",
    "value": "54.0",
-   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "source": "results/b4_square_full/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -438,7 +438,7 @@
    "id": "SquareFullMid",
    "text": "Square: success of full steering, percent, two development seeds (after 100,000 steps)",
    "value": "47.5",
-   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "source": "results/b4_square_full/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
@@ -446,7 +446,7 @@
    "id": "SquareFullEnd",
    "text": "Square: success of full steering, percent, two development seeds (after 200,000 steps)",
    "value": "42.5",
-   "source": "results/b4_square_full/full_s100.json and full_s101.json",
+   "source": "results/b4_square_full/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
   },
