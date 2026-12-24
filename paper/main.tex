@@ -64,7 +64,8 @@ their effect on the action~\cite{ni2026pss}; its comparison uses one training se
 \textbf{Gripper and arm.} Chen et al.\ observe that the noise-to-action map of vision-language-action models is most sensitive
 near gripper transitions~\cite{chen2026simple}. Patil et al.\ search for one constant noise vector and report, for one Can policy,
 that searching only the gripper coordinates improves quickly but levels off below a full search~\cite{patil2026ticket}. We compare gripper
-and arm directions for a learned, state-dependent controller. PhaForce assigns different correction directions to different task
+and arm directions for a learned, state-dependent controller. Khan et al.\ fine-tune policies with random offsets on the actions and, on arms with a parallel gripper, leave the gripper entry
+undisturbed~\cite{khan2026pace}. PhaForce assigns different correction directions to different task
 phases, by hand and in action space~\cite{wang2026phaforce}.
 
 \textbf{Other ways to adapt.} The policy itself can be updated~\cite{ren2024dppo}, or a second policy can add a correction to its

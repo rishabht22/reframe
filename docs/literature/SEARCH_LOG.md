@@ -147,3 +147,15 @@ Not done in the second pass: full reads of the proofs in ASNS Appendix C, DPPO b
 | Zero initial noise or reduced noise variance for flow-matching policies | WebSearch | Flow-GRO 2612.30686 (trained source mean), VITA, Delta flow; titles and summaries only; no test on frozen policies seen |
 | Gripper against arm in the initial noise, grasp success | WebSearch | Skill-adaptive noise scheduling 2611.30264, ADPro; no comparison of directions |
 | Full text of 2612.30695, 2611.23628, 2510.21991 (passages read), 2611.30264, 2611.04543 (searched for gripper terms) | arxiv.org | See `REDESIGN_REVIEW.md` |
+
+## 9. Redesign, last check before the results section is closed (2026-12-24, 08:30 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| Noise steering of frozen diffusion policies with gripper dimension, sensitivity, subspace | WebSearch (extended) | Only known papers (PSS, LoRN, DS-GRPO, LP-DS, DLSRL, RTN, AWLS); 2611.19047 is new to this log |
+| "Principal Steering Subspaces", follow-ups | WebSearch (extended) | PSS itself; no follow-up found |
+| Initial noise, action dimension, gripper channel, whitening | WebSearch (extended) | No paper compares gripper and arm directions |
+| arXiv search, newest first: "noise steering robot policy", "initial noise robot policy", "gripper diffusion policy noise" | arxiv.org | New titles: 2612.18383, 2612.13884, 2612.11776, 2612.17766, 2611.19047. Two other queries ("latent noise diffusion policy reinforcement learning frozen", "noise space frozen policy subspace") returned five hits (four known, 2608.03929 on image generation) and one (PSS) |
+| Full text of 2609.11270, 2609.15014, 2609.21220, 2610.27736, 2611.19047, 2612.03730, 2612.08756, 2612.11776, 2612.17766, 2612.18383, 2606.00336, searched for "gripper" and "PSS" | arxiv.org | No analysis of which steering directions move the gripper. 2612.17766 (PACE-GRPO) adds random offsets to the actions during fine-tuning and leaves the gripper entry out on parallel-gripper arms; now cited |
+
+Limit: these papers were searched for terms, not read in full. The absence of a hit is not a proof of absence.

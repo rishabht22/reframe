@@ -73,6 +73,15 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 
 - B8: without the random part of the noise the frozen policy and every trained controller fail (success 0.01 to 0.07). The robot stops at the can with the gripper open.
 - All development experiments have reported. Plan 1.0 frozen at commit 3f7ba8d; D1 to D3 (135 runs, seeds 200 to 209) started at 00:40 UTC.
+- C3, C3b, C4, C4b and C5, all on frozen policies or development controllers: the policies need some noise, but on Can less than they have, and it matters which directions
+  it lies in. Several predictions failed (`EXPERIMENTS.md`). C5 repeats a published test (DS-GRPO) and is credited to it.
+
+### 2026-12-24
+
+- D1 to D3 finished at 05:23 UTC, all 135 runs. The registered comparison: balanced minus raw is +0.080 AUC, 95% interval [0.064, 0.095], ten seeds, every seed positive.
+  Raw and gripper-only directions cannot be told apart. Four balanced directions are at least level with all 28. Outcome, failed predictions and caveats: `EXPERIMENTS.md`.
+- E1 (number of directions) started at about 05:30 UTC.
+- Literature check repeated (`docs/literature/SEARCH_LOG.md`, section 9): no paper found that asks which steering directions move the gripper. One more paper is cited.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
