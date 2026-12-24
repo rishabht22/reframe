@@ -348,7 +348,21 @@ policy falls to \ShiftTenFrozen\% and \ShiftTwentyFrozen\%, controllers with bal
 \ShiftTwentyFull\%. The benefit of training remains, but training does not make the policy more tolerant: an error of 20~mm changes the success of the balanced controllers by \ShiftTwentyLossBal{} points $[\ShiftTwentyLossBalLow,\ShiftTwentyLossBalHigh]$ and that of the frozen policy by
 \ShiftTwentyLossFrozen{} $[\ShiftTwentyLossFrozenLow,\ShiftTwentyLossFrozenHigh]$.
 
-\pending{failure analysis, acting without noise}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/outcomes.pdf}
+\caption{How the evaluation episodes end after training (five seeds, 100 episodes each). \emph{Objective missed}: the can is in its bin, but too far from the center or too late. \emph{Still held}: the can is in the
+air when time runs out.}
+\label{fig:outcomes}
+\end{figure}
+
+\textbf{How episodes end.} We replayed the final controllers of five seeds and sorted every episode by how it ended (Fig.~\ref{fig:outcomes}). For benchmark success, the frozen policy often fails before it has the can: in \NoLiftFrozenSuccess\% of
+the episodes it never lifts it. All four kinds of steering cut this share to about half. The balanced controllers get ahead of the raw ones after the lift. The can is still in the air at the end in \HeldBalSuccess\% of their episodes and
+dropped in \DroppedBalSuccess\%, against \HeldRawSuccess\% and \DroppedRawSuccess\% with raw directions. For the two new objectives, the frozen policy usually puts the can into the bin but misses the objective. Balanced directions lower the share of these
+episodes from \MissedFrozenPrecise\% to \MissedBalPrecise\% for precise placement and from \MissedFrozenFast\% to \MissedBalFast\% for the deadline; raw directions only reach \MissedRawPrecise\% and \MissedRawFast\%. Speed may have a price: with
+the deadline, the balanced controllers fail to lift the can \NoLiftChangeBalFast{} points more often than the frozen policy $[\NoLiftChangeBalFastLow,\NoLiftChangeBalFastHigh]$.
+
+\pending{acting without noise}
 
 \section{Limitations}
 All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains

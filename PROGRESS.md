@@ -82,17 +82,21 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
   Raw and gripper-only directions cannot be told apart. Four balanced directions are at least level with all 28. Outcome, failed predictions and caveats: `EXPERIMENTS.md`.
 - E1 (number of directions) started at about 05:30 UTC.
 - Literature check repeated (`docs/literature/SEARCH_LOG.md`, section 9): no paper found that asks which steering directions move the gripper. One more paper is cited.
+- E1: the lead of the balanced ranking shrinks from 0.061 AUC with two directions to 0.033 with four and disappears with eight, as predicted, but no single interval excludes zero.
+- E2: trained controllers are not more tolerant of a wrong object position than the frozen policy; they stay ahead because they start higher. Both predictions held.
+- E3: training for benchmark success mostly removes episodes in which the can is never lifted. For the two new objectives, balanced directions turn missed objectives into met ones and raw directions hardly do. All three predictions held.
+- E4 to E6 (controllers with less or no random noise) are running.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
 | # | Criterion | Status |
 |---|---|---|
 | 1 | Research question established and justified | done (D-049, plan 1.0) |
-| 2 | Contribution checked against the literature | done for the current question; repeat before submission |
+| 2 | Contribution checked against the literature | done, last on 2026-12-24 |
 | 3-4 | Method implemented, tests pass | done; 42 fast tests of the redesign pass |
-| 5-7 | Robot experiments, strong baselines, independent protocol | development done, confirmatory runs under way |
-| 8-9 | Uncertainty over seeds, ablations, failure analysis | designed (plan 1.0, stage E), not run |
+| 5-7 | Robot experiments, strong baselines, independent protocol | done (D1 to D3, 135 runs) |
+| 8-9 | Uncertainty over seeds, ablations, failure analysis | E1 to E3 done; E4 to E6 running |
 | 10-11 | Resources, limitations, reproducible numbers | in place for everything finished so far |
-| 12-15 | Manuscript, figures, compilation | draft compiles; main results, behaviour figure and conclusion missing |
-| 16 | Reproducible setup and experiment instructions | setup done, final commands to be added to the README |
+| 12-15 | Manuscript, figures, compilation | compiles with the main results; behaviour figure, E4 to E6 and conclusion missing |
+| 16 | Reproducible setup and experiment instructions | setup and commands in the README |
 | 17-18 | Skeptical review, issues addressed | not started |

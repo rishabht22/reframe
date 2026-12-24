@@ -2865,6 +2865,774 @@
    "source": "results/e2_object_error/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "MissedFrozenSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'missed', frozen, percent, five seeds",
+   "value": "0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFrozenSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'held', frozen, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFrozenSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', frozen, percent, five seeds",
+   "value": "11",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFrozenSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', frozen, percent, five seeds",
+   "value": "30",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'missed', balanced_k4, percent, five seeds",
+   "value": "0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalSuccess",
+   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
+   "value": "0.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalSuccessLow",
+   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "0.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalSuccessHigh",
+   "text": "Can (5000), benchmark success: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "0.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'held', balanced_k4, percent, five seeds",
+   "value": "8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalSuccess",
+   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$6.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalSuccessLow",
+   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$11.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalSuccessHigh",
+   "text": "Can (5000), benchmark success: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$2.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
+   "value": "12",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalSuccess",
+   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
+   "value": "0.8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalSuccessLow",
+   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$0.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalSuccessHigh",
+   "text": "Can (5000), benchmark success: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "2.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
+   "value": "13",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalSuccess",
+   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$16.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalSuccessLow",
+   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$21.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalSuccessHigh",
+   "text": "Can (5000), benchmark success: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$11.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'missed', raw_k4, percent, five seeds",
+   "value": "0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'held', raw_k4, percent, five seeds",
+   "value": "14",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', raw_k4, percent, five seeds",
+   "value": "16",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedGripSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'missed', gripper_k4, percent, five seeds",
+   "value": "0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldGripSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'held', gripper_k4, percent, five seeds",
+   "value": "11",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedGripSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftGripSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedFullSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'missed', full, percent, five seeds",
+   "value": "0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFullSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'held', full, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFullSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'dropped', full, percent, five seeds",
+   "value": "12",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFullSuccess",
+   "text": "Can (5000), benchmark success: share of episodes that end 'not lifted', full, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedFrozenPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'missed', frozen, percent, five seeds",
+   "value": "35",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFrozenPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'held', frozen, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFrozenPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'dropped', frozen, percent, five seeds",
+   "value": "8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFrozenPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', frozen, percent, five seeds",
+   "value": "10",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'missed', balanced_k4, percent, five seeds",
+   "value": "13",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalPrecise",
+   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$21.8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalPreciseLow",
+   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$29.5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalPreciseHigh",
+   "text": "Can (8000), precise placement: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$14.1",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'held', balanced_k4, percent, five seeds",
+   "value": "4",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalPrecise",
+   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$2.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalPreciseLow",
+   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$7.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalPreciseHigh",
+   "text": "Can (8000), precise placement: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "3.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
+   "value": "4",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalPrecise",
+   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$3.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalPreciseLow",
+   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$7.3",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalPreciseHigh",
+   "text": "Can (8000), precise placement: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "0.1",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalPrecise",
+   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$0.8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalPreciseLow",
+   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$6.1",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalPreciseHigh",
+   "text": "Can (8000), precise placement: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "4.5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'missed', raw_k4, percent, five seeds",
+   "value": "32",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'held', raw_k4, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'dropped', raw_k4, percent, five seeds",
+   "value": "5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedGripPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'missed', gripper_k4, percent, five seeds",
+   "value": "32",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldGripPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'held', gripper_k4, percent, five seeds",
+   "value": "7",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedGripPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftGripPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
+   "value": "10",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedFullPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'missed', full, percent, five seeds",
+   "value": "17",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFullPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'held', full, percent, five seeds",
+   "value": "5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFullPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'dropped', full, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFullPrecise",
+   "text": "Can (8000), precise placement: share of episodes that end 'not lifted', full, percent, five seeds",
+   "value": "11",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedFrozenFast",
+   "text": "Can (8000), deadline: share of episodes that end 'missed', frozen, percent, five seeds",
+   "value": "43",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFrozenFast",
+   "text": "Can (8000), deadline: share of episodes that end 'held', frozen, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFrozenFast",
+   "text": "Can (8000), deadline: share of episodes that end 'dropped', frozen, percent, five seeds",
+   "value": "8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFrozenFast",
+   "text": "Can (8000), deadline: share of episodes that end 'not lifted', frozen, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedBalFast",
+   "text": "Can (8000), deadline: share of episodes that end 'missed', balanced_k4, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalFast",
+   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$28.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalFastLow",
+   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$34.1",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedChangeBalFastHigh",
+   "text": "Can (8000), deadline: change of the share 'missed' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$21.9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldBalFast",
+   "text": "Can (8000), deadline: share of episodes that end 'held', balanced_k4, percent, five seeds",
+   "value": "5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalFast",
+   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced, points, five seeds",
+   "value": "$-$1.0",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalFastLow",
+   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$6.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldChangeBalFastHigh",
+   "text": "Can (8000), deadline: change of the share 'held' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "4.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedBalFast",
+   "text": "Can (8000), deadline: share of episodes that end 'dropped', balanced_k4, percent, five seeds",
+   "value": "8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalFast",
+   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced, points, five seeds",
+   "value": "0.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalFastLow",
+   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$3.9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedChangeBalFastHigh",
+   "text": "Can (8000), deadline: change of the share 'dropped' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "4.3",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftBalFast",
+   "text": "Can (8000), deadline: share of episodes that end 'not lifted', balanced_k4, percent, five seeds",
+   "value": "14",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalFast",
+   "text": "Can (8000), deadline: change of the share 'not lifted' from the frozen policy, balanced, points, five seeds",
+   "value": "5.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalFastLow",
+   "text": "Can (8000), deadline: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "$-$0.2",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftChangeBalFastHigh",
+   "text": "Can (8000), deadline: change of the share 'not lifted' from the frozen policy, balanced (95% interval), points, five seeds",
+   "value": "10.6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedRawFast",
+   "text": "Can (8000), deadline: share of episodes that end 'missed', raw_k4, percent, five seeds",
+   "value": "40",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldRawFast",
+   "text": "Can (8000), deadline: share of episodes that end 'held', raw_k4, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedRawFast",
+   "text": "Can (8000), deadline: share of episodes that end 'dropped', raw_k4, percent, five seeds",
+   "value": "8",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftRawFast",
+   "text": "Can (8000), deadline: share of episodes that end 'not lifted', raw_k4, percent, five seeds",
+   "value": "10",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedGripFast",
+   "text": "Can (8000), deadline: share of episodes that end 'missed', gripper_k4, percent, five seeds",
+   "value": "39",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldGripFast",
+   "text": "Can (8000), deadline: share of episodes that end 'held', gripper_k4, percent, five seeds",
+   "value": "5",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedGripFast",
+   "text": "Can (8000), deadline: share of episodes that end 'dropped', gripper_k4, percent, five seeds",
+   "value": "9",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftGripFast",
+   "text": "Can (8000), deadline: share of episodes that end 'not lifted', gripper_k4, percent, five seeds",
+   "value": "11",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "MissedFullFast",
+   "text": "Can (8000), deadline: share of episodes that end 'missed', full, percent, five seeds",
+   "value": "25",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HeldFullFast",
+   "text": "Can (8000), deadline: share of episodes that end 'held', full, percent, five seeds",
+   "value": "4",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DroppedFullFast",
+   "text": "Can (8000), deadline: share of episodes that end 'dropped', full, percent, five seeds",
+   "value": "6",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NoLiftFullFast",
+   "text": "Can (8000), deadline: share of episodes that end 'not lifted', full, percent, five seeds",
+   "value": "15",
+   "source": "results/e3_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

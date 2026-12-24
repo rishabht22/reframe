@@ -34,7 +34,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | completed | `results/d3_can_fast/` | Balanced beats raw by 0.091 AUC [0.066, 0.117]; final objective 0.54 against 0.38, frozen 0.34 |
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e1_number_of_directions/` | Difference in AUC +0.061, +0.033, -0.003 for k = 2, 4, 8: shrinks as predicted, no single interval excludes zero |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e2_object_error/` | An error of 20 mm costs every controller 18 to 27 points; at both sizes every trained controller stays above the frozen policy |
-| E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | registered | `results/e3_failures/table.json` | |
+| E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | completed | `results/e3_failures/table.json` | The three predictions held. In D1 training mostly turns episodes without a lift into successes, for raw as for balanced; in D2 and D3 balanced turns *missed* episodes into *met* ones and raw hardly does. |
 | E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | registered | `results/e4_*/` | |
 
 ## Registration notes
@@ -322,6 +322,37 @@ output `results/e2_object_error/table.json`. Success, with 95% t intervals over 
 - Prediction, at 10 mm balanced still beats the frozen policy (75%): **held**.
 - Not registered: balanced minus raw is +0.072 [-0.056, 0.200] at 10 mm and +0.080 [0.030, 0.130] at 20 mm.
 - Training does not make the policy more robust. The controllers lose at least as many points as the frozen policy at 20 mm; they stay ahead because they start higher.
+
+### Outcome of E3 (all 75 replays finished 2026-12-24; analysed at 12:20 UTC)
+
+How the 100 evaluation episodes end, in percent, mean of five seeds. In brackets the change from the frozen policy. Script `scripts/failure_analysis.py`, output `results/e3_failures/table.json` (with 95% intervals).
+
+| | met | missed | held | dropped | not lifted |
+|---|---|---|---|---|---|
+| **D1** frozen | 44.4 | 0.0 | 14.6 | 11.0 | 30.0 |
+| Balanced | 66.8 (+22.4) | 0.0 | 8.0 (-6.6) | 11.8 (+0.8) | 13.4 (-16.6) |
+| Raw | 55.4 (+11.0) | 0.0 | 14.4 (-0.2) | 15.6 (+4.6) | 14.6 (-15.4) |
+| Gripper-only | 59.8 (+15.4) | 0.0 | 10.6 (-4.0) | 14.6 (+3.6) | 15.0 (-15.0) |
+| All 28 | 63.4 (+19.0) | 0.0 | 9.2 (-5.4) | 12.2 (+1.2) | 15.2 (-14.8) |
+| **D2** frozen | 41.6 | 35.0 | 5.6 | 7.6 | 10.2 |
+| Balanced | 69.8 (+28.2) | 13.2 (-21.8) | 3.6 (-2.0) | 4.0 (-3.6) | 9.4 (-0.8) |
+| Raw | 46.4 (+4.8) | 32.4 (-2.6) | 6.4 (+0.8) | 5.4 (-2.2) | 9.4 (-0.8) |
+| Gripper-only | 45.6 (+4.0) | 31.8 (-3.2) | 6.8 (+1.2) | 5.8 (-1.8) | 10.0 (-0.2) |
+| All 28 | 59.4 (+17.8) | 16.8 (-18.2) | 4.6 (-1.0) | 8.6 (+1.0) | 10.6 (+0.4) |
+| **D3** frozen | 34.2 | 42.8 | 5.8 | 8.0 | 9.2 |
+| Balanced | 57.8 (+23.6) | 14.8 (-28.0) | 4.8 (-1.0) | 8.2 (+0.2) | 14.4 (+5.2) |
+| Raw | 37.4 (+3.2) | 39.8 (-3.0) | 5.6 (-0.2) | 7.6 (-0.4) | 9.6 (+0.4) |
+| Gripper-only | 36.8 (+2.6) | 38.6 (-4.2) | 5.0 (-0.8) | 8.8 (+0.8) | 10.8 (+1.6) |
+| All 28 | 49.8 (+15.6) | 25.0 (-17.8) | 3.6 (-2.2) | 6.2 (-1.8) | 15.4 (+6.2) |
+
+- Prediction (1), in D1 the share without a lift falls by at least half of the gain in success, for balanced and for raw (75%): **held** (16.6 against 11.2 needed, 15.4 against 5.5).
+- Prediction (2), in D2 balanced lowers *missed* (75%), and by more than gripper-only does (60%): **held** (21.8 points against 3.2).
+- Prediction (3), in D3 balanced lowers *missed* (65%): **held** (28.0 points).
+- Not registered, seen in the table: in D1 all four kinds of directions help the robot to lift the can about equally often. Balanced is ahead of raw after the lift: it leaves fewer cans in the air (-6.4 [-12.7, -0.1] points) and
+  drops fewer (-3.8 [-6.2, -1.4]); the difference in cans not lifted is small (-1.2 [-6.6, 4.2]).
+- The faster controllers of D3 pay a price: balanced leaves the can on the table more often than the frozen policy (+5.2 [-0.2, 10.6]), and so does steering all 28 directions (+6.2 [-0.8, 13.2]). Neither interval excludes zero.
+- Check: compared with the evaluations at the end of training, 78 of the 7,500 replayed episodes have a different outcome, and no mean moves by more than 1.2 points (for example 66.8 against 66.0 for balanced in D1).
+  The replays evaluate the policy one state at a time instead of eight, which changes the last digits.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 

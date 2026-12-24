@@ -1,0 +1,10 @@
+{
+ "name": "figure_outcomes",
+ "table": "results/e3_failures/table.json",
+ "titles": {
+  "D1": "Can (5000), benchmark success",
+  "D2": "Can (8000), precise placement",
+  "D3": "Can (8000), deadline"
+ },
+ "out": "paper/figures/outcomes.pdf"
+}

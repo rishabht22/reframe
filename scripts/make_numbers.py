@@ -124,7 +124,7 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
-    out += confirmatory() + replays()
+    out += confirmatory() + replays() + endings()
     return out
 
 
@@ -186,6 +186,21 @@ def replays():
                 if key in d:
                     for end, x in (("", d[key]["mean"]), ("Low", d[key]["ci95"][0]), ("High", d[key]["ci95"][1])):
                         out.append((f"Shift{tag}{k}{word}{end}", signed(x), f"Can (5000), {what}: {m}, {key.replace('_', ' ')}{' (95% interval)' if end else ''}, points, five seeds"))
+    return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
+
+
+def endings():
+    """How the replayed episodes end (E3): shares in percent, and the change of one share in points."""
+    out, src = [], "results/e3_failures/table.json"
+    t = json.loads((REPO / src).read_text())["table"]
+    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+        for m, word in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw"), ("gripper_k4", "Grip"), ("full", "Full")):
+            for key, k in (("missed", "Missed"), ("held", "Held"), ("dropped", "Dropped"), ("not lifted", "NoLift")):
+                d = t[s][m][key]
+                out.append((f"{k}{word}{tag}", half_up(100 * d["mean"]), f"{what}: share of episodes that end '{key}', {m}, percent, five seeds"))
+                if m == "balanced_k4":
+                    for end, x in (("", d["minus_frozen"]["mean"]), ("Low", d["minus_frozen"]["ci95"][0]), ("High", d["minus_frozen"]["ci95"][1])):
+                        out.append((f"{k}ChangeBal{tag}{end}", f"{100 * x:.1f}".replace("-", "$-$"), f"{what}: change of the share '{key}' from the frozen policy, balanced{' (95% interval)' if end else ''}, points, five seeds"))
     return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
 
 
