@@ -85,18 +85,30 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - E1: the lead of the balanced ranking shrinks from 0.061 AUC with two directions to 0.033 with four and disappears with eight, as predicted, but no single interval excludes zero.
 - E2: trained controllers are not more tolerant of a wrong object position than the frozen policy; they stay ahead because they start higher. Both predictions held.
 - E3: training for benchmark success mostly removes episodes in which the can is never lifted. For the two new objectives, balanced directions turn missed objectives into met ones and raw directions hardly do. All three predictions held.
-- E4 to E6 (controllers with less or no random noise) are running.
+- E4: without any random noise every method gets worse on average. One of two predictions failed as worded (one balanced controller still reached 0.54).
+- E5: without the noise in their own directions, balanced controllers gain 13, 17 and 8 points in D1 to D3; raw ones change by -43, +2 and -17 and in D1 no longer lift the can in 81% of the episodes. Three of four predictions held.
+- E6: with half of its noise the frozen policy reaches 0.72 in D1, more than any controller with full noise. In D2 and D3 less noise does almost nothing, and balanced controllers lead by 34 points. Two of three predictions held.
+- All 315 replays of E4 to E6 finished at 21:14 UTC. The manuscript (ICML 2027 style) is complete except for one sentence that only the authors can write.
 
 ## Completion criteria (`REFRAME_REDESIGN.md`, section 21)
 
 | # | Criterion | Status |
 |---|---|---|
 | 1 | Research question established and justified | done (D-049, plan 1.0) |
-| 2 | Contribution checked against the literature | done, last on 2026-12-24 |
-| 3-4 | Method implemented, tests pass | done; 42 fast tests of the redesign pass |
-| 5-7 | Robot experiments, strong baselines, independent protocol | done (D1 to D3, 135 runs) |
-| 8-9 | Uncertainty over seeds, ablations, failure analysis | E1 to E3 done; E4 to E6 running |
-| 10-11 | Resources, limitations, reproducible numbers | in place for everything finished so far |
-| 12-15 | Manuscript, figures, compilation | compiles with the main results; behaviour figure, E4 to E6 and conclusion missing |
-| 16 | Reproducible setup and experiment instructions | setup and commands in the README |
-| 17-18 | Skeptical review, issues addressed | not started |
+| 2 | Contribution checked against the literature | done, last on 2026-12-24 (`docs/literature/SEARCH_LOG.md`) |
+| 3 | Method implemented | done (`reframe/phase`) |
+| 4 | Tests pass | done: 370 pass, 28 skipped (they need the original DPPO/DSRL code, `robomimic` or first-phase runs, none of which is in this container) |
+| 5 | Robot manipulation experiments | done in simulation: 135 final training runs, 20 for E1, 430 replays of finished controllers and frozen policies, and the development runs |
+| 6 | Strong baselines | done: PSS-style ranking, gripper-only, random, all 28 directions, residual actions, constant noise, scaled noise |
+| 7 | Independent data and protocol | done: development seeds 100 to 109, final seeds 200 to 209, plan frozen before the final runs |
+| 8 | Uncertainty, independent seeds | done: ten seeds for the main comparison, five elsewhere, 95% intervals |
+| 9 | Ablations and failure analysis | done: E1, C4, C5, E4 to E6; E3 and the episode endings of E5 |
+| 10 | Resources and limitations | done (`results/cost/cost.json`, Limitations section) |
+| 11 | Numerical claims reproducible | done: every number comes from `scripts/make_numbers.py` or `make_tables.py`, sources in `claim_manifest.json` |
+| 12 | Manuscript rewritten | done (`paper/`); one sentence in the AI statement is left for the authors |
+| 13 | Only necessary mathematics | done: two displayed equations, no proofs |
+| 14 | Robotics figures | done: 11 figures, four with images from the simulator or positions of the can |
+| 15 | Manuscript compiles | done: 12 pages, main part 8 |
+| 16 | Setup and experiment instructions | done (`README.md`) |
+| 17 | Skeptical review | done (`docs/review/REVIEW_LOG.md`) |
+| 18 | Resolvable issues addressed | done; what cannot be resolved here is listed in the paper as a limitation |
