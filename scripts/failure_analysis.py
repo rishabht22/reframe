@@ -4,7 +4,8 @@
   python scripts/failure_analysis.py --config configs/redesign/e3_failures.json     # -> results/<name>/table.json
 
 Config: {"name", "rule" (config with the phase rule: height of the resting can, 2 cm lift), "settings": {setting: {"replay" (name of a
-finished replay with paths), "condition"}}}.  Every episode has exactly one outcome:
+finished replay with paths), "condition", "also" (optional: {row name: [replay, condition, method]}, for rows from other replays of the same
+episodes)}}}.  Every episode has exactly one outcome:
   met        the objective was met
   missed     the benchmark task succeeded, but not the objective (too far from the middle of the bin, or too late)
   held       lifted, and still off the table when time ran out
@@ -57,12 +58,13 @@ def main():
     rule, res = json.loads((REPO / cfg["rule"]).read_text())["phase_rule"], {}
     for name, s in cfg["settings"].items():
         spec = json.loads((REPO / "configs/redesign" / f"{s['replay']}.json").read_text())
-        files = {m: {str(k): (json.loads((REPO / "results" / s["replay"] / f"{s['condition']}_{m}_s{k}.json").read_text())["episodes"],
-                              np.load(RUNS_ROOT / "replay" / s["replay"] / f"{s['condition']}_{m}_s{k}.npz")) for k in spec["seeds"]} for m in spec["methods"]}
+        rows = {m: (s["replay"], s["condition"], m) for m in spec["methods"]} | s.get("also", {})
+        files = {name_: {str(k): (json.loads((REPO / "results" / r / f"{c}_{m}_s{k}.json").read_text())["episodes"],
+                                  np.load(RUNS_ROOT / "replay" / r / f"{c}_{m}_s{k}.npz")) for k in spec["seeds"]} for name_, (r, c, m) in rows.items()}
         res[name] = table(files, rule)
         print(name)
         for m, d in res[name].items():
-            print(f"   {m:12s}", "  ".join(f"{k} {100 * d[k]['mean']:4.1f}" + (f" ({100 * d[k]['minus_frozen']['mean']:+5.1f})" if m != "frozen" else "        ") for k in OUTCOMES))
+            print(f"   {m:24s}", "  ".join(f"{k} {100 * d[k]['mean']:4.1f}" + (f" ({100 * d[k]['minus_frozen']['mean']:+5.1f})" if m != "frozen" else "        ") for k in OUTCOMES))
     dst = REPO / "results" / cfg["name"] / "table.json"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps(dict(config=cfg, table=res), indent=1))

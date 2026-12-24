@@ -26,7 +26,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C3b | Repeat of two Square cases of C3 (all noise, none) with a corrected measure of "lifted" | `configs/redesign/c3b_square_lift.json` | 75a256e | 103 | completed | `results/c3b_square_lift/table.json` | Square lifts the nut in 82.5% of episodes with all noise and in 52.5% without noise. The prediction of fewer than 20% failed |
 | C4 | Does the frozen policy get better, without training, when the noise inside four chosen directions is removed? Three policies, fresh episodes | `configs/redesign/c4_noise_removed.json` | 2cc3cb0 | 104 | completed | `results/c4_noise_removed/table.json` | Yes on Can (+20 and +14.5 points), not on Square. Removing four random directions also helps on Can (+12 and +10), so a part of the gain is general. Removing raw or gripper-only directions is worse than removing random ones on all three policies |
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
-| E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | registered | `results/e5_acting_without_own_noise/table.json` | |
+| E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | completed | `results/e5_acting_without_own_noise/table.json`, `results/e5_failures/table.json` | Balanced gains without its own noise, raw collapses in D1 and D3; see "Outcome of E5" |
 | C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | done | `results/c5_noise_scale/table.json` | All three predictions failed. Can e5000 47.0 to 67.5 at scale 0.5; Can e8000 84.5 to 90.0; Square 51.0 to 57.0 at 0.75 (interval includes 0). Published before us by DS-GRPO |
 | E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | completed | `results/d1_can_success/` | Balanced beats raw by 0.034 AUC [0.011, 0.056]; final success 0.68 against 0.57, frozen 0.45 |
@@ -375,6 +375,54 @@ output `results/e4_d*_noise_free/table.json` (with 95% intervals).
   include zero), and five single controllers there score higher without noise (balanced seed 208, raw 203 and 205, gripper-only 201, random 204).
 - Reading: a trained controller does not replace the random noise. Even the ones that steer all 28 directions need it. This is why the paper separates "without all noise" (E4) from "without the noise in the steered
   directions" (E5).
+
+### Outcome of E5 (all 120 replays finished 2026-12-24; analysed at 20:25 UTC)
+
+Score in percent, seeds 200 to 204, mean over seeds with 95% t intervals. "Without" means without the random noise in the controller's own four directions; the frozen policy loses the noise in the same directions.
+Script `scripts/own_noise.py`, output `results/e5_acting_without_own_noise/table.json`.
+
+| Directions | Controller, with noise | Controller, without | Change | Frozen policy, without | Controller minus frozen, both without |
+|---|---|---|---|---|---|
+| **D1** Balanced | 66.0 | 78.6 | +12.6 [-1.7, 26.9] | 67.6 | +11.0 [-0.2, 22.2] |
+| Raw | 55.2 | 12.2 | -43.0 [-62.3, -23.7] | 31.6 | -19.4 [-33.4, -5.4] |
+| Gripper-only | 59.8 | 18.4 | -41.4 [-60.1, -22.7] | 46.0 | -27.6 [-47.8, -7.4] |
+| Random | 42.8 | 48.8 | +6.0 [1.1, 10.9] | 46.8 | +2.0 [-7.3, 11.3] |
+| **D2** Balanced | 70.2 | 87.2 | +17.0 [9.9, 24.1] | 60.0 | +27.2 [19.8, 34.6] |
+| Raw | 45.2 | 46.8 | +1.6 [-15.8, 19.0] | 40.4 | +6.4 [-17.3, 30.1] |
+| Gripper-only | 46.0 | 53.2 | +7.2 [-11.4, 25.8] | 52.4 | +0.8 [-14.1, 15.7] |
+| Random | 43.6 | 45.6 | +2.0 [-1.3, 5.3] | 42.6 | +3.0 [-10.2, 16.2] |
+| **D3** Balanced | 57.8 | 65.6 | +7.8 [-6.0, 21.6] | 19.2 | +46.4 [32.7, 60.1] |
+| Raw | 37.2 | 20.6 | -16.6 [-30.6, -2.6] | 10.6 | +10.0 [1.3, 18.7] |
+| Gripper-only | 36.8 | 20.6 | -16.2 [-27.7, -4.7] | 14.6 | +6.0 [-1.3, 13.3] |
+| Random | 37.2 | 37.4 | +0.2 [-4.3, 4.7] | 35.4 | +2.0 [0.0, 4.0] |
+
+| Setting | Frozen policy, with noise | Balanced minus raw, with noise | Both without | Each in its better mode |
+|---|---|---|---|---|
+| D1 | 44.2 | +10.8 [1.2, 20.4] | +66.4 [52.4, 80.4] | +23.4 [11.4, 35.4] |
+| D2 | 41.2 | +25.0 [20.1, 29.9] | +40.4 [21.0, 59.8] | +40.4 [21.0, 59.8] |
+| D3 | 34.0 | +20.6 [16.1, 25.1] | +45.0 [36.3, 53.7] | +28.4 [11.8, 45.0] |
+
+- Prediction (1), balanced gains at least 0.10 in D1 (90%), 0.05 in D2 (65%) and in D3 (55%): **held** for the means (12.6, 17.0, 7.8 points). Only the gain in D2 is certain; in D1 and D3 the interval includes zero (one of five
+  controllers loses in each: seeds 200 and 203).
+- Prediction (2), raw loses at least 0.10 in D1 (90%), D2 (60%) and D3 (60%): **failed in D2** (+1.6), held in D1 (-43.0) and D3 (-16.6). In D2 the five raw controllers differ a lot (changes from -17 to +21 points).
+- Prediction (3), without that noise the trained balanced controllers beat the frozen policy by at least 0.10 in D1 (75%), 0.05 in D2 (60%) and in D3 (55%): **held** for the means (11.0, 27.2, 46.4). In D1 the interval just
+  includes zero (-0.2). There the frozen policy without the balanced noise already reaches 67.6 with no training at all, as much as the trained controller with noise (66.0). In D1 most of the benefit therefore
+  comes from the choice of directions, not from the training. In D2 and D3 training adds a clear gain.
+- Prediction (4), each method in its better mode, balanced minus raw positive in all three (70%): **held**.
+- The frozen policy without the balanced noise gets worse in D3 (19.2 against 34.0): it places the can more often but too late (next table).
+
+How the episodes end (`configs/redesign/e5_failures.json`, output `results/e5_failures/table.json`; percent of episodes, change from the frozen policy with noise in brackets):
+
+| Setting, controller without its own noise | Objective met | Can not lifted |
+|---|---|---|
+| D1 balanced / raw / gripper-only / random | 78.6 / 12.2 / 18.4 / 48.8 | 13.4 (-16.6) / 81.0 (+51.0) / 74.6 (+44.6) / 24.4 (-5.6) |
+| D2 balanced / raw / gripper-only / random | 87.2 / 46.8 / 53.2 / 45.6 | 5.4 (-4.8) / 28.0 (+17.8) / 21.0 (+10.8) / 9.8 (-0.4) |
+| D3 balanced / raw / gripper-only / random | 65.6 / 20.6 / 20.6 / 37.4 | 9.2 (0.0) / 23.6 (+14.4) / 16.2 (+7.0) / 9.4 (+0.2) |
+
+- Without the noise in the raw directions, which mostly move the gripper, the robot often never lifts the can: 49.4% for the frozen policy in D1 (30.0% with noise) and 81.0% for the trained raw controllers. Without the noise in
+  the balanced directions this does not happen (10.6% and 13.4%).
+- In D3 the frozen policy without the balanced noise succeeds only after the deadline in 71.8% of the episodes (42.8% with noise) and leaves the can on the table less often (3.4 against 9.2): more careful, but slower.
+- For this analysis `scripts/failure_analysis.py` got an option to take rows from other replays of the same episodes ("also"). The E3 table it writes is byte for byte the same as before.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 
