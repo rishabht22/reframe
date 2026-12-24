@@ -28,7 +28,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | C4b | Do finished controllers (B3) get better when the noise inside the directions they steer is removed at evaluation? | `configs/redesign/c4b_own_noise_removed.json` | 2cc3cb0 | 100 to 102 | completed | `results/c4b_acting_without_own_noise/table.json` | Yes for balanced (0.64 to 0.85), no for raw (0.58 to 0.11) and gripper-only (0.61 to 0.32); random does not change. The raw controllers then stop at the can with the gripper open |
 | E5 | The same comparison for the final controllers of D1 to D3, and the frozen policy without the same noise. Added after C3 | `configs/redesign/e5_d*_own_noise_removed.json`, `e5_d*_frozen_noise_removed.json`, `e5_acting_without_own_noise.json` | f3603cd | 200 to 204 | completed | `results/e5_acting_without_own_noise/table.json`, `results/e5_failures/table.json` | Balanced gains without its own noise, raw collapses in D1 and D3; see "Outcome of E5" |
 | C5 | Is it enough to scale all of the noise down? Frozen policies, five noise scales, fresh episodes. Added after the Can cases of C4 | `configs/redesign/c5_noise_scale.json` | 867cae9 | 105 | done | `results/c5_noise_scale/table.json` | All three predictions failed. Can e5000 47.0 to 67.5 at scale 0.5; Can e8000 84.5 to 90.0; Square 51.0 to 57.0 at 0.75 (interval includes 0). Published before us by DS-GRPO |
-| E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | registered | `results/e6_*/` | |
+| E6 | The scale chosen in C5, applied to the frozen policy and to the final balanced and raw controllers of D1 to D3 | `configs/redesign/e6_d1_noise_scaled.json`, `e6_d2_noise_scaled.json`, `e6_d3_noise_scaled.json` | rule: 867cae9 | 200 to 204 | completed | `results/e6_d*_noise_scaled/table.json` | Halving the noise alone takes the frozen policy to 0.72 in D1; in D2 and D3 it does almost nothing and balanced controllers lead by 34 points |
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | completed | `results/d1_can_success/` | Balanced beats raw by 0.034 AUC [0.011, 0.056]; final success 0.68 against 0.57, frozen 0.45 |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | completed | `results/d2_can_precise/` | Balanced beats raw by 0.114 AUC [0.068, 0.160]; final objective 0.68 against 0.44, frozen 0.41 |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | completed | `results/d3_can_fast/` | Balanced beats raw by 0.091 AUC [0.066, 0.117]; final objective 0.54 against 0.38, frozen 0.34 |
@@ -423,6 +423,24 @@ How the episodes end (`configs/redesign/e5_failures.json`, output `results/e5_fa
   the balanced directions this does not happen (10.6% and 13.4%).
 - In D3 the frozen policy without the balanced noise succeeds only after the deadline in 71.8% of the episodes (42.8% with noise) and leaves the can on the table less often (3.4 against 9.2): more careful, but slower.
 - For this analysis `scripts/failure_analysis.py` got an option to take rows from other replays of the same episodes ("also"). The E3 table it writes is byte for byte the same as before.
+
+### Outcome of E6 (all 45 replays finished 2026-12-24; analysed at 21:14 UTC)
+
+Score in percent with all random noise multiplied by one number, seeds 200 to 204, in brackets the change from acting with full noise. Script `scripts/replay_table.py`, output `results/e6_d*_noise_scaled/table.json`.
+
+| Setting | Scale | Frozen policy | Balanced | Raw | Balanced minus frozen, both scaled | Raw minus frozen, both scaled | Balanced minus raw, both scaled |
+|---|---|---|---|---|---|---|---|
+| D1 | 0.5 | 72.0 (+27.8 [18.7, 36.9]) | 81.2 (+15.2 [3.2, 27.2]) | 75.0 (+19.8 [7.9, 31.7]) | +9.2 [-2.2, 20.6] | +3.0 [-1.8, 7.8] | +6.2 [-7.0, 19.4] |
+| D2 | 0.75 | 46.0 (+4.8 [-1.9, 11.5]) | 80.4 (+10.2 [5.3, 15.1]) | 52.6 (+7.4 [0.1, 14.7]) | +34.4 [25.6, 43.2] | +6.6 [-1.5, 14.7] | +27.8 [20.4, 35.2] |
+| D3 | 0.75 | 32.6 (-1.4 [-6.6, 3.8]) | 67.4 (+9.6 [1.3, 17.9]) | 39.2 (+2.0 [-5.9, 9.9]) | +34.8 [22.2, 47.4] | +6.6 [0.5, 12.7] | +28.2 [17.2, 39.2] |
+
+- Prediction (1), the frozen policy gains at least 0.05 in all three settings (60%): **failed**. It gains 27.8 points in D1, 4.8 in D2 and loses 1.4 in D3.
+- Prediction (2), balanced controllers beat the frozen policy with the same scale by at least 0.05 in at least two settings (65%): **held** in all three (9.2, 34.4, 34.8). In D1 the interval includes zero.
+- Prediction (3), balanced minus raw is positive in at least two settings (70%): **held** in all three (6.2, 27.8, 28.2). In D1 the interval includes zero.
+- What this means for the claims. For benchmark success (D1), halving the noise takes the frozen policy to 72.0 without any training. That is above every trained controller that acts with full noise (balanced: 66.0 on these
+  seeds). Training adds at most a little on top, and with scaled noise the choice of directions is not decided there. For the two new objectives, less noise does almost nothing for the frozen policy, and
+  the trained balanced controllers are 34 points ahead. So: less noise repairs the old task; a new objective needs steering, and it needs directions that move the arm. The paper says both.
+- Caveat: the scales come from C5, where they were the best of four on 200 development episodes of benchmark success. No scale was searched for the new objectives.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 
