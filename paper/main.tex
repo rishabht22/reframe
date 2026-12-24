@@ -62,7 +62,7 @@ Our contributions are:
 \item a measurement, on three released policies, of what response-ranked noise directions control;
 \item a small change to the ranking, counting every state equally, that gives the controller much more influence on arm motion with the
 same number of directions;
-\item a comparison over several training seeds of both rankings, gripper-only directions, a random choice and full steering. In all three settings balanced directions learn better than raw ones, and raw directions do about as well as
+\item a comparison over several training seeds of both rankings, gripper-only directions, random directions and all 28 directions. In all three settings balanced directions learn better than raw ones, and raw directions do about as well as
 gripper-only ones.
 \end{itemize}
 
@@ -119,12 +119,12 @@ total weight, so a few states with very large responses cannot decide the result
 arm-only directions, because with $k=4$ on Can (5000) and Square they span almost exactly the same space as the balanced ones.
 
 \subsection{Learning}
-All interfaces use the same learner, proximal policy optimization (PPO) \citep{schulman2017ppo}. The controller is a small network that
+Every controller is trained in the same way, with proximal policy optimization (PPO) \citep{schulman2017ppo}. The controller is a small network that
 receives the same state as the policy. The random part of the noise, $\epsilon$, provides the exploration. The reward is 1 when the
 task succeeds and 0 otherwise. After each batch of robot data the controller may change only by a fixed amount, measured as the
 Kullback--Leibler divergence between the old and the new noise distribution. This amount is the same for every choice of directions,
-so no interface gains an advantage by taking larger steps. We chose the size of this change (a divergence of 0.01) and the amount of robot data
-per update (1{,}024 decisions) with full steering on Can, two seeds for each of four settings, and then used them for every interface. Appendix~\ref{app:details} lists all settings. We first tried soft
+so no choice gains an advantage by taking larger steps. We chose the size of this change (a divergence of 0.01) and the amount of robot data
+per update (1{,}024 decisions) while steering all 28 directions on Can, with two seeds for each of four settings, and then used them for every choice of directions. Appendix~\ref{app:details} lists all settings. We first tried soft
 actor-critic, the learner used by DSRL, but at our budget it made the Can policy worse (Appendix~\ref{app:details}).
 
 

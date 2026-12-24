@@ -204,6 +204,39 @@ def endings():
     return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
 
 
+def noise_modes():
+    """Finished controllers acting without any random noise (E4), without the noise in their own directions (E5) and with all noise scaled down (E6): scores in percent, differences in points."""
+    out = []
+
+    def add(macro, d, text, src, level=False):
+        for end, x in (("", d["mean"]),) if level else (("", d["mean"]), ("Low", d["ci95"][0]), ("High", d["ci95"][1])):
+            v = half_up(100 * x) if level else f"{100 * x:.1f}".replace("-0.0", "0.0").replace("-", r"\ensuremath{-}")
+            out.append(dict(id=macro + end, text=text + (", percent" if level else f"{' (95% interval)' if end else ''}, points"), value=v, source=src, command="python scripts/make_numbers.py", status="verified"))
+
+    read = lambda src: json.loads((REPO / src).read_text())["table"]
+    names = dict(balanced_k4="Bal", raw_k4="Raw", gripper_k4="Grip", random_k4="Random", full="Full", residual="Residual")
+    own = read(own_src := "results/e5_acting_without_own_noise/table.json")
+    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+        t = read(src := f"results/e4_{s.lower()}_noise_free/table.json")["none"]
+        for m, word in (names | {"frozen": "Frozen"}).items():
+            add(f"Silent{word}{tag}", t[m], f"{what}: score of {m} without any random noise", src, level=True)
+        for m, d in own[s]["methods"].items():
+            w, n = names[m], f"{what}: {m}"
+            add(f"Own{w}{tag}", d["without_own"], f"{n} without the random noise in its own directions", own_src, level=True)
+            add(f"OwnWith{w}{tag}", d["sampled"], f"{n} with all noise, the same five seeds", own_src, level=True)
+            add(f"OwnFrozen{w}{tag}", d["frozen_without_this_noise"], f"{n}: frozen policy without the noise in these directions", own_src, level=True)
+            add(f"OwnChange{w}{tag}", d["change"], f"{n}: change from removing the noise in its own directions", own_src)
+            add(f"OwnTrained{w}{tag}", d["controller_minus_frozen_both_without"], f"{n}: controller minus frozen policy, both without this noise", own_src)
+        add(f"OwnBetter{tag}", own[s]["ours_minus_reference"]["better_mode"], f"{what}: balanced minus raw, each in its better way of acting", own_src)
+        t = read(src := f"results/e6_{s.lower()}_noise_scaled/table.json")["scaled"]
+        for m, w in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw")):
+            add(f"Scaled{w}{tag}", t[m], f"{what}: score of {m} with all random noise scaled down", src, level=True)
+            add(f"ScaledChange{w}{tag}", t[m]["minus_trained"], f"{what}: {m}, scaled noise minus normal noise", src)
+        add(f"ScaledTrained{tag}", t["balanced_k4"]["minus_frozen"], f"{what}: balanced minus frozen policy, both with scaled noise", src)
+        add(f"ScaledOver{tag}", t["balanced_k4"]["minus_raw_k4"], f"{what}: balanced minus raw, both with scaled noise", src)
+    return out
+
+
 def shift_sizes():
     """Root-mean-square length of the learned shift at the last update of D1 to D3, from the divergence to the unshifted noise (half its square)."""
     means = [np.mean([np.sqrt(2 * json.loads(f.read_text())["summary"]["updates"][-1]["prior_kl_new"]) for f in sorted((REPO / "results" / d).glob(f"{m}_s*.json"))])

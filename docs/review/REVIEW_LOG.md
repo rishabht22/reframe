@@ -27,3 +27,22 @@ says so and the project does not resolve it.
 - The rankings were computed again from scratch for all three policies and k = 2, 4, 8. The subspaces agree with the stored ones (overlap 1.00000).
 - The primary comparison, E1 and E2 were computed again from the outcomes of single episodes, with separate code. The numbers are the same.
 - The paper has two displayed equations, the steering rule and the two averages. Both are needed. There are no proofs.
+
+## Engineering review, first pass (2026-12-24)
+
+Read line by line: the ranking (`response.py`, `build_interfaces.py`), the training wrapper (`ppo_run.py`), the learner (`ppo.py`), the objectives, both baselines, the replays and the registered analysis. Then checked against the 140
+training records of learned methods in D1 to D3 and E1, and the 15 constant-noise searches:
+
+- Within a setting, the stored configurations of the learned methods differ only in the name and in the file of directions (and, for residual actions, the size of the correction).
+- For every training seed, all methods have exactly the same 100 outcomes before training. So they share the evaluation episodes and noise, and start as the frozen policy.
+- Every learned run has five evaluations of 100 episodes and 101,725 to 102,187 robot steps (a run ends with its last full batch).
+- No file in `reframe/` and not the scheduler changed between the first and the last of these runs. One of them (D2, raw, seed 200) started while a new analysis script was not yet committed; the training code was the committed one.
+- The stored directions have the hashes recorded when they were built (19 files for each Can policy).
+- To do: the text at the top of `reframe/phase/interface.py` describes the steering rule of the development runs. The final runs take only the directions from this file and use the rule in `ppo_run.py`. The text should say so.
+
+## Reproducibility review, first pass (2026-12-24)
+
+- In a fresh copy of the repository, the registered analysis, the secondary measures and the tables of E2 and E4 were computed again from the committed results. Every file came out identical.
+- Every number that the manuscript prints from a result is a macro written by `scripts/make_numbers.py`. The other numbers in the text are settings of the experiments. All sources named in `claim_manifest.json` are committed.
+- The manuscript builds in that copy and has the same text.
+- To do when the processors are free: the full test suite, and a repeat of the first updates of one final training run.
