@@ -124,7 +124,7 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
-    out += confirmatory() + replays() + endings() + shift_sizes()
+    out += confirmatory() + replays() + endings() + shift_sizes() + costs()
     return out
 
 
@@ -210,6 +210,20 @@ def shift_sizes():
              for d in ("d1_can_success", "d2_can_precise", "d3_can_fast") for m in ("balanced_k4", "raw_k4", "gripper_k4", "random_k4", "full")]
     return [dict(id=f"ShiftSize{w}", text=f"{t} mean over seeds of the root-mean-square learned shift at the end of training, over the steered methods and three settings", value=f"{v:.1f}",
                  source="results/d1_can_success/ results/d2_can_precise/ results/d3_can_fast/", command="python scripts/make_numbers.py", status="verified") for w, t, v in (("Low", "lowest", min(means)), ("High", "highest", max(means)))]
+
+
+def costs():
+    """Parameters, time per decision and training time (scripts/cost.py)."""
+    src = "results/cost/cost.json"
+    c = json.loads((REPO / src).read_text())
+    p, t = c["parameters"], c["seconds_per_decision"]
+    wall = [x / 60 for d in c["training_wall_seconds"].values() for m, x in d.items() if m in ("balanced_k4", "raw_k4", "gripper_k4", "random_k4", "full")]
+    n = lambda x: f"{x:,}".replace(",", "{,}")
+    rows = [("CostPolicyParams", n(p["frozen_policy"]), "parameters of the frozen policy"), ("CostFourParams", n(p["controller_k4"]), "parameters of the controller for four directions"),
+            ("CostFullParams", n(p["controller_k28"]), "parameters of the controller for all 28 directions"), ("CostRankSeconds", f"{c['preparation']['ranking_seconds']:.0f}", "seconds to compute the responses for one ranking, one core"),
+            ("CostPolicyMs", f"{1000 * t['policy']:.1f}", "time of one decision of the frozen policy, milliseconds, one core"), ("CostExtraMs", f"{1000 * (t['policy_and_controller'] - t['policy']):.1f}", "extra time of the controller per decision, milliseconds, one core"),
+            ("CostWallLow", f"{min(wall):.0f}", "shortest mean wall-clock time of a training run over the steered methods and settings, minutes"), ("CostWallHigh", f"{max(wall):.0f}", "longest mean wall-clock time of a training run over the steered methods and settings, minutes")]
+    return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in rows]
 
 
 def render():

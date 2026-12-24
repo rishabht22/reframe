@@ -1,0 +1,58 @@
+{
+ "preparation": {
+  "can_v1": {
+   "source_episodes": 30,
+   "source_steps": 7958,
+   "states": 512,
+   "decoder_calls": 14848
+  },
+  "can_e8000_v1": {
+   "source_episodes": 30,
+   "source_steps": 5789,
+   "states": 512,
+   "decoder_calls": 14848
+  },
+  "ranking_seconds": 5.0
+ },
+ "parameters": {
+  "frozen_policy": 575564,
+  "controller_k2": 19842,
+  "critic (training only)": 72193,
+  "controller_k4": 20100,
+  "controller_k8": 20616,
+  "controller_k28": 23196
+ },
+ "seconds_per_decision": {
+  "policy": 0.00392611699498957,
+  "policy_and_controller": 0.004040731000714004
+ },
+ "training_wall_seconds": {
+  "d1_can_success": {
+   "balanced_k4": 2244.7162910160023,
+   "constant_noise": 1533.8984303474426,
+   "full": 2001.3013656660114,
+   "gripper_k4": 2083.407743625008,
+   "random_k4": 2102.4091391110014,
+   "raw_k4": 2308.9625764015054,
+   "residual": 2138.212160750999
+  },
+  "d2_can_precise": {
+   "balanced_k4": 2530.7556636000045,
+   "constant_noise": 1990.7660582065582,
+   "full": 2622.9202076990186,
+   "gripper_k4": 2631.0451789089857,
+   "random_k4": 2670.056952145016,
+   "raw_k4": 2663.665295726507,
+   "residual": 2646.3584454670126
+  },
+  "d3_can_fast": {
+   "balanced_k4": 2342.462271502969,
+   "constant_noise": 1842.3434586524963,
+   "full": 2551.122528137974,
+   "gripper_k4": 2396.3129519420327,
+   "random_k4": 2456.181766027963,
+   "raw_k4": 2426.975931965484,
+   "residual": 2487.745451387018
+  }
+ }
+}

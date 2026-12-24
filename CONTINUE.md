@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-24, 12:25 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 14:25 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -31,7 +31,8 @@ Updated 2026-12-24, 12:25 UTC. Read this first after an interruption, then act o
 - **E1 is finished** (20 runs): balanced minus raw is +0.061, +0.033 and -0.003 AUC for 2, 4 and 8 directions. The trend is as predicted, but no single interval excludes zero. In the paper.
 - **E2 is finished** (40 replays): 20 mm of error in the object position costs every controller and the frozen policy 0.18 to 0.27 success; trained controllers stay ahead only because they start higher. In the paper.
 - **E3 is finished** (75 replays): the three predictions held. Balanced directions turn *missed* episodes into *met* ones, raw directions hardly do. In the paper, with the figure `outcomes.pdf`.
-- **Running: the replays E4 to E6** (315 of them), since 12:20 UTC on 2026-12-24, about 36 per hour.
+- The costs are measured (`results/cost/cost.json`) and in the paper. The behaviour figure is drawn and in the paper.
+- **Running: the replays E4 to E6.** 255 were left at 14:22 UTC on 2026-12-24, at 30 to 36 per hour. E4 for D1 is complete; judge E4 when all three settings are.
 
 ## Next action
 
@@ -39,12 +40,11 @@ Updated 2026-12-24, 12:25 UTC. Read this first after an interruption, then act o
    `e5_d2_own_noise_removed`, `e5_d3_own_noise_removed`, `e5_d1_frozen_noise_removed`, `e5_d2_frozen_noise_removed`, `e5_d3_frozen_noise_removed`, `e6_d1_noise_scaled`, `e6_d2_noise_scaled`, `e6_d3_noise_scaled`, one after the other.
    It stops after two hours at most, then start it again (never two at once); finished files are skipped. Commit finished files at every stop.
 2. Leave `reframe/` and `scripts/replay_controllers.py` alone while the replays run.
-3. At the next stop, before starting the replays again: `python scripts/figures/behaviour.py simulate --spec configs/redesign/figure_behaviour.json` (one simulator, so never next to four workers), then `plot`.
-4. Analyses, each when its replays are complete: `replay_table.py` for the three `e4_*` and the three `e6_*`; `own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`;
-   `python scripts/cost.py --runs d1_can_success d2_can_precise d3_can_fast` with nothing else running. Write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
-5. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: acting without noise (E4 to E6) and the conclusion. Also to be added: the behaviour figure, the E5 table (`scripts/make_tables.py`), the cost numbers.
+3. Analyses, each when its replays are complete: `replay_table.py` for the three `e4_*` and the three `e6_*`; `own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`;
+   write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
+4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: acting without noise (E4 to E6) and the conclusion. Also to be added: the E5 table (`scripts/make_tables.py`).
    New numbers go through `scripts/make_numbers.py`.
-6. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.
+5. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.
 
 ## Safety net
 

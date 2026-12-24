@@ -3649,6 +3649,70 @@
    "source": "results/d1_can_success/ results/d2_can_precise/ results/d3_can_fast/",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "CostPolicyParams",
+   "text": "parameters of the frozen policy",
+   "value": "575{,}564",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostFourParams",
+   "text": "parameters of the controller for four directions",
+   "value": "20{,}100",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostFullParams",
+   "text": "parameters of the controller for all 28 directions",
+   "value": "23{,}196",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostRankSeconds",
+   "text": "seconds to compute the responses for one ranking, one core",
+   "value": "5",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostPolicyMs",
+   "text": "time of one decision of the frozen policy, milliseconds, one core",
+   "value": "3.9",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostExtraMs",
+   "text": "extra time of the controller per decision, milliseconds, one core",
+   "value": "0.1",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostWallLow",
+   "text": "shortest mean wall-clock time of a training run over the steered methods and settings, minutes",
+   "value": "33",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CostWallHigh",
+   "text": "longest mean wall-clock time of a training run over the steered methods and settings, minutes",
+   "value": "45",
+   "source": "results/cost/cost.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }

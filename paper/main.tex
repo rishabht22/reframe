@@ -311,7 +311,15 @@ $[\AucFastLow,\AucFastHigh]$ for the deadline. After 100,000 robot steps the bal
 \GainGripSuccess{} points. For the two new objectives they gain only \GainRawFast{} points or less on average with raw and \GainGripPrecise{} or less with gripper-only directions, hardly more than random directions do. These objectives ask the arm to move differently, and a controller
 that mostly times the gripper cannot do that. They therefore favor the balanced ranking more than benchmark success does, and the average over the settings should be read with this in mind.
 
-Fig.~\ref{fig:placement} shows this for precise placement. The frozen policy releases most cans near one side of the bin. With raw directions the picture barely changes. With balanced directions the cans land closer to the center.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/behaviour.pdf}
+\caption{The same episode with the frozen policy and with a trained controller that steers four balanced directions. Both start from the same state and receive the same random noise. a: the frozen policy reaches past the can, which never moves.
+b: the frozen policy places the can in the bin, but outside the middle region (dashed). Both are the first episodes of the first seed in which the frozen policy fails in this way and the controller succeeds.}
+\label{fig:behaviour}
+\end{figure*}
+
+Fig.~\ref{fig:behaviour}b shows one episode of precise placement and Fig.~\ref{fig:placement} all of them. The frozen policy releases most cans near one side of the bin. With raw directions the picture barely changes. With balanced directions the cans land closer to the center.
 
 \begin{figure*}[t]
 \centering
@@ -327,6 +335,9 @@ $[\OverFullPreciseLow,\OverFullPreciseHigh]$ and \OverFullFast{} $[\OverFullFast
 \textbf{Baselines without directions.} Residual actions improve the policies by at most \GainResidualFast{} points in the same number of robot steps. Constant noise ends below the frozen policy in two of the three settings. In development, two searches
 for Can (5000) had reached \ConstantDevLow\% and \ConstantDevHigh\%, while the five final ones reached only \ConstantFinalLow\% to \ConstantFinalHigh\%. With our budget a search stops after 12 to 16 episodes for each of its last candidates, too few to tell good vectors
 from lucky ones. The original work searches far longer~\cite{patil2026ticket}, so this result concerns the small budget and not the method.
+
+\textbf{Cost.} Computing the responses for a ranking takes \CostRankSeconds{} seconds on one processor core, after the rollouts described above. A controller for four directions has \CostFourParams{} parameters, one for all 28 has \CostFullParams{}, and the frozen policy has
+\CostPolicyParams{}. The controller adds \CostExtraMs~ms to the \CostPolicyMs~ms that the policy needs per decision. One training run took \CostWallLow{} to \CostWallHigh{} minutes on one core, with no clear difference between the choices of directions.
 
 \textbf{Side effects.} Training for a new objective can change benchmark success. With balanced directions it rises by \BenchBalPrecise{} points $[\BenchBalPreciseLow,\BenchBalPreciseHigh]$ when training for precise placement, and changes by \BenchBalFast{}
 $[\BenchBalFastLow,\BenchBalFastHigh]$ when training for the deadline. There the controller becomes faster, with a median successful time of \TimeBalFast~s instead of \TimeFrozenFast~s, and possibly a little less reliable.
@@ -357,7 +368,7 @@ air when time runs out.}
 \end{figure}
 
 \textbf{How episodes end.} We replayed the final controllers of five seeds and sorted every episode by how it ended (Fig.~\ref{fig:outcomes}). For benchmark success, the frozen policy often fails before it has the can: in \NoLiftFrozenSuccess\% of
-the episodes it never lifts it. All four kinds of steering cut this share to about half. The balanced controllers get ahead of the raw ones after the lift. The can is still in the air at the end in \HeldBalSuccess\% of their episodes and
+the episodes it never lifts it (Fig.~\ref{fig:behaviour}a). All four kinds of steering cut this share to about half. The balanced controllers get ahead of the raw ones after the lift. The can is still in the air at the end in \HeldBalSuccess\% of their episodes and
 dropped in \DroppedBalSuccess\%, against \HeldRawSuccess\% and \DroppedRawSuccess\% with raw directions. For the two new objectives, the frozen policy usually puts the can into the bin but misses the objective. Balanced directions lower the share of these
 episodes from \MissedFrozenPrecise\% to \MissedBalPrecise\% for precise placement and from \MissedFrozenFast\% to \MissedBalFast\% for the deadline; raw directions only reach \MissedRawPrecise\% and \MissedRawFast\%. Speed may have a price: with
 the deadline, the balanced controllers fail to lift the can \NoLiftChangeBalFast{} points more often than the frozen policy $[\NoLiftChangeBalFastLow,\NoLiftChangeBalFastHigh]$.
