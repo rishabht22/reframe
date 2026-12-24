@@ -124,7 +124,7 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
-    out += confirmatory() + replays() + endings()
+    out += confirmatory() + replays() + endings() + shift_sizes()
     return out
 
 
@@ -202,6 +202,14 @@ def endings():
                     for end, x in (("", d["minus_frozen"]["mean"]), ("Low", d["minus_frozen"]["ci95"][0]), ("High", d["minus_frozen"]["ci95"][1])):
                         out.append((f"{k}ChangeBal{tag}{end}", f"{100 * x:.1f}".replace("-", "$-$"), f"{what}: change of the share '{key}' from the frozen policy, balanced{' (95% interval)' if end else ''}, points, five seeds"))
     return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
+
+
+def shift_sizes():
+    """Root-mean-square length of the learned shift at the last update of D1 to D3, from the divergence to the unshifted noise (half its square)."""
+    means = [np.mean([np.sqrt(2 * json.loads(f.read_text())["summary"]["updates"][-1]["prior_kl_new"]) for f in sorted((REPO / "results" / d).glob(f"{m}_s*.json"))])
+             for d in ("d1_can_success", "d2_can_precise", "d3_can_fast") for m in ("balanced_k4", "raw_k4", "gripper_k4", "random_k4", "full")]
+    return [dict(id=f"ShiftSize{w}", text=f"{t} mean over seeds of the root-mean-square learned shift at the end of training, over the steered methods and three settings", value=f"{v:.1f}",
+                 source="results/d1_can_success/ results/d2_can_precise/ results/d3_can_fast/", command="python scripts/make_numbers.py", status="verified") for w, t, v in (("Low", "lowest", min(means)), ("High", "highest", max(means)))]
 
 
 def render():

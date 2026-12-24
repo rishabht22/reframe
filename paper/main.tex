@@ -142,8 +142,8 @@ tickets~\cite{patil2026ticket}, replaces the random noise by the best of 48 fixe
 
 \textbf{Protocol.} We compare the methods in three settings: Can (5000) with benchmark success, and Can (8000) with precise placement and with the deadline. Each controller is trained
 for 100,000 robot steps. The two rankings are compared over ten training seeds, the other methods over five. Each run is evaluated on the same 100 episodes before training and after every 25,000 robot steps, and all
-methods with the same seed share their training resets, evaluation episodes and evaluation noise. Our main measure is the area under the success curve (AUC), which rewards both fast and lasting
-improvement. The unit of replication is the training seed. We fixed the hypotheses, the analysis and the number of seeds in the project repository before the final runs, and used
+methods with the same seed share their training resets, evaluation episodes and evaluation noise. Our main measure is the area under the success curve (AUC) divided by its length, in other words the
+average score during training. It rewards both fast and lasting improvement. The unit of replication is the training seed. We fixed the hypotheses, the analysis and the number of seeds in the project repository before the final runs, and used
 other seeds during development.
 
 \section{What Do Ranked Directions Control?}
@@ -209,8 +209,8 @@ intervals over 40 episodes.}
 \end{figure*}
 
 These shares describe very small changes of the noise. We also asked what a shift of realistic size does. At every state we shifted the noise by one unit
-in a random direction within the four steered ones, which is about as far as our trained controllers go, and compared the
-actions (Fig.~\ref{fig:shift}). With balanced directions the commanded hand motion over the next four steps changes by \HandBalCanA, \HandBalCanB{} and
+in a random direction within the four steered ones, and compared the
+actions (Fig.~\ref{fig:shift}). The controllers that we train later shift the noise by \ShiftSizeLow{} to \ShiftSizeHigh{} units on average. With balanced directions the commanded hand motion over the next four steps changes by \HandBalCanA, \HandBalCanB{} and
 \HandBalSquare~mm on the three policies, with raw directions by \HandRawCanA, \HandRawCanB{} and \HandRawSquare~mm. On Square, balanced directions leave the gripper alone:
 the command flips in \FlipBalSquare\% of the decisions, against \FlipRawSquare\% for raw directions. On Can, against our prediction, the two hardly differ in this
 respect (\FlipBalCanA\% against \FlipRawCanA\%, and \FlipBalCanB\% against \FlipRawCanB\%). There, balanced directions gain

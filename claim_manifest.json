@@ -3633,6 +3633,22 @@
    "source": "results/e3_failures/table.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "ShiftSizeLow",
+   "text": "lowest mean over seeds of the root-mean-square learned shift at the end of training, over the steered methods and three settings",
+   "value": "0.7",
+   "source": "results/d1_can_success/ results/d2_can_precise/ results/d3_can_fast/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ShiftSizeHigh",
+   "text": "highest mean over seeds of the root-mean-square learned shift at the end of training, over the steered methods and three settings",
+   "value": "1.1",
+   "source": "results/d1_can_success/ results/d2_can_precise/ results/d3_can_fast/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }
