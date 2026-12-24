@@ -21,6 +21,9 @@ POLICIES = (("CanA", "c1_can", "can_dppo_e5000", "Can (5000)"), ("CanB", "c1_can
             ("Square", "c1_square", "square_dsrl_td100_e3000", "Square"))
 
 
+SETTINGS = (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline"))
+
+
 def half_up(x) -> str:
     """Round to an integer; .5 goes up, as readers expect (Python would round 50.5 to 50)."""
     return str(int(np.floor(x + 0.5 + 1e-9)))
@@ -124,7 +127,7 @@ def claims():
     t = json.loads((REPO / src).read_text())["table"]["square"]
     for word, cond, what in kept[:2]:
         add(f"Lift{word}Square", half_up(100 * t[cond]["lifted"]), f"Square, frozen policy with {what}: episodes in which the nut was lifted, percent", src)
-    out += confirmatory() + replays() + endings() + shift_sizes() + costs()
+    out += confirmatory() + replays() + endings() + shift_sizes() + costs() + noise_modes()
     return out
 
 
@@ -146,7 +149,7 @@ def confirmatory():
     add("PrimaryMin", f"{100 * min(each):.1f}", "Smallest of the ten seed differences of the primary comparison, points")
     add("PrimaryMax", f"{100 * max(each):.1f}", "Largest of the ten seed differences of the primary comparison, points")
     names = dict(balanced_k4="Bal", raw_k4="Raw", gripper_k4="Grip", random_k4="Random", full="Full", residual="Residual", constant_noise="Constant")
-    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+    for s, tag, what in SETTINGS:
         r = a["settings"][s]
         interval(f"Auc{tag}", r["difference"], f"{what}: AUC of balanced minus raw, ten seeds")
         add(f"EndFrozen{tag}", half_up(100 * r["start"]["mean"]), f"{what}: score of the frozen policy on the evaluation episodes of ten seeds, percent")
@@ -193,7 +196,7 @@ def endings():
     """How the replayed episodes end (E3): shares in percent, and the change of one share in points."""
     out, src = [], "results/e3_failures/table.json"
     t = json.loads((REPO / src).read_text())["table"]
-    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+    for s, tag, what in SETTINGS:
         for m, word in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw"), ("gripper_k4", "Grip"), ("full", "Full")):
             for key, k in (("missed", "Missed"), ("held", "Held"), ("dropped", "Dropped"), ("not lifted", "NoLift")):
                 d = t[s][m][key]
@@ -204,19 +207,22 @@ def endings():
     return [dict(id=i, text=x, value=v, source=src, command="python scripts/make_numbers.py", status="verified") for i, v, x in out]
 
 
-def noise_modes():
-    """Finished controllers acting without any random noise (E4), without the noise in their own directions (E5) and with all noise scaled down (E6): scores in percent, differences in points."""
-    out = []
-
+def signed_scores(out):
+    """Returns the function that adds one score in percent, or one difference in points with its interval, to ``out``."""
     def add(macro, d, text, src, level=False):
         for end, x in (("", d["mean"]),) if level else (("", d["mean"]), ("Low", d["ci95"][0]), ("High", d["ci95"][1])):
             v = half_up(100 * x) if level else f"{100 * x:.1f}".replace("-0.0", "0.0").replace("-", r"\ensuremath{-}")
             out.append(dict(id=macro + end, text=text + (", percent" if level else f"{' (95% interval)' if end else ''}, points"), value=v, source=src, command="python scripts/make_numbers.py", status="verified"))
+    return add
 
+
+def noise_modes():
+    """Finished controllers acting without any random noise (E4) and without the noise in their own directions (E5): scores in percent, differences in points."""
+    add = signed_scores(out := [])
     read = lambda src: json.loads((REPO / src).read_text())["table"]
     names = dict(balanced_k4="Bal", raw_k4="Raw", gripper_k4="Grip", random_k4="Random", full="Full", residual="Residual")
     own = read(own_src := "results/e5_acting_without_own_noise/table.json")
-    for s, tag, what in (("D1", "Success", "Can (5000), benchmark success"), ("D2", "Precise", "Can (8000), precise placement"), ("D3", "Fast", "Can (8000), deadline")):
+    for s, tag, what in SETTINGS:
         t = read(src := f"results/e4_{s.lower()}_noise_free/table.json")["none"]
         for m, word in (names | {"frozen": "Frozen"}).items():
             add(f"Silent{word}{tag}", t[m], f"{what}: score of {m} without any random noise", src, level=True)
@@ -227,8 +233,20 @@ def noise_modes():
             add(f"OwnFrozen{w}{tag}", d["frozen_without_this_noise"], f"{n}: frozen policy without the noise in these directions", own_src, level=True)
             add(f"OwnChange{w}{tag}", d["change"], f"{n}: change from removing the noise in its own directions", own_src)
             add(f"OwnTrained{w}{tag}", d["controller_minus_frozen_both_without"], f"{n}: controller minus frozen policy, both without this noise", own_src)
+        add(f"OwnStart{tag}", own[s]["frozen"], f"{what}: frozen policy with all noise, the same five seeds", own_src, level=True)
+        ends = read(src := "results/e5_failures/table.json")[s]
+        for m, w in (("balanced_k4", "Bal"), ("raw_k4", "Raw"), ("frozen_without_balanced", "FrozenBal"), ("frozen_without_raw", "FrozenRaw")):
+            add(f"OwnNoLift{w}{tag}", ends[m]["not lifted"], f"{what}: share of episodes in which the can is never lifted, {m}, controllers without the noise in their own directions", src, level=True)
         add(f"OwnBetter{tag}", own[s]["ours_minus_reference"]["better_mode"], f"{what}: balanced minus raw, each in its better way of acting", own_src)
-        t = read(src := f"results/e6_{s.lower()}_noise_scaled/table.json")["scaled"]
+    return out
+
+
+def scaled_noise():
+    """The frozen policy and finished controllers acting with all random noise scaled down (E6): scores in percent, differences in points."""
+    add = signed_scores(out := [])
+    for s, tag, what in SETTINGS:
+        src = f"results/e6_{s.lower()}_noise_scaled/table.json"
+        t = json.loads((REPO / src).read_text())["table"]["scaled"]
         for m, w in (("frozen", "Frozen"), ("balanced_k4", "Bal"), ("raw_k4", "Raw")):
             add(f"Scaled{w}{tag}", t[m], f"{what}: score of {m} with all random noise scaled down", src, level=True)
             add(f"ScaledChange{w}{tag}", t[m]["minus_trained"], f"{what}: {m}, scaled noise minus normal noise", src)

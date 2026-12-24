@@ -78,7 +78,7 @@ for c in configs/redesign/e2_object_error.json configs/redesign/e[3-6]_d*.json; 
 | E2 | a wrong object position | `scripts/replay_table.py --config configs/redesign/e2_object_error.json` |
 | E3 | how episodes fail | `scripts/failure_analysis.py --config configs/redesign/e3_failures.json` |
 | E4 | acting without any random noise | `scripts/replay_table.py`, the three `e4_*` files |
-| E5 | acting without the random noise in the steered directions | `scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json` |
+| E5 | acting without the random noise in the steered directions | `scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`, `scripts/failure_analysis.py --config configs/redesign/e5_failures.json` |
 | E6 | acting with less random noise | `scripts/replay_table.py`, the three `e6_*` files |
 
 `EXPERIMENTS.md` names the configuration and the analysis script of every experiment, including the development runs.

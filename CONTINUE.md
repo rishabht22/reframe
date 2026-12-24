@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-24, 15:40 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 20:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -32,17 +32,18 @@ Updated 2026-12-24, 15:40 UTC. Read this first after an interruption, then act o
 - **E2 is finished** (40 replays): 20 mm of error in the object position costs every controller and the frozen policy 0.18 to 0.27 success; trained controllers stay ahead only because they start higher. In the paper.
 - **E3 is finished** (75 replays): the three predictions held. Balanced directions turn *missed* episodes into *met* ones, raw directions hardly do. In the paper, with the figure `outcomes.pdf`.
 - The costs are measured (`results/cost/cost.json`) and in the paper. The behaviour figure is drawn and in the paper.
-- **Running: the replays E4 to E6.** 255 were left at 14:22 UTC on 2026-12-24, at 30 to 36 per hour. E4 for D1 is complete; judge E4 when all three settings are.
+- **E4 and E5 are finished** and written up in `EXPERIMENTS.md`. E4: without any random noise every method gets worse on average. E5: without the noise in their own directions balanced controllers gain 8 to 17 points; raw ones
+  lose 43 and 17 points in D1 and D3 and often never lift the can. E5 is drafted in the paper.
+- **Running: the replays E6.** 36 of 45 were left at 20:23 UTC on 2026-12-24, at 32 to 39 per hour.
 
 ## Next action
 
-1. One background command runs `python scripts/replay_controllers.py --workers 4 --config configs/redesign/<name>.json` for `e4_d1_noise_free`, `e4_d2_noise_free`, `e4_d3_noise_free`, `e5_d1_own_noise_removed`,
-   `e5_d2_own_noise_removed`, `e5_d3_own_noise_removed`, `e5_d1_frozen_noise_removed`, `e5_d2_frozen_noise_removed`, `e5_d3_frozen_noise_removed`, `e6_d1_noise_scaled`, `e6_d2_noise_scaled`, `e6_d3_noise_scaled`, one after the other.
+1. One background command runs `python scripts/replay_controllers.py --workers 4 --config configs/redesign/<name>.json` for `e6_d1_noise_scaled`, `e6_d2_noise_scaled` and `e6_d3_noise_scaled`, one after the other.
    It stops after two hours at most, then start it again (never two at once); finished files are skipped. Commit finished files at every stop.
 2. Leave `reframe/` and `scripts/replay_controllers.py` alone while the replays run.
-3. Analyses, each when its replays are complete: `replay_table.py` for the three `e4_*` and the three `e6_*`; `own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`;
-   write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
-4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: acting without noise (E4 to E6) and the conclusion. Also to be added: the E5 table (`scripts/make_tables.py`).
+3. When E6 is complete: `replay_table.py` for the three `e6_*` files; write the outcome into `EXPERIMENTS.md` against its registered predictions before touching the manuscript. Then add `scaled_noise()` to `claims()` in
+   `scripts/make_numbers.py`, run `make_tables.py`, and in `paper/main.tex` activate the lines that start with `%E6` (the table) and point the text to it.
+4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: noise scaled down (E6) and the conclusion.
    New numbers go through `scripts/make_numbers.py`.
    Format (D-054): ICML 2027 style, main part at most 8 pages, supporting material in the appendix. AI tools are mentioned only in the AI Disclosure Statement at the end, nowhere else (owner's instruction). Leave its red mark for the owner.
 5. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.

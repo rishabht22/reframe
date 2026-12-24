@@ -344,7 +344,24 @@ dropped in \DroppedBalSuccess\%, against \HeldRawSuccess\% and \DroppedRawSucces
 episodes from \MissedFrozenPrecise\% to \MissedBalPrecise\% for precise placement and from \MissedFrozenFast\% to \MissedBalFast\% for the deadline; raw directions only reach \MissedRawPrecise\% and \MissedRawFast\%. Speed may have a price: with
 the deadline, the balanced controllers fail to lift the can \NoLiftChangeBalFast{} points more often than the frozen policy $[\NoLiftChangeBalFastLow,\NoLiftChangeBalFastHigh]$.
 
-\pending{acting without noise}
+%E6 \begin{table}[t]
+%E6 \centering
+%E6 \caption{Acting with less noise after training: score of the objective (\%), mean over the same five seeds in every row. fr.: frozen policy; bal.\ and raw: trained controllers. In rows two and three only the four directions that the
+%E6 controller steers lose their random part. ``Scaled down'': all noise is multiplied by 0.5 for Can (5000) and by 0.75 for Can (8000), the best scales in Table~\ref{tab:scale}. Intervals: Table~\ref{tab:own}.}
+%E6 \label{tab:less}
+%E6 \small\setlength{\tabcolsep}{2.6pt}
+%E6 \input{tables/less_noise}
+%E6 \end{table}
+
+\textbf{Acting with less noise.} Section~\ref{sec:noise} showed that a frozen policy can do better with less noise. We therefore let the final controllers act again with less noise than they were trained with (Table~\ref{tab:own} in the appendix).%E6 tab:less
+Without the random noise in the directions they steer, the balanced controllers improve by \OwnChangeBalSuccess{} points $[\OwnChangeBalSuccessLow,\OwnChangeBalSuccessHigh]$ for benchmark success, \OwnChangeBalPrecise{}
+$[\OwnChangeBalPreciseLow,\OwnChangeBalPreciseHigh]$ for precise placement and \OwnChangeBalFast{} $[\OwnChangeBalFastLow,\OwnChangeBalFastHigh]$ for the deadline. The raw controllers change by \OwnChangeRawSuccess{}
+$[\OwnChangeRawSuccessLow,\OwnChangeRawSuccessHigh]$, \OwnChangeRawPrecise{} $[\OwnChangeRawPreciseLow,\OwnChangeRawPreciseHigh]$ and \OwnChangeRawFast{} $[\OwnChangeRawFastLow,\OwnChangeRawFastHigh]$. In the first setting they then
+never lift the can in \OwnNoLiftRawSuccess\% of the episodes, against \OwnNoLiftBalSuccess\% for the balanced ones. Training did not teach them to do what the random gripper noise does.
+
+This also shows what training adds. For benchmark success, the frozen policy without the balanced part of its noise already reaches \OwnFrozenBalSuccess\%, about as much as the trained controller with all of its noise. Training adds
+\OwnTrainedBalSuccess{} points to this $[\OwnTrainedBalSuccessLow,\OwnTrainedBalSuccessHigh]$. For the two new objectives it adds more: \OwnTrainedBalPrecise{} $[\OwnTrainedBalPreciseLow,\OwnTrainedBalPreciseHigh]$ and
+\OwnTrainedBalFast{} $[\OwnTrainedBalFastLow,\OwnTrainedBalFastHigh]$. \pending{noise scaled down}
 
 \section{Limitations}
 All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains
@@ -409,6 +426,15 @@ Can (8000) & \ScaleFullCanB & \ScaleNineCanB & \ScaleThreeQCanB & \ScaleHalfCanB
 Square & \ScaleFullSquare & \ScaleNineSquare & \ScaleThreeQSquare & \ScaleHalfSquare & \ScaleQuarterSquare \\
 \bottomrule
 \end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Acting without the random noise in four directions: score of the objective (\%), mean over five training seeds and half width of the 95\% interval. ``Without'': the noise in the directions of the row is removed, for the frozen policy and for the
+controller that steers these directions; ``with'': the same controller with all of its noise. With all noise, the frozen policy reaches \OwnStartSuccess, \OwnStartPrecise{} and \OwnStartFast\% in the three settings.}
+\label{tab:own}
+\footnotesize\setlength{\tabcolsep}{3.2pt}
+\input{tables/own_noise}
 \end{table}
 
 \textbf{Wrong object position.} We ran the trained controllers for benchmark success again while the observed position of the can was wrong by 10 or 20~mm in a random horizontal direction, fixed for each episode. The frozen

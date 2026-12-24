@@ -3713,6 +3713,1230 @@
    "source": "results/cost/cost.json",
    "command": "python scripts/make_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "SilentBalSuccess",
+   "text": "Can (5000), benchmark success: score of balanced_k4 without any random noise, percent",
+   "value": "9",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRawSuccess",
+   "text": "Can (5000), benchmark success: score of raw_k4 without any random noise, percent",
+   "value": "6",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentGripSuccess",
+   "text": "Can (5000), benchmark success: score of gripper_k4 without any random noise, percent",
+   "value": "2",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRandomSuccess",
+   "text": "Can (5000), benchmark success: score of random_k4 without any random noise, percent",
+   "value": "5",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFullSuccess",
+   "text": "Can (5000), benchmark success: score of full without any random noise, percent",
+   "value": "0",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentResidualSuccess",
+   "text": "Can (5000), benchmark success: score of residual without any random noise, percent",
+   "value": "8",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFrozenSuccess",
+   "text": "Can (5000), benchmark success: score of frozen without any random noise, percent",
+   "value": "6",
+   "source": "results/e4_d1_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBalSuccess",
+   "text": "Can (5000), benchmark success: balanced_k4 without the random noise in its own directions, percent",
+   "value": "79",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithBalSuccess",
+   "text": "Can (5000), benchmark success: balanced_k4 with all noise, the same five seeds, percent",
+   "value": "66",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenBalSuccess",
+   "text": "Can (5000), benchmark success: balanced_k4: frozen policy without the noise in these directions, percent",
+   "value": "68",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalSuccess",
+   "text": "Can (5000), benchmark success: balanced_k4: change from removing the noise in its own directions, points",
+   "value": "12.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalSuccessLow",
+   "text": "Can (5000), benchmark success: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}1.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalSuccessHigh",
+   "text": "Can (5000), benchmark success: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "26.9",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalSuccess",
+   "text": "Can (5000), benchmark success: balanced_k4: controller minus frozen policy, both without this noise, points",
+   "value": "11.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalSuccessLow",
+   "text": "Can (5000), benchmark success: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}0.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalSuccessHigh",
+   "text": "Can (5000), benchmark success: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "22.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRawSuccess",
+   "text": "Can (5000), benchmark success: raw_k4 without the random noise in its own directions, percent",
+   "value": "12",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRawSuccess",
+   "text": "Can (5000), benchmark success: raw_k4 with all noise, the same five seeds, percent",
+   "value": "55",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRawSuccess",
+   "text": "Can (5000), benchmark success: raw_k4: frozen policy without the noise in these directions, percent",
+   "value": "32",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawSuccess",
+   "text": "Can (5000), benchmark success: raw_k4: change from removing the noise in its own directions, points",
+   "value": "\\ensuremath{-}43.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawSuccessLow",
+   "text": "Can (5000), benchmark success: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}62.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawSuccessHigh",
+   "text": "Can (5000), benchmark success: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}23.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawSuccess",
+   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise, points",
+   "value": "\\ensuremath{-}19.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawSuccessLow",
+   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}33.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawSuccessHigh",
+   "text": "Can (5000), benchmark success: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}5.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnGripSuccess",
+   "text": "Can (5000), benchmark success: gripper_k4 without the random noise in its own directions, percent",
+   "value": "18",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithGripSuccess",
+   "text": "Can (5000), benchmark success: gripper_k4 with all noise, the same five seeds, percent",
+   "value": "60",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenGripSuccess",
+   "text": "Can (5000), benchmark success: gripper_k4: frozen policy without the noise in these directions, percent",
+   "value": "46",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripSuccess",
+   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions, points",
+   "value": "\\ensuremath{-}41.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripSuccessLow",
+   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}60.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripSuccessHigh",
+   "text": "Can (5000), benchmark success: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}22.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripSuccess",
+   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise, points",
+   "value": "\\ensuremath{-}27.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripSuccessLow",
+   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}47.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripSuccessHigh",
+   "text": "Can (5000), benchmark success: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}7.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRandomSuccess",
+   "text": "Can (5000), benchmark success: random_k4 without the random noise in its own directions, percent",
+   "value": "49",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRandomSuccess",
+   "text": "Can (5000), benchmark success: random_k4 with all noise, the same five seeds, percent",
+   "value": "43",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRandomSuccess",
+   "text": "Can (5000), benchmark success: random_k4: frozen policy without the noise in these directions, percent",
+   "value": "47",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomSuccess",
+   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions, points",
+   "value": "6.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomSuccessLow",
+   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "1.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomSuccessHigh",
+   "text": "Can (5000), benchmark success: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "10.9",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomSuccess",
+   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise, points",
+   "value": "2.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomSuccessLow",
+   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}7.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomSuccessHigh",
+   "text": "Can (5000), benchmark success: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "11.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnStartSuccess",
+   "text": "Can (5000), benchmark success: frozen policy with all noise, the same five seeds, percent",
+   "value": "44",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, balanced_k4, controllers without the noise in their own directions, percent",
+   "value": "13",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, raw_k4, controllers without the noise in their own directions, percent",
+   "value": "81",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenBalSuccess",
+   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
+   "value": "11",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenRawSuccess",
+   "text": "Can (5000), benchmark success: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
+   "value": "49",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterSuccess",
+   "text": "Can (5000), benchmark success: balanced minus raw, each in its better way of acting, points",
+   "value": "23.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterSuccessLow",
+   "text": "Can (5000), benchmark success: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "11.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterSuccessHigh",
+   "text": "Can (5000), benchmark success: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "35.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentBalPrecise",
+   "text": "Can (8000), precise placement: score of balanced_k4 without any random noise, percent",
+   "value": "44",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRawPrecise",
+   "text": "Can (8000), precise placement: score of raw_k4 without any random noise, percent",
+   "value": "30",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentGripPrecise",
+   "text": "Can (8000), precise placement: score of gripper_k4 without any random noise, percent",
+   "value": "32",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRandomPrecise",
+   "text": "Can (8000), precise placement: score of random_k4 without any random noise, percent",
+   "value": "34",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFullPrecise",
+   "text": "Can (8000), precise placement: score of full without any random noise, percent",
+   "value": "39",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentResidualPrecise",
+   "text": "Can (8000), precise placement: score of residual without any random noise, percent",
+   "value": "31",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFrozenPrecise",
+   "text": "Can (8000), precise placement: score of frozen without any random noise, percent",
+   "value": "28",
+   "source": "results/e4_d2_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBalPrecise",
+   "text": "Can (8000), precise placement: balanced_k4 without the random noise in its own directions, percent",
+   "value": "87",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithBalPrecise",
+   "text": "Can (8000), precise placement: balanced_k4 with all noise, the same five seeds, percent",
+   "value": "70",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenBalPrecise",
+   "text": "Can (8000), precise placement: balanced_k4: frozen policy without the noise in these directions, percent",
+   "value": "60",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalPrecise",
+   "text": "Can (8000), precise placement: balanced_k4: change from removing the noise in its own directions, points",
+   "value": "17.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalPreciseLow",
+   "text": "Can (8000), precise placement: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "9.9",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalPreciseHigh",
+   "text": "Can (8000), precise placement: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "24.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalPrecise",
+   "text": "Can (8000), precise placement: balanced_k4: controller minus frozen policy, both without this noise, points",
+   "value": "27.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalPreciseLow",
+   "text": "Can (8000), precise placement: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "19.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalPreciseHigh",
+   "text": "Can (8000), precise placement: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "34.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRawPrecise",
+   "text": "Can (8000), precise placement: raw_k4 without the random noise in its own directions, percent",
+   "value": "47",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRawPrecise",
+   "text": "Can (8000), precise placement: raw_k4 with all noise, the same five seeds, percent",
+   "value": "45",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRawPrecise",
+   "text": "Can (8000), precise placement: raw_k4: frozen policy without the noise in these directions, percent",
+   "value": "40",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawPrecise",
+   "text": "Can (8000), precise placement: raw_k4: change from removing the noise in its own directions, points",
+   "value": "1.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawPreciseLow",
+   "text": "Can (8000), precise placement: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}15.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawPreciseHigh",
+   "text": "Can (8000), precise placement: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "19.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawPrecise",
+   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise, points",
+   "value": "6.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawPreciseLow",
+   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}17.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawPreciseHigh",
+   "text": "Can (8000), precise placement: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "30.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnGripPrecise",
+   "text": "Can (8000), precise placement: gripper_k4 without the random noise in its own directions, percent",
+   "value": "53",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithGripPrecise",
+   "text": "Can (8000), precise placement: gripper_k4 with all noise, the same five seeds, percent",
+   "value": "46",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenGripPrecise",
+   "text": "Can (8000), precise placement: gripper_k4: frozen policy without the noise in these directions, percent",
+   "value": "52",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripPrecise",
+   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions, points",
+   "value": "7.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripPreciseLow",
+   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}11.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripPreciseHigh",
+   "text": "Can (8000), precise placement: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "25.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripPrecise",
+   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise, points",
+   "value": "0.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripPreciseLow",
+   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}14.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripPreciseHigh",
+   "text": "Can (8000), precise placement: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "15.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRandomPrecise",
+   "text": "Can (8000), precise placement: random_k4 without the random noise in its own directions, percent",
+   "value": "46",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRandomPrecise",
+   "text": "Can (8000), precise placement: random_k4 with all noise, the same five seeds, percent",
+   "value": "44",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRandomPrecise",
+   "text": "Can (8000), precise placement: random_k4: frozen policy without the noise in these directions, percent",
+   "value": "43",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomPrecise",
+   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions, points",
+   "value": "2.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomPreciseLow",
+   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}1.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomPreciseHigh",
+   "text": "Can (8000), precise placement: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "5.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomPrecise",
+   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise, points",
+   "value": "3.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomPreciseLow",
+   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}10.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomPreciseHigh",
+   "text": "Can (8000), precise placement: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "16.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnStartPrecise",
+   "text": "Can (8000), precise placement: frozen policy with all noise, the same five seeds, percent",
+   "value": "41",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, balanced_k4, controllers without the noise in their own directions, percent",
+   "value": "5",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, raw_k4, controllers without the noise in their own directions, percent",
+   "value": "28",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenBalPrecise",
+   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
+   "value": "4",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenRawPrecise",
+   "text": "Can (8000), precise placement: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
+   "value": "24",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterPrecise",
+   "text": "Can (8000), precise placement: balanced minus raw, each in its better way of acting, points",
+   "value": "40.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterPreciseLow",
+   "text": "Can (8000), precise placement: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "21.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterPreciseHigh",
+   "text": "Can (8000), precise placement: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "59.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentBalFast",
+   "text": "Can (8000), deadline: score of balanced_k4 without any random noise, percent",
+   "value": "31",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRawFast",
+   "text": "Can (8000), deadline: score of raw_k4 without any random noise, percent",
+   "value": "8",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentGripFast",
+   "text": "Can (8000), deadline: score of gripper_k4 without any random noise, percent",
+   "value": "6",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentRandomFast",
+   "text": "Can (8000), deadline: score of random_k4 without any random noise, percent",
+   "value": "3",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFullFast",
+   "text": "Can (8000), deadline: score of full without any random noise, percent",
+   "value": "12",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentResidualFast",
+   "text": "Can (8000), deadline: score of residual without any random noise, percent",
+   "value": "3",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SilentFrozenFast",
+   "text": "Can (8000), deadline: score of frozen without any random noise, percent",
+   "value": "2",
+   "source": "results/e4_d3_noise_free/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBalFast",
+   "text": "Can (8000), deadline: balanced_k4 without the random noise in its own directions, percent",
+   "value": "66",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithBalFast",
+   "text": "Can (8000), deadline: balanced_k4 with all noise, the same five seeds, percent",
+   "value": "58",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenBalFast",
+   "text": "Can (8000), deadline: balanced_k4: frozen policy without the noise in these directions, percent",
+   "value": "19",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalFast",
+   "text": "Can (8000), deadline: balanced_k4: change from removing the noise in its own directions, points",
+   "value": "7.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalFastLow",
+   "text": "Can (8000), deadline: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}6.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeBalFastHigh",
+   "text": "Can (8000), deadline: balanced_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "21.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalFast",
+   "text": "Can (8000), deadline: balanced_k4: controller minus frozen policy, both without this noise, points",
+   "value": "46.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalFastLow",
+   "text": "Can (8000), deadline: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "32.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedBalFastHigh",
+   "text": "Can (8000), deadline: balanced_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "60.1",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRawFast",
+   "text": "Can (8000), deadline: raw_k4 without the random noise in its own directions, percent",
+   "value": "21",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRawFast",
+   "text": "Can (8000), deadline: raw_k4 with all noise, the same five seeds, percent",
+   "value": "37",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRawFast",
+   "text": "Can (8000), deadline: raw_k4: frozen policy without the noise in these directions, percent",
+   "value": "11",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawFast",
+   "text": "Can (8000), deadline: raw_k4: change from removing the noise in its own directions, points",
+   "value": "\\ensuremath{-}16.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawFastLow",
+   "text": "Can (8000), deadline: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}30.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRawFastHigh",
+   "text": "Can (8000), deadline: raw_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}2.6",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawFast",
+   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise, points",
+   "value": "10.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawFastLow",
+   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "1.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRawFastHigh",
+   "text": "Can (8000), deadline: raw_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "18.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnGripFast",
+   "text": "Can (8000), deadline: gripper_k4 without the random noise in its own directions, percent",
+   "value": "21",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithGripFast",
+   "text": "Can (8000), deadline: gripper_k4 with all noise, the same five seeds, percent",
+   "value": "37",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenGripFast",
+   "text": "Can (8000), deadline: gripper_k4: frozen policy without the noise in these directions, percent",
+   "value": "15",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripFast",
+   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions, points",
+   "value": "\\ensuremath{-}16.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripFastLow",
+   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}27.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeGripFastHigh",
+   "text": "Can (8000), deadline: gripper_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}4.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripFast",
+   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise, points",
+   "value": "6.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripFastLow",
+   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "\\ensuremath{-}1.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedGripFastHigh",
+   "text": "Can (8000), deadline: gripper_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "13.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnRandomFast",
+   "text": "Can (8000), deadline: random_k4 without the random noise in its own directions, percent",
+   "value": "37",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnWithRandomFast",
+   "text": "Can (8000), deadline: random_k4 with all noise, the same five seeds, percent",
+   "value": "37",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnFrozenRandomFast",
+   "text": "Can (8000), deadline: random_k4: frozen policy without the noise in these directions, percent",
+   "value": "35",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomFast",
+   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions, points",
+   "value": "0.2",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomFastLow",
+   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "\\ensuremath{-}4.3",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnChangeRandomFastHigh",
+   "text": "Can (8000), deadline: random_k4: change from removing the noise in its own directions (95% interval), points",
+   "value": "4.7",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomFast",
+   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise, points",
+   "value": "2.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomFastLow",
+   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "0.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnTrainedRandomFastHigh",
+   "text": "Can (8000), deadline: random_k4: controller minus frozen policy, both without this noise (95% interval), points",
+   "value": "4.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnStartFast",
+   "text": "Can (8000), deadline: frozen policy with all noise, the same five seeds, percent",
+   "value": "34",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftBalFast",
+   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, balanced_k4, controllers without the noise in their own directions, percent",
+   "value": "9",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftRawFast",
+   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, raw_k4, controllers without the noise in their own directions, percent",
+   "value": "24",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenBalFast",
+   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, frozen_without_balanced, controllers without the noise in their own directions, percent",
+   "value": "3",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnNoLiftFrozenRawFast",
+   "text": "Can (8000), deadline: share of episodes in which the can is never lifted, frozen_without_raw, controllers without the noise in their own directions, percent",
+   "value": "24",
+   "source": "results/e5_failures/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterFast",
+   "text": "Can (8000), deadline: balanced minus raw, each in its better way of acting, points",
+   "value": "28.4",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterFastLow",
+   "text": "Can (8000), deadline: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "11.8",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "OwnBetterFastHigh",
+   "text": "Can (8000), deadline: balanced minus raw, each in its better way of acting (95% interval), points",
+   "value": "45.0",
+   "source": "results/e5_acting_without_own_noise/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
   }
  ]
 }
