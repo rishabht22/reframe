@@ -44,6 +44,7 @@ Updated 2026-12-24, 14:25 UTC. Read this first after an interruption, then act o
    write every outcome into `EXPERIMENTS.md` against its registered prediction before touching the manuscript.
 4. The manuscript is in `paper/`; build it with `make -C paper`. Red "Pending" marks show what is missing: acting without noise (E4 to E6) and the conclusion. Also to be added: the E5 table (`scripts/make_tables.py`).
    New numbers go through `scripts/make_numbers.py`.
+   Owner's instruction (2026-12-24): the paper mentions AI tools only in the short Acknowledgments section after the conclusion, nowhere else.
 5. Then the review passes and the completion criteria of `REFRAME_REDESIGN.md` (sections 20 and 21), the full test suite, and the status in `README.md` and `PROGRESS.md`.
 
 ## Safety net
