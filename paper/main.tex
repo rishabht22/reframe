@@ -219,7 +219,7 @@ arm motion and give up little control of the gripper. At $k=8$ the two rankings 
 \section{How Much Randomness Does the Policy Need?}
 \label{sec:noise}
 A controller that steers a few directions leaves the rest of the noise random. To see what this randomness does, we ran each frozen policy for \NoiseEpisodes{} episodes with
-all of its noise, with none ($w=0$), and with only the part inside four chosen directions. The conditions share their start states and their sampled noise.
+all of its noise, with none ($w=0$), and with only the part inside four chosen directions (Fig.~\ref{fig:mechanism}b). The conditions share their start states and their sampled noise.
 
 Without noise all three policies do much worse: success falls from \NoiseAllCanA\% to \NoiseNoneCanA\%, from \NoiseAllCanB\% to \NoiseNoneCanB\% and from \NoiseAllSquare\% to \NoiseNoneSquare\%.
 The robot often fails to grasp. It lifts the can in only \LiftNoneCanA\% and \LiftNoneCanB\% of the episodes, instead of \LiftAllCanA\% and \LiftAllCanB\%, and the nut in \LiftNoneSquare\% instead of
@@ -331,7 +331,19 @@ from lucky ones. The original work searches far longer~\cite{patil2026ticket}, s
 \textbf{Side effects.} Training for a new objective can change benchmark success. With balanced directions it rises by \BenchBalPrecise{} points $[\BenchBalPreciseLow,\BenchBalPreciseHigh]$ when training for precise placement, and changes by \BenchBalFast{}
 $[\BenchBalFastLow,\BenchBalFastHigh]$ when training for the deadline. There the controller becomes faster, with a median successful time of \TimeBalFast~s instead of \TimeFrozenFast~s, and possibly a little less reliable.
 
-\pending{ablations, robustness and failure analysis}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/mechanism.pdf}
+\caption{Two ablations. a: area under the learning curve for benchmark success with Can (5000), against the number of steered directions (five training seeds, 95\% intervals of each mean; the paired differences are in the text).
+b: success of the frozen policies when only a part of their noise is kept (\NoiseEpisodes{} episodes, 95\% intervals). Hollow circles: episodes in which the can was lifted.}
+\label{fig:mechanism}
+\end{figure*}
+
+\textbf{Number of directions.} We repeated the comparison for benchmark success with two and with eight directions, five seeds each (Fig.~\ref{fig:mechanism}a). The balanced ranking leads by \SizeTwo{} points of AUC
+$[\SizeTwoLow,\SizeTwoHigh]$ with two directions, by \SizeFour{} $[\SizeFourLow,\SizeFourHigh]$ with four and not at all with eight (\SizeEight{} $[\SizeEightLow,\SizeEightHigh]$). This is the trend that Fig.~\ref{fig:channel}
+predicts: with eight directions the raw ranking reaches the arm as well. It is only a trend, because with five seeds none of these intervals excludes zero. The choice of the ranking matters when very few directions are steered.
+
+\pending{robustness, failure analysis, acting without noise}
 
 \section{Limitations}
 All experiments are in simulation, with low-dimensional observations and two tasks. Our training runs are short: related work trains

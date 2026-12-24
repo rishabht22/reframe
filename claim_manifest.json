@@ -2291,6 +2291,150 @@
    "status": "verified"
   },
   {
+   "id": "SizeTwo",
+   "text": "Can (5000), benchmark success, k = 2: AUC of balanced minus raw, five seeds: mean, points",
+   "value": "6.1",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeTwoLow",
+   "text": "Can (5000), benchmark success, k = 2: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "$-$2.6",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeTwoHigh",
+   "text": "Can (5000), benchmark success, k = 2: AUC of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "14.9",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndTwo",
+   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: mean, points",
+   "value": "16.8",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndTwoLow",
+   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "6.4",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndTwoHigh",
+   "text": "Can (5000), benchmark success, k = 2: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "27.2",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeFour",
+   "text": "Can (5000), benchmark success, k = 4: AUC of balanced minus raw, five seeds: mean, points",
+   "value": "3.3",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeFourLow",
+   "text": "Can (5000), benchmark success, k = 4: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "$-$1.0",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeFourHigh",
+   "text": "Can (5000), benchmark success, k = 4: AUC of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "7.6",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndFour",
+   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: mean, points",
+   "value": "10.8",
+   "source": "results/d1_can_success/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndFourLow",
+   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "1.2",
+   "source": "results/d1_can_success/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndFourHigh",
+   "text": "Can (5000), benchmark success, k = 4: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "20.4",
+   "source": "results/d1_can_success/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEight",
+   "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: mean, points",
+   "value": "$-$0.3",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEightLow",
+   "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "$-$6.1",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEightHigh",
+   "text": "Can (5000), benchmark success, k = 8: AUC of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "5.5",
+   "source": "results/e1_number_of_directions/table.json",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndEight",
+   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: mean, points",
+   "value": "$-$1.0",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndEightLow",
+   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: lower end of the 95% interval, points",
+   "value": "$-$14.4",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SizeEndEightHigh",
+   "text": "Can (5000), benchmark success, k = 8: final success of balanced minus raw, five seeds: upper end of the 95% interval, points",
+   "value": "12.4",
+   "source": "results/e1_number_of_directions/",
+   "command": "python scripts/make_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "ConstantDevLow",
    "text": "Can (5000), constant noise found by search, lowest success of 2 searches (b6_can_residual), percent",
    "value": "58",

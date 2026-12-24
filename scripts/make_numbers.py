@@ -13,6 +13,9 @@ from pathlib import Path
 
 import numpy as np
 
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
+from confirmatory import t_interval  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 POLICIES = (("CanA", "c1_can", "can_dppo_e5000", "Can (5000)"), ("CanB", "c1_can_e8000", "can_dppo_e8000", "Can (8000)"),
             ("Square", "c1_square", "square_dsrl_td100_e3000", "Square"))
@@ -156,6 +159,13 @@ def confirmatory():
         interval(f"BenchBal{tag}", b[s]["methods"]["balanced_k4"]["benchmark"]["minus_frozen"], f"{what}: benchmark success of balanced after training minus frozen policy", src2)
         add(f"TimeBal{tag}", f"{b[s]['methods']['balanced_k4']['seconds']['mean']:.1f}", f"{what}: median time of a successful episode with balanced directions, seconds, mean over seeds", src2)
         add(f"TimeFrozen{tag}", f"{b[s]['frozen']['seconds']['mean']:.1f}", f"{what}: median time of a successful episode with the frozen policy, seconds, mean over seeds", src2)
+    src3 = "results/e1_number_of_directions/table.json"
+    e = json.loads((REPO / src3).read_text())
+    final = lambda m, k: [json.loads((REPO / "results" / ("d1_can_success" if k == 4 else "e1_number_of_directions") / f"{m}_k{k}_s{s}.json").read_text())["summary"]["final_success"] for s in e["seeds"]]
+    for k, word in ((2, "Two"), (4, "Four"), (8, "Eight")):
+        interval(f"Size{word}", e["by_k"][str(k)]["difference"], f"Can (5000), benchmark success, k = {k}: AUC of balanced minus raw, five seeds", src3)
+        d = t_interval([x - y for x, y in zip(final("balanced", k), final("raw", k))])
+        interval(f"SizeEnd{word}", d, f"Can (5000), benchmark success, k = {k}: final success of balanced minus raw, five seeds", "results/e1_number_of_directions/" if k != 4 else "results/d1_can_success/")
     for word, run, seeds in (("Dev", "b6_can_residual", range(100, 102)), ("Final", "d1_can_success", range(200, 205))):
         v = [json.loads((REPO / f"results/{run}/constant_noise_s{s}.json").read_text())["summary"]["final_success"] for s in seeds]
         for end, x in (("Low", min(v)), ("High", max(v))):

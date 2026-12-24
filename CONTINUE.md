@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-24, 05:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-24, 09:30 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## State
 
@@ -28,15 +28,15 @@ Updated 2026-12-24, 05:30 UTC. Read this first after an interruption, then act o
   Table 9); the paper credits it. What stays ours is which directions the harmful and the needed noise lie in. E6 follows after D1 to D3.
 - **D1 to D3 are finished and analysed** (plan 1.0, commit 3f7ba8d). Primary comparison: balanced minus raw = +0.080 AUC [0.064, 0.095], H2 supported, each setting positive by itself. Raw and gripper-only do not differ.
   Constant noise and residual actions are far below. Outcome and caveats: `EXPERIMENTS.md`, "Outcome of D1 to D3".
-- **Running: E1** (20 runs, seeds 200 to 204).
+- **E1 is finished** (20 runs): balanced minus raw is +0.061, +0.033 and -0.003 AUC for 2, 4 and 8 directions. The trend is as predicted, but no single interval excludes zero. In the paper.
+- **Running: the replays E2 to E6**, since 09:19 UTC on 2026-12-24.
 
 ## Next action
 
 1. One background command runs E1 and then all replays of E2 to E6, one configuration after the other. It stops after two hours at most, then start it again (never two at once); every part skips what is finished:
    `python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json`, then `python scripts/replay_controllers.py --workers 4 --config <file>` for the configurations below. Commit finished files at every stop.
-2. **Do not edit `reframe/`** until E1 is finished: a resume is refused if the imported code has changed.
+2. Leave `reframe/` and `scripts/replay_controllers.py` alone while the replays run.
 3. Then, in this order:
-   - E1: `python scripts/number_of_directions.py`.
    - E2: `replay_controllers.py` with `e2_object_error.json`, then `replay_table.py` with the same config.
    - E3: `replay_controllers.py` with `e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json` one after the other, then `python scripts/failure_analysis.py --config configs/redesign/e3_failures.json`.
    - E4: `replay_controllers.py` with `e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json`, then `replay_table.py` for each.

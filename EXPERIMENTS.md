@@ -32,7 +32,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | D1 | Main comparison, Can e5000, benchmark success: balanced, raw, gripper-only and random directions (k = 4), all 28, residual actions, constant noise | `configs/redesign/d1_can_success.json` | 3f7ba8d | 200 to 209 | completed | `results/d1_can_success/` | Balanced beats raw by 0.034 AUC [0.011, 0.056]; final success 0.68 against 0.57, frozen 0.45 |
 | D2 | The same, Can e8000, precise placement | `configs/redesign/d2_can_precise.json` | 3f7ba8d | 200 to 209 | completed | `results/d2_can_precise/` | Balanced beats raw by 0.114 AUC [0.068, 0.160]; final objective 0.68 against 0.44, frozen 0.41 |
 | D3 | The same, Can e8000, finish within 173 steps | `configs/redesign/d3_can_fast.json` | 3f7ba8d | 200 to 209 | completed | `results/d3_can_fast/` | Balanced beats raw by 0.091 AUC [0.066, 0.117]; final objective 0.54 against 0.38, frozen 0.34 |
-| E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | registered | `results/e1_number_of_directions/` | |
+| E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e1_number_of_directions/` | Difference in AUC +0.061, +0.033, -0.003 for k = 2, 4, 8: shrinks as predicted, no single interval excludes zero |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | registered | `results/e2_object_error/` | |
 | E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | registered | `results/e3_failures/table.json` | |
 | E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | registered | `results/e4_*/` | |
@@ -289,6 +289,22 @@ Read with care:
   and the winner scores lower on fresh episodes in 13 of the 15 searches. The two development seeds were lucky. The original paper uses far larger searches, so this says nothing about the method at its own budget.
 - Checks: at step 0 all learned methods of a seed have identical episode outcomes; all runs used the same `reframe/` source files (the residual runs load one more module); no run crashed. The run D2 raw, seed 200, is marked "dirty"
   because an unrelated new script had not been committed yet.
+
+### Outcome of E1 (all 20 runs finished 2026-12-24, about 09:18 UTC; analysed at 09:23 UTC)
+
+Setting D1, seeds 200 to 204; k = 4 is taken from D1 with the same seeds. Script `scripts/number_of_directions.py`, output `results/e1_number_of_directions/table.json`. Intervals are 95% t intervals.
+
+| k | Balanced AUC | Raw AUC | Difference in AUC | Balanced end | Raw end | Difference at the end |
+|---|---|---|---|---|---|---|
+| 2 | 0.592 | 0.531 | +0.061 [-0.026, 0.149] | 0.730 | 0.562 | +0.168 [0.064, 0.272] |
+| 4 | 0.578 | 0.545 | +0.033 [-0.010, 0.076] | 0.660 | 0.552 | +0.108 [0.012, 0.204] |
+| 8 | 0.577 | 0.580 | -0.003 [-0.061, 0.055] | 0.636 | 0.646 | -0.010 [-0.144, 0.124] |
+
+- Prediction, difference at k = 8 within 0.03 (65%): **held** (-0.003).
+- H4, the difference shrinks as k grows: the **means follow the prediction**, but with five seeds no single AUC interval excludes zero. The difference at k = 2 minus the difference at k = 8 is
+  +0.065 [-0.010, 0.139]; this number was not registered. H4 is supported in direction, not established.
+- The raw ranking improves with more directions; the balanced one does not need more than two here. Two balanced directions end at 0.73, the highest mean in D1, but this was not a planned comparison.
+- Checks: the numbers were recomputed from the outcomes of the single episodes; at step 0 every run has the same episode outcomes as D1 with the same seed.
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 

@@ -33,10 +33,10 @@ def directions(ax):
     ax.vlines(3, *(100 * np.array(t["full"]["ci95"])), color=COLOR["full"], linewidth=1.2)
     ax.plot(3, 100 * t["full"]["mean"], MARK["full"], color=COLOR["full"], markeredgecolor="white", markeredgewidth=0.6, label="All")
     ax.axhline(100 * t["frozen"]["mean"], color=MUTED, linewidth=0.8, linestyle=(0, (3, 2)))
-    ax.text(3.3, 100 * t["frozen"]["mean"], "frozen policy", ha="right", va="bottom", color=MUTED, fontsize=6)
+    ax.text(3.3, 100 * t["frozen"]["mean"] - 0.5, "frozen policy", ha="right", va="top", color=MUTED, fontsize=6)
     ax.set_xticks([0, 1, 2, 3], ["2", "4", "8", "28"]); ax.set_xlim(-0.3, 3.35); ax.grid(axis="x", visible=False)
     ax.set_xlabel("Steered directions"); ax.set_ylabel("Area under the curve (%)"); ax.set_title("a  Number of directions", loc="left")
-    lo, hi = ax.get_ylim()
+    lo, hi = min(ax.get_ylim()[0], 100 * t["frozen"]["mean"] - 4), ax.get_ylim()[1]
     ax.set_ylim(lo, hi + 0.2 * (hi - lo))                                        # room for the legend
     ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 1.02), ncols=3, handlelength=1.2, handletextpad=0.4, columnspacing=0.8, borderpad=0)
 
