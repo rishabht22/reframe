@@ -46,3 +46,13 @@ training records of learned methods in D1 to D3 and E1, and the 15 constant-nois
 - Every number that the manuscript prints from a result is a macro written by `scripts/make_numbers.py`. The other numbers in the text are settings of the experiments. All sources named in `claim_manifest.json` are committed.
 - The manuscript builds in that copy and has the same text.
 - To do when the processors are free: the full test suite, and a repeat of the first updates of one final training run.
+
+## Visual review, first pass (2026-12-24, before E6 reported)
+
+Every page was rendered and looked at. Found and fixed:
+
+- Fig. 10 had moved behind the references, onto page 9. The main part may not go past page 8. The figures of Section 7 are now placed earlier, and the last one is on page 8.
+- In Fig. 2 the label of the lowest arrow touched the line.
+- Fig. 3 said "environment step" where the text says "robot step", and three of its four marked steps were hidden behind grid lines.
+- Fig. 5 named the policies differently from the text ("Can, 5000 epochs" instead of "Can (5000)").
+- To do: look at all pages again when the last table and the conclusion are in.
