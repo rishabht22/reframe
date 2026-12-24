@@ -35,7 +35,7 @@ A row is added when an experiment is registered, before it runs. Status: `regist
 | E1 | Raw against balanced with k = 2 and k = 8, setting D1 | `configs/redesign/e1_number_of_directions.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e1_number_of_directions/` | Difference in AUC +0.061, +0.033, -0.003 for k = 2, 4, 8: shrinks as predicted, no single interval excludes zero |
 | E2 | Final D1 controllers with an error of 10 or 20 mm in the observed object position | `configs/redesign/e2_object_error.json` | 3f7ba8d | 200 to 204 | completed 2026-12-24 | `results/e2_object_error/` | An error of 20 mm costs every controller 18 to 27 points; at both sizes every trained controller stays above the frozen policy |
 | E3 | Which failures does adaptation remove? Final controllers of D1 to D3, replayed to record paths | `configs/redesign/e3_d1_paths.json`, `e3_d2_paths.json`, `e3_d3_paths.json`, `e3_failures.json` | 30fafc4 | 200 to 204 | completed | `results/e3_failures/table.json` | The three predictions held. In D1 training mostly turns episodes without a lift into successes, for raw as for balanced; in D2 and D3 balanced turns *missed* episodes into *met* ones and raw hardly does. |
-| E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | registered | `results/e4_*/` | |
+| E4 | Final controllers of D1 to D3 and the frozen policy without random noise | `configs/redesign/e4_d1_noise_free.json`, `e4_d2_noise_free.json`, `e4_d3_noise_free.json` | 30fafc4 | 200 to 209 | completed | `results/e4_*/` | Without any noise every method does worse on average, in all three settings. One balanced controller of ten still reaches 0.54 in D1, so the prediction "all below 0.15" failed as worded |
 
 ## Registration notes
 
@@ -353,6 +353,28 @@ How the 100 evaluation episodes end, in percent, mean of five seeds. In brackets
 - The faster controllers of D3 pay a price: balanced leaves the can on the table more often than the frozen policy (+5.2 [-0.2, 10.6]), and so does steering all 28 directions (+6.2 [-0.8, 13.2]). Neither interval excludes zero.
 - Check: compared with the evaluations at the end of training, 78 of the 7,500 replayed episodes have a different outcome, and no mean moves by more than 1.2 points (for example 66.8 against 66.0 for balanced in D1).
   The replays evaluate the policy one state at a time instead of eight, which changes the last digits.
+
+### Outcome of E4 (all 150 replays finished 2026-12-24; analysed at 18:25 UTC)
+
+Score of the objective in percent when all of the random noise is set to zero (the learned shift stays), mean over training seeds, in brackets the change from acting with noise. Script `scripts/replay_table.py`,
+output `results/e4_d*_noise_free/table.json` (with 95% intervals).
+
+| Method | seeds | D1 | D2 | D3 |
+|---|---|---|---|---|
+| Frozen policy | 10 | 6.1 (-38.9) | 27.9 (-13.2) | 2.2 (-31.8) |
+| Balanced | 10 | 8.8 (-59.0) | 43.8 (-23.7) | 30.5 (-23.1) |
+| Raw | 10 | 5.5 (-51.6) | 30.2 (-14.2) | 7.6 (-30.4) |
+| Gripper-only | 5 | 2.4 (-57.4) | 31.6 (-14.4) | 5.8 (-31.0) |
+| Random | 5 | 5.4 (-37.4) | 34.2 (-9.4) | 3.2 (-34.0) |
+| All 28 | 5 | 0.4 (-62.4) | 39.2 (-20.4) | 12.2 (-37.6) |
+| Residual actions | 5 | 8.2 (-39.4) | 31.0 (-12.8) | 2.6 (-34.8) |
+
+- Prediction (1), every steered controller stays below 0.15 in D1 (80%): **failed as worded**. The means of all methods are below 0.09, but one balanced controller of ten reaches 0.54 (seed 202) and one raw controller is at
+  0.15 (seed 203). The other 33 controllers stay below 0.15.
+- Prediction (2), no method scores higher without noise than with it in D2 and D3 (70%): **held** for the mean of every method. In D2 the loss of raw, gripper-only and random is not certain (the 95% intervals
+  include zero), and five single controllers there score higher without noise (balanced seed 208, raw 203 and 205, gripper-only 201, random 204).
+- Reading: a trained controller does not replace the random noise. Even the ones that steer all 28 directions need it. This is why the paper separates "without all noise" (E4) from "without the noise in the steered
+  directions" (E5).
 
 ### C4, C4b and E5 (2026-12-23, 04:20 UTC; seen: C3 except four of its Square cases, D1 seeds 200 and 201)
 
