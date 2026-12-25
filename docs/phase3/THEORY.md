@@ -65,6 +65,18 @@ The frozen policy's noise density is known exactly, and so is the controller's. 
 importance weights `exp(sum_t log q/p)`. The effective number of episodes shrinks roughly like `exp(-2c)`: controllers of about one nat can be tested on paper, controllers of
 twenty cannot. Section 2 says that one nat is often enough.
 
+## 6. Steer, record, repeat
+
+A policy steered by a shift `mu_1(s)` is again a fixed policy with fresh noise: call `x = eps + mu_1(s)` part of the policy and `eps ~ N(0, I)` its noise. So sections 1 to 3 hold for it, with a new
+success rate, a new split of luck and new efficiencies. Recording it, fitting `mu_2` to `eps` and adding it gives the next policy, and so on. The costs of the rounds add up only roughly: the total KL to the first
+policy is `sum_t |mu_1 + ... + mu_r|^2 / 2` over the episodes of the last one. Success can rise until the noise luck that a shift can predict is used up.
+
+## 7. Less noise
+
+Shrinking the noise is a controller too, with the judge `A = -(|x|^2 - D)`. For a small change, success rises exactly when episodes with more noise energy than usual fail more often:
+the sign of `Corr(y, sum_t (|x_t|^2 - D))` is the sign of the effect. Halving the noise is not a small change (about 9 nats per decision for 28 coordinates), so for it the sign is a guess that has to be tested.
+It also shows what cost does not mean: cost limits what a controller can gain, it does not say how much it harms. Half noise costs hundreds of nats per episode and still helps on Can.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.
