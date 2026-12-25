@@ -1,0 +1,11 @@
+{
+ "name": "x14_simulators",
+ "stage": "check of a tool",
+ "seed": 308,
+ "episodes": 200,
+ "policies": [
+  "can_dppo_e5000",
+  "square_dsrl_td100_e3000",
+  "lift_dppo_e5000"
+ ]
+}
