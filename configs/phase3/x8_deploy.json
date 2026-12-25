@@ -7,5 +7,5 @@
  "episodes": {"default": 400, "transport": 200},
  "doses": [1.0, 3.0, 0.3, 10.0],
  "judges": ["action", "shift", "shift_balanced4", "shift_raw4", "shift_random4"],
- "policies": ["can_dppo_e5000", "square_dppo_td20_e8000", "can_unet", "can_mh_h1", "square_unet", "lift_dppo_e5000"]
+ "policies": ["can_dppo_e5000", "square_dsrl_td100_e3000", "square_dppo_td20_e8000", "can_unet", "can_mh_h1", "square_unet", "lift_dppo_e5000"]
 }
