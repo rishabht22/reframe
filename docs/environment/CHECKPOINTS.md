@@ -42,3 +42,32 @@ DSRL folder: https://drive.google.com/drive/folders/1kzC49RRFOE7aTnJh_7OvJ1K5XaD
 files and `train.npz` offline data, downloaded but unused). DPPO files: individual links in
 `external/dppo/script/download_url.py`. Transport/gym checkpoints in the DSRL folder are not used by REFRAME.
 Offline datasets `train.npz` hashes (not used): can c999e8d1..., lift a20420eb..., square 443665cd....
+
+## Added on 25 December 2026 for phase three
+
+Downloaded with `python scripts/fetch_checkpoints.py --all`, which checks size and SHA-256. All come from the public DPPO release and are used with their EMA weights and 8 DDIM steps, like the policies above.
+The locomotion policies use ReLU in their residual blocks, the manipulation policies Mish (read from the release configs; with Mish the locomotion policies fall over at once).
+
+| name | task | epoch | observation, action, chunk | network | max steps | Drive id | size | SHA-256 |
+|---|---|---|---|---|---|---|---|---|
+| `can_mh_h1` | can | 8000 | 23, 7, 1 | MLP 512x3 | 300 | 1pEs1cK1x5obAtJA9pFSN1CWG79gNhH24 | 4441698 | `71ae98667f9681a2b48b27dace9c55973fac4acb01785d8f839bc8fff16ea3b6` |
+| `can_ph_h1` | can | 5000 | 23, 7, 1 | MLP 512x3 | 300 | 1Ze86hw2E0jJinn3Vx683JQ10Gq5FIJad | 4441698 | `1bb0372265658d2d2d2c463636cab87130db03c591db5502583481e8858439a0` |
+| `square_mh_h1` | square | 8000 | 23, 7, 1 | MLP 1024x3 | 400 | 1ks1PnUBvFVWPnpGnYL8_eIfLNeGZbv1p | 18110370 | `aa6c0500f65a7d37007c26a6d698fcca3367b07f85dbfa00333eeb4d645c3d80` |
+| `square_ph_h1` | square | 5000 | 23, 7, 1 | MLP 1024x3 | 400 | 1_Jnz14ySxqbtZa9IIEWkXqy5_-EwJLBw | 18110370 | `31a2cf7626cd8cc92c0b48d7ffc66926f39cbadef4717b74a7be2e8d4202babc` |
+| `transport_mlp` | transport | 8000 | 59, 14, 8 | MLP 1024x3 | 800 | 1240FmcDPg_VyXReEtePjBN4MML-OT21C | 19425707 | `141e0178b2b31d4c0fce505f0e62ab3e59efe7e924ff3d492a9f59ea2afb7485` |
+| `lift_unet` | lift | 8000 | 19, 7, 4 | U-Net 40 | 300 | 1T-NGgBmT-UmcVWADygXj873IyWLewvsU | 5300623 | `8cd052c3c98553ec227bc2156be3af0cdb6144bd75ae60a93d79591441a360c0` |
+| `can_unet` | can | 8000 | 23, 7, 4 | U-Net 40 | 300 | 1s346KCe2aar_tXX7u8rzjRF3kpwVpH5c | 5331343 | `365b3d84a27e841f27b50d2ae304b234514ae31970e056f777d668f27f7de4df` |
+| `square_unet` | square | 8000 | 23, 7, 4 | U-Net 64 | 400 | 11IEgQe0LFI23hn1Cwf6Z_YfJdDilVc0z | 13100111 | `ae2f31de0f5be4fee92690eb4a4020a86041b9dd7f5dced5fe3e48f9f59944d3` |
+| `transport_unet` | transport | 8000 | 59, 14, 16 (8 executed) | U-Net 64 | 800 | 1MNGT8j9x1uudugGUcia-xwP_7f7xVY4K | 13567567 | `4637f59a86ecf8c8c647107700e09a283b226f560ecf41ad379d5cd15937d966` |
+| `hopper` | hopper | 3000 | 11, 3, 4 | MLP 512x3 | 1000 | 1uV3beg2YuBRh11t7jnRsyd_M9bsFGOkA | 4442859 | `9a5839d3d172d1e24b5bed0831d49bb3116a7e62fafa223c57c322f4bc7e9121` |
+| `walker2d` | walker2d | 3000 | 17, 6, 4 | MLP 512x3 | 1000 | 1StopetttozWba4l9u0VT_JW1rYe6kJx2 | 4565995 | `1a650d5d882c78cfef1d753c532c0bdbced054738b0076efe6ce29d088681fa0` |
+| `halfcheetah` | halfcheetah | 3000 | 17, 6, 4 | MLP 512x3 | 1000 | 1o9ryyeZQAsaB4ffUTCJkIaGCi0frL3G4 | 4565995 | `ec1169d29e2d0e006f0c2477ee8bc976b2f9b04b2c209df5bce9f36dd42596b8` |
+
+| normalisation file | Drive id | size | SHA-256 |
+|---|---|---|---|
+| `dppo_drive/norm_transport/normalization.npz` | 1EmC80gIgLoqQ8kRPH5r0mDVqX6NqHO3p | 2186 | `f6b893bdee28ab798c1d4293d7de565db61680c57d8909d5c046771a027e5296` |
+| `dppo_drive/norm_can_ph/normalization.npz` | 1y04FAEXgK6UlZuDiQzTumS9lz-Ufn47B | 1133 | `fb81411e83124a3072efaba223d23428f8c692a8f4f2699f2156aef8d8605473` |
+| `dppo_drive/norm_square_ph/normalization.npz` | 1_75UM0frCZVtcROgfWsdJ0FstToZd1b5 | 1136 | `b6a2bedc7cd4bc40129c51e531eec12f948339472b4f04e1d00fedf34bf2f4a3` |
+| `dppo_drive/gym/hopper.npz` | 1HHZ2X6r5io6hjG-MHVFFoPMJV2fJ3lis | 1130 | `d05b2943bc39772f7f770dfc0a4df2a9f205cb1e05ae74b585cd0dd382a0742e` |
+| `dppo_drive/gym/walker2d.npz` | 1NSX7t3DFKaBj5HNpv91Oo5h6oXTk0zoo | 1202 | `7d103b793b591081947fca807ae13c2752bd6964621374101f5a89a19346ae16` |
+| `dppo_drive/gym/halfcheetah.npz` | 1LlwCMfy1b5e8jSx99CV3lWhcrQWrI2Jm | 1202 | `1bc71a75b5cde71bb699cdbb4d169de9309a714b87c08bf88bd9c6c10a963e2a` |
