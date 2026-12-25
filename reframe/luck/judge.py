@@ -15,6 +15,15 @@ def _net(i, o, h=256):
     return nn.Sequential(nn.Linear(i, h), nn.SiLU(), nn.Linear(h, h), nn.SiLU(), nn.Linear(h, o))
 
 
+class _Constant(nn.Module):
+    def __init__(self, g):
+        super().__init__()
+        self.g = nn.Parameter(torch.as_tensor(g), requires_grad=False)
+
+    def forward(self, S):
+        return self.g.expand(len(S), -1)
+
+
 class Logs:
     """Recorded decisions of the frozen policy.  ``residual(rows)`` is what the controllers are fitted to."""
 
@@ -136,6 +145,14 @@ class Shift:
                 loss = (0.5 * (mu ** 2).sum(1) - c * r[b] * (x[b] * mu).sum(1)).mean()
                 opt.zero_grad(); loss.backward(); opt.step()
         self.size = float((self(logs.S) ** 2).sum(1).mean() ** 0.5)
+
+    @classmethod
+    def constant(cls, logs, r, rows):
+        """The same shift in every state."""
+        m = cls.__new__(cls)
+        g = (np.asarray(r)[rows, None] * logs.x[rows]).mean(0).astype(np.float32)
+        m.logs, m.net, m.U, m.size = logs, _Constant(g), np.eye(len(g), dtype=np.float32), float(np.linalg.norm(g))
+        return m
 
     @torch.no_grad()
     def __call__(self, S):

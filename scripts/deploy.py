@@ -1,14 +1,13 @@
-"""Test of the efficiency law: run controllers at fixed doses on fresh starts and compare with what the recordings predicted (results/x7_law).
+"""Run the controllers saved by scripts/measure.py at fixed doses on fresh starts.
 
-    python scripts/deploy.py configs/phase3/x8_deploy.json --workers 4 [--policies ...]
+    python scripts/deploy.py configs/phase3/<name>.json --workers 4 [--policies ...]
 
-A controller is a judge fitted on all recorded starts; its strength is set so that its expected cost on the recordings equals the dose (nats per episode).
-Results: results/<name>/<policy>__<judge>__c<dose>.json.  Finished files are skipped.
+The dose is the expected cost in nats per episode; strength = sqrt(2 dose / variance of the summed score).  The two controllers of a family (one per half of the
+recordings) run half of the episodes each.  Results: results/<deployment>/<policy>__<family>__c<dose>.json, results/<deployment>/<policy>__frozen.json.
 """
 import argparse
 import json
 import os
-import sys
 import time
 from multiprocessing import get_context
 from pathlib import Path
@@ -16,87 +15,59 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-
-
-def fit(policy, judge, cfg):
-    """Judge, and the variance of its summed score per frozen episode; kept in artifacts/."""
-    import torch
-    from energy_profile import episodes
-    from reframe.generators.registry import load_generator
-    from reframe.luck.judge import Judge, Logs, Shift
-    from reframe.phase.response import ranking_matrix, responses, top_basis
-    torch.set_num_threads(1)
-    f = ROOT / "artifacts" / "phase3" / cfg["name"] / f"{policy}__{judge}.pt"
-    if f.exists():
-        return
-    gen, r = load_generator(policy), np.random.default_rng(0)
-    L = Logs(gen, episodes(cfg["logs"], policy))
-    N, D, E = len(L.y), L.x.shape[1], L.row.max() + 1
-    target = L.residual()
-    if judge in ("action", "noise"):
-        m = Judge(L, judge, target)
-        i = r.choice(N, min(12000, N), replace=False)
-        alt = r.standard_normal((len(i), 16, D)).astype(np.float32)
-        z = alt if judge == "noise" else L.actions(np.repeat(L.obs[i], 16, 0), alt.reshape(-1, D)).reshape(len(i), 16, -1)
-        var = float(m(L.S[i], z).var(1, ddof=1).mean() * N / E)
-    else:
-        U = None
-        if judge != "shift":
-            i = r.choice(N, min(1024, N), replace=False)
-            kind = judge.split("_")[1][:-1]
-            U = np.linalg.qr(r.standard_normal((D, 4)))[0] if kind == "random" else top_basis(ranking_matrix(responses(gen, L.obs[i], L.x[i]), kind, gen.spec.action_dim), 4)
-        m = Shift(L, target, U=U)
-        var = float((m(L.S) ** 2).sum() / E)
-    for k in ("gen", "x", "a", "S", "y", "start", "t", "obs", "row", "end"):
-        L.__dict__.pop(k)
-    f.parent.mkdir(parents=True, exist_ok=True)
-    tmp = f.with_suffix(f".{os.getpid()}.tmp")
-    torch.save(dict(judge=m, variance=var), tmp); os.replace(tmp, f)
 
 
 def one(job):
     import torch
     from reframe.fastsim import rollout as ro
     from reframe.generators.registry import task_of
-    policy, judge, dose, cfg = job
-    out = ROOT / "results" / cfg["name"] / (f"{policy}__frozen.json" if judge == "frozen" else f"{policy}__{judge}__c{dose}.json")
+    policy, fam, dose, cfg = job
+    c, t = cfg["deployment"], time.time()
+    out = ROOT / "results" / c["name"] / (f"{policy}__{fam}.json" if dose is None else f"{policy}__{fam}__c{dose:g}.json")
     if out.exists():
         return None
-    t = time.time()
-    if judge == "fit":
-        fit(policy, dose, cfg)
-        return f"{policy:26s} fitted {dose:16s} {time.time() - t:.0f} s"
     gen, sim = ro.make(policy, 8)
-    if judge == "frozen":
-        rule = ro.scale(1.0)
+    n = c["episodes"].get(task_of(policy), c["episodes"]["default"])
+    if dose is None:
+        cost = 0.0 if fam == "frozen" else None
+        rows = ro.run_episodes(gen, sim, c["seed"], range(n), ro.scale(1.0 if fam == "frozen" else 0.5))
     else:
-        d = torch.load(ROOT / "artifacts" / "phase3" / cfg["name"] / f"{policy}__{judge}.pt", weights_only=False)
-        m, lam = d["judge"], float(np.sqrt(2 * dose / d["variance"]))
-        m.logs.gen = gen
-        rule = m.chooser(cfg["candidates"], np.random.default_rng([cfg["seed"], int(dose * 1000)]), lam) if judge in ("action", "noise") else m.rule(lam * m.size)
-    n = cfg["episodes"].get(task_of(policy), cfg["episodes"]["default"])
-    rows = ro.run_episodes(gen, sim, cfg["seed"], range(n), rule)
+        rows, spent = [], 0.0
+        for f, eps in ((0, range(0, n // 2)), (1, range(n // 2, n))):
+            d = torch.load(ROOT / "artifacts" / "phase3" / cfg["name"] / f"{policy}__{fam}__f{f}.pt", weights_only=False)
+            assert d["checkpoint_sha256"] == gen.checkpoint_sha256
+            m, lam = d["judge"], float(np.sqrt(2 * dose / d["variance"]))
+            m.logs.gen = gen
+            rule = m.chooser(c["candidates"], np.random.default_rng([c["seed"], f, int(dose * 1000)]), lam) if fam in ("action", "noise") else m.rule(lam * m.size)
+            rows += ro.run_episodes(gen, sim, c["seed"], eps, rule)
+            spent += rule.spent
+        cost = spent / n
     y = [r["score"] for r in rows]
-    res = dict(policy=policy, judge=judge, dose=dose, seed=cfg["seed"], episodes=n, score=float(np.mean(y)), cost=getattr(rule, "spent", 0.0) / n, scores=[round(float(v), 4) for v in y])
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(res))
-    return f"{policy:26s} {judge:16s} dose {dose}  score {res['score']:.3f}  cost {res['cost']:.2f} nats  {time.time() - t:.0f} s"
+    tmp = out.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(dict(policy=policy, family=fam, dose=dose, seed=c["seed"], episodes=n, score=float(np.mean(y)), cost=cost, scores=[round(float(v), 4) for v in y],
+                                   length=float(np.mean([r["length"] for r in rows])))))
+    os.replace(tmp, out)
+    return f"{policy:26s} {fam:16s} dose {'-' if dose is None else dose}  score {np.mean(y):.3f}  cost {cost if cost is not None else float('nan'):.2f}  {time.time() - t:.0f} s"
 
 
 def main():
+    from reframe.luck.families import available
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("config")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--policies", nargs="*")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
-    pol = a.policies or cfg["policies"]
+    c, t = cfg["deployment"], time.time()
+    jobs = []
+    for p in a.policies or cfg["policies"]:
+        jobs += [(p, "frozen", None, cfg)] + ([(p, "half_noise", None, cfg)] if c.get("half_noise") else [])
+        jobs += [(p, f, dose, cfg) for dose in c["doses"] for f in available(p, c["families"])]
     with get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
-        for jobs in ([(p, "fit", j, cfg) for p in pol for j in cfg["judges"]], [(p, "frozen", 0, cfg) for p in pol] + [(p, j, c, cfg) for p in pol for c in cfg["doses"] for j in cfg["judges"]]):
-            for r in pool.imap_unordered(one, jobs, chunksize=1):
-                if r:
-                    print(r, flush=True)
+        for r in pool.imap_unordered(one, jobs, chunksize=1):
+            if r:
+                print(f"[{(time.time() - t) / 60:.0f} min] {r}", flush=True)
 
 
 if __name__ == "__main__":

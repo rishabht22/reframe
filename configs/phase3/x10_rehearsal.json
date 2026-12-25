@@ -1,0 +1,17 @@
+{
+ "name": "x10_rehearsal",
+ "stage": "exploratory",
+ "logs": "x3_start_luck",
+ "families": ["action", "shift", "shift_raw4", "shift_balanced4", "shift_gripper4", "shift_random4", "constant"],
+ "doses": [0.3, 1, 3, 10],
+ "policies": ["can_dppo_e5000", "can_dppo_e8000", "square_dsrl_td100_e3000"],
+ "deployment": {
+  "name": "x10_deploy",
+  "seed": 304,
+  "candidates": 32,
+  "doses": [1, 3],
+  "families": ["action", "shift", "shift_raw4", "shift_balanced4", "shift_random4", "constant"],
+  "episodes": {"default": 400, "hopper": 800},
+  "half_noise": true
+ }
+}
