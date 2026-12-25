@@ -680,7 +680,7 @@ Protocol: `RESEARCH_PLAN.md`, section 10. Runs from the worktree at commit 0165e
 
 | ID | Content | Config | Seeds | Status | Result |
 |---|---|---|---|---|---|
-| Y1 | Recordings of the 14 held-back policies | `configs/phase3/y1_recordings.json` | 400 | running since 10:35 UTC on 25 Dec; stopped by the two-hour limit at 12:35 UTC during Square ph and resumed at 12:36 with the finished blocks kept | `results/y1_recordings/` |
+| Y1 | Recordings of the 14 held-back policies | `configs/phase3/y1_recordings.json` | 400 | running since 10:35 UTC on 25 Dec; stopped by the two-hour limit at 12:35 UTC during Square ph and resumed in the same minute with the finished blocks kept | `results/y1_recordings/` |
 | Y2a | Efficiency of seven controller families per policy, controllers saved | `configs/phase3/y2_law.json` | from Y1 | running, one policy at a time as its recording ends; stopped in the same way during Square U-Net, which started again from its recordings | `results/y2_law/` |
 | Y2b | The saved controllers at 1 and 3 nats, frozen policy, half noise | `configs/phase3/y2_law.json` | 401 | not started; waits for the commit of Y2a | `results/y2_deploy/` |
 | Y3 | PPO, all and four balanced directions, eight policies, two seeds | `configs/phase3/y3_training.json` | 410, 411 | not started; waits for the commit of Y2a | `results/y3_training/` |
