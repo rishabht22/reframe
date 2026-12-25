@@ -159,3 +159,17 @@ Not done in the second pass: full reads of the proofs in ASNS Appendix C, DPPO b
 | Full text of 2609.11270, 2609.15014, 2609.21220, 2610.27736, 2611.19047, 2612.03730, 2612.08756, 2612.11776, 2612.17766, 2612.18383, 2606.00336, searched for "gripper" and "PSS" | arxiv.org | No analysis of which steering directions move the gripper. 2612.17766 (PACE-GRPO) adds random offsets to the actions during fine-tuning and leaves the gripper entry out on parallel-gripper arms; now cited |
 
 Limit: these papers were searched for terms, not read in full. The absence of a hit is not a proof of absence.
+
+## 10. Phase three, luck decomposition and steering energy (2026-12-25, 02:00 to 02:50 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| Value-aware choice of a noise subspace for steering | WebSearch | PSS, LoRN, DLSRL; all rank directions by the action, none by the outcome |
+| Active subspace, gradient of the reward in noise space | WebSearch | Spectral Evolution Search 2602.03208 and LENS 2605.07253 (low-frequency noise subspaces, image generation); nothing on robot policies |
+| Noise temperature as a baseline | WebSearch | DS-GRPO 2612.30695 (Table 9), RTN 2612.03730 (zero and 0.1 noise) |
+| Variance of success split into start state and policy noise | WebSearch | Vicinal DP 2612.09979 (same start, different noise, no decomposition), PDP 2606.00336 (total variance of actions over a latent, not of success) |
+| Predicting before training whether steering will work | WebSearch | Nothing found |
+| Hermite expansion, KL budget, noise of a diffusion policy | WebSearch | Fourier-Hermite dynamic programming 2202.13453, Contractive DP 2601.01003; not our question |
+| Return decomposition into skill and luck | arxiv.org | **"Skill or Luck? Return Decomposition via Advantage Functions", ICLR 2024, 2402.12874**: splits a return into the agent's actions and the environment. Our split is of the *variance of success* into start and policy noise; must be cited |
+
+Limit: searches and passages, not full reads. The absence of a hit is not a proof of absence.

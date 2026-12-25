@@ -2,7 +2,8 @@
 
     python scripts/start_luck.py configs/phase3/x3_start_luck.json --workers 4
 
-Writes results/<name>/<policy>.json with the number of successes of every start; finished blocks are kept in artifacts/ and skipped.
+Writes results/<name>/<policy>.json with the number of successes of every start.  Every state, noise vector and outcome is kept in artifacts/ for the
+analysis of the noise (reframe/luck/energy.py); finished blocks are skipped.
 """
 import argparse
 import json
@@ -19,15 +20,17 @@ ROOT = Path(__file__).resolve().parents[1]
 def block(job):
     from reframe.fastsim import rollout as ro
     policy, lo, hi, R, cfg = job
-    f = ROOT / "artifacts" / "phase3" / cfg["name"] / policy / f"{lo:04d}.npy"
+    f = ROOT / "artifacts" / "phase3" / cfg["name"] / policy / f"{lo:04d}.npz"
     if not f.exists():
         gen, sim = ro.make(policy, cfg["slots"])
-        rows = ro.run_episodes(gen, sim, cfg["seed"], range(lo * R, hi * R), ro.scale(1.0), repeats=R)
+        rows = ro.run_episodes(gen, sim, cfg["seed"], range(lo * R, hi * R), ro.scale(1.0), repeats=R, record=True)
         f.parent.mkdir(parents=True, exist_ok=True)
-        tmp = f.with_name(f"{f.stem}.{os.getpid()}.tmp.npy")
-        np.save(tmp, np.array([r["success"] for r in rows]).reshape(hi - lo, R))
+        tmp = f.with_name(f"{f.stem}.{os.getpid()}.tmp.npz")
+        np.savez(tmp, obs=np.concatenate([r["obs"] for r in rows]).astype(np.float32), noise=np.concatenate([r["noise"] for r in rows]),
+                 episode=np.concatenate([[r["episode"]] * len(r["obs"]) for r in rows]), start=np.array([r["episode"] // R for r in rows]),
+                 success=np.array([r["success"] for r in rows]), length=np.array([r["length"] for r in rows]), end=np.array([r["end"] for r in rows]))
         os.replace(tmp, f)
-    return policy, np.load(f)
+    return policy, np.load(f)["success"].reshape(hi - lo, R)
 
 
 def split(y):

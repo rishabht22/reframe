@@ -648,3 +648,14 @@ to the can and then stays there with the gripper open. So the noise seems to tri
   gives up little gripper control. A steep local response at a switch (what raw ranking rewards) is not the same as many switches.
 - At k = 8 raw and balanced are nearly equal in both numbers, on every policy. If these numbers matter for learning, the two rankings should learn equally
   well at k = 8.
+
+# Phase three, stage X (exploratory, D-055)
+
+Seeds 300 to 399. These runs are for looking, not for claims: they have no pass rules, and the paper may not rest on them. Every run is listed, including
+stopped ones. All use the simulator `reframe/fastsim`.
+
+| ID | Question | Config | Seed | Status | Result | Reading |
+|---|---|---|---|---|---|---|
+| X1 | How often do the 15 released policies succeed, and what happens when their noise is made smaller, removed, or held constant for an episode? | `configs/phase3/x1_noise_treatments.json` | 300 | paused on 25 Dec, 03:03 UTC, to let X2 run first; finished files are kept and the same command continues | `results/x1_noise_treatments/` | Normal noise measured for all 15: 0.09 to 0.955. Other treatments still open |
+| X2 | From one state, how much does the noise of the next decision change the chance of success, and through which directions? 256 states, 128 draws, two continuations each | `configs/phase3/x2_branching.json` | 300 | running (Can e5000 first) | `artifacts/phase3/x2_branching/`, summary to follow | open |
+| X3 | How much of a policy's success is decided by the start alone? 128 starts, 24 noise sequences each (Transport 10) | `configs/phase3/x3_start_luck.json` | 301 | written, not run | `results/x3_start_luck/` | open |
