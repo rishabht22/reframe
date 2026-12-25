@@ -154,10 +154,14 @@ class FastSim:
         self.lib.fs_copy(self.model._address, dst._address, src._address)
 
     def save(self, i: int):
-        d, s = self.mj.MjData(self.model), State()
-        self._copy(d, self.data[i])
-        C.pointer(s)[0] = self.state[i]
-        return d, s
+        snap = self.mj.MjData(self.model), State()
+        self.save_into(i, snap)
+        return snap
+
+    def save_into(self, i: int, snap):
+        """Overwrite an existing snapshot, without new memory."""
+        self._copy(snap[0], self.data[i])
+        C.pointer(snap[1])[0] = self.state[i]
 
     def load(self, i: int, snap):
         self._copy(self.data[i], snap[0])

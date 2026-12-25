@@ -1,0 +1,12 @@
+{
+ "name": "x2_branching",
+ "stage": "exploratory",
+ "seed": 300,
+ "slots": 16,
+ "frozen": "x1_noise_treatments",
+ "pool_episodes": 100,
+ "states": 256,
+ "draws": 128,
+ "conts": 2,
+ "policies": ["can_dppo_e5000", "square_dppo_td20_e8000", "can_dppo_e8000"]
+}

@@ -18,9 +18,10 @@ def start_seed(seed: int, i: int, stream: str = "start") -> int:
     return int(np.random.SeedSequence([20261225, int(seed)], spawn_key=(STREAMS[stream], int(i))).generate_state(1)[0])
 
 
-def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=False):
+def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=False, repeats: int = 1):
     """Run the episodes with these indices.  ``noise_rule(obs [m, ds], eps [m, D], first [m, D]) -> w [m, D]`` maps fresh Gaussian noise (and the
-    episode's first noise vector) to the policy's noise.  The same (seed, episode) has the same start and the same noise for every rule."""
+    episode's first noise vector) to the policy's noise.  The same (seed, episode) has the same start and the same noise for every rule.
+    With ``repeats`` R, episodes e = R j, ..., R j + R - 1 share the start j and differ in their noise."""
     he, D = gen.spec.execute, gen.spec.noise_dim
     todo, rows, live = list(episodes), [], {}
     while todo or live:
@@ -28,7 +29,7 @@ def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=Fals
             if i not in live and todo:
                 e = todo.pop(0)
                 g = rng(seed, "noise", e)
-                live[i] = dict(e=e, g=g, obs=sim.reset(i, start_seed(seed, e)), first=None, log=[], trace=[])
+                live[i] = dict(e=e, g=g, obs=sim.reset(i, start_seed(seed, e // repeats)), first=None, log=[], trace=[])
         ids = list(live)
         eps = np.stack([live[i]["g"].standard_normal(D) for i in ids]).astype(np.float32)
         for i, x in zip(ids, eps):

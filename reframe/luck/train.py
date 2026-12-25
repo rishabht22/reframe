@@ -1,0 +1,127 @@
+"""Train a noise controller with PPO on the fast simulator.  Same learner and hyperparameters as phase two (reframe/steering/ppo.py)."""
+from __future__ import annotations
+
+import dataclasses
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from reframe.fastsim.rollout import rng, run_episodes, start_seed
+from reframe.steering.networks import build_networks
+from reframe.steering.policy import gaussian_logp
+from reframe.steering.ppo import PPO, PPOConfig, compute_gae
+
+from .controller import Controller
+from .objectives import met
+
+
+@dataclasses.dataclass
+class TrainConfig:
+    policy: str
+    seed: int
+    objective: str = "success"
+    budget: int = 100_000              # simulator steps of training
+    eval_every: int = 25_000
+    eval_episodes: int = 100
+    n_envs: int = 8
+    decisions_per_update: int = 1024
+    target_kl: float = 0.01
+    learn_std: bool = False
+    sigma: float = 1.0                 # start (or fixed) size of the noise in the steered directions
+    rest: float = 1.0                  # size of the noise in all other directions
+    gamma: float = 0.99
+
+
+def _ppo_config(c: TrainConfig) -> PPOConfig:
+    return PPOConfig(gamma=c.gamma, decisions_per_update=c.decisions_per_update, target_kl=c.target_kl, kl_mode="target", max_actor_epochs=40, learn_std=c.learn_std,
+                     init_log_std=float(np.log(c.sigma)))
+
+
+def evaluate(gen, sim, ctrl, cfg: TrainConfig, n=None):
+    """Success of the controller, acting exactly as in training, on episodes that are the same for every method and every evaluation."""
+    from .objectives import OBJECTIVES
+    ok, rows = [], run_episodes(gen, sim, cfg.seed, range(n or cfg.eval_episodes), ctrl.rule())
+    for r in rows:
+        ok.append(r["success"] and OBJECTIVES[cfg.objective](sim, np.array([r["end"] + [0] * 4]), r["length"]))
+    return dict(score=float(np.mean(ok)), outcomes="".join("1" if x else "0" for x in ok), success=float(np.mean([r["success"] for r in rows])),
+                length=float(np.mean([r["length"] for r in rows])))
+
+
+def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
+    D, he = gen.spec.noise_dim, gen.spec.execute
+    k, t_wall = B.shape[1], time.time()
+    init = int(rng(c.seed, "network").integers(2 ** 31))
+    actor, critic = build_networks(gen.spec.obs_dim, k, init, learn_std=c.learn_std, init_log_std=float(np.log(c.sigma)))
+    norm = gen.normalize_obs
+    ctrl = Controller(B, actor, norm, c.rest)
+    ppo = PPO(actor, critic, _ppo_config(c), torch.Generator().manual_seed(int(rng(c.seed, "minibatch").integers(2 ** 31))))
+    noise = [rng(c.seed, "train_noise", i) for i in range(c.n_envs)]
+    N, T = c.n_envs, c.decisions_per_update // c.n_envs
+    n_ep, steps, update, evals, logs, ep_ok = 0, 0, 0, [], [], []
+
+    def start(i):
+        nonlocal n_ep
+        n_ep += 1
+        o = sim.reset(i, start_seed(c.seed, n_ep, "train_start"))
+        if len(sim._start) > 4000:
+            sim._start.clear()
+        return o
+
+    def record():
+        snaps = [sim.save(i) for i in range(N)]
+        evals.append(dict(steps=steps, **evaluate(gen, sim, ctrl, c)))
+        for i in range(N):
+            sim.load(i, snaps[i])
+        log(f"{steps} {evals[-1]['score']:.2f}")
+
+    record()
+    obs = np.stack([start(i) for i in range(N)])
+    while steps < c.budget:
+        b = {q: [] for q in ("obs", "z", "rew", "disc", "term", "done", "nobs")}
+        before = steps
+        for _ in range(T):
+            eps = np.stack([g.standard_normal(D) for g in noise]).astype(np.float32)
+            w, z = ctrl.act(obs, eps)
+            act = gen.decode(obs, w).numpy()
+            nobs, R, G, tm, dn = [], [], [], [], []
+            for i in range(N):
+                r = sim.step_chunk(i, act[i, :he])
+                win = met(c.objective, sim, i, r)
+                R.append(c.gamma ** (r.steps - 1) * win); G.append(c.gamma ** r.steps); tm.append(r.success); dn.append(r.done)
+                nobs.append(r.obs)
+                steps += r.steps
+            for q, v in zip(b, (obs, z.numpy(), R, G, tm, dn, np.stack(nobs))):
+                b[q].append(np.asarray(v))
+            obs = np.stack([start(i) if dn[i] else nobs[i] for i in range(N)])
+            ep_ok += [bool(R[i] > 0) for i in range(N) if dn[i]]
+        O = norm(torch.as_tensor(np.stack(b["obs"]), dtype=torch.float32))
+        NO = norm(torch.as_tensor(np.stack(b["nobs"]), dtype=torch.float32))
+        with torch.no_grad():
+            adv, ret = compute_gae(np.stack(b["rew"]), np.stack(b["disc"]), np.stack(b["term"]), np.stack(b["done"]), critic(O).numpy(), critic(NO).numpy(), 0.95)
+            fo, fz = O.flatten(0, 1), torch.as_tensor(np.stack(b["z"]), dtype=torch.float32).flatten(0, 1)
+            logp = gaussian_logp(fz, actor(fo), actor.std_log())
+        st = ppo.update(fo, fz, logp, torch.as_tensor(adv, dtype=torch.float32).flatten(), torch.as_tensor(ret, dtype=torch.float32).flatten())
+        update += 1
+        logs.append(dict(steps=steps, train_success=float(np.mean(ep_ok[-100:])) if ep_ok else None, kl=st["kl_update"], prior_kl=st["prior_kl_new"], ev=st["explained_var"],
+                         std=[round(float(x), 3) for x in actor.std_log().exp()] if c.learn_std else None))
+        if steps // c.eval_every > before // c.eval_every or steps >= c.budget:
+            record()
+    if save:
+        save = Path(save); save.parent.mkdir(parents=True, exist_ok=True)
+        torch.save(dict(actor=actor.state_dict(), B=np.asarray(B), config=dataclasses.asdict(c)), save)
+    s, y = np.array([e["steps"] for e in evals], float), np.array([e["score"] for e in evals])
+    s, y = np.append(s[s < c.budget], c.budget), np.append(y[s < c.budget], np.interp(c.budget, s, y))
+    auc = float(np.trapezoid(y, s) / c.budget) if hasattr(np, "trapezoid") else float(np.trapz(y, s) / c.budget)
+    return dict(config=dataclasses.asdict(c), k=k, start=evals[0]["score"], final=evals[-1]["score"], auc=auc, steps=steps, episodes=n_ep, updates=update, evals=evals, log=logs,
+                seconds=round(time.time() - t_wall, 1), checkpoint_sha256=gen.checkpoint_sha256)
+
+
+def write(path, obj):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(obj))
+    os.replace(tmp, path)

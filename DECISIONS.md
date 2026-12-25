@@ -692,7 +692,7 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Status: active
 
 ### D-055: Phase three. A broader question, a fast simulator and more policies
-- Date: 2026-12-25, 04:00 UTC. Authority: the owner's goal of this day ("keep working and improving the idea and tests ... full control to edit the full project and make everything more significant,
+- Date: 2026-12-25, 02:45 UTC. Authority: the owner's goal of this day ("keep working and improving the idea and tests ... full control to edit the full project and make everything more significant,
   and the title and paper idea more significant"). The integrity rules of `REFRAME_REDESIGN.md` stay in force. The finished paper of phase two is kept in git (commit 4edd5ab).
 - Reason: phase two answers a narrow question on one task family (Can), with 100,000 training steps, and its advantage is gone at eight directions. Half of the noise alone matched the trained controllers on the original task.
 - Working question: **which part of a frozen diffusion policy's noise decides the outcome, can that be measured before any training, and does the measurement tell where and how noise steering will work?**
