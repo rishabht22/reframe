@@ -187,3 +187,12 @@ Limit: searches and passages, not full reads. The absence of a hit is not a proo
 | Doob transform, conditioning a frozen policy on success, KL cost | WebSearch | **DOIT 2602.16198 (ICML 2026)**: success-conditioned diffusion by a correction of the denoising steps, tested on offline RL; no cost, limit or prediction. Must be cited |
 
 Limit: searches and passages, not full reads. The absence of a hit is not a proof of absence.
+
+## 12. Phase three, references for the paper (2026-12-25, 10:37 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| Titles and authors of 2602.16198, 2606.21572, 2611.39249, 2402.12874, 1805.00909, 2612.03730, 2602.02481 | arxiv.org | Read from the abstract pages |
+| Is DOIT a success-conditioned policy? | WebSearch | **No, section 11 described it wrongly.** It samples from a general high-reward distribution (ICML 2026, PMLR 306) |
+| Success conditioning as policy improvement | WebSearch, then the text of 2601.18175 | **New and close: Russo, "Success Conditioning as Policy Improvement", ICML 2026.** For exact conditioning on success, the improvement per state equals the policy change (chi-squared) and the "action-influence", the squared coefficient of variation of the success probability over the policy's own actions. Our luck of the noise is the sum over the episode of the same variance, not divided by the squared success rate. His Proposition 7.1 relates the gain from a proxy reward to its correlation with the true one. Not in his paper (text searched): a limit in KL on the success of an arbitrary controller, a split of the outcome's variance into start and noise, the gain of an imperfect judge, robot policies, experiments. Must be cited where we define the luck of the noise and the price of success |
+
