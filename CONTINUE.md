@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-25, 08:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-25, 10:36 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 and D-056) - read this part first
 
@@ -9,18 +9,19 @@ change it gains as much as its *efficiency*: the share of the outcome's variance
 
 **State**
 
-- Stage X (exploratory, seeds 300 to 399): every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X". Opened policies: Can e5000, Can e8000, Square td100, hopper.
-- X8 suggested that the law holds, but the deployed controllers were not exactly the scored ones. X10 repeats it with identical files: measured (`results/x10_rehearsal/`), deployment not run yet.
-- X11 (steer, record, repeat on Can e5000) is running: 0.405 to 0.834 in five rounds with all directions, one seed.
-- **Held back until the protocol is committed:** Can mh, Can ph, Can U-Net, Square td20, mh, ph, U-Net, the three Lift and the two Transport policies, walker2d, half-cheetah. What has been seen of them is listed in D-056 and its corrections.
-- Drafted, not frozen: `configs/phase3/y1_recordings.json`, `y2_law.json`, `y3_training.json`, analysis `scripts/stage_y.py`.
+- Stage X (exploratory, seeds 300 to 399) is finished: every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X". Main outcome (X10, X12): with exactly the scored controllers the law holds at 1 nat on
+  four opened policies (correlation 0.96 and 0.97, slope 0.90 and 0.94, errors at the level of chance); at 3 nats it promises too much. Half noise is a strong baseline.
+- **The protocol is frozen** (D-057, commit 0165eee): `RESEARCH_PLAN.md`, section 10. It judges H1 to H4 on 14 held-back policies.
+- Stage Y runs from the git worktree `/home/user/reframe_y`, detached at 0165eee, with `artifacts` and the four `results/y*` folders linked to this repository. Do not edit the worktree.
+- Theory and proofs for the paper are drafted.
 
-**Next action**
+**Next action** (every command from inside the worktree, with `PYTHONPATH` set to it)
 
-1. When X11 ends: `python scripts/deploy.py configs/phase3/x10_rehearsal.json --workers 4`, then `python scripts/law_table.py configs/phase3/x10_rehearsal.json`.
-2. Settle the pass rules, write them as section 10 of `RESEARCH_PLAN.md`, commit. Only then use seeds 400 to 449.
-3. Run stage Y from a git worktree at that commit: `start_luck.py` (y1), `measure.py` and `deploy.py` (y2), `train_matrix.py` (y3), then `scripts/stage_y.py`.
-4. Rewrite the paper around the new idea.
+1. Y1: `python scripts/start_luck.py configs/phase3/y1_recordings.json --workers 4`. Y2a, next to it: `python scripts/measure.py configs/phase3/y2_law.json --workers 1 --policies <those with a recording>`.
+2. **Commit `results/y1_recordings` and `results/y2_law` before going on.**
+3. Y2b: `python scripts/deploy.py configs/phase3/y2_law.json --workers 4`. Then Y3: `python scripts/train_matrix.py configs/phase3/y3_training.json --workers 4`.
+4. `python scripts/stage_y.py` applies the registered rules. Report whatever it says.
+5. Rewrite the paper around the new idea.
 
 At most 4 simulator processes at a time. All scripts skip finished files, so the same command resumes.
 
