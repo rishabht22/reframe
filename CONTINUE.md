@@ -1,29 +1,30 @@
 # Where the work stands
 
-Updated 2026-12-25, 10:36 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-25, 20:31 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 and D-056) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-057) - read this part first
 
-**Idea (D-056), working title "You Can Only Steer What You Can Predict".** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
-change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. Proofs in plain steps: `docs/phase3/THEORY.md`. The finished paper of phase two is in git at 4edd5ab.
+**Idea (D-056), title "You Can Only Steer What You Can Predict".** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
+change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. Proofs in plain steps: `docs/phase3/THEORY.md`. The finished paper of phase two is in `paper/phase_two/`.
 
 **State**
 
-- Stage X (exploratory, seeds 300 to 399) is finished: every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X". Main outcome (X10, X12): with exactly the scored controllers the law holds at 1 nat on
-  four opened policies (correlation 0.96 and 0.97, slope 0.90 and 0.94, errors at the level of chance); at 3 nats it promises too much. Half noise is a strong baseline.
-- **The protocol is frozen** (D-057, commit 0165eee): `RESEARCH_PLAN.md`, section 10. It judges H1 to H4 on 14 held-back policies.
-- Stage Y runs from the git worktree `/home/user/reframe_y`, detached at 0165eee, with `artifacts` and the four `results/y*` folders linked to this repository. Do not edit the worktree.
-- Theory and proofs for the paper are drafted.
+- Stage X (exploratory, seeds 300 to 399) is finished except X13 and X14: every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X".
+- **The protocol is frozen** (D-057, commit 0165eee): `RESEARCH_PLAN.md`, section 10. It judges H1 to H4 on 14 held-back policies. Stage Y runs from the git worktree `/home/user/reframe_y`, detached at 0165eee, with `artifacts`
+  and the four `results/y*` folders linked to this repository. Do not edit the worktree. (If the container is new: `git worktree add ../reframe_y 0165eee`, link the folders again.)
+- Y1 (recordings) and Y2a (predictions of all 14 policies, commit 7d840ab) are complete. Y2b is running; Y3 has not started.
+- The paper: number, table and figure scripts are ready (`scripts/paper_numbers.py`, `scripts/figures/{luck,law,training,data,same_start}.py`, all with `--spec configs/phase3/figures.json` or `--help`). The text is in the
+  making and moves to `paper/main.tex` when stage Y is analysed.
 
-**Next action** (every command from inside the worktree, with `PYTHONPATH` set to it)
+**Next action** (stage Y commands from inside the worktree, with `PYTHONPATH` set to it)
 
-1. Y1: `python scripts/start_luck.py configs/phase3/y1_recordings.json --workers 4`. Y2a, next to it: `python scripts/measure.py configs/phase3/y2_law.json --workers 1 --policies <those with a recording>`.
-2. **Commit `results/y1_recordings` and `results/y2_law` before going on.**
-3. Y2b: `python scripts/deploy.py configs/phase3/y2_law.json --workers 4`. Then Y3: `python scripts/train_matrix.py configs/phase3/y3_training.json --workers 4`.
-4. `python scripts/stage_y.py` applies the registered rules. Report whatever it says.
-5. Rewrite the paper around the new idea.
+1. Y2b: `python scripts/deploy.py configs/phase3/y2_law.json --workers 4`, repeated until every cell exists (192 in all; finished ones are skipped).
+2. X14 in this repository: `python scripts/compare_simulators.py configs/phase3/x14_simulators.json`, and `python scripts/figures/same_start.py render`.
+3. Y3: `python scripts/train_matrix.py configs/phase3/y3_training.json --workers 4`.
+4. `python scripts/stage_y.py` applies the registered rules. Report whatever it says, in `EXPERIMENTS.md` and in the paper.
+5. X13 (less noise and steering together, opened policies), then the paper.
 
-At most 4 simulator processes at a time. All scripts skip finished files, so the same command resumes.
+At most 4 simulator processes at a time. All scripts skip finished files, so the same command resumes. One background run lasts at most two hours here.
 
 # Phase two (finished)
 
