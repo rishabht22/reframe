@@ -36,7 +36,7 @@ def test_h1_counts_policies():
     assert stage_y.h1(M)["below_half"] == 9 and not stage_y.h1(M)["passed"]
 
 
-@pytest.mark.parametrize("scale,ok", [(1.0, True), (0.4, False), (1.6, False), (-1.0, False)])
+@pytest.mark.parametrize("scale,ok", [(1.0, True), (0.5, False), (1.5, False), (-1.0, False)])
 def test_h2_needs_the_right_slope(scale, ok):
     assert stage_y.h2(cells(scale))["passed"] is ok
 

@@ -725,3 +725,13 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - The time of the decision was 07:37 UTC, not 07:40.
 - Added at 08:53 UTC: "a few treatments of the Lift policies (X1), and nothing else" is also wrong. Half noise had been measured (200 episodes, seed 300) for six of the
   twelve: the three Lift policies, Can mh, Can ph and Can U-Net. Anything the paper says about half noise on these is therefore a repetition with new seeds, not a first look.
+
+## D-057: the confirmatory protocol of phase three is frozen
+
+- Date: 2026-12-25, 10:26 UTC. Authority: D-055, D-056.
+- Protocol: `RESEARCH_PLAN.md`, section 10; analysis with the pass rules: `scripts/stage_y.py`, tested on made-up results in `tests/luck/test_stage_y.py`.
+- Fourteen held-back policies judge four hypotheses: the start is the smaller part of luck (H1), the efficiency law predicts controllers that were never run (H2), efficiency tells which policies PPO improves (H3), and choosing by efficiency
+  improves the frozen policy (H4).
+- The draft allowed slopes from 0.5 to 1.5 for H2. X10 gave 0.90 with an rms error at the level of chance, so the range was narrowed to 0.6 to 1.4 before any seed from 400 on was used.
+- The predictions (measurement files) of a policy are committed before any of its controllers is run or trained.
+

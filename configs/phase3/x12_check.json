@@ -1,0 +1,19 @@
+{
+ "name": "x12_check",
+ "stage": "exploratory",
+ "logs": "x3_start_luck",
+ "families": [
+  "constant"
+ ],
+ "doses": [
+  1
+ ],
+ "policies": [
+  "can_dppo_e5000",
+  "can_dppo_e8000",
+  "square_dsrl_td100_e3000"
+ ],
+ "deployment": {
+  "name": "x10_deploy"
+ }
+}

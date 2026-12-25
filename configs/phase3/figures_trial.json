@@ -1,0 +1,30 @@
+{
+ "names": {
+  "can_dppo_e5000": "Can e5000",
+  "can_dppo_e8000": "Can e8000",
+  "can_mh_h1": "Can mh",
+  "can_ph_h1": "Can ph",
+  "can_unet": "Can U-Net",
+  "square_dsrl_td100_e3000": "Square td100",
+  "square_dppo_td20_e8000": "Square td20",
+  "square_mh_h1": "Square mh",
+  "square_ph_h1": "Square ph",
+  "square_unet": "Square U-Net",
+  "lift_dppo_e5000": "Lift e5000",
+  "lift_dppo_e8000": "Lift e8000",
+  "lift_unet": "Lift U-Net",
+  "transport_mlp": "Transport MLP",
+  "transport_unet": "Transport U-Net",
+  "hopper": "Hopper",
+  "walker2d": "Walker2d",
+  "halfcheetah": "HalfCheetah"
+ },
+ "measurements": [
+  {
+   "config": "configs/phase3/x10_rehearsal.json",
+   "opened": true
+  }
+ ],
+ "out": "artifacts/phase3/figures_trial",
+ "png": true
+}

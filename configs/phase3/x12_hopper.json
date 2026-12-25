@@ -1,0 +1,40 @@
+{
+ "name": "x12_hopper",
+ "stage": "exploratory",
+ "logs": "x3_hopper",
+ "families": [
+  "action",
+  "shift",
+  "shift_raw4",
+  "shift_random4",
+  "constant"
+ ],
+ "doses": [
+  1,
+  3,
+  10
+ ],
+ "policies": [
+  "hopper"
+ ],
+ "deployment": {
+  "name": "x12_deploy",
+  "seed": 305,
+  "candidates": 32,
+  "doses": [
+   1,
+   3
+  ],
+  "families": [
+   "action",
+   "shift",
+   "shift_raw4",
+   "shift_random4",
+   "constant"
+  ],
+  "episodes": {
+   "default": 800
+  },
+  "half_noise": true
+ }
+}

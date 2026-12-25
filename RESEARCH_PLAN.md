@@ -1,6 +1,6 @@
 # Research plan
 
-Version 1.0, frozen 2026-12-23, 00:40 UTC, before any confirmatory seed was used. Section 9 is the confirmatory protocol. A first version (0.9) was written after B3 and before any result of B4, B5 or B6; the choices it left open
+Version 2.0. **The current protocol is section 10 (phase three).** Sections 1 to 9 are version 1.0 of phase two, frozen 2026-12-23, 00:40 UTC, before any confirmatory seed was used; section 9 is its confirmatory protocol. A first version (0.9) was written after B3 and before any result of B4, B5 or B6; the choices it left open
 were settled by the registered rules of B4 to B7 and B6b. Version 0.1 asked whether steering directions should depend on the task phase (D-049). Changes are
 recorded in `DECISIONS.md`.
 
@@ -153,3 +153,53 @@ Known limits of this design, stated before the runs: all three settings are one 
 motion, so if the hypothesis is right they favour the balanced ranking more than benchmark success does; each setting is therefore also reported alone.
 
 Cost: 45 runs per setting, about 42 minutes each and four at a time, is about 7.5 hours per setting. Stage E adds about 8 hours.
+
+## 10. Phase three: confirmatory protocol (stage Y)
+
+Version 2.0, frozen 2026-12-25, 10:26 UTC, before any seed from 400 to 449 was used. It follows D-056. Sections 2 to 5 and 9 belong to phase two and are finished.
+
+### Question
+
+How much of a frozen policy's success can be changed through its noise, and can recordings of the frozen policy tell, before any training, which controller will change it and which policy can be improved?
+
+### Policies
+
+- **Held back (14):** Can mh, Can ph, Can U-Net, Square td20, Square mh, Square ph, Square U-Net, Lift e5000, Lift e8000, Lift U-Net, Transport MLP, Transport U-Net, walker2d, half-cheetah. All hypotheses are judged on these alone.
+- **Opened in stage X (4):** Can e5000, Can e8000, Square td100, hopper. Their numbers are shown next to the others and marked, and never enter a pass rule.
+- **What had been seen of the held-back policies:** frozen success of all of them (X1, seed 300; the two locomotion policies on 40 episodes); half noise on the three Lift policies, Can mh, Can ph, Can U-Net and the two
+  locomotion policies; the share of start luck of Square td20 was computed and committed (X3), but I have not read it. The first phase had evaluated Square td20, Lift e5000 and Lift e8000 (38%, and the runs listed in
+  `docs/legacy/EXPERIMENTS.md`) and trained once on Lift e5000 with all directions, as a check of its pipeline (24,397 steps, 35 to 38 successes of 50). No judge was fitted to any of the fourteen.
+
+### Runs
+
+| Step | Config | Seeds | Content |
+|---|---|---|---|
+| Y1 | `configs/phase3/y1_recordings.json` | 400 | Recordings of the frozen policy: 128 starts with 24 noise sequences each (Transport 10, locomotion 32) |
+| Y2a | `configs/phase3/y2_law.json`, `scripts/measure.py` | recordings of Y1 | Seven controller families fitted on one half of the starts and scored on the other, both ways. The fitted controllers are saved |
+| Y2b | same, `scripts/deploy.py` | 401 | The saved controllers run at 1 and 3 nats, plus the frozen policy and half noise. 400 episodes per cell (Transport 200, locomotion 800) |
+| Y3 | `configs/phase3/y3_training.json` | 410, 411 | PPO with all directions and with four balanced ones, 200,000 steps, 400 evaluation episodes before and after, on the eight held-back manipulation policies whose frozen success in X1 lies between 0.05 and 0.9 |
+
+Lift e8000 and Lift U-Net are left out of Y3 because they succeed in more than 93% of episodes, Transport because 200,000 steps are only about 250 of its episodes.
+**Y2a finishes and its results are committed before Y2b and Y3 start on a policy**, so the predictions are in the repository before the outcomes exist.
+
+### Hypotheses and pass rules (`scripts/stage_y.py`)
+
+| ID | Hypothesis | Pass rule | Expected |
+|---|---|---|---|
+| H1 | The start is the smaller part of luck: noise decides most of a frozen policy's successes and failures | The start explains less than half of the variance of success on at least 10 of the 12 manipulation policies | 80% |
+| H2 | The efficiency law predicts controllers that were never run | Over all held-back policies and families at 1 nat, predicted and measured gains (in standard deviations of the frozen score) correlate at 0.7 or more, and the slope through zero of measured on predicted lies between 0.6 and 1.4 | 75% |
+| H3 | Efficiency, measured before training, tells which policies PPO can improve | Spearman correlation over the eight policies between the measured efficiency (mean of the square roots over the two interfaces) and the gain of PPO is at least 0.643, the one-sided 5% value for eight points | 50% |
+| H4 | Choosing a controller by its measured efficiency improves the frozen policy without any training in the loop | At 3 nats the family with the highest efficiency has a mean gain over the 14 policies whose 95% interval (resampling policies) lies above zero | 85% |
+
+Secondary, without a pass rule: the law at 3 nats and for success policies alone; frozen success, room for improvement and start share as rival predictors for H3; half noise against the chosen controller; H5, whether the sign of the
+correlation between an episode's noise energy and its outcome tells where half noise helps.
+
+What stage X showed on the opened policies, for comparison: start shares 0.12, 0.13, 0.16 and 0.00; 18 controllers at 1 nat with correlation 0.96, slope 0.90 and an rms error of 0.037 where chance alone gives 0.050, at 3 nats
+0.95, 0.70 and 0.115 (X10). At 3 nats the law is therefore expected to promise about a third too much. Half noise beat every controller at 3 nats on both Can policies (+0.33 and +0.17 success), so it is a baseline on every policy, and I expect
+it to beat the chosen controller on some held-back policies and to do harm on others.
+
+### Rules
+
+- Every cell is reported. No seeds, episodes or policies are added after a result. A crashed job is run again with the same seed, and this is noted.
+- If a hypothesis fails, the paper says so in the abstract or in the first section that uses it.
+- The scripts run from a separate git worktree at the commit of this protocol, so later edits cannot change them.

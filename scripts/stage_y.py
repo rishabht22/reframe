@@ -39,13 +39,13 @@ def h1(M):
 
 
 def h2(R):
-    """The law: at 1 nat, over all policies and families, correlation at least 0.7 and slope between 0.5 and 1.5."""
+    """The law: at 1 nat, over all policies and families, correlation at least 0.7 and slope between 0.6 and 1.4."""
     out = {}
     for c in sorted({r["dose"] for r in R}):
         q = [r for r in R if r["dose"] == c]
         out[f"dose_{c:g}"] = summary(q) | dict(slope_by_policy=by_policy(q, slope), success_only=summary([r for r in q if r["unit"] < 1]))
     a = out["dose_1"]
-    return out | dict(passed=a["correlation"] >= 0.7 and 0.5 <= a["slope"] <= 1.5)
+    return out | dict(passed=a["correlation"] >= 0.7 and 0.6 <= a["slope"] <= 1.4)
 
 
 def h3(M, T, cfg):
