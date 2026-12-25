@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figure: what a one-unit shift of the noise does, for each set of k = 4 directions (experiment C2).
 
-  python scripts/figures/shift_effect.py    # results/c2_shift_effect/result.json -> paper/figures/shift_effect.pdf
+  python scripts/figures/shift_effect.py    # results/c2_shift_effect/result.json -> paper/phase_two/figures/shift_effect.pdf
 """
 import json
 import sys
@@ -33,5 +33,5 @@ for ax, (key, title) in zip(axes, PANELS):
     ax.set_title(title, loc="left"); ax.set_xlim(0, 25); ax.set_ylim(0, 18)
 axes[1].set_xlabel("change of the commanded hand motion (mm)")
 axes[0].set_ylabel("decisions in which\nthe gripper flips (%)")
-out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "paper/figures/shift_effect.pdf"
+out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "paper/phase_two/figures/shift_effect.pdf"
 fig.savefig(out); print(out)

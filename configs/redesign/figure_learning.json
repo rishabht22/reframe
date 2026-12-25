@@ -1,6 +1,6 @@
 {
  "ylabel": "Objective met (%)",
- "out": "paper/figures/learning.pdf",
+ "out": "paper/phase_two/figures/learning.pdf",
  "panels": [
   {
    "title": "Can (5000), success",

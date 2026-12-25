@@ -3,7 +3,7 @@
 
   python scripts/figures/episode.py measure --config configs/redesign/c1_can.json   # policy only -> results/<name>/episode.json
   python scripts/figures/episode.py render  --config configs/redesign/c1_can.json   # one simulator, replays the episode
-  python scripts/figures/episode.py plot    --config configs/redesign/c1_can.json   # -> paper/figures/episode.pdf
+  python scripts/figures/episode.py plot    --config configs/redesign/c1_can.json   # -> paper/phase_two/figures/episode.pdf
 
 The episode is the first successful one of experiment C1, not a hand-picked one.  Frames are taken at fixed events: the first
 decision, the largest gripper response before the object is lifted, the middle of transport, and the largest gripper response
@@ -116,7 +116,7 @@ def plot(cfg, src, camera, dst):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", choices=("measure", "render", "plot")); ap.add_argument("--config", required=True)
-    ap.add_argument("--camera", default="agentview"); ap.add_argument("--out", default=str(REPO / "paper/figures/episode.pdf"))
+    ap.add_argument("--camera", default="agentview"); ap.add_argument("--out", default=str(REPO / "paper/phase_two/figures/episode.pdf"))
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
     src = REPO / "results" / cfg["name"] / "episode.json"

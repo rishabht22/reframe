@@ -2,7 +2,7 @@
 """Figure: the same moment of a real episode continued with the noise shifted along one direction.
 
   python scripts/figures/directions.py simulate   # one simulator; -> artifacts/figures/directions.npz, results/c2_shift_effect/directions.json
-  python scripts/figures/directions.py plot       # -> paper/figures/directions.pdf
+  python scripts/figures/directions.py plot       # -> paper/phase_two/figures/directions.pdf
 
 The episode is the one of Fig. "episode" (the first successful C1 episode of Can, 5000 epochs), and the two moments are marked there:
 "about to grasp" and "carrying".  From each saved simulator state the frozen policy continues for four decisions (0.8 s) with its
@@ -101,7 +101,7 @@ def plot():
             ax.set_title(CASES[i][0], loc="left")
         if i % n == 0:
             ax.set_ylabel(r["moment"])
-    out = REPO / "paper/figures/directions.pdf"
+    out = REPO / "paper/phase_two/figures/directions.pdf"
     fig.savefig(out); print(out)
 
 if __name__ == "__main__":

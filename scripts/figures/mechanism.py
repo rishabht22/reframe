@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Two ablations.  a: AUC against the number of steered directions (E1).  b: success of the frozen policy when only a part of its noise is kept (C3).
 
-  python scripts/figures/mechanism.py [--only a|b]     # -> paper/figures/mechanism.pdf
+  python scripts/figures/mechanism.py [--only a|b]     # -> paper/phase_two/figures/mechanism.pdf
 
 a: means over five training seeds, bars are 95% t intervals.  b: 200 episodes per point, bars are 95% Wilson intervals; hollow marks give the
 share of episodes in which the can was lifted.
@@ -59,7 +59,7 @@ def noise(axes, table):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--only", choices="ab"); ap.add_argument("--out", default=str(REPO / "paper/figures/mechanism.pdf"))
+    ap.add_argument("--only", choices="ab"); ap.add_argument("--out", default=str(REPO / "paper/phase_two/figures/mechanism.pdf"))
     a = ap.parse_args()
     fig = plt.figure(figsize=(PAGE, 1.95))
     axes = [fig.add_axes((x, 0.21, w, 0.68)) for x, w in ((0.055, 0.215), (0.462, 0.16), (0.647, 0.16), (0.832, 0.16))]

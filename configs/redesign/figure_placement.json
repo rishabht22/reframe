@@ -11,7 +11,7 @@
   0.1975,
   0.4025
  ],
- "out": "paper/figures/placement.pdf",
+ "out": "paper/phase_two/figures/placement.pdf",
  "panels": [
   {
    "title": "Frozen policy",

@@ -1,6 +1,6 @@
 {
  "analysis": "results/confirmatory/analysis.json",
- "out": "paper/figures/performance.pdf",
+ "out": "paper/phase_two/figures/performance.pdf",
  "titles": {
   "D1": "Can (5000), success",
   "D2": "Can (8000), precise",

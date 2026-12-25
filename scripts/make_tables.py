@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The generated tables of the paper.
 
-  python scripts/make_tables.py [--check] [--only settings main own_noise less_noise]     # -> paper/tables/<name>.tex
+  python scripts/make_tables.py [--check] [--only settings main own_noise less_noise]     # -> paper/phase_two/tables/<name>.tex
 
 main.tex, from results/confirmatory/analysis.json and secondary.json.  Per setting: AUC and final score of the objective in percent, mean over training seeds, with the half width of the 95% t interval; for a new objective also the
 benchmark success after training.  A constant-noise search has no learning curve and so no AUC.  The best mean of a column is bold, which says nothing about significance.
@@ -94,9 +94,9 @@ if __name__ == "__main__":
     ap.add_argument("--check", action="store_true"); ap.add_argument("--only", nargs="*", choices=TABLES, default=list(TABLES))
     a, load = ap.parse_args(), lambda f: json.loads((REPO / "results" / f).read_text())
     for name in a.only:
-        text, dst = TABLES[name](), REPO / "paper/tables" / f"{name}.tex"
+        text, dst = TABLES[name](), REPO / "paper/phase_two/tables" / f"{name}.tex"
         if a.check and not (dst.exists() and dst.read_text() == text):
-            sys.exit(f"paper/tables/{name}.tex is out of date; run scripts/make_tables.py")
+            sys.exit(f"paper/phase_two/tables/{name}.tex is out of date; run scripts/make_tables.py")
         if not a.check:
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_text(text); print(dst)

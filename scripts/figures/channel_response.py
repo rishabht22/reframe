@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figure: what the ranked noise directions control (experiment C1).  Reads results/c1_*/result.json only.
 
-  python scripts/figures/channel_response.py        # writes paper/figures/channel_response.pdf
+  python scripts/figures/channel_response.py        # writes paper/phase_two/figures/channel_response.pdf
 """
 import json
 import sys
@@ -15,7 +15,7 @@ RUNS = (("c1_can", "Can (5000)"), ("c1_can_e8000", "Can (8000)"), ("c1_square", 
 ROWS = (("arm", "Arm response\nkept"), ("gripper", "Gripper response\nkept"))
 
 
-def main(out=REPO / "paper/figures/channel_response.pdf"):
+def main(out=REPO / "paper/phase_two/figures/channel_response.pdf"):
     fig, ax = plt.subplots(2, 3, figsize=(COLUMN, 2.35), sharex=True, sharey=True)
     for j, (run, title) in enumerate(RUNS):
         table = json.loads((REPO / "results" / run / "result.json").read_text())["table"]

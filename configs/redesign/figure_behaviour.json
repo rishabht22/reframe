@@ -1,6 +1,6 @@
 {
  "name": "figure_behaviour",
- "out": "paper/figures/behaviour.pdf",
+ "out": "paper/phase_two/figures/behaviour.pdf",
  "examples": [
   {"replay": "e3_d1_paths", "seed": 200, "method": "balanced_k4", "frozen": "not lifted", "adapted": "met", "title": "Benchmark success, Can (5000)"},
   {"replay": "e3_d2_paths", "seed": 200, "method": "balanced_k4", "frozen": "missed", "adapted": "met", "title": "Precise placement, Can (8000)", "region": true}
