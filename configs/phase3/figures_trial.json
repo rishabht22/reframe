@@ -23,6 +23,14 @@
   {
    "config": "configs/phase3/x10_rehearsal.json",
    "opened": true
+  },
+  {
+   "config": "configs/phase3/x12_hopper.json",
+   "opened": true
+  },
+  {
+   "config": "configs/phase3/y2_law.json",
+   "opened": false
   }
  ],
  "out": "artifacts/phase3/figures_trial",

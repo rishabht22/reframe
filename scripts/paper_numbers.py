@@ -1,0 +1,129 @@
+"""Every number and table of the paper, from committed result files.
+
+    python scripts/paper_numbers.py            writes paper/numbers.tex, paper/tables/*.tex and claim_manifest.json
+
+Needs results/stage_y.json (python scripts/stage_y.py) for the registered tests.  Numbers of a stage that is not finished are left out, so the paper does not compile with them.
+"""
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from law_table import rows, summary  # noqa: E402
+
+from reframe.generators.registry import CHECKPOINTS, load_generator  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+FAMILY = {"action": "action", "shift": "shift, all", "shift_raw4": "strongest 4", "shift_balanced4": "balanced 4", "shift_gripper4": "gripper 4", "shift_random4": "random 4", "constant": "constant"}
+CLAIMS = []
+
+
+def read(p):
+    p = ROOT / p
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def claim(name, value, text, source):
+    assert name.isalpha(), name
+    CLAIMS.append(dict(id=name, text=text, value=str(value), source=source, command="python scripts/paper_numbers.py", status="verified"))
+
+
+def pct(v, signed=False):
+    return f"{100 * v:+.0f}" if signed else f"{100 * v:.0f}"
+
+
+def measurements(spec):
+    """[(policy, opened, measurement, config)] in the order of the figure."""
+    out = []
+    for s in spec["measurements"]:
+        cfg = read(s["config"])
+        out += [(p, s["opened"], m, cfg) for p in cfg["policies"] if (m := read(f"results/{cfg['name']}/{p}.json"))]
+    order = list(spec["names"])
+    return sorted(out, key=lambda q: order.index(q[0]))
+
+
+def table_policies(M, spec):
+    L = []
+    for p, opened, m, cfg in M:
+        b = max((f for f in m["families"] if f in cfg["deployment"]["families"]), key=lambda f: m["families"][f]["r2"])       # as in the registered H4
+        e = m["families"][b]
+        half = read(f"results/{cfg['deployment']['name']}/{p}__half_noise.json")
+        froz = read(f"results/{cfg['deployment']['name']}/{p}__frozen.json")
+        best = read(f"results/{cfg['deployment']['name']}/{p}__{b}__c3.json")
+        f = (lambda v: f"{100 * v:.1f}") if m["binary"] else (lambda v: f"{v:,.0f}")
+        w = m.get("price") or (read(f"results/x12_check/{p}.json") or {}).get("price")                                     # the opened policies got it later
+        price = f"{w['mean']:.2f}" if w and w["mean"] is not None else "--"
+        L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, f"{e['r2']:.3f} [{e['ci'][0]:.3f}, {e['ci'][1]:.3f}]", FAMILY[b]]
+                            + [f(q["score"]) if q else "--" for q in (froz, best, half)]) + r" \\")
+    return "\n".join([r"\begin{tabular}{lrrrllrrr}", r"\toprule", r"Policy & Score & Start & Price & Best efficiency & Judge & Frozen & Judge, 3 nats & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+
+
+def table_families(M, spec):
+    F = [f for f in FAMILY if any(f in m["families"] for _, _, m, _ in M)]
+    L = [" & ".join([spec["names"][p] + ("$^*$" if o else "")] + [f"{m['families'][f]['r2']:.3f}".replace("-0.000", "0.000") if f in m["families"] else "--" for f in F]) + r" \\" for p, o, m, _ in M]
+    return "\n".join([r"\begin{tabular}{l" + "r" * len(F) + "}", r"\toprule", "Policy & " + " & ".join(FAMILY[f] for f in F) + r" \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+
+
+def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_manifest.json"):
+    spec = read(spec_path)
+    M = measurements(spec)
+    held, opened = [q for q in M if not q[1]], [q for q in M if q[1]]
+    law = {o: sum((rows(read(s["config"])) for s in spec["measurements"] if s["opened"] is o), []) for o in (True, False)}
+    # setting
+    pol = list(spec["names"])
+    dims = [load_generator(p).spec.noise_dim for p in pol]
+    claim("NPolicies", len(pol), "Number of released policies", "reframe/generators/registry.py")
+    claim("DimLow", min(dims), "Smallest noise dimension", "reframe/generators/registry.py"); claim("DimHigh", max(dims), "Largest noise dimension", "reframe/generators/registry.py")
+    y1 = read("configs/phase3/y1_recordings.json")
+    for n, v in (("NStarts", y1["starts"]), ("NRepeats", y1["repeats"]["default"]), ("NRepeatsTransport", y1["repeats"]["transport"]), ("NRepeatsLoco", y1["repeats"]["walker2d"])):
+        claim(n, v, "Recordings: starts or repeats", "configs/phase3/y1_recordings.json")
+    # law on the opened policies
+    word = {1: "One", 3: "Three"}
+    for tag, R, src in (("Dev", law[True], "results/x10_deploy, results/x12_deploy"), ("Held", law[False], "results/y2_deploy")):
+        for d in (1, 3):
+            q = [r for r in R if r["dose"] == d]
+            if len(q) > 2:
+                s = summary(q)
+                for k, fmt in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f"), ("n", "d")):
+                    claim(f"Law{tag}{word[d]}{k.replace('_', ' ').title().replace(' ', '')}", format(s[k], fmt), f"Law, {tag}, {d} nat: {k}", src)
+    ok = [m for _, _, m, _ in M if m["binary"]]
+    if len(M) == len(pol):
+        claim("FrozenLow", pct(min(m["score"] for m in ok)) + r"\%", "Lowest frozen success", "results/y2_law, results/x10_rehearsal")
+        claim("FrozenHigh", pct(max(m["score"] for m in ok)) + r"\%", "Highest frozen success", "results/y2_law, results/x10_rehearsal")
+    y = read("results/stage_y.json") or {}
+    src = "results/stage_y.json"
+    if "H1" in y:
+        s = list(y["H1"]["shares"].values())
+        claim("StartBelowHalf", y["H1"]["below_half"], "Held-back policies whose start share is below one half", src); claim("StartOf", y["H1"]["of"], "Held-back policies with a success rate", src)
+        for n, v in (("StartMedian", np.median(s)), ("StartLow", min(s)), ("StartHigh", max(s))):
+            claim(n, pct(max(v, 0)), "Start share, percent", src)
+        pr = [m["price"]["mean"] for _, o, m, _ in M if m["binary"] and not o and m["price"]["mean"] is not None]
+        claim("PriceMedian", f"{np.median(pr):.1f}", "Median over held-back policies of the average price", "results/y2_law"); claim("PriceHigh", f"{max(pr):.1f}", "Highest average price", "results/y2_law")
+        nv = [m["price"]["starts_never"] for _, o, m, _ in M if m["binary"] and not o]
+        claim("NeverHigh", pct(max(nv)), "Largest share of starts without a success, percent", "results/y2_law")
+        e = [max(v["r2"] for v in m["families"].values()) for _, o, m, _ in M if not o]
+        claim("EffLow", f"{100 * max(min(e), 0):.1f}", "Lowest best efficiency, percent", "results/y2_law"); claim("EffHigh", f"{100 * max(e):.1f}", "Highest best efficiency, percent", "results/y2_law")
+    if "H3" in y:
+        claim("TrainRho", f"{y['H3']['spearman']:.2f}", "Rank correlation of efficiency and gain of PPO", src)
+        for n, k in (("TrainRhoFrozen", "frozen success"), ("TrainRhoRoom", "room for improvement"), ("TrainRhoStart", "start share")):
+            claim(n, f"{y['H3']['rivals'][k]:.2f}", f"Rank correlation of {k} and gain of PPO", src)
+    if "H4" in y:
+        h = y["H4"]
+        for n, v in (("PickGain", h["mean"]["value"]), ("PickGainLow", h["mean"]["ci"][0]), ("PickGainHigh", h["mean"]["ci"][1]), ("PickWorst", h["worst"])):
+            claim(n, f"{v:.2f}", "Gain of the judge with the highest efficiency at 3 nats, standard deviations", src)
+    if "H5" in y:
+        claim("HalfClear", y["H5"]["clear"], "Policies on which half noise has a clear effect", src); claim("HalfAgree", y["H5"]["agree"], "of these, sign given by the noise energy", src)
+    o = ROOT / out
+    (o / "tables").mkdir(parents=True, exist_ok=True)
+    assert len({c["id"] for c in CLAIMS}) == len(CLAIMS)
+    (o / "numbers.tex").write_text("% written by scripts/paper_numbers.py\n" + "".join(f"\\newcommand{{\\{c['id']}}}{{{c['value']}}}\n" for c in CLAIMS))
+    (o / "tables" / "policies.tex").write_text(table_policies(M, spec) + "\n")
+    (o / "tables" / "families.tex").write_text(table_families(M, spec) + "\n")
+    (ROOT / manifest).write_text(json.dumps(dict(schema="Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status.", phase_two_manifest="paper/phase_two/claim_manifest.json", claims=CLAIMS), indent=1) + "\n")
+    print(len(CLAIMS), "numbers;", len(held), "held-back and", len(opened), "opened policies")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
