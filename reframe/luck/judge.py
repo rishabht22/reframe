@@ -1,8 +1,8 @@
 """One-shot controllers: everything is learned from recorded episodes of the frozen policy, nothing from new ones.
 
 ``Judge``: A(s, z) = how much better than average the outcome is after candidate z in state s, where z is the action chunk or the noise that
-produced it.  Fitted to outcome - V(s) by least squares.  A controller draws n noise vectors and keeps one of them.
-``Shift``: a noise controller mu(s), fitted to the same data by maximising the first-order gain E[(outcome - V(s)) x . mu(s)] - |mu(s)|^2 / (2 c).
+produced it.  Fitted to the residual of ``Logs`` by least squares.  A controller draws n noise vectors and keeps one of them.
+``Shift``: a noise controller mu(s), fitted to the same data by maximising the first-order gain E[residual x . mu(s)] - |mu(s)|^2 / (2 c).
 """
 from __future__ import annotations
 
@@ -16,21 +16,37 @@ def _net(i, o, h=256):
 
 
 class Logs:
-    """Recorded decisions of the frozen policy with the residual outcome - V(s); V comes from a critic that did not see the same start."""
+    """Recorded decisions of the frozen policy.  ``residual(rows)`` is what the controllers are fitted to."""
 
-    def __init__(self, gen, d, critic_epochs=6, seed=0):
-        from .critic import SuccessCritic
+    def __init__(self, gen, d, seed=0):
         self.gen, he = gen, gen.spec.execute
-        self.t = d["step"] * he
+        self.t, self.row, self.obs, self.seed = d["step"] * he, d["row"], d["obs"], seed
         self.horizon = int(self.t.max() + he)
         self.start = d["start"][d["row"]]
-        y = d["success"][d["row"]].astype(np.float32)
-        self.x = d["noise"].reshape(len(y), -1).astype(np.float32)
-        self.critic = SuccessCritic(seed=seed).fit(d["obs"], self.t, self.start, y, horizon=self.horizon, epochs=critic_epochs)
-        self.r = y - self.critic(d["obs"], self.t, self.start)
+        self.y = d["success"][d["row"]].astype(np.float32)
+        self.x = d["noise"].reshape(len(self.y), -1).astype(np.float32)
+        last = np.r_[np.flatnonzero(np.diff(self.row)), len(self.row) - 1]
+        self.end = last[np.searchsorted(last, np.arange(len(self.row)))]             # index of the last decision of the same episode
         self.S = self.state(d["obs"], self.t)
         self.a = self.actions(d["obs"], self.x)
         self.a_mean, self.a_std = self.a.mean(0), self.a.std(0).clip(1e-3)
+
+    def residual(self, rows=None, later: int | None = 4, epochs: int = 6):
+        """How much better the episode looks ``later`` decisions after this one than before it, V(s_later) - V(s); the outcome itself replaces
+        V(s_later) if the episode has ended, or always with ``later`` None.  V is learned from the starts in ``rows`` only, and a start is judged
+        by critics that did not see it, so nothing about other starts leaks in.  Returns an array over all decisions, NaN outside ``rows``."""
+        from .critic import SuccessCritic
+        rows = np.arange(len(self.y)) if rows is None else rows
+        g = np.unique(self.start[rows], return_inverse=True)[1]
+        V, out = np.full(len(self.y), np.nan), np.full(len(self.y), np.nan, np.float32)
+        V[rows] = SuccessCritic(seed=self.seed).fit(self.obs[rows], self.t[rows], g, self.y[rows], horizon=self.horizon, epochs=epochs)(self.obs[rows], self.t[rows], g)
+        nxt = self.y[rows].astype(float)
+        if later is not None:
+            j = rows + later
+            alive = j <= self.end[rows]
+            nxt[alive] = V[j[alive]]
+        out[rows] = nxt - V[rows]
+        return out
 
     def state(self, obs, t):
         o = self.gen.normalize_obs(torch.as_tensor(np.asarray(obs), dtype=torch.float32)).numpy()
@@ -42,12 +58,12 @@ class Logs:
 
 
 class Judge:
-    def __init__(self, logs: Logs, on: str, rows=None, members=3, epochs=5, lr=1e-3, decay=1e-2, batch=512, seed=0):
+    def __init__(self, logs: Logs, on: str, r, rows=None, members=3, epochs=5, lr=1e-3, decay=1e-2, batch=512, seed=0):
         assert on in ("action", "noise")
         self.logs, self.on, self.nets = logs, on, []
-        rows = np.arange(len(logs.r)) if rows is None else rows
+        rows = np.arange(len(logs.y)) if rows is None else rows
         X = torch.as_tensor(np.c_[logs.S, self._z(logs.a if on == "action" else logs.x)])
-        r = torch.as_tensor(logs.r)
+        r = torch.as_tensor(r)
         for m in range(members):
             torch.manual_seed(1000 * seed + m)
             g = np.random.default_rng(1000 * seed + m)
@@ -92,16 +108,16 @@ class Judge:
 
 
 class Shift:
-    def __init__(self, logs: Logs, rows=None, epochs=4, lr=3e-4, c=10.0, batch=1024, seed=0, U=None):
+    def __init__(self, logs: Logs, r, rows=None, epochs=4, lr=3e-4, c=10.0, batch=1024, seed=0, U=None):
         """``U`` [D, k] restricts the shift to these directions."""
         torch.manual_seed(seed)
         self.U = np.eye(logs.x.shape[1], dtype=np.float32) if U is None else np.asarray(U, dtype=np.float32)
         g, D = np.random.default_rng(seed), self.U.shape[1]
-        rows = np.arange(len(logs.r)) if rows is None else rows
+        rows = np.arange(len(logs.y)) if rows is None else rows
         self.logs, self.net = logs, nn.Sequential(nn.Linear(logs.S.shape[1], 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh(), nn.Linear(128, D))
         nn.init.zeros_(self.net[-1].weight); nn.init.zeros_(self.net[-1].bias)
         opt = torch.optim.AdamW(self.net.parameters(), lr=lr, weight_decay=1e-2)
-        S, x, r = torch.as_tensor(logs.S), torch.as_tensor(logs.x @ self.U), torch.as_tensor(logs.r)
+        S, x, r = torch.as_tensor(logs.S), torch.as_tensor(logs.x @ self.U), torch.as_tensor(r)
         for _ in range(epochs):
             p = g.permutation(rows)
             for i in range(0, len(p) - batch + 1, batch):

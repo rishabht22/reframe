@@ -29,9 +29,10 @@ def fitted(gen, policy, cfg, what, seed):
     if f.exists():
         return torch.load(f, weights_only=False)
     logs = Logs(gen, episodes(cfg["logs"], policy), seed=seed)
-    m = Shift(logs, seed=seed) if what == "shift" else Judge(logs, what, seed=seed)
+    r = logs.residual()
+    m = Shift(logs, r, seed=seed) if what == "shift" else Judge(logs, what, r, seed=seed)
     keep = dict(vars(logs))
-    for k in ("gen", "x", "a", "S", "r", "start", "t"):        # large arrays are not needed to act
+    for k in ("gen", "x", "a", "S", "y", "start", "t", "obs", "row", "end"):        # large arrays are not needed to act
         logs.__dict__.pop(k, None)
     f.parent.mkdir(parents=True, exist_ok=True)
     tmp = f.with_suffix(f".{os.getpid()}.tmp")

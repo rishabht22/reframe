@@ -27,23 +27,25 @@ def dose(logw, cost, hi=1e4):
     return float(np.sqrt(2 * cost / logw))
 
 
-def main(name, policy, M=16, seed=0):
+def main(name, policy, M=8, seed=0):
     torch.set_num_threads(1)
     gen, t0 = load_generator(policy), time.time()
     d = episodes(name, policy)
     y, row, start = d["success"].astype(float), d["row"], d["start"]
     L = Logs(gen, d, seed=seed)
-    n, D, N = len(y), L.x.shape[1], len(L.r)
+    n, D, N = len(y), L.x.shape[1], len(L.y)
     r = np.random.default_rng(seed)
     alt = r.standard_normal((N, M, D)).astype(np.float32)
-    print(f"{policy}: {n} episodes, {N} decisions, critic ready {time.time() - t0:.0f} s", flush=True)
+    print(f"{policy}: {n} episodes, {N} decisions, recordings ready {time.time() - t0:.0f} s", flush=True)
     a_alt = L.actions(np.repeat(d["obs"], M, 0), alt.reshape(-1, D)).reshape(N, M, -1)
     print(f"  candidates decoded {time.time() - t0:.0f} s", flush=True)
     i = r.choice(N, min(1024, N), replace=False)
     R = responses(gen, d["obs"][i], L.x[i])
     bases = {f"shift_{m}4": top_basis(ranking_matrix(R, m, gen.spec.action_dim), 4) for m in ("raw", "balanced", "gripper")}
     bases["shift_random4"] = np.linalg.qr(r.standard_normal((D, 4)))[0]
-    fold = L.start % 2
+    fold = np.unique(L.start, return_inverse=True)[1] % 2
+    r_fit = {f: L.residual(np.flatnonzero(fold == f)) for f in (0, 1)}
+    assert not any(np.isfinite(r_fit[f][fold != f]).any() for f in (0, 1))
     out = dict(policy=policy, episodes=n, decisions_per_episode=N / n, success=float(y.mean()), judges={})
     v0 = np.array([y[start == s].mean() for s in np.unique(start)])
     for j in ("action", "noise", "shift", *bases, "constant"):
@@ -51,12 +53,12 @@ def main(name, policy, M=16, seed=0):
         for f in (0, 1):
             tr, te = np.flatnonzero(fold == f), np.flatnonzero(fold != f)
             if j in ("action", "noise"):
-                q = Judge(L, j, rows=tr, seed=seed)
+                q = Judge(L, j, r_fit[f], rows=tr, seed=seed)
                 z, za = (L.a, a_alt) if j == "action" else (L.x, alt)
                 sq[te] = np.concatenate([q(L.S[b], za[b]) for b in np.array_split(te, max(len(te) // 8192, 1))])
                 A[te] = q(L.S[te], z[te][:, None])[:, 0]
             else:
-                mu = np.repeat((L.r[tr, None] * L.x[tr]).mean(0)[None], len(te), 0) if j == "constant" else Shift(L, rows=tr, seed=seed, U=bases.get(j))(L.S[te])
+                mu = np.repeat((r_fit[f][tr, None] * L.x[tr]).mean(0)[None], len(te), 0) if j == "constant" else Shift(L, r_fit[f], rows=tr, seed=seed, U=bases.get(j))(L.S[te])
                 A[te] = (mu * L.x[te]).sum(1)
                 sq[te] = np.einsum("nmd,nd->nm", alt[te], mu)
         m = sq.mean(1)

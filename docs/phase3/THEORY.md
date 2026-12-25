@@ -1,0 +1,81 @@
+# You can only steer what you can predict: the theory in plain steps
+
+Working document of phase three (exploratory). Code: `reframe/luck/limits.py`, `law.py`, `energy.py`; checks on solvable cases: `tests/luck/`.
+
+## 0. Setting
+
+- A frozen policy turns the state `s` and fresh noise `x ~ N(0, I)` into an action chunk. An episode has a random start `s0` and noises `x_1, x_2, ...`.
+  The simulator adds no randomness of its own, so start and noises decide everything. The outcome `y` is 1 (success) or 0.
+- `V(s)`: success probability of the frozen policy from state `s`. `p = E V(s0)`: its success rate.
+- `A*(s, x) = P(success | s, x) - V(s)`: how much this noise vector helps or hurts. Its average over `x` is zero.
+- A **controller** replaces the noise distribution by its own. Its **cost** `c` is the KL divergence between its noise and the frozen noise, added up over
+  the episode, in nats. Every method that steers through the noise is a controller in this sense.
+
+## 1. Luck adds up exactly
+
+`y - p = [V(s0) - p] + sum_t A*(s_t, x_t) `
+
+The terms are uncorrelated, because each one has mean zero given everything before it. So the variances add:
+
+`p(1 - p) = Var V(s0) + sum_t E A*(s_t, x_t)^2` = start luck + noise luck.
+
+A noise controller cannot touch the first part.
+
+## 2. The price of success
+
+**Bound.** For every start and every controller, `kl(J(s0) || V(s0)) <= c(s0)`, where `kl` is the KL divergence between two coins.
+*Why:* the outcome is a function of start and noise, and processing data never increases a KL divergence.
+
+**It is tight.** Drawing noise from the frozen policy *conditioned on success* gives `J = 1` at cost `-log V(s0)`, which is what the bound demands.
+
+Consequences: a start with `V = 0` cannot be repaired at any cost; certain success costs `-log V(s0)` nats, less than one nat when `V > 0.37`.
+
+## 3. The efficiency law
+
+A **judge** is any centred score `A(s, x)`. Its controller draws `x` with density proportional to `exp(lam A(s, x))` times the frozen density. A shift of the
+mean by `mu(s)` is the judge `mu(s) . x`; choosing among candidates with a critic is a judge too. Let `Z = sum_t A(s_t, x_t)` over an episode of the *frozen* policy.
+
+For small `lam`: gain `J - p = lam Cov(y, Z)`, cost `c = lam^2 Var(Z) / 2`. Dividing,
+
+`kl(J || p) / c  ->  Corr(y, Z)^2 = R2`.
+
+*Why:* the density ratio of an episode is `1 + lam Z + ...`, so the change of the mean of `y` is `lam E[y Z]`; the KL of a small tilt is half its variance; and
+`kl(p + d || p) = d^2 / (2 p (1 - p)) + ...`.
+
+In words: **the share of a controller's nats that buys success equals the share of the outcome's variance that its judge predicts.** Both are measured on
+recorded episodes. The best judge is `A*`; it reaches 1 minus the share of start luck. Everything else is lost to one of these:
+
+1. the start (cannot be steered);
+2. the family (a shift sees only the linear part of `A*`; `k` directions see only their part of the gradient `g(s) = E[x A*(s, x)]`);
+3. what the judge has learned from limited data.
+
+## 4. Why few directions can help although they contain less
+
+Let a family have true efficiency `eta` and `d` parameters, fitted on `N` episodes. The fitted parameters are truth plus noise of size `1/N` each (in units of the
+outcome's variance), so on new episodes
+
+`eta_learned = eta^2 / (eta + d / N)`.
+
+A family with fewer directions has a smaller `eta` and a smaller `d`. With little data the second effect wins, with much data the first. Directions that hold much
+of `|g|^2` (the *steering energy*) are the ones to keep; how strongly a direction moves the action matters only as far as it goes along with that.
+
+## 5. Testing a controller without running it
+
+The frozen policy's noise density is known exactly, and so is the controller's. The success of a cheap controller can therefore be computed from recorded episodes with
+importance weights `exp(sum_t log q/p)`. The effective number of episodes shrinks roughly like `exp(-2c)`: controllers of about one nat can be tested on paper, controllers of
+twenty cannot. Section 2 says that one nat is often enough.
+
+## What is known already
+
+- KL limits for noise steering: LP-DS (2606.01151). Not new here.
+- The gain of the best small step under a KL limit is the natural gradient's (Kakade 2001); regressing returns on summed scores is the episodic natural actor-critic (Peters and
+  Schaal 2008). New here, as far as our searches show: normalising by the outcome's variance, which turns it into an efficiency with a hard limit of one, the
+  start/noise split for released policies, and its use to compare steering interfaces before training.
+- Conditioning on success is the optimal control as inference view (Todorov, Kappen, Levine 2018).
+- Splitting returns into skill and luck: Pan and Schoelkopf, ICLR 2024 (2402.12874).
+
+## Limits
+
+- The law is about small doses. At larger doses the curve bends, and a learned judge is asked about noise it has never seen; on Can, 133 nats spent on the best of 16
+  candidates lowered success from 0.51 to 0.16.
+- Nats are not robot time. A controller with a poor efficiency can still learn quickly if each update is cheap to estimate. Section 4 is the link, and only a rough one.
