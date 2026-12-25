@@ -171,6 +171,7 @@ class FrozenDiffusionGenerator(nn.Module):
     def __init__(self, spec: GeneratorSpec, checkpoint_path, normalization_path, device="cpu"):
         super().__init__()
         self.spec = spec
+        self.noise_scale = 1.0                    # a quieter policy: registry names like can_dppo_e5000@0.5
         self.checkpoint_path = str(checkpoint_path)
         self.normalization_path = str(normalization_path)
         self.checkpoint_sha256 = sha256_file(checkpoint_path)
@@ -225,7 +226,7 @@ class FrozenDiffusionGenerator(nn.Module):
         """DDIM(eta=0) from x_T = x. Returns actions in the normalised [-1, 1] space."""
         sp = self.spec
         B = x.shape[0]
-        x = x.reshape(B, sp.horizon, sp.action_dim)
+        x = x.reshape(B, sp.horizon, sp.action_dim) * self.noise_scale
         for i in range(sp.ddim_steps):
             tb = torch.full((B,), int(self.ddim_t[i]), device=x.device, dtype=torch.long)
             eps = self.net(x, tb, s_norm)

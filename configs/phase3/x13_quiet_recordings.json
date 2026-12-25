@@ -1,0 +1,18 @@
+{
+ "name": "x13_quiet_recordings",
+ "stage": "exploratory",
+ "seed": 306,
+ "slots": 8,
+ "starts": 128,
+ "repeats": {
+  "default": 24,
+  "hopper": 32
+ },
+ "blocks": 16,
+ "policies": [
+  "can_dppo_e5000@0.5",
+  "can_dppo_e8000@0.5",
+  "square_dsrl_td100_e3000@0.5",
+  "hopper@0.5"
+ ]
+}

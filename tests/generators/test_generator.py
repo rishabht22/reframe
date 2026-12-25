@@ -106,3 +106,11 @@ def test_decoder_shapes_all():
         assert gen.decode(s, x).shape == (3, sp.horizon, sp.action_dim) and sp.noise_dim == sp.horizon * sp.action_dim
         if n in ("can_dppo_e5000", "can_dppo_e8000", "square_dppo_td20_e8000", "square_dsrl_td100_e3000", "lift_dppo_e5000", "lift_dppo_e8000"):
             assert (sp.horizon, sp.action_dim) == (4, 7)
+
+
+def test_quiet_policy_is_the_same_policy_with_scaled_noise():
+    from reframe.generators.registry import max_episode_steps, task_of
+    a, b = load_generator("can_dppo_e5000"), load_generator("can_dppo_e5000@0.5")
+    s, x = _inputs(a, 5)
+    assert torch.equal(b.decode(s, x), a.decode(s, 0.5 * x)) and not torch.equal(b.decode(s, x), a.decode(s, x))
+    assert task_of("can_dppo_e5000@0.5") == "can" and max_episode_steps("can_dppo_e5000@0.5") == 300 and a.checkpoint_sha256 == b.checkpoint_sha256

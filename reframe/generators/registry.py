@@ -51,15 +51,23 @@ CHECKPOINTS = {
 # lift_dppo_e5000 / can_dppo_e5000 are byte-identical to the DSRL-folder files (same SHA-256).
 
 
+def _entry(name):
+    """``can_dppo_e5000@0.5`` is the same policy with half of its noise.  It counts as a policy of its own: its noise is again N(0, I) and is scaled inside the policy."""
+    base, _, scale = name.partition("@")
+    return CHECKPOINTS[base], float(scale or 1)
+
+
 def load_generator(name: str, ddim_steps: int = 8, device="cpu", weights="ema") -> FrozenDiffusionGenerator:
-    task, ck, nz, kw, _ = CHECKPOINTS[name]
+    (task, ck, nz, kw, _), scale = _entry(name)
     spec = _lowdim(ddim_steps=ddim_steps, weights=weights, **kw)
-    return FrozenDiffusionGenerator(spec, CKPT_ROOT / ck, CKPT_ROOT / nz, device=device)
+    gen = FrozenDiffusionGenerator(spec, CKPT_ROOT / ck, CKPT_ROOT / nz, device=device)
+    gen.noise_scale = scale
+    return gen
 
 
 def task_of(name):
-    return CHECKPOINTS[name][0]
+    return _entry(name)[0][0]
 
 
 def max_episode_steps(name):
-    return CHECKPOINTS[name][4]
+    return _entry(name)[0][4]

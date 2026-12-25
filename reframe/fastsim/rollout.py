@@ -69,9 +69,9 @@ def held(s: float = 1.0):
 
 def make(name: str, slots: int = 8):
     """(generator, simulator) of a released policy."""
-    from reframe.generators.registry import CHECKPOINTS, load_generator
+    from reframe.generators.registry import load_generator, max_episode_steps, task_of
     torch.set_num_threads(1)
-    task = CHECKPOINTS[name][0]
+    task = task_of(name)
     if task in LOCOMOTION:
-        return load_generator(name), LocoSim(task, slots, max_steps=CHECKPOINTS[name][4])
-    return load_generator(name), FastSim(task, slots, max_steps=CHECKPOINTS[name][4])
+        return load_generator(name), LocoSim(task, slots, max_steps=max_episode_steps(name))
+    return load_generator(name), FastSim(task, slots, max_steps=max_episode_steps(name))
