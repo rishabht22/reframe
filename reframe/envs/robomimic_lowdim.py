@@ -20,7 +20,8 @@ import numpy as np
 
 OBS_KEYS = ("robot0_eef_pos", "robot0_eef_quat", "robot0_gripper_qpos", "object-state")
 _META_DIR = Path(__file__).parent / "env_meta"
-TASKS = {"lift": ("lift.json", 300), "can": ("can.json", 300), "square": ("square.json", 400)}
+TASKS = {"lift": ("lift.json", 300), "can": ("can.json", 300), "square": ("square.json", 400), "transport": ("transport.json", 800)}
+TWO_ARM_KEYS = (*OBS_KEYS[:3], "robot1_eef_pos", "robot1_eef_quat", "robot1_gripper_qpos", "object-state")   # order of the released policies
 
 
 @dataclass
@@ -60,7 +61,8 @@ class RobomimicLowdimEnv:
     # ------------------------------------------------------------------ helpers
     @staticmethod
     def _flat(ob) -> np.ndarray:
-        return np.concatenate([np.asarray(ob[k], dtype=np.float64).ravel() for k in OBS_KEYS])
+        keys = TWO_ARM_KEYS if "robot1_eef_pos" in ob else OBS_KEYS
+        return np.concatenate([np.asarray(ob[k], dtype=np.float64).ravel() for k in keys])
 
     @property
     def obs_dim(self) -> int:

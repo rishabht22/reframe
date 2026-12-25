@@ -77,6 +77,8 @@ and tuning effort. All of them receive the same inputs.
 | First phase (never reused) | 0 to 32 |
 | Development (stage B) | 100 to 109 |
 | Confirmatory (stages D and E) | 200 to 209 |
+| Phase three, exploratory (stage X, D-055) | 300 to 399 |
+| Phase three, confirmatory (stage Y, D-055) | 400 to 449 |
 
 Evaluation and source-data episodes use new seed streams tagged `redesign-v1`. Objectives are split into source, validation
 and held-out sets in version 1.0, before confirmatory runs.

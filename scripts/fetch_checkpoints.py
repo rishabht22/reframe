@@ -4,7 +4,7 @@ Sources and hashes: docs/environment/CHECKPOINTS.md.  Files go to ``reframe.path
 that does not match its recorded hash is moved aside as ``*.mismatch`` and the script exits with an error.
 
     python scripts/fetch_checkpoints.py            # Can and Square (needed by the experiments)
-    python scripts/fetch_checkpoints.py --all      # also Lift
+    python scripts/fetch_checkpoints.py --all      # also Lift, Transport, one-step chunks and U-Nets
 """
 import argparse
 import sys
@@ -29,6 +29,21 @@ LIFT = {
     "dppo_drive/norm_lift/normalization.npz": ("1d3WjwRds-7I5bBFpZuY27OT9ycb8r_QM", 1434, "efb4f8faf17849b24ffc6a9e375370a7429346d92fc28494680623e77298984c"),
 }
 
+MORE = {                                                   # added on 2026-12-25 for the second paper phase
+    "dppo_drive/lift/lift_unet.pt": ("1T-NGgBmT-UmcVWADygXj873IyWLewvsU", 5300623, "8cd052c3c98553ec227bc2156be3af0cdb6144bd75ae60a93d79591441a360c0"),
+    "dppo_drive/can/can_unet.pt": ("1s346KCe2aar_tXX7u8rzjRF3kpwVpH5c", 5331343, "365b3d84a27e841f27b50d2ae304b234514ae31970e056f777d668f27f7de4df"),
+    "dppo_drive/square/square_unet.pt": ("11IEgQe0LFI23hn1Cwf6Z_YfJdDilVc0z", 13100111, "ae2f31de0f5be4fee92690eb4a4020a86041b9dd7f5dced5fe3e48f9f59944d3"),
+    "dppo_drive/transport/transport_unet.pt": ("1MNGT8j9x1uudugGUcia-xwP_7f7xVY4K", 13567567, "4637f59a86ecf8c8c647107700e09a283b226f560ecf41ad379d5cd15937d966"),
+    "dppo_drive/transport/transport_mlp.pt": ("1240FmcDPg_VyXReEtePjBN4MML-OT21C", 19425707, "141e0178b2b31d4c0fce505f0e62ab3e59efe7e924ff3d492a9f59ea2afb7485"),
+    "dppo_drive/can/can_ta1_ph.pt": ("1Ze86hw2E0jJinn3Vx683JQ10Gq5FIJad", 4441698, "1bb0372265658d2d2d2c463636cab87130db03c591db5502583481e8858439a0"),
+    "dppo_drive/can/can_ta1_mh.pt": ("1pEs1cK1x5obAtJA9pFSN1CWG79gNhH24", 4441698, "71ae98667f9681a2b48b27dace9c55973fac4acb01785d8f839bc8fff16ea3b6"),
+    "dppo_drive/square/square_ta1_ph.pt": ("1_Jnz14ySxqbtZa9IIEWkXqy5_-EwJLBw", 18110370, "31a2cf7626cd8cc92c0b48d7ffc66926f39cbadef4717b74a7be2e8d4202babc"),
+    "dppo_drive/square/square_ta1_mh.pt": ("1ks1PnUBvFVWPnpGnYL8_eIfLNeGZbv1p", 18110370, "aa6c0500f65a7d37007c26a6d698fcca3367b07f85dbfa00333eeb4d645c3d80"),
+    "dppo_drive/norm_transport/normalization.npz": ("1EmC80gIgLoqQ8kRPH5r0mDVqX6NqHO3p", 2186, "f6b893bdee28ab798c1d4293d7de565db61680c57d8909d5c046771a027e5296"),
+    "dppo_drive/norm_can_ph/normalization.npz": ("1y04FAEXgK6UlZuDiQzTumS9lz-Ufn47B", 1133, "fb81411e83124a3072efaba223d23428f8c692a8f4f2699f2156aef8d8605473"),
+    "dppo_drive/norm_square_ph/normalization.npz": ("1_75UM0frCZVtcROgfWsdJ0FstToZd1b5", 1136, "b6a2bedc7cd4bc40129c51e531eec12f948339472b4f04e1d00fedf34bf2f4a3"),
+}
+
 
 def verify(path, size, sha):
     return path.exists() and path.stat().st_size == size and sha256_file(path) == sha
@@ -36,10 +51,10 @@ def verify(path, size, sha):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--all", action="store_true", help="also fetch the Lift files")
+    ap.add_argument("--all", action="store_true", help="also fetch the Lift, Transport, one-step and U-Net policies")
     a = ap.parse_args()
     bad = []
-    for rel, (fid, size, sha) in {**FILES, **(LIFT if a.all else {})}.items():
+    for rel, (fid, size, sha) in {**FILES, **({**LIFT, **MORE} if a.all else {})}.items():
         p = CKPT_ROOT / rel
         if verify(p, size, sha):
             print("ok (present)", rel)

@@ -1,0 +1,70 @@
+"""Episodes of a frozen policy on ``FastSim``, many slots in one process, with a rule that sets the noise."""
+from __future__ import annotations
+
+import numpy as np
+import torch
+
+from .sim import FastSim
+
+STREAMS = dict(start=0, noise=1, train_start=2, train_noise=3, network=4, minibatch=5, branch=6, continuation=7, select=8)
+
+
+def rng(seed: int, stream: str, *idx) -> np.random.Generator:
+    """Independent generator for (phase three, seed, stream, index)."""
+    return np.random.default_rng(np.random.SeedSequence([20261225, int(seed)], spawn_key=(STREAMS[stream], *map(int, idx))))
+
+
+def start_seed(seed: int, i: int, stream: str = "start") -> int:
+    return int(np.random.SeedSequence([20261225, int(seed)], spawn_key=(STREAMS[stream], int(i))).generate_state(1)[0])
+
+
+def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=False):
+    """Run the episodes with these indices.  ``noise_rule(obs [m, ds], eps [m, D], first [m, D]) -> w [m, D]`` maps fresh Gaussian noise (and the
+    episode's first noise vector) to the policy's noise.  The same (seed, episode) has the same start and the same noise for every rule."""
+    he, D = gen.spec.execute, gen.spec.noise_dim
+    todo, rows, live = list(episodes), [], {}
+    while todo or live:
+        for i in range(sim.n):
+            if i not in live and todo:
+                e = todo.pop(0)
+                g = rng(seed, "noise", e)
+                live[i] = dict(e=e, g=g, obs=sim.reset(i, start_seed(seed, e)), first=None, log=[], trace=[])
+        ids = list(live)
+        eps = np.stack([live[i]["g"].standard_normal(D) for i in ids]).astype(np.float32)
+        for i, x in zip(ids, eps):
+            if live[i]["first"] is None:
+                live[i]["first"] = x
+        obs = np.stack([live[i]["obs"] for i in ids])
+        w = np.asarray(noise_rule(obs, eps, np.stack([live[i]["first"] for i in ids])), dtype=np.float32)
+        act = gen.decode(obs, w).numpy()
+        for j, i in enumerate(ids):
+            r, v = sim.step_chunk(i, act[j, :he]), live[i]
+            if record:
+                v["log"].append((v["obs"], w[j]))
+            v["obs"] = r.obs
+            v["trace"].append(r.trace)
+            if r.done:
+                t = np.concatenate(v["trace"])
+                row = dict(episode=v["e"], success=r.success, length=len(t), end=t[-1, :3].round(5).tolist(), peak=float(t[:, 2].max()), rise=float(t[:, 2].max() - t[0, 2]))
+                if record:
+                    row |= dict(obs=np.stack([a for a, _ in v["log"]]), noise=np.stack([b for _, b in v["log"]]))
+                rows.append(row)
+                del live[i]
+    return sorted(rows, key=lambda r: r["episode"])
+
+
+# ---------------------------------------------------------------- noise rules without learning
+def scale(s: float):
+    return lambda obs, eps, first: s * eps
+
+
+def held(s: float = 1.0):
+    """One noise vector for the whole episode."""
+    return lambda obs, eps, first: s * first
+
+
+def make(name: str, slots: int = 8):
+    """(generator, simulator) of a released policy."""
+    from reframe.generators.registry import CHECKPOINTS, load_generator
+    torch.set_num_threads(1)
+    return load_generator(name), FastSim(CHECKPOINTS[name][0], slots, max_steps=CHECKPOINTS[name][4])

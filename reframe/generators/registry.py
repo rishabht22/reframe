@@ -29,6 +29,20 @@ CHECKPOINTS = {
                                dict(obs_dim=23, denoising_steps=20, **_SQ20), 400),
     "square_dsrl_td100_e3000": ("square", _SQ_TD100, "dsrl_drive/robomimic/square/normalization.npz",
                                 dict(obs_dim=23, denoising_steps=100, **_SQ20), 400),
+    # action chunks of one step; "mh" = demonstrations of mixed quality, "ph" = one skilled operator
+    "can_mh_h1": ("can", "dppo_drive/can/can_ta1_mh.pt", "dppo_drive/norm_can/normalization.npz", dict(obs_dim=23, horizon=1), 300),
+    "can_ph_h1": ("can", "dppo_drive/can/can_ta1_ph.pt", "dppo_drive/norm_can_ph/normalization.npz", dict(obs_dim=23, horizon=1), 300),
+    "square_mh_h1": ("square", "dppo_drive/square/square_ta1_mh.pt", "dppo_drive/norm_square/normalization.npz", dict(obs_dim=23, horizon=1, **_SQ20), 400),
+    "square_ph_h1": ("square", "dppo_drive/square/square_ta1_ph.pt", "dppo_drive/norm_square_ph/normalization.npz", dict(obs_dim=23, horizon=1, **_SQ20), 400),
+    # two arms, chunks of eight steps, 112 noise coordinates
+    "transport_mlp": ("transport", "dppo_drive/transport/transport_mlp.pt", "dppo_drive/norm_transport/normalization.npz",
+                      dict(obs_dim=59, action_dim=14, horizon=8, time_dim=32, mlp_dims=(1024, 1024, 1024)), 800),
+    # U-Net policies
+    "lift_unet": ("lift", "dppo_drive/lift/lift_unet.pt", "dppo_drive/norm_lift/normalization.npz", dict(obs_dim=19, unet_dim=40), 300),
+    "can_unet": ("can", "dppo_drive/can/can_unet.pt", "dppo_drive/norm_can/normalization.npz", dict(obs_dim=23, unet_dim=40), 300),
+    "square_unet": ("square", "dppo_drive/square/square_unet.pt", "dppo_drive/norm_square/normalization.npz", dict(obs_dim=23, unet_dim=64), 400),
+    "transport_unet": ("transport", "dppo_drive/transport/transport_unet.pt", "dppo_drive/norm_transport/normalization.npz",
+                       dict(obs_dim=59, action_dim=14, horizon=16, act_steps=8, unet_dim=64), 800),
 }
 # lift_dppo_e5000 / can_dppo_e5000 are byte-identical to the DSRL-folder files (same SHA-256).
 

@@ -690,3 +690,17 @@ Entries above this line belong to the first phase and are not edited. They bind 
   still the only place that mentions AI tools. One sentence in it can only be written by the owner: what they checked themselves.
 - Scope of the title: it is about steering very few directions. With eight directions the two rankings do not differ, and the paper says so.
 - Status: active
+
+### D-055: Phase three. A broader question, a fast simulator and more policies
+- Date: 2026-12-25, 04:00 UTC. Authority: the owner's goal of this day ("keep working and improving the idea and tests ... full control to edit the full project and make everything more significant,
+  and the title and paper idea more significant"). The integrity rules of `REFRAME_REDESIGN.md` stay in force. The finished paper of phase two is kept in git (commit 4edd5ab).
+- Reason: phase two answers a narrow question on one task family (Can), with 100,000 training steps, and its advantage is gone at eight directions. Half of the noise alone matched the trained controllers on the original task.
+- Working question: **which part of a frozen diffusion policy's noise decides the outcome, can that be measured before any training, and does the measurement tell where and how noise steering will work?**
+  The rankings of phase two (how strongly noise moves the *action*) are one guess at this. The value of the outcome is what matters, so we measure it directly, by restarting the simulator from the same state with different noise.
+- Tools, both new: (1) `reframe/fastsim`, robosuite's control loop in C, about seven times faster; it must agree with robosuite step by step before the first contacts and in success rate over many episodes, or it is not used.
+  (2) nine more released DPPO policies: chunks of 1, 8 and 16 steps, two-arm Transport, single-operator demonstrations, U-Nets (`scripts/fetch_checkpoints.py --all`).
+- **Stage X, exploratory.** Seeds 300 to 399 only. Free to look, to fail and to change direction; no claim of the paper may rest on these runs, and the paper says that the idea came from them. Everything run is listed in `EXPERIMENTS.md`.
+- **Stage Y, confirmatory.** Seeds 400 to 449, unused until a protocol with predictions and pass rules is committed. Settings used for confirmation include policies on which no training was done in stage X.
+- The first phase's sealed splits stay closed. Its seeds (0 to 32) and those of phase two (100 to 109, 200 to 209) are not reused for new claims; their published results may be used as development evidence for the new idea.
+- Alternatives rejected: adding only a second task to the existing paper (breadth without a larger idea); paid GPUs (not allowed).
+- Status: active

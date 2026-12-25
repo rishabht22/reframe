@@ -50,6 +50,12 @@ class GeneratorSpec:
     final_action_clip: float | None = None
     randn_clip: float | None = 3.0  # recorded for documentation; irrelevant at eta=0
     weights: str = "ema"  # which state dict of the checkpoint ("ema" or "model")
+    unet_dim: int | None = None  # base width of the released U-Net; None = MLP
+    act_steps: int | None = None  # executed steps of the chunk; None = all of them
+
+    @property
+    def execute(self) -> int:
+        return self.horizon if self.act_steps is None else self.act_steps
 
     @property
     def noise_dim(self) -> int:
@@ -171,7 +177,11 @@ class FrozenDiffusionGenerator(nn.Module):
         ck = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
         self.epoch = int(ck.get("epoch", -1))
         sd = {k[len("network."):]: v for k, v in ck[spec.weights].items() if k.startswith("network.")}
-        self.net = DiffusionMLPNet(spec)
+        if spec.unet_dim:
+            from .unet import DiffusionUNetNet
+            self.net = DiffusionUNetNet(spec, _SinPosEmb)
+        else:
+            self.net = DiffusionMLPNet(spec)
         self.net.load_state_dict(sd, strict=True)
         nz = np.load(normalization_path)
         for k in ("obs_min", "obs_max", "action_min", "action_max"):

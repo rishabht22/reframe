@@ -1,6 +1,15 @@
 # Where the work stands
 
-Updated 2026-12-24, 21:40 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-25, 04:00 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+
+## Phase three (since 2026-12-25, D-055) - read this part first
+
+The owner asked for a more significant idea and stronger results. The finished paper of phase two is in git at 4edd5ab. Phase three asks which part of the noise decides the outcome and whether that can be measured
+before training. Stage X (exploratory, seeds 300-399) is running; stage Y (confirmatory, seeds 400-449) must not start before its protocol is committed. New tools: `reframe/fastsim`, more policies in `reframe/generators/registry.py`.
+
+**Next action:** validate `reframe/fastsim` in success rate, then measure noise treatments and the value of noise directions on all policies (task list in `EXPERIMENTS.md`, "Stage X").
+
+# Phase two (finished)
 
 ## State
 
