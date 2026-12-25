@@ -50,6 +50,11 @@ def predicted(p, r2, cost):
     return float((lo + hi) / 2)
 
 
+def predicted_score(mean, var, r2, cost):
+    """The same for a real-valued score: gain^2 / (2 var) = r2 * cost."""
+    return float(mean + np.sqrt(2 * max(r2, 0.0) * cost * var))
+
+
 def replayed(y, logw):
     """Success of a controller from the frozen policy's episodes alone, by importance weights: ``logw`` [E] is the log density ratio of the
     controller's noise to the frozen noise, summed over the episode.  Returns the self-normalised estimate, its standard error, the effective number of

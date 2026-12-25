@@ -1,0 +1,14 @@
+{
+ "name": "x3_hopper",
+ "stage": "exploratory",
+ "seed": 301,
+ "slots": 8,
+ "starts": 128,
+ "repeats": {
+  "default": 32
+ },
+ "blocks": 16,
+ "policies": [
+  "hopper"
+ ]
+}

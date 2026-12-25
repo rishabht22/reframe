@@ -1,6 +1,6 @@
-"""Predicted against measured success of the deployed controllers (results/x7_law against results/<deployment>).
+"""Predicted against measured success of the deployed controllers (results/<law> against results/<deployment>).
 
-    python scripts/law_table.py x8_deploy
+    python scripts/law_table.py x8_deploy [x7_law]
 """
 import json
 import sys
@@ -8,28 +8,28 @@ from pathlib import Path
 
 import numpy as np
 
-from reframe.luck.law import predicted
+from reframe.luck.law import predicted, predicted_score
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def rows(name):
+def rows(name, law_name="x7_law"):
     out = []
     for f in sorted((ROOT / "results" / name).glob("*__c*.json")):
         d = json.loads(f.read_text())
         base = json.loads((f.parent / f"{d['policy']}__frozen.json").read_text())
-        law = json.loads((ROOT / "results" / "x7_law" / f"{d['policy']}.json").read_text())
+        law = json.loads((ROOT / "results" / law_name / f"{d['policy']}.json").read_text())
         j = law["judges"][d["judge"]]
-        a, b = (np.array([int(c) for c in q["outcomes"]]) for q in (d, base))
-        diff = a.astype(float) - b                                     # same starts in both
+        a, b = (np.array(q["scores"] if "scores" in q else [int(c) for c in q["outcomes"]], float) for q in (d, base))
+        diff = a - b                                     # same starts in both
         # the prediction starts from the frozen success on these very episodes, so that luck with the test starts is not counted as an error
-        out.append(dict(policy=d["policy"], judge=d["judge"], dose=d["dose"], cost=d["cost"], r2=j["r2"], frozen=base["success"], success=d["success"],
-                        law=predicted(base["success"], j["r2"], d["dose"]), gain=float(diff.mean()), se=float(diff.std(ddof=1) / np.sqrt(len(diff)))))
+        out.append(dict(policy=d["policy"], judge=d["judge"], dose=d["dose"], cost=d["cost"], r2=j["r2"], frozen=float(b.mean()), success=float(a.mean()),
+                        law=predicted(b.mean(), j["r2"], d["dose"]) if law.get("binary", True) else predicted_score(b.mean(), law["variance"], j["r2"], d["dose"]), gain=float(diff.mean()), se=float(diff.std(ddof=1) / np.sqrt(len(diff)))))
     return out
 
 
-def main(name):
-    R = rows(name)
+def main(name, law_name="x7_law"):
+    R = rows(name, law_name)
     print(f"{'policy':24s} {'judge':16s} {'dose':>5s} {'cost':>6s} {'R2':>7s} {'frozen':>7s} {'law':>6s} {'real':>6s}  gain")
     for r in sorted(R, key=lambda r: (r["policy"], r["dose"], -r["r2"])):
         print(f"{r['policy']:24s} {r['judge']:16s} {r['dose']:5.1f} {r['cost']:6.2f} {r['r2']:+.4f} {r['frozen']:7.3f} {r['law']:6.3f} {r['success']:6.3f}  {r['gain']:+.3f} ± {r['se']:.3f}  (law {r['law'] - r['frozen']:+.3f})")
@@ -41,4 +41,4 @@ def main(name):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:])

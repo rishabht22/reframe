@@ -77,11 +77,11 @@ def one(job):
         rule = m.chooser(cfg["candidates"], np.random.default_rng([cfg["seed"], int(dose * 1000)]), lam) if judge in ("action", "noise") else m.rule(lam * m.size)
     n = cfg["episodes"].get(task_of(policy), cfg["episodes"]["default"])
     rows = ro.run_episodes(gen, sim, cfg["seed"], range(n), rule)
-    y = [r["success"] for r in rows]
-    res = dict(policy=policy, judge=judge, dose=dose, seed=cfg["seed"], episodes=n, success=float(np.mean(y)), cost=getattr(rule, "spent", 0.0) / n, outcomes="".join("1" if v else "0" for v in y))
+    y = [r["score"] for r in rows]
+    res = dict(policy=policy, judge=judge, dose=dose, seed=cfg["seed"], episodes=n, score=float(np.mean(y)), cost=getattr(rule, "spent", 0.0) / n, scores=[round(float(v), 4) for v in y])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res))
-    return f"{policy:26s} {judge:16s} dose {dose}  success {res['success']:.3f}  cost {res['cost']:.2f} nats  {time.time() - t:.0f} s"
+    return f"{policy:26s} {judge:16s} dose {dose}  score {res['score']:.3f}  cost {res['cost']:.2f} nats  {time.time() - t:.0f} s"
 
 
 def main():

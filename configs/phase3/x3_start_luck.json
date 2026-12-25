@@ -4,7 +4,7 @@
  "seed": 301,
  "slots": 8,
  "starts": 128,
- "repeats": {"default": 24, "transport": 10},
+ "repeats": {"default": 24, "transport": 10, "hopper": 8, "walker2d": 8, "halfcheetah": 8},
  "blocks": 16,
- "policies": ["can_dppo_e5000", "square_dsrl_td100_e3000", "square_dppo_td20_e8000", "can_dppo_e8000", "can_unet", "can_mh_h1", "can_ph_h1", "square_unet", "square_mh_h1", "square_ph_h1", "lift_dppo_e5000", "lift_dppo_e8000", "lift_unet", "transport_mlp", "transport_unet"]
+ "policies": ["can_dppo_e5000", "square_dsrl_td100_e3000", "square_dppo_td20_e8000", "can_dppo_e8000", "can_unet", "can_mh_h1", "can_ph_h1", "square_unet", "square_mh_h1", "square_ph_h1", "hopper", "lift_dppo_e5000", "lift_dppo_e8000", "lift_unet", "transport_mlp", "transport_unet"]
 }

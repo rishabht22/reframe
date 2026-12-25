@@ -102,4 +102,7 @@ def test_decoder_shapes_all():
     for n in NAMES:
         gen = load_generator(n)
         s, x = _inputs(gen, 3)
-        assert gen.decode(s, x).shape == (3, 4, 7) and gen.spec.noise_dim == 28
+        sp = gen.spec
+        assert gen.decode(s, x).shape == (3, sp.horizon, sp.action_dim) and sp.noise_dim == sp.horizon * sp.action_dim
+        if n in ("can_dppo_e5000", "can_dppo_e8000", "square_dppo_td20_e8000", "square_dsrl_td100_e3000", "lift_dppo_e5000", "lift_dppo_e8000"):
+            assert (sp.horizon, sp.action_dim) == (4, 7)

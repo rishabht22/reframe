@@ -4,7 +4,7 @@ Sources and hashes: docs/environment/CHECKPOINTS.md.  Files go to ``reframe.path
 that does not match its recorded hash is moved aside as ``*.mismatch`` and the script exits with an error.
 
     python scripts/fetch_checkpoints.py            # Can and Square (needed by the experiments)
-    python scripts/fetch_checkpoints.py --all      # also Lift, Transport, one-step chunks and U-Nets
+    python scripts/fetch_checkpoints.py --all      # also Lift, Transport, one-step chunks, U-Nets and locomotion
 """
 import argparse
 import sys
@@ -42,6 +42,12 @@ MORE = {                                                   # added on 2026-12-25
     "dppo_drive/norm_transport/normalization.npz": ("1EmC80gIgLoqQ8kRPH5r0mDVqX6NqHO3p", 2186, "f6b893bdee28ab798c1d4293d7de565db61680c57d8909d5c046771a027e5296"),
     "dppo_drive/norm_can_ph/normalization.npz": ("1y04FAEXgK6UlZuDiQzTumS9lz-Ufn47B", 1133, "fb81411e83124a3072efaba223d23428f8c692a8f4f2699f2156aef8d8605473"),
     "dppo_drive/norm_square_ph/normalization.npz": ("1_75UM0frCZVtcROgfWsdJ0FstToZd1b5", 1136, "b6a2bedc7cd4bc40129c51e531eec12f948339472b4f04e1d00fedf34bf2f4a3"),
+    "dppo_drive/gym/hopper.pt": ("1uV3beg2YuBRh11t7jnRsyd_M9bsFGOkA", 4442859, "9a5839d3d172d1e24b5bed0831d49bb3116a7e62fafa223c57c322f4bc7e9121"),
+    "dppo_drive/gym/walker2d.pt": ("1StopetttozWba4l9u0VT_JW1rYe6kJx2", 4565995, "1a650d5d882c78cfef1d753c532c0bdbced054738b0076efe6ce29d088681fa0"),
+    "dppo_drive/gym/halfcheetah.pt": ("1o9ryyeZQAsaB4ffUTCJkIaGCi0frL3G4", 4565995, "ec1169d29e2d0e006f0c2477ee8bc976b2f9b04b2c209df5bce9f36dd42596b8"),
+    "dppo_drive/gym/hopper.npz": ("1HHZ2X6r5io6hjG-MHVFFoPMJV2fJ3lis", 1130, "d05b2943bc39772f7f770dfc0a4df2a9f205cb1e05ae74b585cd0dd382a0742e"),
+    "dppo_drive/gym/walker2d.npz": ("1NSX7t3DFKaBj5HNpv91Oo5h6oXTk0zoo", 1202, "7d103b793b591081947fca807ae13c2752bd6964621374101f5a89a19346ae16"),
+    "dppo_drive/gym/halfcheetah.npz": ("1LlwCMfy1b5e8jSx99CV3lWhcrQWrI2Jm", 1202, "1bc71a75b5cde71bb699cdbb4d169de9309a714b87c08bf88bd9c6c10a963e2a"),
 }
 
 

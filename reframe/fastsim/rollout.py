@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
+from .loco import SPEC as LOCOMOTION, LocoSim
 from .sim import FastSim
 
 STREAMS = dict(start=0, noise=1, train_start=2, train_noise=3, network=4, minibatch=5, branch=6, continuation=7, select=8)
@@ -42,14 +43,14 @@ def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=Fals
         for j, i in enumerate(ids):
             r, v = sim.step_chunk(i, act[j, :he]), live[i]
             if record:
-                v["log"].append((v["obs"], w[j]))
-            v["obs"] = r.obs
+                v["log"].append((v["obs"], w[j], getattr(r, "reward", float(r.success))))
+            v["obs"], v["score"] = r.obs, v.get("score", 0.0) + getattr(r, "reward", float(r.success))
             v["trace"].append(r.trace)
             if r.done:
                 t = np.concatenate(v["trace"])
-                row = dict(episode=v["e"], success=r.success, length=len(t), end=t[-1, :3].round(5).tolist(), peak=float(t[:, 2].max()), rise=float(t[:, 2].max() - t[0, 2]))
+                row = dict(episode=v["e"], score=v["score"], success=r.success, length=len(t), end=t[-1, :3].round(5).tolist(), peak=float(t[:, 2].max()), rise=float(t[:, 2].max() - t[0, 2]))
                 if record:
-                    row |= dict(obs=np.stack([a for a, _ in v["log"]]), noise=np.stack([b for _, b in v["log"]]))
+                    row |= dict(obs=np.stack([q[0] for q in v["log"]]), noise=np.stack([q[1] for q in v["log"]]), reward=np.array([q[2] for q in v["log"]]))
                 rows.append(row)
                 del live[i]
     return sorted(rows, key=lambda r: r["episode"])
@@ -69,4 +70,7 @@ def make(name: str, slots: int = 8):
     """(generator, simulator) of a released policy."""
     from reframe.generators.registry import CHECKPOINTS, load_generator
     torch.set_num_threads(1)
-    return load_generator(name), FastSim(CHECKPOINTS[name][0], slots, max_steps=CHECKPOINTS[name][4])
+    task = CHECKPOINTS[name][0]
+    if task in LOCOMOTION:
+        return load_generator(name), LocoSim(task, slots, max_steps=CHECKPOINTS[name][4])
+    return load_generator(name), FastSim(task, slots, max_steps=CHECKPOINTS[name][4])

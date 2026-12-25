@@ -1,0 +1,24 @@
+{
+ "name": "x8_hopper",
+ "stage": "exploratory",
+ "logs": "x3_hopper",
+ "seed": 303,
+ "candidates": 32,
+ "episodes": {
+  "default": 800
+ },
+ "doses": [
+  1.0,
+  3.0,
+  10.0
+ ],
+ "judges": [
+  "action",
+  "shift",
+  "shift_raw4",
+  "shift_random4"
+ ],
+ "policies": [
+  "hopper"
+ ]
+}

@@ -21,7 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def episodes(name, policy):
     fs = sorted(f for f in (ROOT / "artifacts" / "phase3" / name / policy).glob("*.npz") if ".tmp" not in f.name)
     d = [dict(np.load(f)) for f in fs]
-    out = {k: np.concatenate([q[k] for q in d]) for k in ("obs", "noise", "episode", "start", "success", "length")}
+    out = {k: np.concatenate([q[k] for q in d]) for k in d[0] if k != "end"}
+    out.setdefault("score", out["success"].astype(float))
     ids, inv = np.unique(out["episode"], return_inverse=True)          # episodes are stored in order, so ids index success/start/length
     assert len(ids) == len(out["success"])
     first = np.r_[0, np.flatnonzero(np.diff(inv)) + 1]

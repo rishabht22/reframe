@@ -43,6 +43,10 @@ CHECKPOINTS = {
     "square_unet": ("square", "dppo_drive/square/square_unet.pt", "dppo_drive/norm_square/normalization.npz", dict(obs_dim=23, unet_dim=64), 400),
     "transport_unet": ("transport", "dppo_drive/transport/transport_unet.pt", "dppo_drive/norm_transport/normalization.npz",
                        dict(obs_dim=59, action_dim=14, horizon=16, act_steps=8, unet_dim=64), 800),
+    # locomotion: the score is a sum of rewards, not success
+    "hopper": ("hopper", "dppo_drive/gym/hopper.pt", "dppo_drive/gym/hopper.npz", dict(obs_dim=11, action_dim=3, activation="ReLU"), 1000),
+    "walker2d": ("walker2d", "dppo_drive/gym/walker2d.pt", "dppo_drive/gym/walker2d.npz", dict(obs_dim=17, action_dim=6, activation="ReLU"), 1000),
+    "halfcheetah": ("halfcheetah", "dppo_drive/gym/halfcheetah.pt", "dppo_drive/gym/halfcheetah.npz", dict(obs_dim=17, action_dim=6, activation="ReLU"), 1000),
 }
 # lift_dppo_e5000 / can_dppo_e5000 are byte-identical to the DSRL-folder files (same SHA-256).
 

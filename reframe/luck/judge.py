@@ -23,17 +23,27 @@ class Logs:
         self.t, self.row, self.obs, self.seed = d["step"] * he, d["row"], d["obs"], seed
         self.horizon = int(self.t.max() + he)
         self.start = d["start"][d["row"]]
-        self.y = d["success"][d["row"]].astype(np.float32)
-        self.x = d["noise"].reshape(len(self.y), -1).astype(np.float32)
         last = np.r_[np.flatnonzero(np.diff(self.row)), len(self.row) - 1]
         self.end = last[np.searchsorted(last, np.arange(len(self.row)))]             # index of the last decision of the same episode
+        # score of every decision, in units of the standard deviation of the episode score; for yes/no tasks the whole score comes at the end
+        if "reward" in d:
+            score = np.asarray(d["score"], float)
+            self.unit = 1.0 if np.isin(score, (0, 1)).all() else float(score.std())
+            self.reward = (d["reward"] / self.unit).astype(np.float64)
+        else:
+            self.unit, self.reward = 1.0, np.zeros(len(self.row))
+            self.reward[last] = d["success"][d["row"][last]]
+        c = np.cumsum(self.reward)
+        self.y = (c[self.end] - c + self.reward).astype(np.float32)                   # score still to come, this decision included
+        self.before = c - self.reward                                                 # score so far, up to a constant per episode
+        self.x = d["noise"].reshape(len(self.y), -1).astype(np.float32)
         self.S = self.state(d["obs"], self.t)
         self.a = self.actions(d["obs"], self.x)
         self.a_mean, self.a_std = self.a.mean(0), self.a.std(0).clip(1e-3)
 
     def residual(self, rows=None, later: int | None = 4, epochs: int = 6):
-        """How much better the episode looks ``later`` decisions after this one than before it, V(s_later) - V(s); the outcome itself replaces
-        V(s_later) if the episode has ended, or always with ``later`` None.  V is learned from the starts in ``rows`` only, and a start is judged
+        """How much better the episode looks ``later`` decisions after this one than before it: score collected in between + V(s_later) - V(s).  The
+        actual score replaces V(s_later) if the episode has ended, or always with ``later`` None.  V is learned from the starts in ``rows`` only, and a start is judged
         by critics that did not see it, so nothing about other starts leaks in.  Returns an array over all decisions, NaN outside ``rows``."""
         from .critic import SuccessCritic
         rows = np.arange(len(self.y)) if rows is None else rows
@@ -44,7 +54,7 @@ class Logs:
         if later is not None:
             j = rows + later
             alive = j <= self.end[rows]
-            nxt[alive] = V[j[alive]]
+            nxt[alive] = self.before[j[alive]] - self.before[rows[alive]] + V[j[alive]]
         out[rows] = nxt - V[rows]
         return out
 

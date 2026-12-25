@@ -50,6 +50,7 @@ class GeneratorSpec:
     final_action_clip: float | None = None
     randn_clip: float | None = 3.0  # recorded for documentation; irrelevant at eta=0
     weights: str = "ema"  # which state dict of the checkpoint ("ema" or "model")
+    activation: str = "Mish"  # of the residual blocks; the released locomotion policies use ReLU
     unet_dim: int | None = None  # base width of the released U-Net; None = MLP
     act_steps: int | None = None  # executed steps of the chunk; None = all of them
 
@@ -77,11 +78,11 @@ class _SinPosEmb(nn.Module):
 
 
 class _Block(nn.Module):
-    def __init__(self, h):
+    def __init__(self, h, activation="Mish"):
         super().__init__()
         self.l1 = nn.Linear(h, h)
         self.l2 = nn.Linear(h, h)
-        self.act = nn.Mish()
+        self.act = getattr(nn, activation)()
 
     def forward(self, x):
         y = self.l1(self.act(x))
@@ -90,13 +91,13 @@ class _Block(nn.Module):
 
 
 class _ResMLP(nn.Module):
-    def __init__(self, dims):
+    def __init__(self, dims, activation="Mish"):
         super().__init__()
         h = dims[1]
         n_hidden = len(dims) - 3
         assert n_hidden % 2 == 0
         self.layers = nn.ModuleList([nn.Linear(dims[0], h)])
-        self.layers.extend(_Block(h) for _ in range(1, n_hidden, 2))
+        self.layers.extend(_Block(h, activation) for _ in range(1, n_hidden, 2))
         self.layers.append(nn.Linear(h, dims[-1]))
 
     def forward(self, x):
@@ -142,7 +143,7 @@ class DiffusionMLPNet(nn.Module):
         dims = [inp, *s.mlp_dims, s.action_dim * s.horizon]
         if not s.residual_style:
             raise NotImplementedError("released low-dim checkpoints are residual")
-        self.mlp_mean = _ResMLP(dims)
+        self.mlp_mean = _ResMLP(dims, s.activation)
 
     def forward(self, x, t, state):
         B, Ta, Da = x.shape

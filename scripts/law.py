@@ -2,7 +2,7 @@
 
     python scripts/law.py x3_start_luck can_dppo_e5000
 
-Judges are fitted on one half of the starts and scored on the other.  Writes results/x7_law/<policy>.json.
+Judges are fitted on one half of the starts and scored on the other.  Writes results/<out>/<policy>.json.
 """
 import argparse
 import json
@@ -13,9 +13,10 @@ import numpy as np
 import torch
 from energy_profile import episodes
 
-from reframe.generators.registry import load_generator
+from reframe.fastsim.loco import SPEC as LOCOMOTION
+from reframe.generators.registry import load_generator, task_of
 from reframe.luck.judge import Judge, Logs, Shift
-from reframe.luck.law import efficiency, episode_scores, predicted, replayed
+from reframe.luck.law import efficiency, episode_scores, predicted, predicted_score, replayed
 from reframe.phase.response import ranking_matrix, responses, top_basis
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,11 +28,13 @@ def dose(logw, cost, hi=1e4):
     return float(np.sqrt(2 * cost / logw))
 
 
-def main(name, policy, M=8, seed=0):
+def main(name, policy, M=8, seed=0, out_name="x7_law"):
     torch.set_num_threads(1)
     gen, t0 = load_generator(policy), time.time()
     d = episodes(name, policy)
-    y, row, start = d["success"].astype(float), d["row"], d["start"]
+    y, row, start = d["score"].astype(float), d["row"], d["start"]
+    binary = bool(np.isin(y, (0, 1)).all())
+    expect = (lambda r2, c: predicted(y.mean(), r2, c)) if binary else (lambda r2, c: predicted_score(y.mean(), y.var(), r2, c))
     L = Logs(gen, d, seed=seed)
     n, D, N = len(y), L.x.shape[1], len(L.y)
     r = np.random.default_rng(seed)
@@ -39,14 +42,15 @@ def main(name, policy, M=8, seed=0):
     print(f"{policy}: {n} episodes, {N} decisions, recordings ready {time.time() - t0:.0f} s", flush=True)
     a_alt = L.actions(np.repeat(d["obs"], M, 0), alt.reshape(-1, D)).reshape(N, M, -1)
     print(f"  candidates decoded {time.time() - t0:.0f} s", flush=True)
+    d_loco = task_of(policy) in LOCOMOTION                                       # no gripper to separate from the arm
     i = r.choice(N, min(1024, N), replace=False)
     R = responses(gen, d["obs"][i], L.x[i])
-    bases = {f"shift_{m}4": top_basis(ranking_matrix(R, m, gen.spec.action_dim), 4) for m in ("raw", "balanced", "gripper")}
+    bases = {f"shift_{m}4": top_basis(ranking_matrix(R, m, gen.spec.action_dim), 4) for m in (("raw",) if d_loco else ("raw", "balanced", "gripper"))}
     bases["shift_random4"] = np.linalg.qr(r.standard_normal((D, 4)))[0]
     fold = np.unique(L.start, return_inverse=True)[1] % 2
     r_fit = {f: L.residual(np.flatnonzero(fold == f)) for f in (0, 1)}
     assert not any(np.isfinite(r_fit[f][fold != f]).any() for f in (0, 1))
-    out = dict(policy=policy, episodes=n, decisions_per_episode=N / n, success=float(y.mean()), judges={})
+    out = dict(policy=policy, episodes=n, decisions_per_episode=N / n, score=float(y.mean()), variance=float(y.var()), binary=binary, judges={})
     v0 = np.array([y[start == s].mean() for s in np.unique(start)])
     for j in ("action", "noise", "shift", *bases, "constant"):
         A, sq = np.empty(N, np.float32), np.zeros((N, M), np.float32)          # score of the noise that was used, scores of M other draws
@@ -72,14 +76,13 @@ def main(name, policy, M=8, seed=0):
             top = g.max(1)
             lz = np.log(np.exp(g - top[:, None]).mean(1)) + top
             J, se, ess, nats = replayed(y, episode_scores(lam * A - lz, row, n))
-            res["doses"][str(c)] = dict(strength=lam, law=predicted(y.mean(), res["r2"], c), replay=J, replay_se=se, effective_episodes=ess, replay_cost=nats)
+            res["doses"][str(c)] = dict(strength=lam, law=expect(res["r2"], c), replay=J, replay_se=se, effective_episodes=ess, replay_cost=nats)
         out["judges"][j] = res
         print(f"  {j:16s} R2 {res['r2']:+.4f} [{res['ci'][0]:+.4f}, {res['ci'][1]:+.4f}]  " +
               "  ".join(f"{c}: law {v['law']:.2f} replay {v['replay']:.2f}±{v['replay_se']:.2f} (n {v['effective_episodes']:.0f}, {v['replay_cost']:.2f} nats)" for c, v in res["doses"].items()), flush=True)
-    p = y.mean()
-    R_ = np.bincount(np.unique(start, return_inverse=True)[1]).mean()
-    out["ceiling_r2"] = float(1 - (v0.var(ddof=1) - np.mean(v0 * (1 - v0)) / (R_ - 1)) / (p * (1 - p)))
-    f = ROOT / "results" / "x7_law" / f"{policy}.json"
+    w0 = np.array([y[start == s].var(ddof=1) for s in np.unique(start)])
+    out["ceiling_r2"] = float(w0.mean() / (w0.mean() + v0.var(ddof=1) - w0.mean() * len(v0) / n))
+    f = ROOT / "results" / out_name / f"{policy}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(out, indent=1))
     print(f"  ceiling (share of the variance that is not the start) {out['ceiling_r2']:.2f}   {time.time() - t0:.0f} s", flush=True)
@@ -87,6 +90,6 @@ def main(name, policy, M=8, seed=0):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("name"); ap.add_argument("policy")
+    ap.add_argument("name"); ap.add_argument("policy"); ap.add_argument("--out", default="x7_law")
     a = ap.parse_args()
-    main(a.name, a.policy)
+    main(a.name, a.policy, out_name=a.out)
