@@ -69,6 +69,9 @@ class PPOConfig:
     kl_mode: str = "cap"
     max_actor_epochs: int = 20
     kl_overshoot: float = 0.10
+    # Price of the noise (phase three): the learner maximises success - prior_price * KL(noise of the controller || N(0, I)).  The caller subtracts
+    # the KL already paid at each decision from the rewards; here its direct gradient enters the loss, in units of the normalised advantage.
+    prior_price: float = 0.0
 
 
 def compute_gae(rewards, discounts, terminated, done, values, next_values, lam):
@@ -140,6 +143,7 @@ class PPO:
         c = self.cfg
         B = obs.shape[0]
         adv_raw_mean, adv_raw_std = adv.mean().item(), adv.std().item()
+        price = c.prior_price / (adv_raw_std + 1e-8 if c.norm_adv else 1.0)
         if c.norm_adv:
             adv = (adv - adv.mean()) / (adv.std() + 1e-8)
         with torch.no_grad():
@@ -189,6 +193,8 @@ class PPO:
                 logp = gaussian_logp(yy, mu, ls)
                 pg, ratio = ppo_policy_loss(logp, lo, a, c.clip)
                 loss = pg
+                if price:
+                    loss = loss + price * kl_to_prior(mu, ls).mean()
                 if c.learn_std and c.ent_coef:
                     ent = (ls + 0.5 + 0.5 * np.log(2 * np.pi)).sum()
                     loss = loss - c.ent_coef * ent

@@ -21,7 +21,7 @@ def start_seed(seed: int, i: int, stream: str = "start") -> int:
 def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=False, repeats: int = 1):
     """Run the episodes with these indices.  ``noise_rule(obs [m, ds], eps [m, D], first [m, D]) -> w [m, D]`` maps fresh Gaussian noise (and the
     episode's first noise vector) to the policy's noise.  The same (seed, episode) has the same start and the same noise for every rule.
-    With ``repeats`` R, episodes e = R j, ..., R j + R - 1 share the start j and differ in their noise."""
+    A rule with the attribute ``timed`` also receives the step in the episode [m].  With ``repeats`` R, episodes e = R j, ..., R j + R - 1 share the start j and differ in their noise."""
     he, D = gen.spec.execute, gen.spec.noise_dim
     todo, rows, live = list(episodes), [], {}
     while todo or live:
@@ -36,7 +36,8 @@ def run_episodes(gen, sim: FastSim, seed: int, episodes, noise_rule, record=Fals
             if live[i]["first"] is None:
                 live[i]["first"] = x
         obs = np.stack([live[i]["obs"] for i in ids])
-        w = np.asarray(noise_rule(obs, eps, np.stack([live[i]["first"] for i in ids])), dtype=np.float32)
+        extra = (np.array([sim.t(i) for i in ids]),) if getattr(noise_rule, "timed", False) else ()
+        w = np.asarray(noise_rule(obs, eps, np.stack([live[i]["first"] for i in ids]), *extra), dtype=np.float32)
         act = gen.decode(obs, w).numpy()
         for j, i in enumerate(ids):
             r, v = sim.step_chunk(i, act[j, :he]), live[i]

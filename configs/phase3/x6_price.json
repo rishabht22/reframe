@@ -1,0 +1,19 @@
+{
+ "name": "x6_price",
+ "stage": "exploratory",
+ "seeds": [310, 312],
+ "frozen": "x1_noise_treatments",
+ "train": {"budget": 200000, "eval_every": 25000, "eval_episodes": 100},
+ "settings": {
+  "can_e5000": {"policy": "can_dppo_e5000"},
+  "square_td100": {"policy": "square_dsrl_td100_e3000"}
+ },
+ "methods": {
+  "full": {"basis": "full"},
+  "full_p0.001": {"basis": "full", "price": 0.001},
+  "full_p0.01": {"basis": "full", "price": 0.01},
+  "full_p0.05": {"basis": "full", "price": 0.05},
+  "balanced4": {"basis": "balanced", "k": 4},
+  "balanced4_p0.01": {"basis": "balanced", "k": 4, "price": 0.01}
+ }
+}

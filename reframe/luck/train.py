@@ -12,7 +12,7 @@ import torch
 
 from reframe.fastsim.rollout import rng, run_episodes, start_seed
 from reframe.steering.networks import build_networks
-from reframe.steering.policy import gaussian_logp
+from reframe.steering.policy import gaussian_logp, kl_to_prior
 from reframe.steering.ppo import PPO, PPOConfig, compute_gae
 
 from .controller import Controller
@@ -34,11 +34,12 @@ class TrainConfig:
     sigma: float = 1.0                 # start (or fixed) size of the noise in the steered directions
     rest: float = 1.0                  # size of the noise in all other directions
     gamma: float = 0.99
+    price: float = 0.0                 # success given up per nat of KL to the frozen noise
 
 
 def _ppo_config(c: TrainConfig) -> PPOConfig:
     return PPOConfig(gamma=c.gamma, decisions_per_update=c.decisions_per_update, target_kl=c.target_kl, kl_mode="target", max_actor_epochs=40, learn_std=c.learn_std,
-                     init_log_std=float(np.log(c.sigma)))
+                     init_log_std=float(np.log(c.sigma)), prior_price=c.price)
 
 
 def evaluate(gen, sim, ctrl, cfg: TrainConfig, n=None):
@@ -89,17 +90,21 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
             eps = np.stack([g.standard_normal(D) for g in noise]).astype(np.float32)
             w, z = ctrl.act(obs, eps)
             act = gen.decode(obs, w).numpy()
-            nobs, R, G, tm, dn = [], [], [], [], []
+            nobs, R, G, tm, dn, wins = [], [], [], [], [], []
             for i in range(N):
                 r = sim.step_chunk(i, act[i, :he])
                 win = met(c.objective, sim, i, r)
+                wins.append(win)
                 R.append(c.gamma ** (r.steps - 1) * win); G.append(c.gamma ** r.steps); tm.append(r.success); dn.append(r.done)
                 nobs.append(r.obs)
                 steps += r.steps
+            if c.price:
+                with torch.no_grad():
+                    R = np.asarray(R) - c.price * kl_to_prior(actor(norm(torch.as_tensor(obs, dtype=torch.float32))), actor.std_log()).numpy()
             for q, v in zip(b, (obs, z.numpy(), R, G, tm, dn, np.stack(nobs))):
                 b[q].append(np.asarray(v))
             obs = np.stack([start(i) if dn[i] else nobs[i] for i in range(N)])
-            ep_ok += [bool(R[i] > 0) for i in range(N) if dn[i]]
+            ep_ok += [wins[i] for i in range(N) if dn[i]]
         O = norm(torch.as_tensor(np.stack(b["obs"]), dtype=torch.float32))
         NO = norm(torch.as_tensor(np.stack(b["nobs"]), dtype=torch.float32))
         with torch.no_grad():
