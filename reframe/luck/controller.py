@@ -18,6 +18,7 @@ class Controller:
         if (self.B.T @ self.B - torch.eye(k)).abs().max() > 1e-4:
             raise ValueError("basis is not orthonormal")
         self.actor, self.normalize, self.rest = actor, normalize, float(rest)
+        self.spent, self.decisions = 0.0, 0          # nats spent since the last reset: KL(noise of the controller || N(0, I)), summed over decisions
         self.fixed_log_std = None if log_std is None else torch.as_tensor(np.broadcast_to(np.asarray(log_std, dtype=np.float32), (k,)).copy())
 
     @torch.no_grad()
@@ -32,6 +33,11 @@ class Controller:
         if self.fixed_log_std is not None:
             ls = self.fixed_log_std
         z = mu + ls.exp() * own
+        D, k = self.B.shape
+        with np.errstate(divide="ignore"):
+            r = (D - k) * 0.5 * (self.rest ** 2 - 1 - 2 * np.log(self.rest))
+        self.spent += float((0.5 * mu ** 2).sum() + len(own) * ((0.5 * (ls.exp() ** 2 - 1) - ls).sum() + r))
+        self.decisions += len(own)
         return self.rest * (eps - own @ self.B.T) + z @ self.B.T, z
 
     def rule(self):

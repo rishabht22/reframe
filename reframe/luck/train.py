@@ -44,11 +44,13 @@ def _ppo_config(c: TrainConfig) -> PPOConfig:
 def evaluate(gen, sim, ctrl, cfg: TrainConfig, n=None):
     """Success of the controller, acting exactly as in training, on episodes that are the same for every method and every evaluation."""
     from .objectives import OBJECTIVES
+    ctrl.spent, ctrl.decisions = 0.0, 0
     ok, rows = [], run_episodes(gen, sim, cfg.seed, range(n or cfg.eval_episodes), ctrl.rule())
     for r in rows:
         ok.append(r["success"] and OBJECTIVES[cfg.objective](sim, np.array([r["end"] + [0] * 4]), r["length"]))
     return dict(score=float(np.mean(ok)), outcomes="".join("1" if x else "0" for x in ok), success=float(np.mean([r["success"] for r in rows])),
-                length=float(np.mean([r["length"] for r in rows])))
+                length=float(np.mean([r["length"] for r in rows])), cost=ctrl.spent / len(rows),
+                decisions=ctrl.decisions / len(rows))
 
 
 def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
