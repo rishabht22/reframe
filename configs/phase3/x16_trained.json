@@ -1,0 +1,10 @@
+{
+ "name": "x16_trained",
+ "stage": "exploratory",
+ "training": "x6_price",
+ "logs": "x3_start_luck",
+ "dose": 1,
+ "deployment": "x16_deploy",
+ "seed": 309,
+ "episodes": 400
+}

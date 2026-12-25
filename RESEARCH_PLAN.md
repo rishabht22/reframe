@@ -203,3 +203,7 @@ it to beat the chosen controller on some held-back policies and to do harm on ot
 - Every cell is reported. No seeds, episodes or policies are added after a result. A crashed job is run again with the same seed, and this is noted.
 - If a hypothesis fails, the paper says so in the abstract or in the first section that uses it.
 - The scripts run from a separate git worktree at the commit of this protocol, so later edits cannot change them.
+
+### Addition of 25 December, 22:09 UTC (D-058)
+
+One hypothesis was added before the first run of Y3: **H6**, the efficiency law holds for the 32 controllers trained by PPO in Y3, scaled to one nat (Y4, `configs/phase3/y4_trained.json`, seed 402), with the pass rule of H2. Nothing above was changed.

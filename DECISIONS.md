@@ -735,3 +735,12 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - The draft allowed slopes from 0.5 to 1.5 for H2. X10 gave 0.90 with an rms error at the level of chance, so the range was narrowed to 0.6 to 1.4 before any seed from 400 on was used.
 - The predictions (measurement files) of a policy are committed before any of its controllers is run or trained.
 
+## D-058: one more registered test, the law for controllers trained by reinforcement learning
+
+- Date: 2026-12-25, 22:09 UTC, before any run of Y3 has started. Y1 and Y2a were complete and most of Y2b was known, so H2 already looked like it would pass on judges fitted to recordings.
+- Reason: the theory says that the law holds for every small controller, however it was obtained. All controllers tested so far were fitted to recordings. PPO with a fixed noise size learns a pure shift of the noise, so its judge is known exactly.
+- **H6.** Over the 32 controllers of Y3 (eight policies, two interfaces, two seeds), scaled to one nat, predicted and measured gains correlate at 0.7 or more, and the slope through zero lies between 0.6 and 1.4: the rule of H2.
+  Efficiency is measured on the recordings of Y1 (seed 400), the controllers run on seed 402, 400 episodes each; every prediction is committed before the first of these runs, which `scripts/trained_law.py` checks.
+- Expected: 60%. The rehearsal X16 measured efficiencies between 0.002 and 0.019 on Can and zero on Square; if most of the 32 are near zero, noise in the test episodes can push the correlation below 0.7 even if the law is right.
+- Every controller is reported. The rules of `RESEARCH_PLAN.md`, section 10, apply. H1 to H5 do not change.
+- Status: active

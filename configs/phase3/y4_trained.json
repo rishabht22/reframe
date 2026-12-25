@@ -1,0 +1,10 @@
+{
+ "name": "y4_trained",
+ "stage": "confirmatory",
+ "training": "y3_training",
+ "logs": "y1_recordings",
+ "dose": 1,
+ "deployment": "y4_deploy",
+ "seed": 402,
+ "episodes": 400
+}
