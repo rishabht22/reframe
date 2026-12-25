@@ -704,3 +704,16 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - The first phase's sealed splits stay closed. Its seeds (0 to 32) and those of phase two (100 to 109, 200 to 209) are not reused for new claims; their published results may be used as development evidence for the new idea.
 - Alternatives rejected: adding only a second task to the existing paper (breadth without a larger idea); paid GPUs (not allowed).
 - Status: active
+
+### D-056: The idea of the paper: you can only steer what you can predict
+- Date: 2026-12-25, 07:40 UTC. Authority: D-055 (owner's goal of 25 December).
+- Decision: the paper is rebuilt around one law. For small doses, the share of a noise controller's KL cost that turns into success equals the squared correlation between the episode's outcome and the
+  controller's summed score, measured on recorded episodes of the frozen policy (`docs/phase3/THEORY.md`). Working title: **"You Can Only Steer What You Can Predict"**.
+- Evidence so far, all exploratory (stage X): on Can the law predicted the success of 14 deployed controllers at 0.3 to 3 nats with a typical error of 1 to 4 points and no fitted number; on Square it predicted that
+  nothing helps much, and nothing did; the start explains only 12% to 16% of the variance of success on three policies.
+- Dropped as main ideas: a price per nat as a method (LP-DS has it, and it did not help in X6); always taking the best candidate of a critic (it destroyed the policy in X5); the balanced ranking of phase two, which stays as one
+  of the controller families the law compares.
+- Consequence for the next runs: exploration stays on the three policies already opened (Can e5000, Can e8000, Square td100). The other twelve are **not** analysed before the confirmatory protocol is committed, so that they can test the law. Looked at so far on
+  those twelve: frozen success (X1), a few treatments of the Lift policies (X1), and nothing else; four finished blocks of Square td20 (X3) were not analysed.
+- Status: active
+
