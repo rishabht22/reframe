@@ -723,3 +723,5 @@ Entries above this line belong to the first phase and are not edited. They bind 
   start share to `results/x3_start_luck/square_dppo_td20_e8000.json`, which was committed at 06:40 UTC. I had not read the number, and no judge was fitted to that
   policy. So for the share of luck in the start, Square td20 is not an untouched policy, and the confirmatory protocol has to say so. For the efficiency law it still is.
 - The time of the decision was 07:37 UTC, not 07:40.
+- Added at 08:53 UTC: "a few treatments of the Lift policies (X1), and nothing else" is also wrong. Half noise had been measured (200 episodes, seed 300) for six of the
+  twelve: the three Lift policies, Can mh, Can ph and Can U-Net. Anything the paper says about half noise on these is therefore a repetition with new seeds, not a first look.
