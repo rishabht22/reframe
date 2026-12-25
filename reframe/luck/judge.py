@@ -92,14 +92,16 @@ class Judge:
 
 
 class Shift:
-    def __init__(self, logs: Logs, rows=None, epochs=4, lr=3e-4, c=10.0, batch=1024, seed=0):
+    def __init__(self, logs: Logs, rows=None, epochs=4, lr=3e-4, c=10.0, batch=1024, seed=0, U=None):
+        """``U`` [D, k] restricts the shift to these directions."""
         torch.manual_seed(seed)
-        g, D = np.random.default_rng(seed), logs.x.shape[1]
+        self.U = np.eye(logs.x.shape[1], dtype=np.float32) if U is None else np.asarray(U, dtype=np.float32)
+        g, D = np.random.default_rng(seed), self.U.shape[1]
         rows = np.arange(len(logs.r)) if rows is None else rows
         self.logs, self.net = logs, nn.Sequential(nn.Linear(logs.S.shape[1], 128), nn.Tanh(), nn.Linear(128, 128), nn.Tanh(), nn.Linear(128, D))
         nn.init.zeros_(self.net[-1].weight); nn.init.zeros_(self.net[-1].bias)
         opt = torch.optim.AdamW(self.net.parameters(), lr=lr, weight_decay=1e-2)
-        S, x, r = torch.as_tensor(logs.S), torch.as_tensor(logs.x), torch.as_tensor(logs.r)
+        S, x, r = torch.as_tensor(logs.S), torch.as_tensor(logs.x @ self.U), torch.as_tensor(logs.r)
         for _ in range(epochs):
             p = g.permutation(rows)
             for i in range(0, len(p) - batch + 1, batch):
@@ -111,7 +113,7 @@ class Shift:
 
     @torch.no_grad()
     def __call__(self, S):
-        return self.net(torch.as_tensor(S)).numpy()
+        return self.net(torch.as_tensor(S)).numpy() @ self.U.T
 
     def rule(self, size: float):
         """The fitted shift, rescaled to root-mean-square length ``size`` on the frozen policy's states; costs |mu|^2 / 2 per decision."""
