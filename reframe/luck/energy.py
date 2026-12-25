@@ -58,12 +58,16 @@ class Gradient:
             self.v[e] = (phi[i] * r[i, None]).T @ x[i]
         self.noise = float(np.mean(r ** 2))
 
-    def gram(self, episodes=None):
-        """Unbiased estimate of G^T G (D x D), per decision.  ``episodes`` selects or repeats episodes (bootstrap)."""
-        v, T = self.v if episodes is None else self.v[episodes], self.N / self.E
-        n = len(v)
-        s = v.sum(0)
-        return (s.T @ s - np.einsum("emi,emj->ij", v, v, optimize=True)) / (n * (n - 1)) / T ** 2
+    def gram(self, counts=None):
+        """Unbiased estimate of G^T G (D x D), per decision.  ``counts`` [E] weights the episodes, for a bootstrap: only pairs of different
+        original episodes enter, because an episode paired with its own copy would count its noise as energy."""
+        c, T = np.ones(self.E) if counts is None else np.asarray(counts, np.float64), self.N / self.E
+        s = np.einsum("e,emi->mi", c, self.v)
+        own = np.einsum("e,emi,emj->ij", c ** 2, self.v, self.v, optimize=True)
+        return (s.T @ s - own) / (c.sum() ** 2 - (c ** 2).sum()) / T ** 2
+
+    def resample(self, r):
+        return self.gram(r.multinomial(self.E, np.full(self.E, 1 / self.E)))
 
 
 def energy(gram, U=None) -> float:

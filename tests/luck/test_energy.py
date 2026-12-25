@@ -50,3 +50,10 @@ def test_speed_prefers_few_directions_only_when_data_are_scarce():
     few, many = dict(e=1e-3, k=4), dict(e=2e-3, k=28)
     assert speed(**few, m_eff=5, v=0.25, N=1e3) > speed(**many, m_eff=5, v=0.25, N=1e3)
     assert speed(**few, m_eff=5, v=0.25, N=1e7) < speed(**many, m_eff=5, v=0.25, N=1e7)
+
+
+def test_resampling_does_not_turn_noise_into_energy():
+    phi, x, r, ep, _ = _problem(150, scale=0.0, seed=9)
+    g, q = Gradient(phi, x, r, ep), np.random.default_rng(2)
+    b = np.array([energy(g.resample(q)) for _ in range(400)])
+    assert abs(b.mean() - energy(g.gram())) < 0.35 * b.std()
