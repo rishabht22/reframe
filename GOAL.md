@@ -22,3 +22,12 @@ was passed and the literature check is finished.
 ## Done when
 
 All 18 criteria of `REFRAME_REDESIGN.md`, section 21, hold. Status is tracked in `PROGRESS.md`.
+
+## Phase three (set 2026-12-25 by the owner)
+
+The owner asked for a more significant idea and for results, rigor and writing at the level of an ICML paper, with full control over the project (D-055). The rules above stay in force. The question is now:
+
+> How much of a frozen policy's success can be changed through its noise, and can we tell from recordings, before any training, which controller will change it?
+
+Done when the confirmatory protocol has been run and reported as registered, whatever it shows, and the paper is rewritten around it (`CONTINUE.md`).
+

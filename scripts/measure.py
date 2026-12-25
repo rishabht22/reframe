@@ -92,6 +92,15 @@ def one(job):
         r2, ci = r2 * fix, [q * fix for q in ci]
         law = {str(c): predicted(y.mean(), r2, c) if binary else predicted_score(y.mean(), y.var(), r2, c) for c in cfg["doses"]}
         out_d["families"][fam] = dict(r2=r2, ci=ci, r2_halves=[per_fold[0], per_fold[1]], law=law)
+    # total energy of the noise of an episode, centred: if it goes along with failure, quieter noise should help
+    Z = np.bincount(L.row, ((L.x ** 2).sum(1) - D) / np.sqrt(2 * D), minlength=n)
+    b = np.random.default_rng(1)
+    ids = [np.flatnonzero(start == s) for s in np.unique(start)]
+    boot = [np.corrcoef(y[i], Z[i])[0, 1] for i in (np.concatenate([ids[j] for j in b.integers(len(ids), size=len(ids))]) for _ in range(1000))]
+    out_d["noise_energy"] = dict(correlation=float(np.corrcoef(y, Z)[0, 1]), ci=[float(q) for q in np.percentile(boot, [2.5, 97.5])])
+    # average price of certain success, over the starts that succeeded at least once
+    if binary:
+        out_d["price"] = dict(mean=float(-np.log(v[v > 0]).mean()) if (v > 0).any() else None, starts_never=float((v == 0).mean()), starts_always=float((v == 1).mean()))
     sha = L.gen.checkpoint_sha256
     families.slim(L)
     for fam, f, m, v_ in keep:

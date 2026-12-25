@@ -1,13 +1,28 @@
 # Where the work stands
 
-Updated 2026-12-25, 02:45 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-25, 08:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055) - read this part first
+## Phase three (since 2026-12-25, D-055 and D-056) - read this part first
 
-The owner asked for a more significant idea and stronger results. The finished paper of phase two is in git at 4edd5ab. Phase three asks which part of the noise decides the outcome and whether that can be measured
-before training. Stage X (exploratory, seeds 300-399) is running; stage Y (confirmatory, seeds 400-449) must not start before its protocol is committed. New tools: `reframe/fastsim`, more policies in `reframe/generators/registry.py`.
+**Idea (D-056), working title "You Can Only Steer What You Can Predict".** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
+change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. Proofs in plain steps: `docs/phase3/THEORY.md`. The finished paper of phase two is in git at 4edd5ab.
 
-**Next action:** validate `reframe/fastsim` in success rate, then measure noise treatments and the value of noise directions on all policies (task list in `EXPERIMENTS.md`, "Stage X").
+**State**
+
+- Stage X (exploratory, seeds 300 to 399): every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X". Opened policies: Can e5000, Can e8000, Square td100, hopper.
+- X8 suggested that the law holds, but the deployed controllers were not exactly the scored ones. X10 repeats it with identical files: measured (`results/x10_rehearsal/`), deployment not run yet.
+- X11 (steer, record, repeat on Can e5000) is running: 0.405 to 0.834 in five rounds with all directions, one seed.
+- **Held back until the protocol is committed:** Can mh, Can ph, Can U-Net, Square td20, mh, ph, U-Net, the three Lift and the two Transport policies, walker2d, half-cheetah. What has been seen of them is listed in D-056 and its corrections.
+- Drafted, not frozen: `configs/phase3/y1_recordings.json`, `y2_law.json`, `y3_training.json`, analysis `scripts/stage_y.py`.
+
+**Next action**
+
+1. When X11 ends: `python scripts/deploy.py configs/phase3/x10_rehearsal.json --workers 4`, then `python scripts/law_table.py configs/phase3/x10_rehearsal.json`.
+2. Settle the pass rules, write them as section 10 of `RESEARCH_PLAN.md`, commit. Only then use seeds 400 to 449.
+3. Run stage Y from a git worktree at that commit: `start_luck.py` (y1), `measure.py` and `deploy.py` (y2), `train_matrix.py` (y3), then `scripts/stage_y.py`.
+4. Rewrite the paper around the new idea.
+
+At most 4 simulator processes at a time. All scripts skip finished files, so the same command resumes.
 
 # Phase two (finished)
 
@@ -46,9 +61,9 @@ before training. Stage X (exploratory, seeds 300-399) is running; stage Y (confi
 - **E6 is finished**: with half of its noise the frozen policy reaches 0.72 in D1, more than any controller with full noise; in D2 and D3 less noise does almost nothing and balanced controllers lead by 34 points.
 - **All experiments are done, and the manuscript is complete** except for one sentence in the AI statement (red mark), which only the authors can write.
 
-## Next action
+## What was left at the end of phase two
 
-Nothing is running. What is left belongs to the owner:
+It belongs to the owner and will apply to the new paper as well:
 
 1. Read the manuscript (`paper/`, built with `make -C paper`) and be able to explain it.
 2. Write the marked sentence in the AI Disclosure Statement: what the authors checked themselves. No other place in the paper mentions AI tools (owner's instruction).

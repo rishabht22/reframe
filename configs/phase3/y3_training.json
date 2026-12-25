@@ -1,0 +1,49 @@
+{
+ "name": "y3_training",
+ "stage": "confirmatory",
+ "seeds": [
+  410,
+  412
+ ],
+ "frozen": "x1_noise_treatments",
+ "train": {
+  "budget": 200000,
+  "eval_every": 200000,
+  "eval_episodes": 400
+ },
+ "settings": {
+  "can_ph_h1": {
+   "policy": "can_ph_h1"
+  },
+  "can_mh_h1": {
+   "policy": "can_mh_h1"
+  },
+  "can_unet": {
+   "policy": "can_unet"
+  },
+  "lift_dppo_e5000": {
+   "policy": "lift_dppo_e5000"
+  },
+  "square_dppo_td20_e8000": {
+   "policy": "square_dppo_td20_e8000"
+  },
+  "square_unet": {
+   "policy": "square_unet"
+  },
+  "square_ph_h1": {
+   "policy": "square_ph_h1"
+  },
+  "square_mh_h1": {
+   "policy": "square_mh_h1"
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  },
+  "balanced4": {
+   "basis": "balanced",
+   "k": 4
+  }
+ }
+}

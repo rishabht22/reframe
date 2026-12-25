@@ -1,0 +1,59 @@
+{
+ "name": "y2_law",
+ "stage": "confirmatory",
+ "logs": "y1_recordings",
+ "families": [
+  "action",
+  "shift",
+  "shift_raw4",
+  "shift_balanced4",
+  "shift_gripper4",
+  "shift_random4",
+  "constant"
+ ],
+ "doses": [
+  1,
+  3,
+  10
+ ],
+ "policies": [
+  "walker2d",
+  "halfcheetah",
+  "lift_dppo_e5000",
+  "can_ph_h1",
+  "can_mh_h1",
+  "can_unet",
+  "square_dppo_td20_e8000",
+  "square_unet",
+  "lift_dppo_e8000",
+  "lift_unet",
+  "square_ph_h1",
+  "square_mh_h1",
+  "transport_mlp",
+  "transport_unet"
+ ],
+ "deployment": {
+  "name": "y2_deploy",
+  "seed": 401,
+  "candidates": 32,
+  "doses": [
+   1,
+   3
+  ],
+  "families": [
+   "action",
+   "shift",
+   "shift_raw4",
+   "shift_balanced4",
+   "shift_random4",
+   "constant"
+  ],
+  "episodes": {
+   "default": 400,
+   "transport": 200,
+   "walker2d": 800,
+   "halfcheetah": 800
+  },
+  "half_noise": true
+ }
+}
