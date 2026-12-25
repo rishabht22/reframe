@@ -45,6 +45,14 @@ def measurements(spec):
     return sorted(out, key=lambda q: order.index(q[0]))
 
 
+def ceiling(R, draws=20000):
+    """Average correlation of predicted and measured gains if every true gain were exactly the predicted one and only the test episodes added noise."""
+    x, e = (np.array([r[k] for r in R]) for k in ("predicted_gain", "se"))
+    y = x + e * np.random.default_rng(0).standard_normal((draws, len(x)))
+    xc, yc = x - x.mean(), y - y.mean(1, keepdims=True)
+    return float((yc @ xc / np.sqrt((xc ** 2).sum() * (yc ** 2).sum(1))).mean())
+
+
 def table_policies(M, spec):
     L = []
     for p, opened, m, cfg in M:
@@ -93,6 +101,15 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
                 s = summary(q)
                 for k, fmt in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f"), ("n", "d")):
                     claim(f"Law{tag}{word[d]}{k.replace('_', ' ').title().replace(' ', '')}", format(s[k], fmt), f"Law, {tag}, {d} nat: {k}", src)
+    # checks added after the results were known: is one policy behind the correlation, and what could an exact law reach with this many test episodes?
+    for d in (1, 3):
+        q = [r for r in law[False] if r["dose"] == d]
+        if len({r["policy"] for r in q}) > 2:
+            s, top = summary([r for r in q if r["policy"] != "lift_dppo_e5000"]), summary(q)["correlation"]
+            claim(f"Law{word[d]}NoLiftCorrelation", f"{s['correlation']:.2f}", f"Law, held back without Lift e5000, {d} nat: correlation (post hoc)", "results/y2_deploy")
+            claim(f"Law{word[d]}NoLiftSlope", f"{s['slope']:.2f}", f"Law, held back without Lift e5000, {d} nat: slope (post hoc)", "results/y2_deploy")
+            for tag, Q in (("Ceiling", q), ("CeilingNoLift", [r for r in q if r["policy"] != "lift_dppo_e5000"])):
+                claim(f"Law{word[d]}{tag}", f"{ceiling(Q):.2f}", f"Average correlation at {d} nat if the law were exact and only the test episodes were noisy ({len(Q)} controllers, post hoc)", "results/y2_deploy")
     ok = [m for _, _, m, _ in M if m["binary"]]
     if len(M) == len(pol):
         claim("FrozenLow", pct(min(m["score"] for m in ok)) + r"\%", "Lowest frozen success", "results/y2_law, results/x10_rehearsal")
