@@ -173,3 +173,17 @@ Limit: these papers were searched for terms, not read in full. The absence of a 
 | Return decomposition into skill and luck | arxiv.org | **"Skill or Luck? Return Decomposition via Advantage Functions", ICLR 2024, 2402.12874**: splits a return into the agent's actions and the environment. Our split is of the *variance of success* into start and policy noise; must be cited |
 
 Limit: searches and passages, not full reads. The absence of a hit is not a proof of absence.
+
+## 11. Phase three, price of steering and efficiency law (2026-12-25, 04:48 to 05:55 UTC)
+
+| Query / action | Where | Result |
+|---|---|---|
+| KL budget of noise steering, upper bound on success, data processing inequality | WebSearch (extended) | No bound found. **LP-DS 2606.01151 already limits E KL(noise of the controller, prior) with a multiplier**, reports collapse without it, and tries limits of 0.01 to 0.3: a KL limit is not new as a method |
+| KL-regularised RL in the initial noise space, over-optimisation | WebSearch (extended) | 2611.06255 (noise network with a KL-like penalty, image models), 2609.36812; no robot policy measured |
+| Failures from sampling noise against the start, repeated rollouts from one start | WebSearch (extended) | No split found. 2606.21572 (appendix B): best of K rollouts lifts a diffusion policy from 31% to 48%, read as "in the support but not sampled reliably"; must be cited. 2602.02481: a flow policy does better with zero noise than with random noise |
+| Text of 2606.01151, 2611.39249, 2606.21572 (searched, passages read) | arxiv.org | 2611.39249: noise steering needs rare samples when the target motion is unlikely (their median estimate is 1e-22 for a different object), steering the flow does not; it fits our price -log V and must be cited |
+| Natural gradient, compatible features, explained variance as efficiency | WebSearch | The parts are classical (1902.02823, Kakade); no normalised efficiency found |
+| Predicting before training whether a frozen policy can be steered | WebSearch (extended) | PSS (response of the action) is the nearest; nothing that uses the outcome |
+| Doob transform, conditioning a frozen policy on success, KL cost | WebSearch | **DOIT 2602.16198 (ICML 2026)**: success-conditioned diffusion by a correction of the denoising steps, tested on offline RL; no cost, limit or prediction. Must be cited |
+
+Limit: searches and passages, not full reads. The absence of a hit is not a proof of absence.
