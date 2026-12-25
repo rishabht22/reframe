@@ -717,3 +717,9 @@ Entries above this line belong to the first phase and are not edited. They bind 
   those twelve: frozen success (X1), a few treatments of the Lift policies (X1), and nothing else; four finished blocks of Square td20 (X3) were not analysed.
 - Status: active
 
+**Correction to D-056 (25 December 2026, 08:42 UTC).** Two statements above are wrong; the text is left as it was written.
+
+- "Four finished blocks of Square td20 (X3) were not analysed": all blocks of Square td20 had finished at 06:33 UTC, before the decision, and the script had written its
+  start share to `results/x3_start_luck/square_dppo_td20_e8000.json`, which was committed at 06:40 UTC. I had not read the number, and no judge was fitted to that
+  policy. So for the share of luck in the start, Square td20 is not an untouched policy, and the confirmatory protocol has to say so. For the efficiency law it still is.
+- The time of the decision was 07:37 UTC, not 07:40.

@@ -1,0 +1,12 @@
+{
+ "name": "x11_rounds",
+ "stage": "exploratory",
+ "seeds": [320],
+ "rounds": 6,
+ "policies": ["can_dppo_e5000"],
+ "rules": {
+  "all_d3": {"family": "shift", "dose": 3, "episodes": 1024},
+  "balanced_d3": {"family": "shift_balanced4", "dose": 3, "episodes": 1024},
+  "all_d10": {"family": "shift", "dose": 10, "episodes": 1024}
+ }
+}
