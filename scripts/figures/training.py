@@ -15,7 +15,7 @@ from style import COLUMN, INK, MUTED, plt  # noqa: E402
 
 from reframe.paths import REPO  # noqa: E402
 
-LOOK = {"full": ("All directions", "#257de0", "o"), "balanced4": ("Four balanced directions", "#f47230", "s")}
+LOOK = {"full": ("All directions", "#257de0", "o"), "balanced4": ("Four balanced directions", "#c2347a", "D")}
 
 
 def main():

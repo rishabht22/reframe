@@ -79,6 +79,10 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     y1 = read("configs/phase3/y1_recordings.json")
     for n, v in (("NStarts", y1["starts"]), ("NRepeats", y1["repeats"]["default"]), ("NRepeatsTransport", y1["repeats"]["transport"]), ("NRepeatsLoco", y1["repeats"]["walker2d"])):
         claim(n, v, "Recordings: starts or repeats", "configs/phase3/y1_recordings.json")
+    fit = read("results/x9_data/can_dppo_e5000.json")["fit"]
+    for n, k in (("All", "all"), ("Four", "balanced4")):
+        claim(f"Data{n}Eta", f"{fit[k]['eta']:.2f}", f"Fitted efficiency with unlimited data, Can e5000, {k}", "results/x9_data/can_dppo_e5000.json")
+        claim(f"Data{n}Size", f"{fit[k]['d']:,.0f}", f"Fitted number of parameters, Can e5000, {k}", "results/x9_data/can_dppo_e5000.json")
     # law on the opened policies
     word = {1: "One", 3: "Three"}
     for tag, R, src in (("Dev", law[True], "results/x10_deploy, results/x12_deploy"), ("Held", law[False], "results/y2_deploy")):
