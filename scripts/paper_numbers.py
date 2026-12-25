@@ -13,7 +13,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from law_table import rows, summary  # noqa: E402
 
-from reframe.generators.registry import CHECKPOINTS, load_generator  # noqa: E402
+from reframe.generators.registry import load_generator  # noqa: E402
+from reframe.luck.limits import coin_kl  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = {"action": "action", "shift": "shift, all", "shift_raw4": "strongest 4", "shift_balanced4": "balanced 4", "shift_gripper4": "gripper 4", "shift_random4": "random 4", "constant": "constant"}
@@ -113,6 +114,14 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         claim("TrainRho", f"{y['H3']['spearman']:.2f}", "Rank correlation of efficiency and gain of PPO", src)
         for n, k in (("TrainRhoFrozen", "frozen success"), ("TrainRhoRoom", "room for improvement"), ("TrainRhoStart", "start share")):
             claim(n, f"{y['H3']['rivals'][k]:.2f}", f"Rank correlation of {k} and gain of PPO", src)
+        # what PPO pays: nats of the trained controllers against the least that their success needs (Proposition 1)
+        T = [read(f"results/y3_training/{q.name}") for q in sorted((ROOT / "results/y3_training").glob("*.json"))]
+        T = [t for t in T if "evals" in t]
+        paid = np.array([t["evals"][-1]["cost"] for t in T])
+        need = np.array([coin_kl(t["final"], t["start"]) if t["final"] > t["start"] else 0.0 for t in T])
+        claim("TrainRuns", len(T), "Training runs", "results/y3_training"); claim("TrainNats", f"{np.median(paid):.0f}", "Median cost of a trained controller, nats per episode", "results/y3_training")
+        claim("TrainUsed", f"{100 * np.median(need / paid):.1f}", "Median share of these nats that its success needs, percent", "results/y3_training")
+        claim("TrainUsedHigh", f"{100 * np.max(need / paid):.1f}", "Highest such share, percent", "results/y3_training")
     if "H4" in y:
         h = y["H4"]
         for n, v in (("PickGain", h["mean"]["value"]), ("PickGainLow", h["mean"]["ci"][0]), ("PickGainHigh", h["mean"]["ci"][1]), ("PickWorst", h["worst"])):
