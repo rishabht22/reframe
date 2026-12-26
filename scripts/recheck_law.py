@@ -6,12 +6,13 @@
 From the recordings (artifacts/phase3/<logs>) and the saved controllers (artifacts/phase3/<name>) it computes the efficiency of every judge again, episode by episode, without
 reframe/luck/law.py, scripts/measure.py or scripts/law_table.py.  For the judges that score actions, new noise is drawn for the average over the frozen noise, so these agree only up to that
 randomness.  Predictions are solved with another root finder, gains are taken from the single test episodes, and the registered correlation and slope follow.
-Every policy is saved when it is done (results/recheck/<name>/<policy>.json), so a stopped run goes on with the next one.  Writes results/recheck/<name>.json at the end.
+Every policy is saved when it is done (results/recheck/<name>/<policy>.json) and every 100 episodes on the way, so a stopped run goes on where it was.  Writes results/recheck/<name>.json at the end.
 """
 import argparse
 import json
 import math
 import os
+import pickle
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -74,8 +75,12 @@ def main():
         table[p] = {}
         for fam in committed:
             judge = [torch.load(ROOT / f"artifacts/phase3/{c['name']}/{p}__{fam}__f{f}.pt", weights_only=False) for f in (0, 1)]
-            z = np.zeros(len(E))
+            z, part, first = np.zeros(len(E)), ROOT / f"artifacts/phase3/recheck/{c['name']}/{p}__{fam}__d{a.draws}.pkl", 0
+            if part.exists():
+                z, first, noise.bit_generator.state = pickle.loads(part.read_bytes())
             for i, e in enumerate(E):
+                if i < first:
+                    continue
                 q = judge[1 - order[e["start"]] % 2]                                 # the one that was not fitted on this start
                 n = len(e["obs"])
                 o = 2 * (e["obs"] - lo) / (hi - lo + 1e-6) - 1 if not hasattr(gen, "normalize_obs") else gen.normalize_obs(torch.as_tensor(e["obs"])).numpy()
@@ -88,6 +93,10 @@ def main():
                 else:
                     z[i] = sum(float(np.dot(m, x)) for m, x in zip(q["judge"](S), e["noise"]))
                 z[i] /= math.sqrt(q["variance"])
+                if i + 1 == len(E) or (i + 1) % 100 == 0:                             # goes on from here with the same random numbers
+                    part.parent.mkdir(parents=True, exist_ok=True)
+                    part.with_suffix(".tmp").write_bytes(pickle.dumps((z, i + 1, noise.bit_generator.state)))
+                    os.replace(part.with_suffix(".tmp"), part)
             r = pearsonr(y, z)[0]
             r2 = math.copysign(r * r, r) * (1 + 1 / a.draws if fam == "action" else 1)
             table[p][fam] = dict(again=r2, committed=committed[fam]["r2"])
