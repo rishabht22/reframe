@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-26, 13:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-26, 22:40 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-060) - read this part first
 
@@ -11,16 +11,17 @@ frozen policy again, so measuring and small predicted steps can be repeated (rou
 **State** (outcomes and caveats of every run: `EXPERIMENTS.md`)
 
 - Stage X (exploratory, seeds 300 to 399): X14, X16, X17, X18 and X20 are done; X13 and X19 have not started and are optional.
+- **Y7 is complete, H9 and H10 pass** (`results/y7_rounds.json`): nine held-back policies in rounds; the first group of six gains 0.55 standard deviations. Y8, first group: six rounds beat one large step on all six.
 - H1 to H5 were judged from the frozen git worktree `/home/user/reframe_y` (commit 0165eee; do not edit it). **H1, H2, H4, H6, H7 and H8 pass, H3 and H5 fail.**
 - X18, rounds on three opened policies: Can 41 to 88%, Hopper 1,156 to 1,656, Square 51 to 58%; predicted and measured steps correlate at 0.90.
-- **Running: Y7** (D-060, H9 and H10), rounds on nine held-back policies, seed 420, about 7 to 8 hours. The second computation of the law (`scripts/recheck_law.py`) runs beside it at the lowest priority.
+- **Running: Y9** (H11), PPO with the simulator steps of the rounds, since 22:38 UTC, about 4.5 hours. The second computation of the law (`scripts/recheck_law.py`) runs beside it at the lowest priority.
 - The paper is drafted completely; its texts are not in `paper/` yet, because the sections on rounds wait for Y7 to Y9. A draft was sent to the owner on 26 Dec, 13:00 UTC.
 
 **Next action** (repeat a command until every file exists; all scripts skip what is finished)
 
-1. Y7: `python scripts/path.py configs/phase3/y7_rounds.json run --workers 4`, then `python scripts/rounds_judge.py configs/phase3/y7_rounds.json` judges H9 and H10.
-2. Y8: `python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 4`.
-3. Y9 (H11): write the configuration as D-060 says, with the simulator steps that Y7 took on Lift e5000, Can ph and Can mh; commit it; `python scripts/train_matrix.py <config> --workers 4`.
+1. Y9: `python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4`, then `python scripts/long_ppo.py judge configs/phase3/y7_rounds.json` judges H11.
+2. Y8, second group, when cores are free: `python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 2`.
+3. Log both in `EXPERIMENTS.md`.
 4. `nice -n 19 python scripts/recheck_law.py configs/phase3/y2_law.json` until `results/recheck/y2_law.json` exists.
 5. Numbers, tables and figures (`scripts/paper_numbers.py`, `scripts/figures/`), finish the paper, `README.md` for phase three.
 
