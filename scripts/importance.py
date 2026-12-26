@@ -6,7 +6,8 @@
 A controller that shifts the noise by lam * mu(s) has the known density ratio exp(sum_t lam mu.x - lam^2 |mu|^2 / 2) to the frozen policy, so its score can also be estimated by
 reweighting the recorded episodes.  This is exact with unlimited data and needs no assumption of small steps, but the weights spread out quickly: their variance is about exp(2 cost).
 For every shift that was run, each start is weighted with the judge that was not fitted on it, and the self-normalised estimate is compared with the measured gain, next to the
-prediction of the law.  Judges that choose among candidates have no closed density ratio and are left out of both.  Writes results/x17_importance.json.  Added after the results of Y2 were known.
+prediction of the law.  Judges that choose among candidates have no closed density ratio and are left out of both.  Writes results/x17_importance.json.  "replayed_cut" sets negative estimates to zero, because the
+law never predicts a loss.  Added after the results of Y2 were known.
 """
 import argparse
 import json
@@ -68,13 +69,13 @@ def main():
                 logw = lam * z - lam ** 2 * q
                 J, se, ess, cost = replayed(d["score"], logw)
                 base = d["score"].mean()
-                points.append(dict(policy=p, family=fam, dose=r["dose"], measured=r["gain"], se=r["se"], law=r["predicted_gain"], replayed=float((J - base) / r["unit"]), replayed_se=float(se / r["unit"]),
+                points.append(dict(policy=p, family=fam, dose=r["dose"], measured=r["gain"], se=r["se"], law=r["predicted_gain"], replayed=float((J - base) / r["unit"]), replayed_cut=max(float((J - base) / r["unit"]), 0.0), replayed_se=float(se / r["unit"]),
                                    effective_episodes=ess, episodes=n, mean_weight=float(np.exp(logw).mean())))
         print(p, [(q["family"], q["dose"], round(q["measured"], 3), round(q["law"], 3), round(q["replayed"], 3), round(q["effective_episodes"])) for q in points if q["policy"] == p], flush=True)
     out = {}
     for dose in cfg["deployment"]["doses"]:
         P = [q for q in points if q["dose"] == dose]
-        out[f"{dose:g}"] = {k: summary([dict(predicted_gain=q[k], gain=q["measured"], se=q["se"]) for q in P]) for k in ("law", "replayed")} | dict(median_effective_share=float(np.median([q["effective_episodes"] / q["episodes"] for q in P])))
+        out[f"{dose:g}"] = {k: summary([dict(predicted_gain=q[k], gain=q["measured"], se=q["se"]) for q in P]) for k in ("law", "replayed", "replayed_cut")} | dict(median_effective_share=float(np.median([q["effective_episodes"] / q["episodes"] for q in P])))
         print(dose, json.dumps(out[f"{dose:g}"]))
     (ROOT / a.out).write_text(json.dumps(dict(config=a.config, summary=out, points=points), indent=1))
 
