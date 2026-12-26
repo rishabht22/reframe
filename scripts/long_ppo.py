@@ -4,6 +4,7 @@
     python scripts/long_ppo.py config configs/phase3/y7_rounds.json     # after the rounds: writes configs/phase3/y9_long_ppo.json, to be committed before training
     python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4
     python scripts/long_ppo.py judge configs/phase3/y7_rounds.json      # writes results/y9_long_ppo.json
+    python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json      # the same for the second seed (D-061)
 
 The budget of a policy is what its rounds recorded before the last evaluation; evaluations count for neither side.  "usual" is PPO as before, trained for longer.  "large" makes 200 updates with
 larger batches (four minibatches per batch, as in the usual setting) and a limit of 30 / (updates x decisions per episode).
@@ -33,7 +34,7 @@ def compare(pairs):
     return dict(value=float(np.mean(d)), se=se, passed=bool(np.mean(d) > 2 * se), by_policy=by)
 
 
-def main(stage, rounds):
+def main(stage, rounds, ppo="configs/phase3/y9_long_ppo.json"):
     c = json.loads(Path(rounds).read_text())
     R = {p: json.loads((ROOT / f"results/{c['name']}/{p}__s{c['seeds'][0]}.json").read_text())["rounds"] for p in POLICIES}
     if stage == "config":
@@ -44,16 +45,16 @@ def main(stage, rounds):
         out = dict(name="y9_long_ppo", stage="confirmatory", seeds=[SEED, SEED + 1], frozen="x1_noise_treatments", resume=True, train=dict(eval_episodes=400), settings=S, methods=dict(full=dict(basis="full")))
         (ROOT / "configs/phase3/y9_long_ppo.json").write_text(json.dumps(out, indent=1) + "\n")
         return print(json.dumps(S, indent=1))
-    P = {}
+    P, q = {}, json.loads(Path(ppo).read_text())
     for p in POLICIES:
         P[p] = dict(rounds=(R[p][-1]["score"], R[p][-1]["se"]))
         for k in ("usual", "large"):
-            r = json.loads((ROOT / f"results/y9_long_ppo/{p}__{k}__full__s{SEED}.json").read_text())
+            r = json.loads((ROOT / f"results/{q['name']}/{p}__{k}__full__s{q['seeds'][0]}.json").read_text())
             n = r["config"]["eval_episodes"]
             P[p] |= {k: (r["final"], float((r["final"] * (1 - r["final"]) / (n - 1)) ** 0.5)), f"{k}_nats": r["evals"][-1]["cost"], f"{k}_updates": r["updates"], f"{k}_steps": r["steps"], f"{k}_start": r["start"],
                      f"{k}_curve": [[e["steps"], e["score"]] for e in r["evals"]]}
     out = compare(P)
-    (ROOT / "results/y9_long_ppo.json").write_text(json.dumps(out, indent=1))
+    (ROOT / f"results/{q['name']}.json").write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
 
