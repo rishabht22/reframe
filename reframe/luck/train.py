@@ -35,10 +35,11 @@ class TrainConfig:
     rest: float = 1.0                  # size of the noise in all other directions
     gamma: float = 0.99
     price: float = 0.0                 # success given up per nat of KL to the frozen noise
+    minibatch: int = 256
 
 
 def _ppo_config(c: TrainConfig) -> PPOConfig:
-    return PPOConfig(gamma=c.gamma, decisions_per_update=c.decisions_per_update, target_kl=c.target_kl, kl_mode="target", max_actor_epochs=40, learn_std=c.learn_std,
+    return PPOConfig(gamma=c.gamma, decisions_per_update=c.decisions_per_update, minibatch=c.minibatch, target_kl=c.target_kl, kl_mode="target", max_actor_epochs=40, learn_std=c.learn_std,
                      init_log_std=float(np.log(c.sigma)), prior_price=c.price)
 
 

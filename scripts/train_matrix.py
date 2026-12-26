@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-TRAIN_KEYS = ("budget", "eval_every", "eval_episodes", "n_envs", "decisions_per_update", "target_kl", "learn_std", "sigma", "rest", "price")
+TRAIN_KEYS = ("budget", "eval_every", "eval_episodes", "n_envs", "decisions_per_update", "minibatch", "target_kl", "learn_std", "sigma", "rest", "price")
 
 
 def basis(gen, policy, m, cfg, seed):
