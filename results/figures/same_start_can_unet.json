@@ -1,0 +1,25 @@
+{
+ "policy": "can_unet",
+ "logs": "y1_recordings",
+ "start": 48,
+ "success": 0,
+ "failure": 1,
+ "steps": [
+  0,
+  44,
+  92,
+  140
+ ],
+ "replay": {
+  "0": {
+   "steps": 139,
+   "success": true,
+   "largest_difference": 0.0
+  },
+  "1": {
+   "steps": 300,
+   "success": false,
+   "largest_difference": 0.0
+  }
+ }
+}
