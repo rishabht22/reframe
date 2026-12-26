@@ -737,7 +737,7 @@ Computed by the frozen `scripts/stage_y.py` from the worktree; all values are in
   So the size is right on average up to a factor of about 0.7, but single steps are predicted less well than chance would allow. For the 45 steps after the first the correlation is lower, 0.55 (slope 0.61).
 - **H10 passes.** On the first group six rounds gain 0.55 [0.35, 0.81] standard deviations, 0.34 [0.14, 0.57] more than the first round alone.
 - The second group gains 0.09 [0.00, 0.17]: below the first group, as expected, and inside the expected range of 0 to 0.3.
-- A user who stops at the first round whose efficiency interval includes zero would have gained 0.22 [0.04, 0.48]. The rule stops too early on Can ph, Can mh and HalfCheetah: with 2,048 episodes the interval is wide compared with the efficiencies.
+- A user who stops at the first round whose efficiency interval includes zero would have gained 0.22 [0.04, 0.48] over all nine policies. The rule stops too early on Can ph, Can mh and HalfCheetah: with 2,048 episodes the interval is wide compared with the efficiencies.
 - Scores after rounds 0 to 6:
   - lift_dppo_e5000: 0.774, 0.953, 0.971, 0.975, 0.981, 0.975, 0.979; 17 nats from the frozen policy at the end
   - can_ph_h1: 0.782, 0.817, 0.879, 0.889, 0.916, 0.921, 0.925; 23 nats from the frozen policy at the end

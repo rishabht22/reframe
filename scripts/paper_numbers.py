@@ -273,7 +273,18 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         for n, p in (("Lift", "lift_dppo_e5000"), ("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1"), ("Walker", "walker2d"), ("Cheetah", "halfcheetah")):
             g, f = q["by_policy"][p], (lambda v: f"{v:,.0f}") if p in ("walker2d", "halfcheetah") else pct
             claim(f"Path{n}From", f(g["frozen"]), f"{p}: frozen", src); claim(f"Path{n}To", f(g["end"]), f"{p}: after six rounds", src)
-        big = {p: read(f"results/y7_rounds_big/{p}__s420.json") for p in q["by_policy"]}
+        # after the results were known: the predictions are uncertain as well, because a correlation from E episodes has a standard error of about 1 / sqrt(E)
+        both = np.sqrt(np.mean([r["se"] ** 2 for r in q["points"]]) + 2 * cfg7["dose"] / cfg7["episodes"])
+        claim("PathBoth", f"{both:.3f}", "rms error expected from the finite episodes behind the measurements and behind the predictions (post hoc)", src)
+        claim("PathBothPrediction", f"{np.sqrt(2 * cfg7['dose'] / cfg7['episodes']):.3f}", "Standard error of a predicted gain at three nats from 2,048 episodes, standard deviations", "configs/phase3/y7_rounds.json")
+        half, less = {}, "results/y2_deploy"
+        for p in cfg7["steer"]:
+            h, z, m = (read(f"{less}/{p}__half_noise.json"), read(f"{less}/{p}__frozen.json"), read(f"results/y2_law/{p}.json"))
+            half[p] = (h["score"] - z["score"]) / m["variance"] ** 0.5
+        claim("PathHalf", f"{np.mean(list(half.values())):.2f}", "Half noise on the first group, mean gain in standard deviations (post hoc)", less)
+        claim("PathHalfWins", sum(q["by_policy"][p]["all"] > half[p] for p in half), "Policies of the first group on which six rounds gain more than half noise (post hoc)", less)
+        claim("PathStopEarly", sum(g["stop"] < 6 for p, g in q["by_policy"].items() if p in cfg7["steer"]), "Policies of the first group on which an efficiency interval includes zero before the last round", src)
+        big = {p: read(f"results/y7_rounds_big/{p}__s420.json") for p in cfg7["steer"]}
         if all(big.values()):
             sd = {p: read(f"results/y7_rounds/{p}__s420.json")["rounds"][0]["sd"] for p in big}
             b = {p: (big[p]["score"] - q["by_policy"][p]["frozen"]) / sd[p] for p in big}
@@ -287,6 +298,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
                 claim(f"Long{n}{m}", pct(b[k][0]), f"{p}, success, percent: {k}", src)
             for m, k in (("Usual", "usual"), ("Large", "large")):
                 claim(f"Long{n}{m}Nats", f"{b[k + '_nats']:,.0f}", f"{p}, cost in nats: {k}", src)
+            claim(f"Long{n}Best", pct(b[b["best"]][0]), f"{p}, success, percent: the better PPO setting", src)
             claim(f"Long{n}Steps", f"{b['usual_steps'] / 1e6:.1f}", f"{p}, simulator steps of PPO in millions", src)
     X = [read(f"results/x20_persistence/{f.name}") for f in sorted((ROOT / "results/x20_persistence").glob("*.json"))]
     if len(X) == 8:
