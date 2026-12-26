@@ -186,7 +186,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     V = [read(f"results/x14_simulators/{f.name}") for f in sorted((ROOT / "results/x14_simulators").glob("*.json"))]
     if len(V) == 3:
         src, fast = "results/x14_simulators", [v["seconds_per_step"]["robosuite"] / v["seconds_per_step"]["fast"] for v in V]
-        claim("SimEpisodes", sum(len(v["episodes"]) for v in V), "Episodes run in both simulators", src); claim("SimSame", f"{100 * np.mean([v['same_outcome'] for v in V]):.0f}", "Episodes with the same outcome in both, percent", src)
+        claim("SimEpisodes", sum(v["episodes"] for v in V), "Episodes run in both simulators", src); claim("SimSame", f"{100 * np.mean([v['same_outcome'] for v in V]):.0f}", "Episodes with the same outcome in both, percent", src)
         claim("SimDiff", f"{100 * np.mean([v['difference'] for v in V]):.1f}", "Pooled difference of success, percentage points", src); claim("SimSe", f"{100 * np.sum([v['standard_error'] ** 2 for v in V]) ** 0.5 / 3:.1f}", "its standard error", src)
         claim("SimFastLow", f"{min(fast):.0f}", "Speed-up per robot step, lowest", src); claim("SimFastHigh", f"{max(fast):.0f}", "Speed-up per robot step, highest", src)
     if q := read("results/y5_walk/outcome.json"):
