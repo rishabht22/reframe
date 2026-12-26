@@ -231,6 +231,18 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
             for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
                 claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
+    X = [read(f"results/x20_persistence/{f.name}") for f in sorted((ROOT / "results/x20_persistence").glob("*.json"))]
+    if len(X) == 8:
+        src = "results/x20_persistence"
+        claim("LinkN", len(X), "Runs in which the direction of every update was measured", src)
+        for n, d in (("Usual", 0.01), ("Small", 0.001)):
+            for w, b in (("Momentum", 0.9), ("Without", 0.0)):
+                q = [x for x in X if (x["delta"], x["beta1"]) == (d, b)]
+                claim(f"Link{n}{w}", f"{100 * np.mean([x['memory'][0] for x in q]):.0f}", f"Direction shared by successive updates, percent, limit {d}, momentum {b}", src)
+                claim(f"Link{n}{w}Steps", f"{np.mean([x['gradient_steps'] for x in q]):.0f}", f"Gradient steps per update, limit {d}, momentum {b}", src)
+                claim(f"Link{n}{w}Ratio", f"{np.mean([x['cost'] / x['expected'] for x in q]):.1f}", f"Cost over K delta T, limit {d}, momentum {b}", src)
+        full = [x["expected"] * (1 + 2 * sum((1 - (j + 1) / len(x["log"])) * c for j, c in enumerate(x["memory"]))) for x in X]
+        claim("LinkWorst", f"{100 * max(abs(x['cost'] / f - 1) for x, f in zip(X, full)):.0f}", "Largest relative error of the formula with the measured memory, percent", src)
     if q := read("results/recheck/y2_law.json"):
         for d in (1, 3):
             for k in ("correlation", "slope"):
