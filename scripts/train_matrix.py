@@ -8,6 +8,7 @@ Results: results/<name>/<setting>__<method>__s<seed>.json.  Finished runs are sk
 import argparse
 import json
 import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -51,6 +52,12 @@ def one(job):
     return f"{name:50s} {r['start']:.2f} -> {r['final']:.2f}  auc {r['auc']:.3f}  {r['seconds']:.0f} s"
 
 
+def alone(job):
+    """One run in its own process.  If the process is lost, for example for lack of memory, this raises an error; a multiprocessing.Pool would wait for its result forever."""
+    with ProcessPoolExecutor(1, mp_context=get_context("spawn")) as p:
+        return p.submit(one, job).result()
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("config")
@@ -59,9 +66,9 @@ def main():
     cfg = json.loads(Path(a.config).read_text())
     jobs = [(s, m, seed, cfg) for seed in range(*cfg["seeds"]) for s in cfg["settings"] for m in cfg["methods"] if m not in cfg["settings"][s].get("skip", [])]
     t = time.time()
-    with get_context("spawn").Pool(a.workers, maxtasksperchild=1) as pool:
-        for r in pool.imap_unordered(one, jobs, chunksize=1):
-            if r:
+    with ThreadPoolExecutor(a.workers) as pool:
+        for f in as_completed([pool.submit(alone, j) for j in jobs]):
+            if r := f.result():
                 print(f"[{(time.time() - t) / 60:.0f} min] {r}", flush=True)
 
 

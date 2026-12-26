@@ -75,7 +75,7 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
         n_ep += 1
         ids[i], taken[i] = n_ep, []
         o = sim.reset(i, start_seed(c.seed, n_ep, "train_start"))
-        if len(sim._start) > 4000:
+        if len(sim._start) > 100:                                   # a stored start takes 0.9 MB and 4 ms to make again
             sim._start.clear()
         return o
 
