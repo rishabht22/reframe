@@ -77,6 +77,21 @@ Shrinking the noise is a controller too, with the judge `A = -(|x|^2 - D)`. For 
 the sign of `Corr(y, sum_t (|x_t|^2 - D))` is the sign of the effect. Halving the noise is not a small change (about 9 nats per decision for 28 coordinates), so for it the sign is a guess that has to be tested.
 It also shows what cost does not mean: cost limits what a controller can gain, it does not say how much it harms. Half noise costs hundreds of nats per episode and still helps on Can.
 
+## 8. What reinforcement learning spends
+
+PPO improves the controller in `K` updates and allows each of them `delta` nats per decision. Let `mu = D_1 + ... + D_K` be the shift that results in some state, with `|D_k|^2 / 2 = delta`. One decision costs
+
+`|mu|^2 / 2 = K delta + sum_{j<k} D_j . D_k`.
+
+- All updates point the same way: `K^2 delta`. Four times the updates cost sixteen times as much, but they also go somewhere.
+- The updates have nothing to do with each other: the second term is zero on average, `K delta`. This is a random walk. An episode of `T` decisions costs `K delta T` nats.
+- Two updates `j` apart share a part `C_j` of their direction: `K delta (1 + 2 sum_j C_j)`. Adam's momentum does this when an update consists of only a few gradient steps.
+
+All three numbers in `K delta T` are known before training. An update follows an estimate of the same advantage that a judge has to predict. Where the outcome cannot be predicted, this estimate is mostly noise, so a random walk is
+what to expect. Its price grows with `T`: a limit per decision does not protect a policy that decides often. A limit per episode, `delta = c / (K T)`, does.
+
+Example: Can mh decides 227 times per episode. With `delta = 0.01` and 196 updates the walk costs about 446 nats; the PPO runs paid 712 on average and success fell from 54% to 26%.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.
