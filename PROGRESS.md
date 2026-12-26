@@ -132,4 +132,7 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - Y4 finished: H6 passes, the law holds for PPO controllers scaled to one nat, but only Lift e5000 gives it something to predict.
 - The container restarted at about 08:27 UTC. No finished result was lost.
 - Y6 finished: H8 passes. A limit per episode prevents the damage of PPO but does not improve the policies, and it costs three times as much as the formula says.
-- Running at 10:38 UTC: X18 (steering in rounds) and X20 (why small updates add up).
+- X20: with a small limit, successive PPO updates share most of their direction because of Adam's momentum; without momentum they do not. With the shared part measured, the formula gives the cost of all eight runs within 21%.
+- X18: steering in rounds takes Can e5000 from 41 to 88%, Hopper from 1,156 to 1,656 and Square td100 from 51 to 58%, every step predicted beforehand (correlation 0.90, slope 0.90).
+- D-060 registers rounds on nine held-back policies (Y7), a control with one big step (Y8) and PPO with equally many simulator steps (Y9). Y7 started at 12:58 UTC, hung in a worker pool at 13:05 and went on at 13:17.
+- A complete draft of the new paper went to the owner.
