@@ -757,3 +757,22 @@ Entries above this line belong to the first phase and are not edited. They bind 
   Also reported, without a pass rule: the measured cost (expected median between 15 and 60 nats), and the change against the frozen policy (expected small, within 0.05 on Square, positive on Can).
 - The policies of Y6 are all policies of Y3 with K delta T above 100 nats. 30 nats is about what the successful runs on Lift spent (35 and 46). H1 to H6 and their rules do not change.
 - Status: active
+
+## D-060: a registered test of steering in rounds on held-back policies
+
+- Date: 2026-12-26, 12:58 UTC, before any run of Y7 to Y9. Known: H1 to H8; the rehearsal X18 on three opened policies. There, predicted and measured gains of the 18 steps correlated at 0.90 with a slope of 0.90. Can e5000 went from 41% to 88%, Hopper from 1,156 to 1,656. Square td100, whose efficiency was zero in the recordings of the frozen policy, still rose from 51% to 58% in four small steps, each predicted, and then stopped.
+- Reason: the law is about small steps, and one step of 3 nats gains 0.12 standard deviations on average. After a step, the steered policy is again a frozen policy with Gaussian noise. It can be recorded, a new judge can be fitted, and the law predicts the next step.
+  This is the constructive side of the paper: measure, steer, measure again, stop when nothing can be predicted any more.
+- **Policies**, chosen by a rule and not by their results in rounds. *Steer*: the six held-back policies whose learned shift had an efficiency with a 95% interval above zero in Y2a (Lift e5000, Lift e8000, Can ph, Can mh, Walker2d, HalfCheetah).
+  *Leave*: the held-back policies with a frozen success between 0.25 and 0.9 whose interval includes zero (Can U-Net, Square td20, Square U-Net), where little should happen.
+  Left out because of their cost or because hardly anything can change: both Transport policies, Square ph and mh (below 0.2), Lift U-Net (above 0.9).
+- **Y7** (`configs/phase3/y7_rounds.json`, `scripts/path.py` exactly as in X18, seed 420): six rounds of 3 nats, 2,048 episodes each, five folds, a last evaluation on 2,048 new starts. `scripts/rounds_judge.py` applies the rules.
+- **H9.** Over all 54 steps, the gain predicted before a round and the gain measured after it (in standard deviations of the score before the round) correlate at 0.7 or more, and the slope through zero lies between 0.6 and 1.4. Expected: 80%.
+- **H10.** On the six policies of the first group, the total gain after six rounds and the part of it beyond the first round both have a 95% interval (resampling policies) above zero. Expected: 85%.
+- Without a pass rule: the group that should be left alone (expected after Square td100: a mean gain between 0 and 0.3 standard deviations, below that of the first group), and the result of a user who stops at the first round whose efficiency interval includes zero.
+- **Y8**, a control: the first judge alone at 18 nats, the dose of all rounds together, on the starts of the last evaluation (`scripts/one_big_step.py`). It asks whether recording again is needed. Expected: rounds are better on at least five of the six policies (75%).
+- **Y9**, PPO with the same number of simulator steps as the rounds, on the three policies of the first group that PPO was trained on (Lift e5000, Can ph, Can mh), all directions, seed 412. (a) The usual setting, trained for longer.
+  (b) A setting that should suit a large budget: about the same number of updates as in Y3 (200), so batches that are 9 to 14 times larger, and a limit of 30 / (K T) per update. **H11.** Averaged over the three policies, the last evaluation of the rounds is higher than that of the better of the two PPO settings (chosen per policy, in favor of PPO), by more than two standard errors.
+  Expected: 75%. The configuration is written when the number of steps of the rounds is known, and committed before the runs.
+- One seed per policy. The unit of the intervals is the policy. All results are reported, also if the rounds do harm.
+- Status: active

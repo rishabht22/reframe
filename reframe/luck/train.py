@@ -54,7 +54,9 @@ def evaluate(gen, sim, ctrl, cfg: TrainConfig, n=None):
                 decisions=ctrl.decisions / len(rows))
 
 
-def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
+def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=None) -> dict:
+    """``resume``: a file that is written after every evaluation.  If it exists, training goes on from it and ends with exactly the result of an uninterrupted run: the simulators are
+    deterministic, so running episodes are rebuilt from their start and the actions taken so far."""
     D, he = gen.spec.noise_dim, gen.spec.execute
     k, t_wall = B.shape[1], time.time()
     init = int(rng(c.seed, "network").integers(2 ** 31))
@@ -65,10 +67,12 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
     noise = [rng(c.seed, "train_noise", i) for i in range(c.n_envs)]
     N, T = c.n_envs, c.decisions_per_update // c.n_envs
     n_ep, steps, update, evals, logs, ep_ok = 0, 0, 0, [], [], []
+    ids, taken = [0] * N, [[] for _ in range(N)]                    # the running episodes: number of their start and actions so far
 
     def start(i):
         nonlocal n_ep
         n_ep += 1
+        ids[i], taken[i] = n_ep, []
         o = sim.reset(i, start_seed(c.seed, n_ep, "train_start"))
         if len(sim._start) > 4000:
             sim._start.clear()
@@ -81,8 +85,24 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
             sim.load(i, snaps[i])
         log(f"{steps} {evals[-1]['score']:.2f}")
 
-    record()
-    obs = np.stack([start(i) for i in range(N)])
+    def rebuild(i):
+        o = sim.reset(i, start_seed(c.seed, ids[i], "train_start"))
+        for a in taken[i]:
+            o = sim.step_chunk(i, a).obs
+        return o
+
+    if resume and Path(resume).exists():
+        z = torch.load(resume, weights_only=False)
+        assert z["config"] == dataclasses.asdict(c), "the file belongs to another run"
+        ppo.load_state_dict(z["ppo"])
+        for g, state in zip(noise, z["noise"]):
+            g.bit_generator.state = state
+        n_ep, steps, update, evals, logs, ep_ok, ids, taken = (z[q] for q in ("n_ep", "steps", "update", "evals", "logs", "ep_ok", "ids", "taken"))
+        t_wall -= z["seconds"]
+        obs = np.stack([rebuild(i) for i in range(N)])
+    else:
+        record()
+        obs = np.stack([start(i) for i in range(N)])
     while steps < c.budget:
         b = {q: [] for q in ("obs", "z", "rew", "disc", "term", "done", "nobs")}
         before = steps
@@ -93,6 +113,7 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
             nobs, R, G, tm, dn, wins = [], [], [], [], [], []
             for i in range(N):
                 r = sim.step_chunk(i, act[i, :he])
+                taken[i].append(act[i, :he].copy())
                 win = met(c.objective, sim, i, r)
                 wins.append(win)
                 R.append(c.gamma ** (r.steps - 1) * win); G.append(c.gamma ** r.steps); tm.append(r.success); dn.append(r.done)
@@ -117,6 +138,13 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None) -> dict:
                          std=[round(float(x), 3) for x in actor.std_log().exp()] if c.learn_std else None))
         if steps // c.eval_every > before // c.eval_every or steps >= c.budget:
             record()
+            if resume:
+                z = dict(config=dataclasses.asdict(c), ppo=ppo.state_dict(), noise=[g.bit_generator.state for g in noise], n_ep=n_ep, steps=steps, update=update, evals=evals, logs=logs, ep_ok=ep_ok[-100:],
+                         ids=ids, taken=taken, seconds=time.time() - t_wall)
+                Path(resume).parent.mkdir(parents=True, exist_ok=True)
+                tmp = Path(resume).with_suffix(f".{os.getpid()}.tmp")
+                torch.save(z, tmp)
+                os.replace(tmp, resume)
     if save:
         save = Path(save); save.parent.mkdir(parents=True, exist_ok=True)
         torch.save(dict(actor=actor.state_dict(), B=np.asarray(B), config=dataclasses.asdict(c)), save)

@@ -3,7 +3,7 @@
     python scripts/train_matrix.py configs/phase3/<name>.json --workers 4
 
 A method is a set of directions plus noise sizes: {"basis": "full" | "raw" | "balanced" | "arm" | "gripper" | "random" | "file", "k": 4, "sigma": 1, "rest": 1, ...}.
-Results: results/<name>/<setting>__<method>__s<seed>.json.  Finished runs are skipped.
+Results: results/<name>/<setting>__<method>__s<seed>.json.  Finished runs are skipped.  With "resume": true in the configuration, a stopped run goes on from its last evaluation.
 """
 import argparse
 import json
@@ -45,7 +45,8 @@ def one(job):
     gen, sim = make(s["policy"], 8)
     kw = {k: v for k, v in {**cfg.get("train", {}), **s.get("train", {}), **m}.items() if k in TRAIN_KEYS}
     c = TrainConfig(policy=s["policy"], seed=seed, objective=s.get("objective", "success"), **kw)
-    r = train(gen, sim, basis(gen, s["policy"], m, cfg, seed), c, save=ROOT / "artifacts" / "phase3" / cfg["name"] / f"{name}.pt")
+    folder = ROOT / "artifacts" / "phase3" / cfg["name"]
+    r = train(gen, sim, basis(gen, s["policy"], m, cfg, seed), c, save=folder / f"{name}.pt", resume=folder / f"{name}.resume.pt" if cfg.get("resume") else None)
     write(out, dict(setting=setting, method=method, seed=seed, **r))
     return f"{name:50s} {r['start']:.2f} -> {r['final']:.2f}  auc {r['auc']:.3f}  {r['seconds']:.0f} s"
 

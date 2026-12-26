@@ -231,6 +231,24 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
             for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
                 claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
+    if q := read("results/y7_rounds.json"):
+        src, cfg7 = "results/y7_rounds.json", read("configs/phase3/y7_rounds.json")
+        claim("PathPolicies", len(q["by_policy"]), "Policies steered in rounds", src); claim("PathSteerN", len(cfg7["steer"]), "of these with an efficiency above zero", src); claim("PathLeaveN", len(cfg7["leave"]), "of these without", src)
+        claim("PathN", q["law"]["n"], "Steps", src)
+        for k, f in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f")):
+            claim(f"Path{k.replace('_', ' ').title().replace(' ', '')}", format(q["law"][k], f), f"Law for single steps: {k}", src); claim(f"PathLater{k.replace('_', ' ').title().replace(' ', '')}", format(q["later_steps"][k], f), f"Law for steps after the first: {k}", src)
+        for n, k in (("Gain", "steer"), ("Beyond", "beyond_first"), ("Stop", "at_stop"), ("Leave", "leave")):
+            claim(f"Path{n}", f"{q[k]['value']:.2f}", f"Rounds, mean gain in standard deviations: {k}", src); claim(f"Path{n}Low", f"{q[k]['ci'][0]:.2f}", f"{k}: lower end", src); claim(f"Path{n}High", f"{q[k]['ci'][1]:.2f}", f"{k}: upper end", src)
+        first = [q["by_policy"][p]["first"] for p in cfg7["steer"]]
+        claim("PathFirst", f"{np.mean(first):.2f}", "Mean gain after the first round", src); claim("PathWorst", f"{min(g['all'] for g in q['by_policy'].values()):.2f}", "Smallest gain after six rounds", src)
+        for n, p in (("Lift", "lift_dppo_e5000"), ("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1"), ("Walker", "walker2d"), ("Cheetah", "halfcheetah")):
+            g, f = q["by_policy"][p], (lambda v: f"{v:,.0f}") if p in ("walker2d", "halfcheetah") else pct
+            claim(f"Path{n}From", f(g["frozen"]), f"{p}: frozen", src); claim(f"Path{n}To", f(g["end"]), f"{p}: after six rounds", src)
+        big = {p: read(f"results/y7_rounds_big/{p}__s420.json") for p in q["by_policy"]}
+        if all(big.values()):
+            sd = {p: read(f"results/y7_rounds/{p}__s420.json")["rounds"][0]["sd"] for p in big}
+            b = {p: (big[p]["score"] - q["by_policy"][p]["frozen"]) / sd[p] for p in big}
+            claim("PathBig", f"{np.mean([b[p] for p in cfg7['steer']]):.2f}", "First judge alone at 18 nats: mean gain", "results/y7_rounds_big"); claim("PathBigWins", sum(q["by_policy"][p]["all"] > b[p] for p in cfg7["steer"]), "Policies on which rounds are better than one large step", "results/y7_rounds_big")
     X = [read(f"results/x20_persistence/{f.name}") for f in sorted((ROOT / "results/x20_persistence").glob("*.json"))]
     if len(X) == 8:
         src = "results/x20_persistence"

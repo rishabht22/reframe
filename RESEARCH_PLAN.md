@@ -211,3 +211,7 @@ One hypothesis was added before the first run of Y3: **H6**, the efficiency law 
 ### Addition of 26 December, 04:34 UTC (D-059)
 
 Two hypotheses about the cost of PPO were added after 14 of the 32 runs of Y3 were known: **H7** (Y5), the cost of the 18 remaining runs follows updates x limit x decisions, the pattern of a random walk; **H8** (Y6), a limit per episode instead of per decision prevents the damage on policies that decide in every simulator step. Rules and what was known are in D-059.
+
+### Addition of 26 December, 12:58 UTC (D-060)
+
+Steering in rounds on nine held-back policies: **H9**, the law predicts every step; **H10**, six rounds gain more than one on the six policies with an efficiency above zero; **H11**, rounds beat PPO with the same number of simulator steps on three policies. Seeds 420 (Y7, Y8) and 412 (Y9). Rules, expectations and what was known are in D-060.
