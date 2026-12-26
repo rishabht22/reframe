@@ -18,7 +18,7 @@ class Fake:
     def __init__(self, stop=None):
         self.calls, self.stop = [], stop
 
-    def map(self, f, jobs, chunksize=1):
+    def __call__(self, f, jobs, workers):
         if f is P.run_block:
             self.calls.append(jobs[0][1])
             if self.stop is not None and len(self.calls) > self.stop:
@@ -37,10 +37,12 @@ def test_resumed_run_equals_an_uninterrupted_one(tmp_path, monkeypatch):
     for name, stop in (("a", None), ("b", 2)):
         monkeypatch.setattr(P, "ROOT", tmp_path / name)
         if stop:
+            monkeypatch.setattr(P, "spread", Fake(stop))
             with pytest.raises(KeyboardInterrupt):
-                P.path(CFG, "toy", 1, Fake(stop), 4)
+                P.path(CFG, "toy", 1, 4)
         g = Fake()
-        P.path(CFG, "toy", 1, g, 4)
+        monkeypatch.setattr(P, "spread", g)
+        P.path(CFG, "toy", 1, 4)
         out.append(json.loads((tmp_path / name / "results/toy/toy__s1.json").read_text()))
     assert g.calls == [102, 103]                                    # rounds 0 and 1 were not run again
     assert out[0] == out[1] and len(out[0]["rounds"]) == 4 and "predicted" not in out[0]["rounds"][-1]

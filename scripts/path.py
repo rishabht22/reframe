@@ -14,6 +14,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
 from pathlib import Path
 
@@ -57,7 +58,14 @@ def fitted(a):
     return z / np.sqrt(np.bincount(L.row[out], (mu ** 2).sum(1), minlength=n)[eps].mean())
 
 
-def path(cfg, policy, seed, pool, workers):
+def spread(f, jobs, workers):
+    """New processes for every use.  On 26 Dec a multiprocessing.Pool that replaces its workers (maxtasksperchild=8) hung in round 2 of the first policy; its workers were idle and part of the jobs had
+    no result.  An executor raises an error when a worker is lost instead of waiting forever.  The seeds are in the jobs, so the results do not depend on who runs them."""
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+        return list(pool.map(f, jobs))
+
+
+def path(cfg, policy, seed, workers):
     import torch
 
     from reframe.luck.law import efficiency, predicted, predicted_score
@@ -75,7 +83,7 @@ def path(cfg, policy, seed, pool, workers):
             break
     for q in range(len(hist), cfg["rounds"] + 1):
         blocks = [(policy, seed * 100 + q, b, state, 1) for b in np.array_split(np.arange(E), 4 * workers)]
-        res = pool.map(run_block, blocks, chunksize=1)
+        res = spread(run_block, blocks, workers)
         rows = sum((r for r, _ in res), [])
         y = np.array([r["score"] for r in rows], float)
         binary = bool(np.isin(y, (0, 1)).all())
@@ -83,7 +91,7 @@ def path(cfg, policy, seed, pool, workers):
         if q < cfg["rounds"]:
             f = Path(f"{base}__now.npz")
             np.savez(f, **table(rows))
-            res = pool.map(fitted, [(policy, str(f), cfg["family"], seed, k, K) for k in [None, *range(K)]], chunksize=1)
+            res = spread(fitted, [(policy, str(f), cfg["family"], seed, k, K) for k in [None, *range(K)]], workers)
             (m, var), Z = res[0], sum(res[1:])
             r2, ci = efficiency(y, Z)
             h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), r2, dose) if binary else predicted_score(y.mean(), y.var(), r2, dose))
@@ -137,10 +145,9 @@ def main():
     cfg = json.loads(Path(a.config).read_text())
     if a.stage == "judge":
         return judge(cfg)
-    with get_context("spawn").Pool(a.workers, maxtasksperchild=8) as pool:
-        for seed in cfg["seeds"]:
-            for p in a.policies or cfg["policies"]:
-                path(cfg, p, seed, pool, a.workers)
+    for seed in cfg["seeds"]:
+        for p in a.policies or cfg["policies"]:
+            path(cfg, p, seed, a.workers)
 
 
 if __name__ == "__main__":
