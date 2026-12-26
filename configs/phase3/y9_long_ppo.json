@@ -1,0 +1,71 @@
+{
+ "name": "y9_long_ppo",
+ "stage": "confirmatory",
+ "seeds": [
+  412,
+  413
+ ],
+ "frozen": "x1_noise_treatments",
+ "resume": true,
+ "train": {
+  "eval_episodes": 400
+ },
+ "settings": {
+  "lift_dppo_e5000__usual": {
+   "policy": "lift_dppo_e5000",
+   "train": {
+    "budget": 1322321,
+    "eval_every": 220387
+   }
+  },
+  "lift_dppo_e5000__large": {
+   "policy": "lift_dppo_e5000",
+   "train": {
+    "budget": 1322321,
+    "eval_every": 220387,
+    "decisions_per_update": 1664,
+    "minibatch": 416,
+    "target_kl": 0.0033
+   }
+  },
+  "can_ph_h1__usual": {
+   "policy": "can_ph_h1",
+   "train": {
+    "budget": 1585345,
+    "eval_every": 264225
+   }
+  },
+  "can_ph_h1__large": {
+   "policy": "can_ph_h1",
+   "train": {
+    "budget": 1585345,
+    "eval_every": 264225,
+    "decisions_per_update": 7936,
+    "minibatch": 1984,
+    "target_kl": 0.00102
+   }
+  },
+  "can_mh_h1__usual": {
+   "policy": "can_mh_h1",
+   "train": {
+    "budget": 2500226,
+    "eval_every": 416705
+   }
+  },
+  "can_mh_h1__large": {
+   "policy": "can_mh_h1",
+   "train": {
+    "budget": 2500226,
+    "eval_every": 416705,
+    "decisions_per_update": 12512,
+    "minibatch": 3128,
+    "target_kl": 0.00066
+   }
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  }
+ }
+}
