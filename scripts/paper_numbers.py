@@ -140,6 +140,16 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         claim("TrainRuns", len(T), "Training runs", "results/y3_training"); claim("TrainNats", f"{np.median(paid):.0f}", "Median cost of a trained controller, nats per episode", "results/y3_training")
         claim("TrainUsed", f"{100 * np.median(need / paid):.1f}", "Median share of these nats that its success needs, percent", "results/y3_training")
         claim("TrainUsedHigh", f"{100 * np.max(need / paid):.1f}", "Highest such share, percent", "results/y3_training")
+        name = lambda t: t["config"]["policy"]  # noqa: E731
+        lift = [t for t in T if name(t) == "lift_dppo_e5000"]
+        for n, k in (("Start", "start"), ("Final", "final")):
+            claim(f"TrainLift{n}", pct(np.mean([t[k] for t in lift])), f"PPO on Lift e5000, {k}, percent", "results/y3_training")
+            claim(f"TrainCan{n}", pct(np.mean([t[k] for t in T if name(t) == "can_mh_h1"])), f"PPO on Can mh, {k}, percent", "results/y3_training")
+        change = {p: np.mean([t["final"] - t["start"] for t in T if name(t) == p]) for p in {name(t) for t in T}}
+        order = sorted(change, key=change.get)
+        assert order[-1] == "lift_dppo_e5000" and order[0] == "can_mh_h1", "the text names the best and the worst"
+        claim("TrainOthersBest", f"{100 * change[order[-2]]:+.0f}", "Largest change of success on the seven other policies, percentage points", "results/y3_training")
+        claim("TrainLost", sum(v < -0.03 for v in change.values()), "Policies that lose more than three percentage points on average", "results/y3_training")
     if "H4" in y:
         h = y["H4"]
         for n, v in (("PickGain", h["mean"]["value"]), ("PickGainLow", h["mean"]["ci"][0]), ("PickGainHigh", h["mean"]["ci"][1]), ("PickWorst", h["worst"])):
@@ -173,6 +183,29 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
                 claim(f"Imp{word[int(d)]}{n}Correlation", f"{x[d][k]['correlation']:.2f}", f"{d} nat, {k}: correlation with the measured gain (post hoc)", src)
                 claim(f"Imp{word[int(d)]}{n}RmsError", f"{x[d][k]['rms_error']:.3f}", f"{d} nat, {k}: rms error (post hoc)", src)
             claim(f"Imp{word[int(d)]}Share", f"{100 * x[d]['median_effective_share']:.{0 if d == '1' else 1}f}", f"{d} nat: median effective share of the recorded episodes, percent", src)
+    V = [read(f"results/x14_simulators/{f.name}") for f in sorted((ROOT / "results/x14_simulators").glob("*.json"))]
+    if len(V) == 3:
+        src, fast = "results/x14_simulators", [v["seconds_per_step"]["robosuite"] / v["seconds_per_step"]["fast"] for v in V]
+        claim("SimEpisodes", sum(len(v["episodes"]) for v in V), "Episodes run in both simulators", src); claim("SimSame", f"{100 * np.mean([v['same_outcome'] for v in V]):.0f}", "Episodes with the same outcome in both, percent", src)
+        claim("SimDiff", f"{100 * np.mean([v['difference'] for v in V]):.1f}", "Pooled difference of success, percentage points", src); claim("SimSe", f"{100 * np.sum([v['standard_error'] ** 2 for v in V]) ** 0.5 / 3:.1f}", "its standard error", src)
+        claim("SimFastLow", f"{min(fast):.0f}", "Speed-up per robot step, lowest", src); claim("SimFastHigh", f"{max(fast):.0f}", "Speed-up per robot step, highest", src)
+    if q := read("results/y5_walk/outcome.json"):
+        src = "results/y5_walk/outcome.json"
+        claim("WalkN", q["runs"], "PPO runs whose cost was predicted before they ran", src); claim("WalkCorrelation", f"{q['log_correlation']:.2f}", "Correlation of the logarithms of predicted and measured cost", src)
+        claim("WalkRatio", f"{q['median_ratio_others']:.1f}", "Median ratio of measured and predicted cost, without Lift e5000", src)
+        claim("WalkGrowth", f"{q['growth_others']:.2f}", "Growth exponent of the distance from the frozen noise, without Lift e5000", src); claim("WalkGrowthLift", f"{q['growth_predictable']:.2f}", "Growth exponent, Lift e5000", src)
+        v = [t["evals"][-1]["cost"] for t in (read(f"results/y3_training/{f.name}") for f in sorted((ROOT / "results/y3_training").glob("*.json")))]
+        claim("WalkLow", f"{min(v):.0f}", "Lowest cost of a trained controller, nats", "results/y3_training"); claim("WalkHigh", f"{max(v):,.0f}", "Highest cost of a trained controller, nats", "results/y3_training")
+    if q := read("results/y6_budget.json"):
+        src = "results/y6_budget.json"
+        claim("BudgetN", q["pairs"], "Pairs of PPO runs with the usual limit and with a limit per episode", src)
+        for n, k in (("Usual", "limited_minus_usual"), ("Frozen", "limited_minus_frozen"), ("Harm", "usual_minus_frozen")):
+            claim(f"Budget{n}", f"{100 * q[k]['value']:+.1f}", f"Mean difference of success, percentage points: {k}", src)
+            claim(f"Budget{n}Low", f"{100 * q[k]['ci'][0]:.1f}", f"{k}: lower end of the 95% interval", src); claim(f"Budget{n}High", f"{100 * q[k]['ci'][1]:.1f}", f"{k}: upper end", src)
+        claim("BudgetNats", f"{q['median_nats_limited']:.0f}", "Median cost with the limit per episode, nats", src); claim("BudgetNatsUsual", f"{q['median_nats_usual']:.0f}", "Median cost with the usual limit, nats", src)
+        for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
+            for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
+                claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
     if q := read("results/recheck/y2_law.json"):
         for d in (1, 3):
             for k in ("correlation", "slope"):
