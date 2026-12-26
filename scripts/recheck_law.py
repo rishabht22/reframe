@@ -6,7 +6,7 @@
 From the recordings (artifacts/phase3/<logs>) and the saved controllers (artifacts/phase3/<name>) it computes the efficiency of every judge again, episode by episode, without
 reframe/luck/law.py, scripts/measure.py or scripts/law_table.py.  For the judges that score actions, new noise is drawn for the average over the frozen noise, so these agree only up to that
 randomness.  Predictions are solved with another root finder, gains are taken from the single test episodes, and the registered correlation and slope follow.
-Writes results/recheck/<name>.json.
+Every policy is saved when it is done (results/recheck/<name>/<policy>.json), so a stopped run goes on with the next one.  Writes results/recheck/<name>.json at the end.
 """
 import argparse
 import json
@@ -53,8 +53,17 @@ def main():
     a = ap.parse_args()
     torch.set_num_threads(1); torch.manual_seed(0)
     c = json.loads(Path(a.config).read_text())
-    dep, noise, points, table = c["deployment"], np.random.default_rng(99), [], {}
+    dep, points, table = c["deployment"], [], {}
+    folder = ROOT / "results/recheck" / c["name"]
+    folder.mkdir(parents=True, exist_ok=True)
     for p in a.policies or c["policies"]:
+        saved, mine, noise = folder / f"{p}.json", [], np.random.default_rng([99, c["policies"].index(p)])
+        if saved.exists():
+            q = json.loads(saved.read_text())
+            assert q["draws"] == a.draws
+            table[p] = q["efficiency"]; points += q["points"]
+            continue
+        torch.manual_seed(0)
         E = list(recordings(ROOT / "artifacts/phase3" / c["logs"] / p))
         order = {s: i for i, s in enumerate(sorted({e["start"] for e in E}))}
         gen, y = load_generator(p), np.array([e["score"] for e in E])
@@ -87,7 +96,9 @@ def main():
                 if f.exists():
                     s, J0, sd = np.array(json.loads(f.read_text())["scores"]), frozen.mean(), y.std()
                     J = solve(J0, r2 * dose) if set(y.tolist()) <= {0.0, 1.0} else J0 + sd * math.sqrt(max(2 * r2 * dose, 0))
-                    points.append(dict(policy=p, family=fam, dose=dose, predicted=(J - J0) / sd, measured=(s.mean() - J0) / sd))
+                    mine.append(dict(policy=p, family=fam, dose=dose, predicted=(J - J0) / sd, measured=(s.mean() - J0) / sd))
+        points += mine
+        saved.write_text(json.dumps(dict(policy=p, draws=a.draws, efficiency=table[p], points=mine), indent=1))
         print(p, {k: (round(v["again"], 4), round(v["committed"], 4)) for k, v in table[p].items()}, flush=True)
     out = defaultdict(dict)
     for dose in dep["doses"]:
@@ -95,8 +106,9 @@ def main():
         x, g = (np.array([r[k] for r in q]) for k in ("predicted", "measured"))
         out[f"{dose:g} nat"] = dict(controllers=len(q), correlation=float(linregress(x, g).rvalue), slope=float(sum(x * g) / sum(x * x)))
     print(dict(out))
+    if set(table) != set(c["policies"]):
+        return print("not all policies: no summary written")
     f = ROOT / f"results/recheck/{c['name']}.json"
-    f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(dict(config=a.config, draws=a.draws, law=out, efficiency=table, points=points), indent=1))
 
 

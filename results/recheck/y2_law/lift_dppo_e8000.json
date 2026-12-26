@@ -1,0 +1,120 @@
+{
+ "policy": "lift_dppo_e8000",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": 0.020111104411366383,
+   "committed": 0.01972747976011948
+  },
+  "shift": {
+   "again": 0.030583549071873963,
+   "committed": 0.03058354838164959
+  },
+  "shift_raw4": {
+   "again": 0.02629160047429781,
+   "committed": 0.026291600677192547
+  },
+  "shift_balanced4": {
+   "again": 0.038044595849718595,
+   "committed": 0.03804459660190545
+  },
+  "shift_gripper4": {
+   "again": 0.00020789957609240427,
+   "committed": 0.00020789956980463967
+  },
+  "shift_random4": {
+   "again": 0.004223219136638373,
+   "committed": 0.0042232202105131405
+  },
+  "constant": {
+   "again": 0.012289301026886978,
+   "committed": 0.012289300655221573
+  }
+ },
+ "points": [
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.17205238622200836,
+   "measured": 0.20578142230241414
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.2563217375422444,
+   "measured": 0.20578142230241414
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.20373127726109636,
+   "measured": 0.16658496091147806
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.26457611438881823,
+   "measured": 0.20578142230241414
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.19198041550396636,
+   "measured": 0.15678584556374428
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.26457611438881823,
+   "measured": 0.16658496091147806
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_balanced4",
+   "dose": 1,
+   "predicted": 0.22108884966686446,
+   "measured": 0.12738849952054201
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_balanced4",
+   "dose": 3,
+   "predicted": 0.26457611438881823,
+   "measured": 0.17638407625921232
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.08539799001032303,
+   "measured": 0.029397346043201832
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.14106284540264255,
+   "measured": 0.07839292278187214
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.13918000689348226,
+   "measured": 0.1175893841728082
+  },
+  {
+   "policy": "lift_dppo_e8000",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.21857636354168125,
+   "measured": 0.20578142230241414
+  }
+ ]
+}
