@@ -231,6 +231,14 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
             for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
                 claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
+    if q := read("results/x18_path.json"):
+        src = "results/x18_path.json"
+        claim("PathDevN", q["law"]["n"], "Rounds on the policies used for development: steps", src)
+        for k in ("correlation", "slope"):
+            claim(f"PathDev{k.title()}", f"{q['law'][k]:.2f}", f"Law for these steps: {k}", src)
+        for n, p in (("Can", "can_dppo_e5000"), ("Hopper", "hopper"), ("Square", "square_dsrl_td100_e3000")):
+            R, f = read(f"results/x18_path/{p}__s330.json")["rounds"], (lambda v: f"{v:,.0f}") if p == "hopper" else pct
+            claim(f"PathDev{n}From", f(R[0]["score"]), f"{p}: frozen", src); claim(f"PathDev{n}To", f(R[-1]["score"]), f"{p}: after six rounds", src)
     if q := read("results/y7_rounds.json"):
         src, cfg7 = "results/y7_rounds.json", read("configs/phase3/y7_rounds.json")
         claim("PathPolicies", len(q["by_policy"]), "Policies steered in rounds", src); claim("PathSteerN", len(cfg7["steer"]), "of these with an efficiency above zero", src); claim("PathLeaveN", len(cfg7["leave"]), "of these without", src)
