@@ -76,6 +76,29 @@ def table_families(M, spec):
     return "\n".join([r"\begin{tabular}{l" + "r" * len(F) + "}", r"\toprule", "Policy & " + " & ".join(FAMILY[f] for f in F) + r" \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
+def table_training(spec):
+    """Every policy trained with PPO: decisions per episode, predicted and measured cost, success before and after, and the same with a KL limit per episode."""
+    T = [read(f"results/y3_training/{f.name}") | {"file": f.name} for f in sorted((ROOT / "results/y3_training").glob("*.json"))]
+    seen = {r["policy"]: r["decisions"] for r in walk_costs(T)}
+    kdt = {r["policy"]: r["nats"] for r in walk_costs(T)}
+    L = []
+    for p in sorted(seen, key=lambda p: -kdt[p]):
+        R = [t for t in T if t["config"]["policy"] == p]
+        N = [read(f"results/y6_budget/{t['file']}") for t in R]
+        N = N if all(N) else []
+        nats = lambda Q: f"{np.mean([t['evals'][-1]['cost'] for t in Q]):,.0f}" if Q else "--"  # noqa: E731
+        end = lambda Q: f"{100 * np.mean([t['final'] for t in Q]):.0f}" if Q else "--"  # noqa: E731
+        L.append(" & ".join([spec["names"][p], f"{seen[p]:.0f}", f"{kdt[p]:,.0f}", nats(R), f"{100 * np.mean([t['start'] for t in R]):.0f}", end(R), nats(N), end(N)]) + r" \\")
+    return "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Nats} & \multicolumn{2}{c}{Success} & \multicolumn{2}{c}{Limit/episode} \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+                      r"Policy & $T$ & $K\delta T$ & paid & frozen & PPO & paid & PPO \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+
+
+def walk_costs(T):
+    """Equation "updates x limit x decisions" for every run, with the decisions per episode counted on the recordings of the frozen policy (as in scripts/walk.py)."""
+    n = {p: read(f"results/y2_law/{p}.json")["decisions_per_episode"] for p in {t["config"]["policy"] for t in T}}
+    return [dict(policy=t["config"]["policy"], decisions=n[t["config"]["policy"]], nats=len(t["log"]) * t["config"]["target_kl"] * n[t["config"]["policy"]]) for t in T]
+
+
 def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_manifest.json"):
     spec = read(spec_path)
     M = measurements(spec)
@@ -220,6 +243,8 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     (o / "numbers.tex").write_text("% written by scripts/paper_numbers.py\n" + "".join(f"\\newcommand{{\\{c['id']}}}{{{c['value']}}}\n" for c in CLAIMS))
     (o / "tables" / "policies.tex").write_text(table_policies(M, spec) + "\n")
     (o / "tables" / "families.tex").write_text(table_families(M, spec) + "\n")
+    if len(list((ROOT / "results/y3_training").glob("*.json"))) == 32:
+        (o / "tables" / "training.tex").write_text(table_training(spec) + "\n")
     (ROOT / manifest).write_text(json.dumps(dict(schema="Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status.", phase_two_manifest="paper/phase_two/claim_manifest.json", claims=CLAIMS), indent=1) + "\n")
     print(len(CLAIMS), "numbers;", len(held), "held-back and", len(opened), "opened policies")
 
