@@ -1,20 +1,24 @@
-# REFRAME: adapting frozen diffusion policies for robot manipulation
+# REFRAME: You Can Only Steer What You Can Predict
 
-Pretrained diffusion policies can imitate manipulation skills, but a new objective (place more precisely, finish faster)
-usually means retraining. REFRAME studies a lighter option: keep the policy frozen and train a small controller that steers
-the random noise the policy starts from. The current question is what a very small controller should steer: the timing of
-the gripper, which the usual ranking of noise directions favours, or the motion of the arm.
+A pretrained diffusion policy can succeed or fail from exactly the same start, depending on the random noise it draws. A small controller that chooses this noise can improve the policy while the
+policy itself stays frozen. It works very well on some policies and ruins others. This project asks what decides this, and whether it can be known before training.
 
-**Status (2026-12-24):** all experiments are finished and the manuscript is complete. In three settings of the simulated task Can, four "balanced" directions learn better than the four
-directions the usual ranking picks: +0.080 in the area under the success curve, 95% interval [0.064, 0.095], ten training seeds. The usual ranking does about as well as steering the gripper alone. An
-important limit: on the original task, simply halving the noise of the frozen policy works as well as training. Training pays off for the two new objectives, where less noise hardly helps. On the task Square no form of
-steering helped, so it has no training comparison. `EXPERIMENTS.md` lists every registered run with its prediction and outcome, `RESEARCH_PLAN.md` the protocol, `CONTINUE.md` the current state and `REFRAME_REDESIGN.md` the specification.
-The first phase, on nonlinear noise maps, ended with a mostly negative result and is preserved in
-`docs/legacy/README.md`.
+**The answer in four sentences.**
+
+1. The outcome of a frozen policy varies because of the start and because of the noise, and only the second part can be steered.
+2. What a small change *buys* is a correlation: how well the controller's score predicts the outcome in recorded episodes of the frozen policy (its *efficiency*).
+3. What reinforcement learning *spends* is the number of updates times the KL limit times the decisions per episode, because its updates form a random walk where the outcome cannot be predicted.
+4. A steered policy is a frozen policy again, so one can record, fit, take a small predicted step, and repeat until nothing can be predicted any more.
+
+**Status:** the experiments of this phase are registered one by one with a pass rule before they run. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every run with its outcome, including the predictions that
+failed, `RESEARCH_PLAN.md` (section 10) the protocol, `DECISIONS.md` (from D-055) the reasons, and `docs/phase3/THEORY.md` the theory in plain steps. All results are from simulation, with 18 released policies for RoboMimic
+manipulation and locomotion.
+
+Earlier phases are kept: the second paper, on which noise directions to steer, is in `paper/phase_two/` with its own `README.md`; the first phase is in `docs/legacy/`. `REFRAME_REDESIGN.md` is the owner's specification.
 
 ## Setup
 
-Ubuntu 24.04, Python 3.11, [uv](https://docs.astral.sh/uv/). No GPU needed.
+Ubuntu 24.04, Python 3.11, [uv](https://docs.astral.sh/uv/). No GPU needed; everything ran on four CPU cores.
 
 ```bash
 bash scripts/setup_cloud.sh
@@ -23,94 +27,94 @@ export MUJOCO_GL=osmesa OMP_NUM_THREADS=1
 ```
 
 ```bash
-python scripts/fetch_checkpoints.py   # released DPPO/DSRL policies, verified by SHA-256
+python scripts/fetch_checkpoints.py   # released DPPO and DSRL policies, verified by SHA-256
 ```
 
 ```bash
 python -m pytest -q
 ```
 
-Large files go to `artifacts/`; set `REFRAME_ROOT` to use another location.
+Large files go to `artifacts/` (not in git), compact results to `results/<name>/`. Finished files are skipped, so a stopped command goes on when it is started again. To repeat an experiment, copy its configuration and change
+the name.
 
 ## Running the experiments
 
-Every experiment has a configuration in `configs/redesign/` and writes compact results to `results/<name>/`. Every command can be
-stopped and started again; it continues where it was.
+Each stage has a configuration in `configs/phase3/`. Hypotheses H1 to H11 are in `RESEARCH_PLAN.md` and `DECISIONS.md`.
 
-1. Roll out the frozen policies and rank their noise directions (the same for `can_e8000` and `square`).
+**Record the frozen policies, fit controllers, predict, then run them** (H1, H2, H4, H5):
 
 ```bash
-python scripts/run_phase_response.py collect --config configs/redesign/b1_can.json
+python scripts/start_luck.py configs/phase3/y1_recordings.json --workers 4
 ```
 
 ```bash
-python scripts/build_interfaces.py --config configs/redesign/interfaces_can_v1.json
-```
-
-2. Train the final comparison, 135 runs of about 50 minutes each. `--status` shows progress.
-
-```bash
-python scripts/run_matrix.py --workers 4 --config configs/redesign/d1_can_success.json configs/redesign/d2_can_precise.json configs/redesign/d3_can_fast.json
-```
-
-3. Run the registered analysis, then the secondary measures.
-
-```bash
-python scripts/confirmatory.py --spec configs/redesign/confirmatory.json
+python scripts/measure.py configs/phase3/y2_law.json --workers 4   # efficiencies and predictions, no simulator
 ```
 
 ```bash
-python scripts/secondary.py --spec configs/redesign/confirmatory.json
+python scripts/deploy.py configs/phase3/y2_law.json --workers 4    # the same controllers on new starts
 ```
 
-4. Follow-up experiments. E1 trains with two and eight directions; the others evaluate the finished controllers again.
+**Train with PPO** (H3, H7, H8):
 
 ```bash
-python scripts/run_matrix.py --workers 4 --config configs/redesign/e1_number_of_directions.json
-```
-
-```bash
-for c in configs/redesign/e2_object_error.json configs/redesign/e[3-6]_d*.json; do python scripts/replay_controllers.py --workers 4 --config $c; done
-```
-
-| | Question | Analysis |
-|---|---|---|
-| E1 | two, four or eight directions | `scripts/number_of_directions.py` |
-| E2 | a wrong object position | `scripts/replay_table.py --config configs/redesign/e2_object_error.json` |
-| E3 | how episodes fail | `scripts/failure_analysis.py --config configs/redesign/e3_failures.json` |
-| E4 | acting without any random noise | `scripts/replay_table.py`, the three `e4_*` files |
-| E5 | acting without the random noise in the steered directions | `scripts/own_noise.py --config configs/redesign/e5_acting_without_own_noise.json`, `scripts/failure_analysis.py --config configs/redesign/e5_failures.json` |
-| E6 | acting with less random noise | `scripts/replay_table.py`, the three `e6_*` files |
-
-`EXPERIMENTS.md` names the configuration and the analysis script of every experiment, including the development runs.
-
-5. Regenerate every number, table and figure of the paper, then build it.
-
-```bash
-python scripts/make_numbers.py
+python scripts/train_matrix.py configs/phase3/y3_training.json --workers 4
 ```
 
 ```bash
-python scripts/make_tables.py
+python scripts/train_matrix.py configs/phase3/y6_budget.json --workers 4   # with a KL limit per episode
+```
+
+**Scale the trained controllers to one nat** (H6): the steps `measure`, `run` and `judge` of
+
+```bash
+python scripts/trained_law.py configs/phase3/y4_trained.json measure
+```
+
+**Steer in rounds** (H9, H10), with the control that uses only the first round, and PPO with as many simulator steps (H11):
+
+```bash
+python scripts/path.py configs/phase3/y7_rounds.json run --workers 4
 ```
 
 ```bash
-make -C paper
+python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 4
 ```
 
-The figure scripts are in `scripts/figures/`; each names its command in its first lines.
+```bash
+python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4
+```
 
-Finished results are never overwritten. To repeat a run, use a configuration with a new name.
+**Apply the registered rules:**
+
+| Hypotheses | Command |
+|---|---|
+| H1 to H5 | `python scripts/stage_y.py` |
+| H6 | `python scripts/trained_law.py configs/phase3/y4_trained.json judge` |
+| H7 | `python scripts/walk.py configs/phase3/y5_walk.json judge` |
+| H8 | `python scripts/budget.py configs/phase3/y6_budget.json configs/phase3/y3_training.json` |
+| H9, H10 | `python scripts/rounds_judge.py configs/phase3/y7_rounds.json` |
+| H11 | `python scripts/long_ppo.py judge configs/phase3/y7_rounds.json` |
+
+Checks: `scripts/recheck_law.py` computes the main test a second time with separate code, `scripts/compare_simulators.py` runs the same episodes in the compiled simulator and in RoboSuite, `scripts/persistence.py`
+measures how much successive PPO updates have in common, `scripts/importance.py` compares the law with importance sampling.
+
+## Building the paper
+
+```bash
+make -C paper   # writes every number and table from results/, then compiles
+```
+
+The figures are drawn by `scripts/figures/`; each script names its command in its first lines. `claim_manifest.json` lists for every number in the paper the file it comes from.
 
 ## Layout
 
 | Path | Content |
 |---|---|
-| `reframe/generators`, `reframe/envs` | Frozen diffusion policies; robosuite environments, rewards, snapshots |
-| `reframe/phase` | The redesigned study: response rankings, steering interface, objectives, baselines, training runner |
-| `reframe/steering`, `reframe/experiments` | First-phase steering with PPO; seeding and statistics are still used |
-| `reframe/transforms`, `reframe/geometry`, `reframe/probes`, `reframe/examples` | First-phase code, partly reusable |
-| `configs`, `scripts`, `tests` | Configurations, entry points, tests |
-| `results` | Compact results of the redesigned study, one folder per experiment |
-| `paper` | The manuscript; `make -C paper` builds it |
-| `docs` | Literature review; records of the first phase in `docs/legacy` |
+| `reframe/luck` | This phase: luck, judges, efficiency, controllers, PPO training |
+| `reframe/fastsim` | Compiled control loop for the RoboMimic tasks, 4 to 5 times faster than RoboSuite, and locomotion |
+| `reframe/generators`, `reframe/envs` | The frozen diffusion policies; RoboSuite environments |
+| `reframe/steering` | PPO |
+| `reframe/phase`, `reframe/transforms`, `reframe/geometry`, `reframe/probes`, `reframe/examples`, `reframe/experiments` | Earlier phases, partly used here |
+| `configs`, `scripts`, `tests`, `results` | Configurations, entry points, tests, compact results |
+| `paper`, `docs` | Manuscript; theory, literature, records |
