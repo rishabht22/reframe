@@ -31,3 +31,12 @@ def test_shift_and_score_match_the_controller():
     Z, var = score(mu, dict(obs=obs, noise=x, row=row, score=np.zeros(3)))
     assert np.allclose(Z, [(mu(obs)[row == e] * x[row == e]).sum() for e in range(3)], atol=1e-4)
     assert np.isclose(var / 2, c.spent / 3, rtol=1e-4)
+
+
+def test_signed_prediction_mirrors_the_law():
+    from trained_law import signed
+
+    from reframe.luck.law import predicted
+    assert signed(0.3, 0.02, 1) == predicted(0.3, 0.02, 1) > 0.3
+    assert abs((0.5 - signed(0.5, -0.02, 1)) - (predicted(0.5, 0.02, 1) - 0.5)) < 1e-9
+    assert 0 <= signed(0.02, -0.5, 3) < 0.02

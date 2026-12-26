@@ -743,6 +743,7 @@ Entries above this line belong to the first phase and are not edited. They bind 
   Efficiency is measured on the recordings of Y1 (seed 400), the controllers run on seed 402, 400 episodes each; every prediction is committed before the first of these runs, which `scripts/trained_law.py` checks.
 - Expected: 60%. The rehearsal X16 measured efficiencies between 0.002 and 0.019 on Can and zero on Square; if most of the 32 are near zero, noise in the test episodes can push the correlation below 0.7 even if the law is right.
 - Every controller is reported. The rules of `RESEARCH_PLAN.md`, section 10, apply. H1 to H5 do not change.
+- Secondary analysis, declared on 26 Dec, 05:46 UTC, before any controller of Y4 has run: the registered prediction treats a negative correlation as no change. To first order such a controller loses what its opposite would gain, so the same comparison is also reported with signed predictions. H6 is judged by the registered rule only.
 - Status: active
 
 ## D-059: two registered tests of how PPO spends its nats

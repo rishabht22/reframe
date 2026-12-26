@@ -108,6 +108,11 @@ def run(cfg, workers):
                 print(r, flush=True)
 
 
+def signed(p, r2, cost):
+    """As the law, but a judge that is negatively correlated with the outcome loses what its opposite would gain (secondary analysis, D-058)."""
+    return predicted(p, r2, cost) if r2 >= 0 else 1 - predicted(1 - p, -r2, cost)
+
+
 def judge(cfg):
     from law_table import summary
     R = []
@@ -115,10 +120,11 @@ def judge(cfg):
         m = json.loads(f.read_text())
         a, b = (np.array(json.loads((ROOT / "results" / cfg["deployment"] / f"{q}.json").read_text())["scores"]) for q in (m["run"], m["policy"] + "__frozen"))
         u, d = m["variance"] ** 0.5, a - b
-        R.append(dict(run=m["run"], policy=m["policy"], r2=m["r2"], predicted_gain=(predicted(b.mean(), m["r2"], cfg["dose"]) - b.mean()) / u, gain=d.mean() / u, se=d.std(ddof=1) / len(d) ** 0.5 / u))
+        R.append(dict(run=m["run"], policy=m["policy"], r2=m["r2"], predicted_gain=(predicted(b.mean(), m["r2"], cfg["dose"]) - b.mean()) / u, signed_gain=(signed(b.mean(), m["r2"], cfg["dose"]) - b.mean()) / u, gain=d.mean() / u, se=d.std(ddof=1) / len(d) ** 0.5 / u))
         print(f"{m['run']:44s} predicted {R[-1]['predicted_gain']:+.3f}  measured {R[-1]['gain']:+.3f} ± {R[-1]['se']:.3f}")
     s = summary(R)
     s["passed"] = bool(s["correlation"] >= 0.7 and 0.6 <= s["slope"] <= 1.4)
+    s["signed"] = summary([r | dict(predicted_gain=r["signed_gain"]) for r in R])
     print(s)
     (ROOT / "results" / f"{cfg['name']}.json").write_text(json.dumps(dict(summary=s, points=R), indent=1, default=float))
 
