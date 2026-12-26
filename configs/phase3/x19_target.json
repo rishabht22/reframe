@@ -1,0 +1,7 @@
+{
+ "name": "x19_target",
+ "stage": "exploratory",
+ "policies": {"can_dppo_e5000": "x3_start_luck", "can_dppo_e8000": "x3_start_luck", "square_dsrl_td100_e3000": "x3_start_luck", "hopper": "x3_hopper", "lift_dppo_e5000": "y1_recordings"},
+ "families": ["shift", "shift_balanced4"],
+ "ahead": [4, 16, 64, null]
+}
