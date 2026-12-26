@@ -20,6 +20,7 @@ from reframe.luck.limits import coin_kl  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = {"action": "action", "shift": "shift, all", "shift_raw4": "strongest 4", "shift_balanced4": "balanced 4", "shift_gripper4": "gripper 4", "shift_random4": "random 4", "constant": "constant"}
 CLAIMS = []
+WORDS = "zero one two three four five six seven eight nine ten".split()
 
 
 def read(p):
@@ -262,7 +263,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
             claim(f"PathDev{n}From", f(R[0]["score"]), f"{p}: frozen", src); claim(f"PathDev{n}To", f(R[-1]["score"]), f"{p}: after six rounds", src)
     if q := read("results/y7_rounds.json"):
         src, cfg7 = "results/y7_rounds.json", read("configs/phase3/y7_rounds.json")
-        claim("PathPolicies", len(q["by_policy"]), "Policies steered in rounds", src); claim("PathSteerN", len(cfg7["steer"]), "of these with an efficiency above zero", src); claim("PathLeaveN", len(cfg7["leave"]), "of these without", src)
+        claim("PathPolicies", WORDS[len(q["by_policy"])], "Policies steered in rounds", src); claim("PathSteerN", WORDS[len(cfg7["steer"])], "of these with an efficiency above zero", src); claim("PathLeaveN", WORDS[len(cfg7["leave"])], "of these without", src)
         claim("PathN", q["law"]["n"], "Steps", src)
         for k, f in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f")):
             claim(f"Path{k.replace('_', ' ').title().replace(' ', '')}", format(q["law"][k], f), f"Law for single steps: {k}", src); claim(f"PathLater{k.replace('_', ' ').title().replace(' ', '')}", format(q["later_steps"][k], f), f"Law for steps after the first: {k}", src)
@@ -284,11 +285,14 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         claim("PathHalf", f"{np.mean(list(half.values())):.2f}", "Half noise on the first group, mean gain in standard deviations (post hoc)", less)
         claim("PathHalfWins", sum(q["by_policy"][p]["all"] > half[p] for p in half), "Policies of the first group on which six rounds gain more than half noise (post hoc)", less)
         claim("PathStopEarly", sum(g["stop"] < 6 for p, g in q["by_policy"].items() if p in cfg7["steer"]), "Policies of the first group on which an efficiency interval includes zero before the last round", src)
+        late = [r["gain"] for r in q["points"] if r["policy"] in cfg7["steer"] and r["step"] > q["by_policy"][r["policy"]]["stop"]]
+        claim("PathLate", len(late), "Steps of the first group taken after an efficiency interval had included zero", src); claim("PathLateUp", sum(g > 0 for g in late), "of these, steps that raised the score", src)
+        claim("PathLateGain", f"{np.mean(late):.2f}", "their mean gain in standard deviations", src)
         big = {p: read(f"results/y7_rounds_big/{p}__s420.json") for p in cfg7["steer"]}
         if all(big.values()):
             sd = {p: read(f"results/y7_rounds/{p}__s420.json")["rounds"][0]["sd"] for p in big}
             b = {p: (big[p]["score"] - q["by_policy"][p]["frozen"]) / sd[p] for p in big}
-            claim("PathBig", f"{np.mean([b[p] for p in cfg7['steer']]):.2f}", "First judge alone at 18 nats: mean gain", "results/y7_rounds_big"); claim("PathBigWins", sum(q["by_policy"][p]["all"] > b[p] for p in cfg7["steer"]), "Policies on which rounds are better than one large step", "results/y7_rounds_big")
+            claim("PathBig", f"{np.mean([b[p] for p in cfg7['steer']]):.2f}", "First judge alone at 18 nats: mean gain", "results/y7_rounds_big"); claim("PathBigWins", WORDS[sum(q["by_policy"][p]["all"] > b[p] for p in cfg7["steer"])], "Policies on which rounds are better than one large step", "results/y7_rounds_big")
     if q := read("results/y9_long_ppo.json"):
         src = "results/y9_long_ppo.json"
         claim("LongGain", f"{100 * q['value']:.1f}", "Rounds minus the better PPO setting with as many simulator steps, percentage points", src); claim("LongSe", f"{100 * q['se']:.1f}", "its standard error", src)
