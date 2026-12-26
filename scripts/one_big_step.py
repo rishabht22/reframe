@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Is it worth recording again?  The first judge of scripts/path.py alone, at the dose of all rounds together.
 
-    python scripts/one_big_step.py configs/phase3/<name>.json [--workers 4]
+    python scripts/one_big_step.py configs/phase3/<name>.json [--workers 4] [--policies ...]
 
 Takes the judge fitted to the frozen policy (round 1) and scales it to rounds x dose nats, instead of adding a new judge after every round.  It runs on the starts and noise of the last round.
 Writes results/<name>_big/<policy>__s<seed>.json; finished files are skipped.
@@ -24,12 +24,12 @@ from rounds import run_block  # noqa: E402
 def main():
     import torch
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("config"); ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("config"); ap.add_argument("--workers", type=int, default=4); ap.add_argument("--policies", nargs="*")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
     R, E = cfg["rounds"], cfg["episodes"]
     for seed in cfg["seeds"]:
-        for p in cfg["policies"]:
+        for p in a.policies or cfg["policies"]:
             out = ROOT / "results" / f"{cfg['name']}_big" / f"{p}__s{seed}.json"
             base = ROOT / "artifacts" / "phase3" / cfg["name"] / f"{p}__s{seed}"
             if out.exists() or not Path(f"{base}__r1.pt").exists():
