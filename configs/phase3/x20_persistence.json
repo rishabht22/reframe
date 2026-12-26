@@ -1,0 +1,11 @@
+{
+ "name": "x20_persistence",
+ "stage": "exploratory",
+ "seeds": [340, 341],
+ "states": "x1_noise_treatments",
+ "decisions": "results/x10_rehearsal/{policy}.json",
+ "settings": {"square_td100": "square_dsrl_td100_e3000"},
+ "limits": [0.01, 0.001],
+ "beta1": [0.9, 0.0],
+ "train": {"budget": 200000, "eval_every": 200000, "eval_episodes": 200}
+}
