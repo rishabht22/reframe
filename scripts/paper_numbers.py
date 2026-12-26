@@ -223,9 +223,11 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         src = "results/y6_budget.json"
         claim("BudgetN", q["pairs"], "Pairs of PPO runs with the usual limit and with a limit per episode", src)
         for n, k in (("Usual", "limited_minus_usual"), ("Frozen", "limited_minus_frozen"), ("Harm", "usual_minus_frozen")):
-            claim(f"Budget{n}", f"{100 * q[k]['value']:+.1f}", f"Mean difference of success, percentage points: {k}", src)
+            claim(f"Budget{n}", f"{100 * q[k]['value']:.1f}", f"Mean difference of success, percentage points: {k}", src)
             claim(f"Budget{n}Low", f"{100 * q[k]['ci'][0]:.1f}", f"{k}: lower end of the 95% interval", src); claim(f"Budget{n}High", f"{100 * q[k]['ci'][1]:.1f}", f"{k}: upper end", src)
         claim("BudgetNats", f"{q['median_nats_limited']:.0f}", "Median cost with the limit per episode, nats", src); claim("BudgetNatsUsual", f"{q['median_nats_usual']:.0f}", "Median cost with the usual limit, nats", src)
+        claim("BudgetNatsLow", f"{min(r['nats_limited'] for r in q['points']):.0f}", "Lowest cost with the limit per episode, nats", src)
+        claim("BudgetWorse", sum(r["limited"] < r["usual"] for r in q["points"]), "Pairs in which the limit per episode ends lower", src)
         for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
             for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
                 claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
