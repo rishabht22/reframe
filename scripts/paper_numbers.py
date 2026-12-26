@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from law_table import rows, summary  # noqa: E402
@@ -63,10 +64,10 @@ def table_policies(M, spec):
         best = read(f"results/{cfg['deployment']['name']}/{p}__{b}__c3.json")
         f = (lambda v: f"{100 * v:.1f}") if m["binary"] else (lambda v: f"{v:,.0f}")
         w = m.get("price") or (read(f"results/x12_check/{p}.json") or {}).get("price")                                     # the opened policies got it later
-        price = f"{w['mean']:.2f}" if w and w["mean"] is not None else "--"
-        L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, f"{e['r2']:.3f} [{e['ci'][0]:.3f}, {e['ci'][1]:.3f}]", FAMILY[b]]
+        price, never = (f"{w['mean']:.2f}", pct(w["starts_never"])) if w and w["mean"] is not None else ("--", "--")
+        L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, never, f"{e['r2']:.3f} [{e['ci'][0]:.3f}, {e['ci'][1]:.3f}]", FAMILY[b]]
                             + [f(q["score"]) if q else "--" for q in (froz, best, half)]) + r" \\")
-    return "\n".join([r"\begin{tabular}{lrrrllrrr}", r"\toprule", r"Policy & Score & Start & Price & Best efficiency & Judge & Frozen & Judge, 3 nats & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+    return "\n".join([r"\begin{tabular}{lrrrrllrrr}", r"\toprule", r"Policy & Score & Start & Price & Never & Best efficiency & Judge & Frozen & Judge, 3 nats & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
 def table_families(M, spec):
@@ -124,7 +125,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         pr = [m["price"]["mean"] for _, o, m, _ in M if m["binary"] and not o and m["price"]["mean"] is not None]
         claim("PriceMedian", f"{np.median(pr):.1f}", "Median over held-back policies of the average price", "results/y2_law"); claim("PriceHigh", f"{max(pr):.1f}", "Highest average price", "results/y2_law")
         nv = [m["price"]["starts_never"] for _, o, m, _ in M if m["binary"] and not o]
-        claim("NeverHigh", pct(max(nv)), "Largest share of starts without a success, percent", "results/y2_law")
+        claim("NeverMedian", pct(np.median(nv)), "Median share of starts without a success, percent", "results/y2_law"); claim("NeverHigh", pct(max(nv)), "Largest share of starts without a success, percent", "results/y2_law")
         e = [max(v["r2"] for v in m["families"].values()) for _, o, m, _ in M if not o]
         claim("EffLow", f"{100 * max(min(e), 0):.1f}", "Lowest best efficiency, percent", "results/y2_law"); claim("EffHigh", f"{100 * max(e):.1f}", "Highest best efficiency, percent", "results/y2_law")
     if "H3" in y:
@@ -143,8 +144,43 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         h = y["H4"]
         for n, v in (("PickGain", h["mean"]["value"]), ("PickGainLow", h["mean"]["ci"][0]), ("PickGainHigh", h["mean"]["ci"][1]), ("PickWorst", h["worst"])):
             claim(n, f"{v:.2f}", "Gain of the judge with the highest efficiency at 3 nats, standard deviations", src)
+        for n, k in (("PickAlwaysShift", "shift"), ("PickAlwaysAction", "action"), ("PickAlwaysFour", "shift_balanced4"), ("PickAlwaysConstant", "constant")):
+            claim(n, f"{h['always_the_same_family'][k]:.2f}", f"Mean gain at 3 nats if the judge were always: {k}", src)
+        # added later: is the gain where the efficiency is?
+        E = {p: max(v["r2"] for f, v in m["families"].items() if f in cfg["deployment"]["families"]) for p, o, m, cfg in M if not o}
+        first = sorted(E, key=E.get, reverse=True)[:6]
+        assert set(first) == set(sorted(h["gains"], key=h["gains"].get, reverse=True)[:6]), "the text says that these are the same six policies"
+        claim("PickFirstSix", f"{np.mean([h['gains'][p] for p in first]):.2f}", "Mean gain of the six policies with the highest efficiency (post hoc)", src)
+        claim("PickOthers", f"{np.mean([v for p, v in h['gains'].items() if p not in first]):.2f}", "Mean gain of the other eight (post hoc)", src)
+        claim("PickRho", f"{spearmanr([E[p] for p in E], [h['gains'][p] for p in E])[0]:.2f}", "Rank correlation over policies of highest efficiency and gain at 3 nats (post hoc)", src)
+        G = {}
+        for p, o, m, cfg in M:
+            if not o:
+                z, q = (read(f"results/{cfg['deployment']['name']}/{p}__{k}.json") for k in ("frozen", "half_noise"))
+                G[p] = ((q["score"] - z["score"]) / m["variance"] ** 0.5, z["score"], q["score"])
+        top, low = max(G, key=lambda p: G[p][0]), min(G, key=lambda p: G[p][0])
+        assert (top, low) == ("halfcheetah", "lift_dppo_e5000"), "the text names these two"
+        claim("HalfBest", f"{G[top][0]:.1f}", "Largest gain of half noise, standard deviations (HalfCheetah)", "results/y2_deploy"); claim("HalfWorst", f"{-G[low][0]:.1f}", "Largest loss of half noise, standard deviations (Lift e5000)", "results/y2_deploy")
+        claim("HalfWorstFrozen", pct(G[low][1]), "Lift e5000, frozen, percent", "results/y2_deploy"); claim("HalfWorstScore", pct(G[low][2]), "Lift e5000, half noise, percent", "results/y2_deploy")
+        claim("HalfMean", f"{np.mean([g[0] for g in G.values()]):.2f}", "Mean gain of half noise, standard deviations", "results/y2_deploy")
     if "H5" in y:
         claim("HalfClear", y["H5"]["clear"], "Policies on which half noise has a clear effect", src); claim("HalfAgree", y["H5"]["agree"], "of these, sign given by the noise energy", src)
+    if x := read("results/x17_importance.json"):
+        x, src = x["summary"], "results/x17_importance.json"
+        claim("ImpN", x["1"]["law"]["n"], "Controllers that shift the noise, held back", src)
+        for d in ("1", "3"):
+            for n, k in (("Law", "law"), ("Weights", "replayed")):
+                claim(f"Imp{word[int(d)]}{n}Correlation", f"{x[d][k]['correlation']:.2f}", f"{d} nat, {k}: correlation with the measured gain (post hoc)", src)
+                claim(f"Imp{word[int(d)]}{n}RmsError", f"{x[d][k]['rms_error']:.3f}", f"{d} nat, {k}: rms error (post hoc)", src)
+            claim(f"Imp{word[int(d)]}Share", f"{100 * x[d]['median_effective_share']:.{0 if d == '1' else 1}f}", f"{d} nat: median effective share of the recorded episodes, percent", src)
+    if q := read("results/recheck/y2_law.json"):
+        for d in (1, 3):
+            for k in ("correlation", "slope"):
+                claim(f"Again{word[d]}{k.title()}", f"{q['law'][f'{d} nat'][k]:.2f}", f"Law computed a second time with separate code, {d} nat: {k}", "results/recheck/y2_law.json")
+    if q := read("results/y4_trained.json"):
+        claim("PpoN", q["summary"]["n"], "Controllers trained by PPO, scaled to one nat", "results/y4_trained.json")
+        for k, f in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f")):
+            claim(f"Ppo{k.replace('_', ' ').title().replace(' ', '')}", format(q["summary"][k], f), f"Law for controllers trained by PPO, 1 nat: {k}", "results/y4_trained.json")
     o = ROOT / out
     (o / "tables").mkdir(parents=True, exist_ok=True)
     assert len({c["id"] for c in CLAIMS}) == len(CLAIMS)
