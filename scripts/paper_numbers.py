@@ -237,6 +237,16 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         claim("PpoN", q["summary"]["n"], "Controllers trained by PPO, scaled to one nat", "results/y4_trained.json")
         for k, f in (("correlation", ".2f"), ("slope", ".2f"), ("rms_error", ".3f"), ("chance", ".3f")):
             claim(f"Ppo{k.replace('_', ' ').title().replace(' ', '')}", format(q["summary"][k], f), f"Law for controllers trained by PPO, 1 nat: {k}", "results/y4_trained.json")
+        rest = [r for r in q["points"] if r["policy"] != "lift_dppo_e5000"]
+        s = summary(rest)
+        claim("PpoOthersN", len(rest), "The same without Lift e5000: controllers", "results/y4_trained.json"); claim("PpoOthersRms", f"{s['rms_error']:.3f}", "rms error (post hoc)", "results/y4_trained.json")
+        claim("PpoOthersChance", f"{s['chance']:.3f}", "rms error expected from the test episodes alone", "results/y4_trained.json"); claim("PpoOthersCorrelation", f"{s['correlation']:.2f}", "correlation (post hoc)", "results/y4_trained.json")
+        claim("PpoOthersMost", f"{max(r['predicted_gain'] for r in rest):.2f}", "largest predicted gain", "results/y4_trained.json")
+        w = {f: read(f"results/{d}/can_mh_h1__balanced4__s410.json") for f, d in (("full", "y3_training"), ("one", "y4_deploy"))}
+        claim("PpoWorstFull", f"{100 * w['full']['final']:.1f}", "Can mh, four directions, seed 410: success as trained, percent", "results/y3_training/can_mh_h1__balanced4__s410.json")
+        claim("PpoWorstNats", f"{w['full']['evals'][-1]['cost']:.0f}", "its cost, nats", "results/y3_training/can_mh_h1__balanced4__s410.json")
+        claim("PpoWorstOne", f"{100 * w['one']['score']:.1f}", "the same controller at one nat, percent", "results/y4_deploy/can_mh_h1__balanced4__s410.json")
+        claim("PpoWorstFrozen", f"{100 * read('results/y4_deploy/can_mh_h1__frozen.json')['score']:.1f}", "the frozen policy on the same episodes, percent", "results/y4_deploy/can_mh_h1__frozen.json")
     o = ROOT / out
     (o / "tables").mkdir(parents=True, exist_ok=True)
     assert len({c["id"] for c in CLAIMS}) == len(CLAIMS)

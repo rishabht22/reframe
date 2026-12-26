@@ -720,4 +720,4 @@ Computed by the frozen `scripts/stage_y.py` from the worktree; all values are in
 
 - **H6 passes.** 32 PPO controllers scaled to one nat: correlation of predicted and measured gain 0.91 (required 0.7), slope 0.85 (required 0.6 to 1.4), rms error 0.049 standard deviations where the test episodes alone give 0.045. With signed predictions (declared before the runs): 0.90 and 0.83.
 - Caveat, checked after the result: the four controllers of Lift e5000 carry the correlation. For the other 28 the law predicts between 0 and 0.07 standard deviations, about the size of the noise in the test episodes; among them the correlation is 0.29 and the rms error 0.048 (chance 0.045).
-  What the law gets right on these is that nothing much happens, also for the Can mh controller that ends at 2.5% success at its full strength of 732 nats: at one nat it stays at 52.5% (frozen 52.7%).
+  What the law gets right on these is that nothing much happens, also for the Can mh controller that ends at 2.5% success at its full strength of 732 nats: at one nat it stays at 52.5% (frozen 52.8%).
