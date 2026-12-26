@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-25, 20:29 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-26, 07:13 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-057) - read this part first
 
@@ -9,20 +9,20 @@ change it gains as much as its *efficiency*: the share of the outcome's variance
 
 **State**
 
-- Stage X (exploratory, seeds 300 to 399) is finished except X13 and X14: every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X".
-- **The protocol is frozen** (D-057, commit 0165eee): `RESEARCH_PLAN.md`, section 10. It judges H1 to H4 on 14 held-back policies. Stage Y runs from the git worktree `/home/user/reframe_y`, detached at 0165eee, with `artifacts`
-  and the four `results/y*` folders linked to this repository. Do not edit the worktree. (If the container is new: `git worktree add ../reframe_y 0165eee`, link the folders again.)
-- Y1 (recordings) and Y2a (predictions of all 14 policies, commit 7d840ab) are complete. Y2b is running; Y3 has not started.
-- The paper: number, table and figure scripts are ready (`scripts/paper_numbers.py`, `scripts/figures/{luck,law,training,data,same_start}.py`, all with `--spec configs/phase3/figures.json` or `--help`). The text is in the
-  making and moves to `paper/main.tex` when stage Y is analysed.
+- Stage X (exploratory, seeds 300 to 399): every run, its result and its flaws are in `EXPERIMENTS.md`, "Phase three, stage X". X14 and X17 are done, X16 is running, X13, X18 and X19 have not started.
+- **The protocol is frozen** (D-057, commit 0165eee): `RESEARCH_PLAN.md`, section 10, with later additions H6 (D-058), H7 and H8 (D-059). H1 to H5 are judged from the git worktree `/home/user/reframe_y`, detached at 0165eee, with
+  `artifacts` and the four `results/y*` folders linked to this repository. Do not edit the worktree. (If the container is new: `git worktree add ../reframe_y 0165eee`, link the folders again.)
+- **Y1, Y2 and Y3 are complete.** H1, H2 and H4 pass, H3 and H5 fail (`results/stage_y.json`). **Y5 is complete, H7 passes** (`results/y5_walk/outcome.json`). Outcomes and caveats: `EXPERIMENTS.md`.
+- Y4 (H6) and Y6 (H8) are running since 07:11 and 06:28 UTC. The second computation of the law (`scripts/recheck_law.py`) runs beside them at the lowest priority.
+- The paper: number, table and figure scripts are ready (`scripts/paper_numbers.py`, `scripts/figures/`). The text is in the making and moves to `paper/main.tex` when Y4 and Y6 are analysed.
 
-**Next action** (stage Y commands from inside the worktree, with `PYTHONPATH` set to it)
+**Next action** (in this repository; repeat a command until every file exists)
 
-1. Y2b: `python scripts/deploy.py configs/phase3/y2_law.json --workers 4`, repeated until every cell exists (192 in all; finished ones are skipped).
-2. X14 in this repository: `python scripts/compare_simulators.py configs/phase3/x14_simulators.json`, and `python scripts/figures/same_start.py render`.
-3. Y3: `python scripts/train_matrix.py configs/phase3/y3_training.json --workers 4`.
-4. `python scripts/stage_y.py` applies the registered rules. Report whatever it says, in `EXPERIMENTS.md` and in the paper.
-5. X13 (less noise and steering together, opened policies), then the paper.
+1. Y6: `python scripts/train_matrix.py configs/phase3/y6_budget.json --workers 2`, then `python scripts/budget.py configs/phase3/y6_budget.json configs/phase3/y3_training.json` judges H8.
+2. Y4: `python scripts/trained_law.py configs/phase3/y4_trained.json run --workers 1`, then `judge` judges H6. The same with `x16_trained.json` for the rehearsal.
+3. `nice -n 19 python scripts/recheck_law.py configs/phase3/y2_law.json` until `results/recheck/y2_law.json` exists.
+4. X18: `python scripts/path.py configs/phase3/x18_path.json run --workers 4`, then `judge`: steering in rounds on opened policies. Decide after it whether a registered version on held-back policies follows.
+5. X19 (`scripts/judge_target.py`), X13, then finish the paper.
 
 At most 4 simulator processes at a time. All scripts skip finished files, so the same command resumes. One background run lasts at most two hours here.
 

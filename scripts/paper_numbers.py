@@ -148,7 +148,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         change = {p: np.mean([t["final"] - t["start"] for t in T if name(t) == p]) for p in {name(t) for t in T}}
         order = sorted(change, key=change.get)
         assert order[-1] == "lift_dppo_e5000" and order[0] == "can_mh_h1", "the text names the best and the worst"
-        claim("TrainOthersBest", f"{100 * change[order[-2]]:+.0f}", "Largest change of success on the seven other policies, percentage points", "results/y3_training")
+        claim("TrainOthersBest", f"{100 * change[order[-2]]:.0f}", "Largest change of success on the seven other policies, percentage points", "results/y3_training")
         claim("TrainLost", sum(v < -0.03 for v in change.values()), "Policies that lose more than three percentage points on average", "results/y3_training")
     if "H4" in y:
         h = y["H4"]
