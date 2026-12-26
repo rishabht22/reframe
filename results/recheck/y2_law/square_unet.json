@@ -1,0 +1,120 @@
+{
+ "policy": "square_unet",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": 0.003251860995868979,
+   "committed": 0.002907097928387883
+  },
+  "shift": {
+   "again": -0.00010332374321990234,
+   "committed": -0.00010332374189351135
+  },
+  "shift_raw4": {
+   "again": -0.00012167808439816537,
+   "committed": -0.00012167809148256565
+  },
+  "shift_balanced4": {
+   "again": 0.0008460492230296076,
+   "committed": 0.0008460491534338544
+  },
+  "shift_gripper4": {
+   "again": -4.929859940572051e-06,
+   "committed": -4.929864807578781e-06
+  },
+  "shift_random4": {
+   "again": -7.92558352439962e-05,
+   "committed": -7.925583956379523e-05
+  },
+  "constant": {
+   "again": -5.777535269591707e-07,
+   "committed": -5.777517454368404e-07
+  }
+ },
+ "points": [
+  {
+   "policy": "square_unet",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.07925492287641762,
+   "measured": 0.04445181589398685
+  },
+  {
+   "policy": "square_unet",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.1385990734434199,
+   "measured": 0.13891192466870877
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.02778238493374178
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.038895338907238494
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.016669430960245066
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.03333886192049013
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_balanced4",
+   "dose": 1,
+   "predicted": 0.040149683663510155,
+   "measured": -0.005556476986748356
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_balanced4",
+   "dose": 3,
+   "predicted": 0.0699076114312029,
+   "measured": 0.016669430960245066
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.011112953973496712
+  },
+  {
+   "policy": "square_unet",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.05556476986748356
+  },
+  {
+   "policy": "square_unet",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": -0.055564769867483495
+  },
+  {
+   "policy": "square_unet",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": -0.011112953973496712
+  }
+ ]
+}

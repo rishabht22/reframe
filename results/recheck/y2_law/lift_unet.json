@@ -1,0 +1,120 @@
+{
+ "policy": "lift_unet",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": 0.0029165264373842118,
+   "committed": 0.0006076406059376875
+  },
+  "shift": {
+   "again": -0.0009468153563870378,
+   "committed": -0.0009468150444875456
+  },
+  "shift_raw4": {
+   "again": 8.521866432363682e-07,
+   "committed": 8.521896688780069e-07
+  },
+  "shift_balanced4": {
+   "again": 0.00023286788071558376,
+   "committed": 0.0002328678809845564
+  },
+  "shift_gripper4": {
+   "again": 0.00015483728191034442,
+   "committed": 0.00015483733049899835
+  },
+  "shift_random4": {
+   "again": -0.0015454863459320864,
+   "committed": -0.001545486642579906
+  },
+  "constant": {
+   "again": 0.00013550623414682018,
+   "committed": 0.00013550622729361142
+  }
+ },
+ "points": [
+  {
+   "policy": "lift_unet",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.07377964442541354,
+   "measured": 0.04640131875066316
+  },
+  {
+   "policy": "lift_unet",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.12356041217168708,
+   "measured": 0.037121055000530694
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.09280263750132632
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.11136316500159167
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.0013138589081382796,
+   "measured": 0.07424211000106098
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.002274545610662919,
+   "measured": 0.1020829012514592
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_balanced4",
+   "dose": 1,
+   "predicted": 0.02148919894578955,
+   "measured": 0.04640131875066316
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_balanced4",
+   "dose": 3,
+   "predicted": 0.036905627953964674,
+   "measured": 0.037121055000530694
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.06496184625092852
+  },
+  {
+   "policy": "lift_unet",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.04640131875066316
+  },
+  {
+   "policy": "lift_unet",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.016437000406023954,
+   "measured": 0.06496184625092852
+  },
+  {
+   "policy": "lift_unet",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.028287677159685023,
+   "measured": 0.037121055000530694
+  }
+ ]
+}
