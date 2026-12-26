@@ -1,0 +1,11 @@
+{
+ "name": "x18_path",
+ "stage": "exploratory",
+ "seeds": [330],
+ "policies": ["can_dppo_e5000", "hopper", "square_dsrl_td100_e3000"],
+ "family": "shift",
+ "dose": 3,
+ "rounds": 6,
+ "episodes": 2048,
+ "folds": 5
+}
