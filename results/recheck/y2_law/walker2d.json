@@ -1,0 +1,98 @@
+{
+ "policy": "walker2d",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": 0.011204593759985108,
+   "committed": 0.002152050329225839
+  },
+  "shift": {
+   "again": 0.02091011724583903,
+   "committed": 0.020910117462735217
+  },
+  "shift_raw4": {
+   "again": 0.0035663789317391358,
+   "committed": 0.003566378852449309
+  },
+  "shift_random4": {
+   "again": 0.004970189412812521,
+   "committed": 0.004970189311150548
+  },
+  "constant": {
+   "again": 0.00797540133228382,
+   "committed": 0.007975401551020883
+  }
+ },
+ "points": [
+  {
+   "policy": "walker2d",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.14969698567429532,
+   "measured": 0.16824066928659173
+  },
+  {
+   "policy": "walker2d",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.25928278492779017,
+   "measured": 0.30124021918094274
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.20449996208233895,
+   "measured": 0.29017497978891843
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.3542043244725199,
+   "measured": 0.34296002012649096
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.08445565619588925,
+   "measured": 0.1456664132851882
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.14628148751784958,
+   "measured": 0.22454833053664533
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.09970144846302414,
+   "measured": 0.022117916194521536
+  },
+  {
+   "policy": "walker2d",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.17268797432616745,
+   "measured": 0.12391227998788266
+  },
+  {
+   "policy": "walker2d",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.1262964871426264,
+   "measured": 0.18036653939699454
+  },
+  {
+   "policy": "walker2d",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.21875193254849867,
+   "measured": 0.14020860590514356
+  }
+ ]
+}

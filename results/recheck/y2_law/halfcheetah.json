@@ -1,0 +1,98 @@
+{
+ "policy": "halfcheetah",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": 0.013985142293359048,
+   "committed": 0.010047377531940417
+  },
+  "shift": {
+   "again": 0.003431402888464414,
+   "committed": 0.0034314028116149073
+  },
+  "shift_raw4": {
+   "again": 0.001195851408870468,
+   "committed": 0.0011958514009161108
+  },
+  "shift_random4": {
+   "again": 0.0007484892826049608,
+   "committed": 0.0007484892482495459
+  },
+  "constant": {
+   "again": 0.0015779027672468975,
+   "committed": 0.001577902813741419
+  }
+ },
+ "points": [
+  {
+   "policy": "halfcheetah",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.16724318995617732,
+   "measured": 0.16178024506487174
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.2896737022239927,
+   "measured": 0.20713375547443785
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.0828420531911711,
+   "measured": 0.0781991323235185
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.14348664513043202,
+   "measured": 0.17254926942645726
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.04890503877660149,
+   "measured": 0.13048238901387835
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.08470601190720031,
+   "measured": 0.08399124024101919
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.03869080724422657,
+   "measured": 0.10743888588242452
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.06701444393285498,
+   "measured": 0.08878514831386387
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.056176556805252964,
+   "measured": 0.015396531991954286
+  },
+  {
+   "policy": "halfcheetah",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.09730065058097688,
+   "measured": 0.14157341821333747
+  }
+ ]
+}
