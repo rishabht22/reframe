@@ -112,3 +112,24 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 | 16 | Setup and experiment instructions | done (`README.md`) |
 | 17 | Skeptical review | done (`docs/review/REVIEW_LOG.md`) |
 | 18 | Resolvable issues addressed | done; what cannot be resolved here is listed in the paper as a limitation |
+
+## Phase three (since 2026-12-25)
+
+### 2026-12-25
+
+- New question (D-055, D-056): how much can any noise controller gain on a given frozen policy, and can this be known before training? Theory in `docs/phase3/THEORY.md`.
+- A compiled control loop for the simulators (`reframe/fastsim`), 4 to 5 times faster than robosuite per robot step.
+- Fourteen more released policies downloaded and checked by hash: Lift, Transport, other chunk lengths, U-Nets, two more locomotion robots.
+- Exploratory stage X on four opened policies; protocol frozen at 10:35 UTC (D-057), then all recordings, fits and committed predictions of the 14 held-back policies.
+
+### 2026-12-26
+
+- Y2b finished: 192 cells. H1, H2 and H4 pass, H5 fails.
+- X17: at three nats the law is far closer to the measured gains than importance sampling on the same recordings.
+- Y3 finished: 32 PPO runs. H3 fails, PPO improves only Lift e5000 and damages Can mh most.
+- H7 registered after 14 of these runs and passed on the other 18: the cost of PPO is about updates x limit x decisions per episode.
+- X14 passes: compiled simulator and robosuite give the same success rates.
+- Y4 finished: H6 passes, the law holds for PPO controllers scaled to one nat, but only Lift e5000 gives it something to predict.
+- The container restarted at about 08:27 UTC. No finished result was lost.
+- Y6 finished: H8 passes. A limit per episode prevents the damage of PPO but does not improve the policies, and it costs three times as much as the formula says.
+- Running at 10:38 UTC: X18 (steering in rounds) and X20 (why small updates add up).
