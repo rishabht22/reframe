@@ -207,3 +207,7 @@ it to beat the chosen controller on some held-back policies and to do harm on ot
 ### Addition of 25 December, 22:09 UTC (D-058)
 
 One hypothesis was added before the first run of Y3: **H6**, the efficiency law holds for the 32 controllers trained by PPO in Y3, scaled to one nat (Y4, `configs/phase3/y4_trained.json`, seed 402), with the pass rule of H2. Nothing above was changed.
+
+### Addition of 26 December, 04:34 UTC (D-059)
+
+Two hypotheses about the cost of PPO were added after 14 of the 32 runs of Y3 were known: **H7** (Y5), the cost of the 18 remaining runs follows updates x limit x decisions, the pattern of a random walk; **H8** (Y6), a limit per episode instead of per decision prevents the damage on policies that decide in every simulator step. Rules and what was known are in D-059.

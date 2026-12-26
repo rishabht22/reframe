@@ -744,3 +744,15 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Expected: 60%. The rehearsal X16 measured efficiencies between 0.002 and 0.019 on Can and zero on Square; if most of the 32 are near zero, noise in the test episodes can push the correlation below 0.7 even if the law is right.
 - Every controller is reported. The rules of `RESEARCH_PLAN.md`, section 10, apply. H1 to H5 do not change.
 - Status: active
+
+## D-059: two registered tests of how PPO spends its nats
+
+- Date: 2026-12-26, 04:34 UTC. Known at this time: 14 of the 32 runs of Y3 (seed 410 without Square mh). On the policies that decide in every simulator step PPO had made things worse (Can mh 0.51 to 0.35 and 0.52 to 0.03, Can ph 0.78 to 0.63), so H3 will probably fail.
+- Observation (post hoc, on these 14 runs and those of X6): the cost of the trained controllers is close to K delta T, with K updates, the KL limit delta = 0.01 per update and T decisions per episode. The distance from the frozen noise grows about linearly with the updates (exponent 1.06 on average), as for steps in unrelated directions.
+  Only on Lift e5000, the policy with the highest efficiency, does it grow faster (1.55). On these 14 runs the rule below gives a log correlation of 0.98.
+- **H7** (Y5). For the 18 runs that do not exist yet, with predictions committed now: the logarithms of predicted and measured cost correlate at 0.85 or more, and the median ratio on policies other than Lift e5000 lies between 1/2 and 2; the average growth exponent is below 1.3 on these policies and above 1.3 on Lift e5000. Expected: 90% for the cost, 80% for the growth.
+  Caveat: 16 of the 18 runs repeat policies that were seen with another seed; only Square mh is new.
+- **H8** (Y6). If the damage comes from the size of the walk, a limit per episode should prevent it. With delta set to 30 / (K T), the final success over the 16 runs (four policies, two interfaces, two seeds) is higher than with the usual limit in the paired runs of Y3: the 95% interval of the mean difference, resampling the 16 pairs, lies above zero. Expected: 85%.
+  Also reported, without a pass rule: the measured cost (expected median between 15 and 60 nats), and the change against the frozen policy (expected small, within 0.05 on Square, positive on Can).
+- The policies of Y6 are all policies of Y3 with K delta T above 100 nats. 30 nats is about what the successful runs on Lift spent (35 and 46). H1 to H6 and their rules do not change.
+- Status: active

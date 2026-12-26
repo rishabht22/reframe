@@ -1,0 +1,185 @@
+{
+ "config": "configs/phase3/y5_walk.json",
+ "runs": [
+  {
+   "setting": "square_mh_h1",
+   "method": "full",
+   "seed": 410,
+   "policy": "square_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 371.6442057291667,
+   "nats": 728.4226432291667
+  },
+  {
+   "setting": "square_mh_h1",
+   "method": "balanced4",
+   "seed": 410,
+   "policy": "square_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 371.6442057291667,
+   "nats": 728.4226432291667
+  },
+  {
+   "setting": "can_ph_h1",
+   "method": "full",
+   "seed": 411,
+   "policy": "can_ph_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 147.7548828125,
+   "nats": 289.5995703125
+  },
+  {
+   "setting": "can_ph_h1",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "can_ph_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 147.7548828125,
+   "nats": 289.5995703125
+  },
+  {
+   "setting": "can_mh_h1",
+   "method": "full",
+   "seed": 411,
+   "policy": "can_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 227.443359375,
+   "nats": 445.788984375
+  },
+  {
+   "setting": "can_mh_h1",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "can_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 227.443359375,
+   "nats": 445.788984375
+  },
+  {
+   "setting": "can_unet",
+   "method": "full",
+   "seed": 411,
+   "policy": "can_unet",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 56.18359375,
+   "nats": 27.5299609375
+  },
+  {
+   "setting": "can_unet",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "can_unet",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 56.18359375,
+   "nats": 27.5299609375
+  },
+  {
+   "setting": "lift_dppo_e5000",
+   "method": "full",
+   "seed": 411,
+   "policy": "lift_dppo_e5000",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 45.508463541666664,
+   "nats": 22.299147135416664
+  },
+  {
+   "setting": "lift_dppo_e5000",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "lift_dppo_e5000",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 45.508463541666664,
+   "nats": 22.299147135416664
+  },
+  {
+   "setting": "square_dppo_td20_e8000",
+   "method": "full",
+   "seed": 411,
+   "policy": "square_dppo_td20_e8000",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 85.490234375,
+   "nats": 41.89021484375
+  },
+  {
+   "setting": "square_dppo_td20_e8000",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "square_dppo_td20_e8000",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 85.490234375,
+   "nats": 41.89021484375
+  },
+  {
+   "setting": "square_unet",
+   "method": "full",
+   "seed": 411,
+   "policy": "square_unet",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 89.21614583333333,
+   "nats": 43.71591145833333
+  },
+  {
+   "setting": "square_unet",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "square_unet",
+   "updates": 49,
+   "limit": 0.01,
+   "decisions": 89.21614583333333,
+   "nats": 43.71591145833333
+  },
+  {
+   "setting": "square_ph_h1",
+   "method": "full",
+   "seed": 411,
+   "policy": "square_ph_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 387.814453125,
+   "nats": 760.116328125
+  },
+  {
+   "setting": "square_ph_h1",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "square_ph_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 387.814453125,
+   "nats": 760.116328125
+  },
+  {
+   "setting": "square_mh_h1",
+   "method": "full",
+   "seed": 411,
+   "policy": "square_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 371.6442057291667,
+   "nats": 728.4226432291667
+  },
+  {
+   "setting": "square_mh_h1",
+   "method": "balanced4",
+   "seed": 411,
+   "policy": "square_mh_h1",
+   "updates": 196,
+   "limit": 0.01,
+   "decisions": 371.6442057291667,
+   "nats": 728.4226432291667
+  }
+ ]
+}

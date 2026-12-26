@@ -1,0 +1,49 @@
+{
+ "name": "y6_budget",
+ "stage": "confirmatory",
+ "seeds": [
+  410,
+  412
+ ],
+ "frozen": "x1_noise_treatments",
+ "train": {
+  "budget": 200000,
+  "eval_every": 200000,
+  "eval_episodes": 400
+ },
+ "settings": {
+  "can_ph_h1": {
+   "policy": "can_ph_h1",
+   "train": {
+    "target_kl": 0.001036
+   }
+  },
+  "can_mh_h1": {
+   "policy": "can_mh_h1",
+   "train": {
+    "target_kl": 0.000673
+   }
+  },
+  "square_ph_h1": {
+   "policy": "square_ph_h1",
+   "train": {
+    "target_kl": 0.000395
+   }
+  },
+  "square_mh_h1": {
+   "policy": "square_mh_h1",
+   "train": {
+    "target_kl": 0.000412
+   }
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  },
+  "balanced4": {
+   "basis": "balanced",
+   "k": 4
+  }
+ }
+}
