@@ -248,6 +248,10 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         for n, p in (("CanMh", "can_mh_h1"), ("CanPh", "can_ph_h1")):
             for m, k in (("Frozen", "frozen"), ("Usual", "usual"), ("Limited", "limited")):
                 claim(f"Budget{n}{m}", pct(q["by_policy"][p][k]), f"{p}, success, percent: {k}", src)
+    t, src = read("results/b2_can_learner/table.json")["methods"], "results/b2_can_learner/table.json"
+    q = [(m["start_success"][k], v) for m in t.values() for k, v in m["final_success"]["per_seed"].items()]
+    claim("SacRuns", len(q), "Earlier runs with soft actor-critic on Can e5000", src); claim("SacBelow", sum(b < a for a, b in q), "of these, runs that ended below the frozen policy", src); claim("SacSettings", len(t), "settings", src)
+    claim("SacFrom", pct(np.mean([a for a, _ in q])), "Success before training, percent", src); claim("SacTo", pct(np.mean([b for _, b in q])), "Success after training, percent", src)
     if q := read("results/x18_path.json"):
         src = "results/x18_path.json"
         claim("PathDevN", q["law"]["n"], "Rounds on the policies used for development: steps", src)
