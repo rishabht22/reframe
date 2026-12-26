@@ -215,3 +215,7 @@ Two hypotheses about the cost of PPO were added after 14 of the 32 runs of Y3 we
 ### Addition of 26 December, 12:58 UTC (D-060)
 
 Steering in rounds on nine held-back policies: **H9**, the law predicts every step; **H10**, six rounds gain more than one on the six policies with an efficiency above zero; **H11**, rounds beat PPO with the same number of simulator steps on three policies. Seeds 420 (Y7, Y8) and 412 (Y9). Rules, expectations and what was known are in D-060.
+
+### Addition of 26 December, 22:47 UTC (D-061)
+
+A second seed for the rounds on the first group (Y10, seed 421) and for the long PPO runs (Y11, seed 413). **H12:** the rules of H9 and H10 hold for the second seed alone. Registered after Y7 and before any result of Y9.

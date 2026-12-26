@@ -776,3 +776,14 @@ Entries above this line belong to the first phase and are not edited. They bind 
   Expected: 75%. The configuration is written when the number of steps of the rounds is known, and committed before the runs.
 - One seed per policy. The unit of the intervals is the policy. All results are reported, also if the rounds do harm.
 - Status: active
+
+## D-061: rounds and long PPO runs are repeated with a second seed
+
+- Date: 2026-12-26, 22:47 UTC. Known: all of Y7 and Y8 (first group). Not known: any result of Y9, whose first evaluation has not happened yet.
+- Reason: Y7 and Y9 use one seed per policy. The intervals of H9 and H10 resample policies and episodes, but not the training of the judges or of PPO. A reader cannot see how much a second run would differ. The seeds are not added to rescue
+  a result: H9 and H10 have passed, and H11 is judged on Y7 and Y9 as registered, whatever the repetition shows.
+- **Y10** (`configs/phase3/y10_repeat.json`): the six policies of the first group again, seed 421, everything else as in Y7. **H12:** the rules of H9 (on the 36 steps) and of H10 hold again for this seed alone. Expected: H10 95%, H9 80%, both 78%.
+  Without a pass rule: the difference of the total gain between the two seeds; expected below 0.1 standard deviations on at least five of six policies.
+- **Y11** (`configs/phase3/y11_long_ppo_repeat.json`): the six PPO runs of Y9 again, seed 413, same budgets and settings. The rule of H11 is applied a second time to seeds 421 and 413 and, for the paper, to the averages of both seeds. No new hypothesis.
+- Order: after Y9. A complete version of the paper is written before the repetition ends, and updated afterwards.
+- Status: active
