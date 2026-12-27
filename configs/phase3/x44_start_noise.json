@@ -1,0 +1,45 @@
+{
+ "name": "x44_start_noise",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "hopper@0.7",
+  "hopper@0.5",
+  "hopper@0.3",
+  "square_dsrl_td100_e3000@0.7",
+  "square_dsrl_td100_e3000@0.5",
+  "square_dsrl_td100_e3000@0.3",
+  "can_dppo_e5000@0.7",
+  "can_dppo_e5000@0.5",
+  "can_dppo_e5000@0.3"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 24,
+  "folds": 4,
+  "nats": 3,
+  "total": 1000000
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "fade": {
+   "learner": {
+    "shift": true,
+    "value_knows": true
+   },
+   "nats": 1000,
+   "per_r2": 2000,
+   "pool": 4,
+   "precise": true,
+   "certain": true,
+   "fade": true
+  }
+ }
+}

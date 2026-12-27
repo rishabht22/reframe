@@ -1,0 +1,7 @@
+{
+ "name": "x44_frozen_noise",
+ "stage": "exploratory",
+ "reference": {"seed": 355, "rollouts": 300},
+ "policies": ["hopper", "square_dsrl_td100_e3000", "can_dppo_e5000", "can_dppo_e8000"],
+ "methods": {"noise1": {"kind": "scaled", "scale": 1.0}, "noise0.7": {"kind": "scaled", "scale": 0.7}, "noise0.5": {"kind": "scaled", "scale": 0.5}, "noise0.3": {"kind": "scaled", "scale": 0.3}}
+}
