@@ -1811,6 +1811,30 @@
    "status": "verified"
   },
   {
+   "id": "SmallQuarterHopperGain",
+   "text": "Six rounds of 512 episodes, hopper: mean gain of two seeds",
+   "value": "1.42",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallQuarterHopperShare",
+   "text": "as a percentage of the gain with 2,048 episodes per round",
+   "value": "75",
+   "source": "results/x21_rounds_e512_test, results/x18_path",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallQuarterHopperTo",
+   "text": "mean final score",
+   "value": "1,529",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "AgainMost",
    "text": "Second computation: largest difference of an efficiency, action judges",
    "value": "0.021",
