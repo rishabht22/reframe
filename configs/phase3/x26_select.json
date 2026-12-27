@@ -1,12 +1,43 @@
 {
  "name": "x26_select",
  "stage": "exploratory",
- "seeds": [341],
- "policies": ["can_dppo_e5000", "square_dsrl_td100_e3000", "hopper"],
- "common": {"method": "select", "rollouts": 512, "iterations": 24, "folds": 5, "nats": 3},
- "reference": {"seed": 33000, "rollouts": 2048},
+ "seeds": [
+  341
+ ],
+ "policies": [
+  "can_dppo_e5000",
+  "square_dsrl_td100_e3000",
+  "hopper"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 512,
+  "iterations": 24,
+  "folds": 5,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
  "settings": {
-  "select": {"learner": {"value_epochs": 15}},
-  "select_c8": {"learner": {"value_epochs": 15}, "nats": 8}
+  "select": {
+   "learner": {
+    "value_epochs": 15
+   }
+  },
+  "select_c8": {
+   "learner": {
+    "value_epochs": 15
+   },
+   "nats": 8
+  },
+  "select_2048": {
+   "learner": {
+    "value_epochs": 15
+   },
+   "rollouts": 2048,
+   "iterations": 6
+  }
  }
 }
