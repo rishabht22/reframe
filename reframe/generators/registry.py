@@ -43,6 +43,10 @@ CHECKPOINTS = {
     "square_unet": ("square", "dppo_drive/square/square_unet.pt", "dppo_drive/norm_square/normalization.npz", dict(obs_dim=23, unet_dim=64), 400),
     "transport_unet": ("transport", "dppo_drive/transport/transport_unet.pt", "dppo_drive/norm_transport/normalization.npz",
                        dict(obs_dim=59, action_dim=14, horizon=16, act_steps=8, unet_dim=64), 800),
+    # policies that see through a camera: the diffusion MLP behind the image encoder, whose 128 features and 9 proprioceptive values are the observation (image_policies.py, fastsim/vision.py)
+    "lift_img": ("lift", "dppo_drive/img/lift_img_head.pt", "dppo_drive/img/lift_img_head.npz", dict(obs_dim=137, time_dim=32, denoising_steps=100), 300),
+    "can_img": ("can", "dppo_drive/img/can_img_head.pt", "dppo_drive/img/can_img_head.npz", dict(obs_dim=137, time_dim=32, denoising_steps=100), 300),
+    "square_img": ("square", "dppo_drive/img/square_img_head.pt", "dppo_drive/img/square_img_head.npz", dict(obs_dim=137, time_dim=32, denoising_steps=100, mlp_dims=(768, 768, 768)), 400),
     # locomotion: the score is a sum of rewards, not success
     "hopper": ("hopper", "dppo_drive/gym/hopper.pt", "dppo_drive/gym/hopper.npz", dict(obs_dim=11, action_dim=3, activation="ReLU"), 1000),
     "walker2d": ("walker2d", "dppo_drive/gym/walker2d.pt", "dppo_drive/gym/walker2d.npz", dict(obs_dim=17, action_dim=6, activation="ReLU"), 1000),

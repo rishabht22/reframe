@@ -74,4 +74,7 @@ def make(name: str, slots: int = 8):
     task = task_of(name)
     if task in LOCOMOTION:
         return load_generator(name), LocoSim(task, slots, max_steps=max_episode_steps(name))
+    if name.endswith("_img"):
+        from reframe.generators.image_policies import simulator
+        return load_generator(name), simulator(name, slots, max_episode_steps(name))
     return load_generator(name), FastSim(task, slots, max_steps=max_episode_steps(name))

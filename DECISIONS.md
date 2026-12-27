@@ -825,3 +825,16 @@ Entries above this line belong to the first phase and are not edited. They bind 
   Expected: 45%. PPO may well win on the walking robots; then the paper says that the rounds are the better choice for sparse success rewards and long horizons, not in general.
 - The table of the paper shows all six policies, whatever comes out.
 - Status: active
+
+## D-066: robot policies that see through a camera (H14, H15)
+
+- Date: 2026-12-27, 04:54 UTC. Known: the success of the three frozen policies on 48 episodes each (X23). Not known: anything about steering them; no critic has been fitted to any of their episodes.
+- Reason: the largest limitation of the paper is that every policy observes low-dimensional simulator states. DPPO also releases policies that see a 96 x 96 image (wrist camera for Lift and Can, front camera for Square) and the
+  arm's own state. The owner asked for a paper about robot policies; this makes it apply to visuomotor ones.
+- How: the policy network is an image encoder followed by a diffusion MLP. `VisionSim` renders the camera after every decision with robosuite's renderer, runs the encoder once, and returns the 137 numbers that enter the MLP. The
+  rest of the pipeline is unchanged. Tests show the same images as robosuite and the same features and predictions as the released code. The reflection in the floor (one percent) is not drawn, which saves four fifths of the time.
+- **Y13**: the rounds with the settings of Y7 on all three policies, seed 422. No policy is left out, although Square (about 12%) lies below the range of 25 to 90% used for Y7.
+- **H14**: the total gain after six rounds, in standard deviations of the frozen outcome and averaged over the three policies, is larger than two standard errors, and so is the gain of at least two of the three. Expected: 80%.
+- **H15**: over the 18 steps, the rule of H9 (correlation at least 0.7, slope between 0.6 and 1.4). Expected: 40%, because the gains of Can and Square will be small.
+- Expected scores: Lift 81 to 95%, Can 88 to 93%, Square 12 to 15%.
+- Status: active

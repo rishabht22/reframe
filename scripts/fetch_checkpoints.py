@@ -51,6 +51,16 @@ MORE = {                                                   # added on 2026-12-25
 }
 
 
+IMAGES = {                                                 # added on 2026-12-27: policies that see through a camera
+    "dppo_drive/img/lift_mlp.pt": ("19hqNicwKKKDrlS5UMr-FLRu51EAW8Z51", 8547243, "8d19834f7b6198822572357e6768ffc119c87413a6730f45d251de4cd9501b15"),
+    "dppo_drive/img/can_mlp.pt": ("1siIKDGVHld3ZH8vDqgu9iE5H9KoaYq_Z", 8547243, "70a180f383c3ebd6a62b7169ae0a423b11f4c90185ab9368a62bc0570d72bc9c"),
+    "dppo_drive/img/square_mlp.pt": ("1miud5SX41xjPoW8yqClRhaFx0Q7EWl3V", 14257067, "ff97595730ad9863e818fb48c8cf5c6b87659baf491f3e6aa6aadb4d142077a1"),
+    "dppo_drive/img/lift_norm.npz": ("15GnKDIK8VasvUHahcvEeK_uEs1J9i0ja", 1274, "0bf66fad72f7bf8463d4c3ac71ea5ccf44445e1d04df5da65b5e19971e7f7781"),
+    "dppo_drive/img/can_norm.npz": ("1APAB6W10ECaNVVL72F0C2wC6oJhhbjWX", 1274, "2d9db6c681ed6b54d2bf7083f7879eca3b0b9c6c6ab9389361b7d0796fd56323"),
+    "dppo_drive/img/square_norm.npz": ("1jq5atfHdu-ZMQ8YaFjwcctbJESBYDgP8", 1274, "15eb8c018169a73dfaa8d108cbc692535215c65ed79a33bda29a3ca3ce25be62"),
+}
+
+
 def verify(path, size, sha):
     return path.exists() and path.stat().st_size == size and sha256_file(path) == sha
 
@@ -58,9 +68,10 @@ def verify(path, size, sha):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--all", action="store_true", help="also fetch the Lift, Transport, one-step and U-Net policies")
+    ap.add_argument("--images", action="store_true", help="also fetch the image policies and split them (reframe/generators/image_policies.py)")
     a = ap.parse_args()
     bad = []
-    for rel, (fid, size, sha) in {**FILES, **({**LIFT, **MORE} if a.all else {})}.items():
+    for rel, (fid, size, sha) in {**FILES, **({**LIFT, **MORE} if a.all else {}), **(IMAGES if a.images else {})}.items():
         p = CKPT_ROOT / rel
         if verify(p, size, sha):
             print("ok (present)", rel)
@@ -76,6 +87,10 @@ def main():
             tmp.rename(p); print("ok (downloaded)", rel)
         else:
             tmp.rename(p.with_suffix(p.suffix + ".mismatch")); print("HASH MISMATCH", rel); bad.append(rel)
+    if a.images and not bad:
+        from reframe.generators.image_policies import CAMERA, split
+        for name in CAMERA:
+            split(name)
     sys.exit(f"{len(bad)} file(s) missing: {bad}" if bad else 0)
 
 

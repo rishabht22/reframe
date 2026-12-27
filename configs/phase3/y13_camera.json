@@ -1,0 +1,17 @@
+{
+ "name": "y13_camera",
+ "stage": "confirmatory",
+ "seeds": [
+  422
+ ],
+ "policies": [
+  "lift_img",
+  "can_img",
+  "square_img"
+ ],
+ "family": "shift",
+ "dose": 3,
+ "rounds": 6,
+ "episodes": 2048,
+ "folds": 5
+}
