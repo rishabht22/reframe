@@ -1,0 +1,45 @@
+% New method section (algorithm of D-068 with the step rule of X35).  Included in main.tex once the held-out experiments are done.
+\section{Iterative Noise Steering}
+\label{sec:method}
+Our algorithm repeats three operations: run the robot with the current controller, learn a critic from all rollouts, and change the controller by a small step. The efficiency law decides which critic is used and how large the step is.
+
+\textbf{Controller.} At every decision, the frozen policy proposes $n=32$ action chunks. It decodes noise vectors $x_1,\dots,x_n\sim\mathcal N(G(s),I)$ into actions $a_i=\pi(s,x_i)$, and the robot executes chunk $i$ with probability
+\begin{equation}
+p_i\propto\exp\Phi(s,a_i).
+\label{eq:controller}
+\end{equation}
+$G$ and $\Phi$ are zero at the start, which gives the frozen policy. Selection among samples of a pretrained policy is common in offline reinforcement learning \citep{ghasemipour2020emaq,chen2022sfbc,hansen2023idql} and keeps the robot close to demonstrated behavior, but it can change a decision by at most $\log n$ nats. Shifting the mean, as in learned noise policies \citep{wagenmaker2025dsrl}, has no such limit but is linear in the noise. We combine both.
+
+\textbf{Critic.} We learn $Q(s,a,x)=q(s,a)+g(s)^\top x$, the change of the expected outcome caused by a decision. The first part rates actions, the second part is linear in the noise. Since
+\begin{equation}
+\mathcal N(x;0,I)\,e^{g(s)^\top x}\propto\mathcal N(x;g(s),I),
+\label{eq:tilt}
+\end{equation}
+a step of size $\lambda$ along $Q$ is exactly $G\leftarrow G+\lambda g$ and $\Phi\leftarrow\Phi+\lambda q$. Selecting among $n$ candidates preserves a fraction $1-1/n$ of the efficiency (Appendix~\ref{app:proofs}). The targets are generalized advantage estimates \citep{schulman2015gae} from a value function $\hat V(s)$. Neither the robot nor the frozen policy changes during training, so a recorded decision remains valid data for $q$ and $g$, and the critic is trained on the rollouts of all iterations.
+
+\textbf{Choosing the advantage estimate.} The best estimator differs between robots: short horizons work best on Can, long ones on Hopper. We fit one critic for each of three parameters of the advantage estimate and keep the one with the highest efficiency, measured by cross-validation on the newest rollouts. By Proposition~\ref{prop:law}, this is the critic with the largest expected gain. No additional rollout is needed.
+
+\textbf{Step size.} A step of $c$ nats gains $\sqrt{2R^2c\,\mathrm{Var}(y)}$ but moves the robot away from the behavior of the pretrained policy. We require that each nat improves the outcome by at least $b$ and maximize $\sqrt{2R^2c\,\mathrm{Var}(y)}-b\,c$, which gives
+\begin{equation}
+c^*=\frac{R^2\,\mathrm{Var}(y)}{2b^2}.
+\label{eq:step}
+\end{equation}
+The step is large when the critic predicts the outcome, and it vanishes when the critic finds no signal or when the robot already succeeds almost always. In both cases the controller stays as it is and only collects more data. We fix $b$ to $1/31$ of the standard deviation of the frozen policy's outcome, 1.6 percentage points for a success rate of 50\%, limit $c^*$ to 12 nats, and subtract from the estimate of $R^2$ its expected value without any signal, $1/N$ for $N$ rollouts.
+
+\begin{algorithm}[t]
+\caption{Iterative noise steering}
+\label{alg:main}
+\begin{algorithmic}
+\STATE {\bfseries Input:} frozen policy $\pi$, candidates $n$, simulator steps per iteration
+\STATE Initialize $G(s)=0$, $\Phi(s,a)=0$, dataset $\mathcal D=\emptyset$
+\REPEAT
+\STATE Collect rollouts with the controller of Equation~\ref{eq:controller} and add them to $\mathcal D$
+\STATE Fit $\hat V$ and one critic $Q=q+g^\top x$ per advantage estimate to $\mathcal D$, leaving out one fold of the new rollouts at a time
+\STATE Estimate $R^2$ of every critic on the left-out rollouts; keep the best estimate
+\STATE Set the KL budget $c^*$ from $R^2$ (Equation~\ref{eq:step}); if it is zero, continue collecting
+\STATE Predict the next score with Equation~\ref{eq:gain}
+\STATE Refit $q,g$ to all of $\mathcal D$ and set $\lambda$ so that the step costs $c^*$ nats
+\STATE $G\leftarrow G+\lambda g$, \quad $\Phi\leftarrow\Phi+\lambda q$
+\UNTIL{the simulator budget is used}
+\end{algorithmic}
+\end{algorithm}
