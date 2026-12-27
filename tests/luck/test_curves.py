@@ -15,6 +15,11 @@ def test_score_of_an_iteration_belongs_to_the_steps_before_it():
     assert list(x) == [0, 100, 160] and list(y) == [0.4, 0.6, 0.8]
 
 
+def test_full_length_counting():
+    h = [dict(steps=100, rollouts=2, score=0.4, se=0.1), dict(steps=60, rollouts=1, score=0.6, se=0.1), dict(steps=60, rollouts=1, score=0.8, se=0.1)]
+    assert list(curve(h, "iterations", 300)[0]) == [0, 600, 900]
+
+
 def test_evaluations_do_not_count_as_steps():
     x, y, se = curve(dict(evals=[dict(steps=0, score=0.5, outcomes="0101"), dict(steps=50, score=0.75, outcomes="0111")]), "evaluations")
     assert list(x) == [0, 50] and list(y) == [0.5, 0.75] and se[0] == pytest.approx((1 / 12) ** 0.5)

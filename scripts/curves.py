@@ -5,6 +5,8 @@
 
 The specification: {"name", "budget": simulator steps, "policies": {id: title}, "methods": {title: {"kind", "color", "runs": path pattern with {policy} and {seed}, "seeds": [...]}}}.
 kind "iterations": scripts/iterate.py; the score of iteration k was measured with the rollouts of that iteration, so it belongs to the number of steps before them.
+   With "limit": {policy: steps}, every rollout counts with the full time limit, also when the robot succeeded earlier.  This is how the steps of the published curves are counted.
+kind "published": curves of another paper (results/published/dsrl.json, scripts/published_curves.py); "method" is the name there.
 kind "evaluations": PPO and the DSRL-style baseline, which are evaluated on separate rollouts; those do not count as steps.
 Everything after ``budget`` is left out.  The summary of a curve is its average over [0, budget] with straight lines between the points, and its last value.
 """
@@ -17,11 +19,13 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts/figures")]
 import numpy as np  # noqa: E402
 
 
-def curve(r, kind):
+def curve(r, kind, limit=None):
     """(steps, score, standard error) of one run."""
+    if kind == "published":
+        return np.array(r["steps"], float), np.array(r["score"], float), None
     if kind == "iterations":
         h = r["history"] if isinstance(r, dict) else r
-        x = np.r_[0, np.cumsum([q["steps"] for q in h])[:-1]]
+        x = np.r_[0, np.cumsum([q["rollouts"] * limit if limit else q["steps"] for q in h])[:-1]]
         return x, np.array([q["score"] for q in h]), np.array([q["se"] for q in h])
     e = r["evals"]
     y = [np.array([float(v) for v in q["outcomes"]]) for q in e]
@@ -45,8 +49,13 @@ def load(spec):
     for p in spec["policies"]:
         out[p] = {}
         for m, s in spec["methods"].items():
+            if s["kind"] == "published":
+                c = json.loads((ROOT / "results/published/dsrl.json").read_text())["curves"].get(p, {}).get(s["method"])
+                if c:
+                    out[p][m] = [curve(c, "published")]
+                continue
             files = [ROOT / s["runs"].format(policy=p, seed=q) for q in s["seeds"]]
-            runs = [curve(json.loads(f.read_text()), s["kind"]) for f in files if f.exists()]
+            runs = [curve(json.loads(f.read_text()), s["kind"], s.get("limit", {}).get(p)) for f in files if f.exists()]
             if runs:
                 out[p][m] = runs
     return out
