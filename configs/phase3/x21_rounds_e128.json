@@ -1,0 +1,22 @@
+{
+ "name": "x21_rounds_e128",
+ "stage": "exploratory",
+ "seeds": [
+  333,
+  334
+ ],
+ "policies": [
+  "can_dppo_e5000",
+  "hopper"
+ ],
+ "family": "shift",
+ "dose": 3,
+ "rounds": 6,
+ "episodes": 128,
+ "folds": 5,
+ "reference": {
+  "name": "x18_path",
+  "seed": 330,
+  "episodes": 2048
+ }
+}
