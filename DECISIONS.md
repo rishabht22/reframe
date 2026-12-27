@@ -838,3 +838,17 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - **H15**: over the 18 steps, the rule of H9 (correlation at least 0.7, slope between 0.6 and 1.4). Expected: 40%, because the gains of Can and Square will be small.
 - Expected scores: Lift 81 to 95%, Can 88 to 93%, Square 12 to 15%.
 - Status: active
+
+## D-067: confront DSRL's published results; reuse all rollouts
+
+- Date: 2026-12-27, 05:22 UTC.
+- Problem: the published learning curves of DSRL (arXiv 2506.15799, Figures 3 and 4; read off the figure) end near 96% on Can after 1.3 million simulator steps, 97% on Square after 3 million, and 3,000 on Hopper after 1 million. Can e5000,
+  Square td100 and Hopper are the same released policies that we use for development. Our iterations end at 88%, 58% and 1,656 with 2 to 9 million steps. Beating PPO is therefore not enough: a paper that recommends our algorithm must say how it
+  compares with DSRL, and the algorithm should be better.
+- Offline check first (no simulation, recordings of development policies): learning the noise scale in addition to the mean raises the efficiency on Hopper (0.056 to 0.063), not on Can (0.050 to 0.048) or Square (0.003 to 0.001).
+- Main weakness of our algorithm: every iteration learns from its own rollouts only and forgets the rest. Robot and frozen policy never change, so what a noise vector does in a state stays true. A decision recorded under an
+  earlier controller can be reused with the weight p_now(x | s) / p_then(x | s), which stays close to one because every step is small. This allows many short iterations.
+- X24 tests this on development policies. X22 tests our DSRL-style baseline beside it, so that both are compared in the same simulator with the same number of steps.
+- Y10 to Y13 wait. They were planned with the first version of the algorithm. Their results stay registered; runs that have started will be finished or reported as unfinished. If the new version is better on the
+  development policies, it is registered for the held-out policies with new seeds, and the first version is reported as an ablation.
+- Status: active

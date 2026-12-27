@@ -1,0 +1,14 @@
+{
+ "name": "x24_iterate",
+ "stage": "exploratory",
+ "seeds": [340],
+ "policies": ["can_dppo_e5000", "square_dsrl_td100_e3000", "hopper"],
+ "common": {"rollouts": 512, "iterations": 24, "folds": 5, "nats": 3},
+ "reference": {"seed": 33000, "rollouts": 2048},
+ "settings": {
+  "reuse": {"learner": {"scale": false, "reuse": true}},
+  "reuse_c8": {"learner": {"scale": false, "reuse": true}, "nats": 8},
+  "reuse_both_c8": {"learner": {"scale": true, "reuse": true}, "nats": 8},
+  "fresh": {"learner": {"scale": false, "reuse": false}}
+ }
+}
