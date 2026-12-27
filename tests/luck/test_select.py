@@ -218,6 +218,8 @@ def test_pull_back_to_the_frozen_policy():
     net = critic(1)
     net.scale = 0.6
     B, shift = se.pulled(net, s, S, a, x, p, b)
+    g_D = net.scale * net.g(torch.as_tensor(S)).mean(0).detach().numpy() - b * s.mean(S)
+    assert np.allclose(se.direction(net, s, S, a, x, p, b), B + centred(np.einsum("md,mnd->mn", g_D, x)), atol=1e-4)      # selection and shift together
     before, G = centred(s.phi(s.nets, s.weights, S, a, x, linear=False)), s.mean(S)
     s.limit = 100.0
     s.add(net, lam * net.scale, 1 - lam * b)

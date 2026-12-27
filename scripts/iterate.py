@@ -11,7 +11,7 @@ the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqr
 zero given everything before it.  The advantage estimate with the factor 0.95 takes the place of the bracket.  This has a much smaller standard error e than the correlation over whole rollouts, and e^2 takes the place of 1 / N.
 With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.  With ``certain``, a step on a task with a success rate is never larger than the budget at which the law predicts
 success in every rollout.  With ``fade``, a nat of distance from the frozen policy must bring the same smallest gain b = sd / sqrt(2 k): the change is lambda (A - b Phi), where Phi is the log-ratio of the current controller and the frozen policy, so the
-critics of earlier iterations fade by the factor 1 - lambda b.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
+critics of earlier iterations fade by the factor 1 - lambda b.  With ``along``, the efficiency is measured for this direction, A - b Phi, and not for the critic A alone.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
 episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
 ``deploy``: {"noise": [1.0, 0.7], "steps": m}: the rollouts for training need the full noise to explore, the finished controller does not.  Both noise scales are tried on the same initial states with about m simulator steps in total,
 which count as part of ``total``, and the better one is saved in controller_final.pt.
@@ -152,7 +152,7 @@ def valued(a):
 
 
 def selected(a):
-    """The same for the method "select".  With fold ``k``: for every factor of the advantage estimate the standardised scores of the fold's rollouts, and with ``precise`` the sums of score times advantage; without a fold: critic for the
+    """The same for the method "select".  With fold ``k``: for every factor of the advantage estimate the standardised scores of the fold's rollouts, and with ``precise`` the sums of score times advantage (``pull``: of the direction critic - pull x log-ratio, not of the critic); without a fold: critic for the
     given factor, its weight in the controller, and the factor for the weights of all earlier critics (below one only with ``pull``: the smallest gain per nat of distance from the frozen policy)."""
     import torch
 
@@ -173,7 +173,7 @@ def selected(a):
     assert np.abs(x[np.arange(len(x)), choice] - d.x[i[use]]).max() < 1e-4, "the candidates do not belong to these rollouts"
     Zs, Cs, adv = [], [], np.load(f"{folder}/advantage.npy")[use] if precise else None
     for net in nets:
-        A = se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
+        A = se.direction(net, now, d.S[i[use]], f["a"][use], x, p, pull) if k is not None and pull else se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
         if k is None:
             if pull:
                 B, shift = se.pulled(net, now, d.S[i], f["a"], x, p, pull)
@@ -237,7 +237,8 @@ def run(cfg, policy, setting, seed, workers):
                 precise, start = bool(s.get("precise")), (hist or [h])[0]
                 if precise:
                     spread(valued, [(policy, str(folder), q, s["learner"], seed * 1000 + q)], 1)
-                res = spread(selected, [job(k, nats, factors, precise, 0.0) for k in range(K)], workers)
+                pull = (start["sd"] if binary else 1.0) / (2 * s["per_r2"]) ** 0.5 if s.get("fade") else 0.0       # in the unit of the critic
+                res = spread(selected, [job(k, nats, factors, precise, pull if s.get("along") else 0.0) for k in range(K)], workers)
                 Zs, Cs = np.empty((2, len(factors), N))
                 for k in range(K):
                     Zs[:, np.arange(N) % K == k], Cs[:, np.arange(N) % K == k] = res[k]
@@ -254,7 +255,6 @@ def run(cfg, policy, setting, seed, workers):
                 else:
                     h["used"], n_used = pooled_efficiency(past, r2s[best], N, factors[best], list(c.gae))
                     nats = h["budget"] = budget(s, h["used"], n_used, variance, score=h["score"] if binary else None)
-                pull = (start["sd"] if binary else 1.0) / (2 * s["per_r2"]) ** 0.5 if s.get("fade") else 0.0       # in the unit of the critic
                 net, var, keep = spread(selected, [job(None, nats, [factors[best]], False, pull)], 1)[0] if nats > 0 else (None, 0.0, 1.0)
                 h["step"], h["keep"] = float(var), float(keep)
             else:

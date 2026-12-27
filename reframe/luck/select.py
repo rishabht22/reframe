@@ -264,6 +264,16 @@ def pulled(net, selector, S, a, x, p, b):
     return q - (p * q).sum(1, keepdims=True), (g ** 2).sum(1) / 2
 
 
+@torch.no_grad()
+def direction(net, selector, S, a, x, p, b):
+    """A - b Phi for every candidate, both parts together and centred: the score whose efficiency tells what a step in this direction gains."""
+    A = net.scale * judged(net, selector, S, a, x, p)
+    if selector.nets is not None:
+        G = selector.mean(S)
+        A = A - b * (selector.phi(selector.nets, selector.weights, S, a.astype(np.float32), x, linear=False) + (0.0 if np.isscalar(G) else np.einsum("md,mnd->mn", G, x)))
+    return A - (p * A).sum(1, keepdims=True)
+
+
 def step_size(A, p, episodes, nats, shift=0.0):
     """lam at which a rollout costs ``nats`` on average.  ``shift``: |g|^2 / 2 of every decision, if the linear part is applied by moving the proposals; A is then the rest of the critic."""
     total = lambda lam: (cost(A, p, lam) + lam ** 2 * shift).sum() / episodes  # noqa: E731
