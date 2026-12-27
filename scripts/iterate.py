@@ -83,7 +83,7 @@ def selected(a):
     nets = se.fit(d, now, c, seed, factors, out=out, init=now.newest(c.members) if c.keep_critic else None)          # that critic has not seen the new rollouts
     f, i = np.load(f"{folder}/candidates.npz"), np.flatnonzero(d.iteration == q)
     use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
-    p, choice, x = f["p"][use], f["choice"][use], now.candidates(np.load(f"{folder}/rollouts_{q:02d}.npz")["fresh"][use])[0]
+    p, choice, x = f["p"][use], f["choice"][use], now.candidates(np.load(f"{folder}/rollouts_{q:02d}.npz")["fresh"][use], d.S[i[use]])[0]
     assert np.abs(x[np.arange(len(x)), choice] - d.x[i[use]]).max() < 1e-4, "the candidates do not belong to these rollouts"
     Zs = []
     for net in nets:
@@ -113,7 +113,8 @@ def run(cfg, policy, setting, seed, workers):
     hist = json.loads(log.read_text()) if log.exists() else []
     if not hist:
         T = max_episode_steps(policy)
-        torch.save(Selector(T, Selection(**s["learner"]).candidates) if select else Steering(T), folder / "controller_00.pt")
+        c = Selection(**s["learner"]) if select else None
+        torch.save(Selector(T, c.candidates, shift=c.shift) if select else Steering(T), folder / "controller_00.pt")
     for q in range(len(hist), Q + 1):
         state = folder / f"controller_{q:02d}.pt"
         N = s["rollouts"] if not hist or "steps" not in s else int(np.ceil(s["steps"] * hist[-1]["rollouts"] / hist[-1]["steps"]))

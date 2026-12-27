@@ -56,8 +56,8 @@ def test_without_a_critic_it_is_the_frozen_policy():
 def test_choice_probabilities_and_cost():
     s = selector(0, 3.0)
     obs, eps, x, a, p, i = draw(s, 500)
-    w, _ = s.candidates(eps)
     S = s.state(obs, np.zeros(500))
+    w, _ = s.candidates(eps, S)
     rows = torch.as_tensor(w.reshape(-1, D))                         # here the action is the noise
     q = critic(0)(torch.as_tensor(np.repeat(S, N, 0)), rows, rows).mean(0).view(500, N).numpy()
     assert q.std() > 0.1
@@ -149,3 +149,40 @@ def test_the_newest_critic_can_be_trained_further():
     d = se.Rollouts([dict(obs=np.zeros((300, DS), np.float32), action=x, noise=x, reward=y, row=np.arange(300), step=np.zeros(300, int), score=y)], s, 1)
     net = se.fit(d, s, se.Settings(value_steps=30, members=2), 0, (0.5,), init=last)[0]
     assert not torch.allclose(net(S, a, a), want) and torch.allclose(s.newest(2)(S, a, a), want)       # the controller itself is not changed
+
+
+def shifted(net, lam, n):
+    s = se.Selector(10, n, np.zeros(D, np.float32), np.ones(D, np.float32), shift=True)
+    s.gen = Policy
+    s.add(net, lam)
+    return s
+
+
+def test_a_linear_critic_is_applied_exactly_by_moving_the_proposals():
+    """With q = 0 the executed noise is N(G(s), I) for any number of candidates, at the cost |G|^2 / 2; without the shift, few candidates fall short of it."""
+    net = critic(0)
+    net.q.w[-1].zero_(); net.q.b[-1].zero_()
+    s = shifted(net, 10.0, 4)
+    S = s.state(np.random.default_rng(0).normal(size=(6000, DS)), np.zeros(6000))
+    assert np.abs(s.mean(S)).max() == s.limit                        # no noise coordinate is moved further than the limit
+    s.limit = 100.0
+    obs, eps, x, a, p, i = draw(s, 6000)
+    G = s.mean(s.state(obs, np.zeros(len(obs))))
+    assert np.abs(G).mean() > 0.5
+    assert np.allclose(p, 1 / 4) and np.abs((x - G).mean(0)).max() < 0.05 and abs((x - G).std() - 1) < 0.02
+    assert np.isclose(s.spent / len(x), (G ** 2).sum(1).mean() / 2, rtol=0.1)
+    few = se.Selector(10, 4, np.zeros(D, np.float32), np.ones(D, np.float32))
+    few.gen = Policy
+    few.add(net, 10.0)
+    reached = lambda x: float((G * x).sum() / (G ** 2).sum())  # noqa: E731
+    assert abs(reached(x) - 1) < 0.05 and reached(draw(few, 6000)[2]) < 0.7
+
+
+def test_with_many_candidates_the_shift_changes_nothing():
+    net = critic(1)
+    a, b = shifted(net, 1.0, 512), se.Selector(10, 512, np.zeros(D, np.float32), np.ones(D, np.float32))
+    b.gen = Policy
+    b.add(net, 1.0)
+    x, y = draw(a, 6000)[2], draw(b, 6000, 0)[2]
+    assert np.abs(x.mean(0) - y.mean(0)).max() < 0.06 and np.abs(x.std(0) - y.std(0)).max() < 0.05 and np.abs(y.mean(0)).max() > 0.1
+    assert np.isclose(a.spent, b.spent, rtol=0.1)

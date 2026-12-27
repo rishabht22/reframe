@@ -8,6 +8,9 @@ KL divergence of a change is known exactly for every candidate set.
 
 Critic: Q(s, a, x) = q(s, a) + g(s) . x, a network on the action chunk plus a term that is linear in the noise x behind it.  Both start at zero.
 
+Shifted proposals (``shift``): choosing among n candidates cannot change a decision by more than log n nats.  The term g(s) . x does not need candidates: a standard normal density times exp(G . x) is the normal
+density with mean G.  So the proposals are drawn from N(G(s), I) with G = sum_k lam_k g_k, and Phi keeps only the sum of lam_k q_k.  For n -> infinity this is the same controller as without the shift.
+
 Which advantage estimate is best (the factor of generalised advantage estimation) depends on the robot.  Several are tried, and the one with the highest cross-validated efficiency is used (scripts/iterate.py).
 
 Reuse of old rollouts: Q is the expected change of the value after action a in state s.  Neither the robot nor the frozen policy changes, and Q does not depend on how a was chosen, so all recorded decisions are
@@ -30,6 +33,7 @@ from .value import Networks, gae, value
 @dataclasses.dataclass
 class Settings:
     candidates: int = 32
+    shift: bool = False                # apply the linear part of the critic by moving the mean of the proposals
     reuse: bool = True                 # learn from the rollouts of all iterations, not only from the last one
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
     value_steps: int = 1500
@@ -55,11 +59,11 @@ class Critic(nn.Module):
     def forward(self, S, a, x):
         return self.q(torch.cat([S, a], -1))[..., 0] + (self.g(S) * x).sum(-1)
 
-    def candidates(self, w, S, a, x):
+    def candidates(self, w, S, a, x, linear=True):
         """Weighted sum over the ensemble for n candidates per state: S [m, ds], a [m, n, da], x [m, n, dx] -> [m, n]"""
         m, n, _ = a.shape
         q = w @ self.q(torch.cat([S.repeat_interleave(n, 0), a.reshape(m * n, -1)], -1))[..., 0]
-        return q.view(m, n) + torch.einsum("k,kmd,mnd->mn", w, self.g(S), x)
+        return q.view(m, n) + (torch.einsum("k,kmd,mnd->mn", w, self.g(S), x) if linear else 0.0)
 
     def extend(self, other):
         for a, b in ((self.q, other.q), (self.g, other.g)):
@@ -70,8 +74,10 @@ class Critic(nn.Module):
 class Selector:
     """Noise rule for ``run_episodes``."""
     timed = True
+    shift, limit = False, 3.0          # limit: largest shift of one noise coordinate, in standard deviations
 
-    def __init__(self, horizon, n, a_mean=None, a_std=None):
+    def __init__(self, horizon, n, a_mean=None, a_std=None, shift=False):
+        self.shift = shift
         self.horizon, self.n, self.a_mean, self.a_std, self.s_mean, self.s_std = horizon, n, a_mean, a_std, 0.0, 1.0
         self.nets, self.weights, self.gen, self.quick, self.spent, self.kept = None, np.zeros(0, np.float32), None, None, 0.0, None
 
@@ -92,10 +98,17 @@ class Selector:
         return np.concatenate([self.quick.decode(obs[i:i + batch], x[i:i + batch]).numpy()[:, :he].reshape(len(x[i:i + batch]), -1) for i in range(0, len(x), batch)]).astype(np.float32)
 
     @torch.no_grad()
-    def phi(self, nets, weights, S, a, x, batch=1024):
-        """Weighted sum of the critics for every candidate.  S [m, .], a [m, n, .], x [m, n, .] -> [m, n]"""
+    def phi(self, nets, weights, S, a, x, batch=1024, linear=True):
+        """Weighted sum of the critics for every candidate, with or without their linear part.  S [m, .], a [m, n, .], x [m, n, .] -> [m, n]"""
         w, A = torch.as_tensor(weights), torch.as_tensor(((a - self.a_mean) / self.a_std).astype(np.float32))
-        return torch.cat([nets.candidates(w, torch.as_tensor(S[i:i + batch]), A[i:i + batch], torch.as_tensor(x[i:i + batch])) for i in range(0, len(S), batch)]).numpy()
+        return torch.cat([nets.candidates(w, torch.as_tensor(S[i:i + batch]), A[i:i + batch], torch.as_tensor(x[i:i + batch]), linear) for i in range(0, len(S), batch)]).numpy()
+
+    @torch.no_grad()
+    def mean(self, S):
+        """The mean G(s) of the proposals.  [m, .] -> [m, D], or 0."""
+        if not self.shift or self.nets is None:
+            return 0.0
+        return torch.einsum("k,kmd->md", torch.as_tensor(self.weights), self.nets.g(torch.as_tensor(S))).numpy().clip(-self.limit, self.limit)
 
     def add(self, nets, lam):
         """One more change: lam times the average of these critics."""
@@ -116,23 +129,28 @@ class Selector:
                 setattr(part, name, nn.ParameterList([nn.Parameter(u.data[-n:].clone()) for u in getattr(part, name)]))
         return c
 
-    def candidates(self, eps):
-        """The episode's own noise and n - 1 more vectors, and the uniform number for the choice; all follow from ``eps``, so a rollout can be repeated."""
+    def candidates(self, eps, S):
+        """The episode's own noise and n - 1 more vectors, all moved by G(s), and the uniform number for the choice; all follow from ``eps``, so a rollout can be repeated."""
         m, D = eps.shape
         w, u = np.empty((m, self.n, D), np.float32), np.empty(m)
         for j in range(m):
             g = np.random.default_rng(np.frombuffer(eps[j].astype(np.float32).tobytes(), np.uint32))
             w[j, 0], w[j, 1:], u[j] = eps[j], g.standard_normal((self.n - 1, D)), g.random()
-        return w, u
+        G = self.mean(S)
+        return (w + G[:, None] if np.ndim(G) else w), u
 
     def __call__(self, obs, eps, first, t):
         m, n = len(eps), self.n
-        w, u = self.candidates(eps)
+        S = self.state(obs, t)
+        w, u = self.candidates(eps, S)
         a = self.actions(np.repeat(obs, n, 0), w.reshape(m * n, -1)).reshape(m, n, -1)
-        phi = np.zeros((m, n)) if self.nets is None else self.phi(self.nets, self.weights, self.state(obs, t), a, w)
+        phi = np.zeros((m, n)) if self.nets is None else self.phi(self.nets, self.weights, S, a, w, linear=not self.shift)
         p = np.exp(phi - phi.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
         i = np.minimum((np.cumsum(p, 1) < u[:, None]).sum(1), n - 1)
         self.spent += float((p * np.log(np.maximum(p, 1e-30) * n)).sum())
+        G = self.mean(S)
+        if np.ndim(G):
+            self.spent += float((p * np.einsum("md,mnd->mn", G, w)).sum() - (G ** 2).sum() / 2)
         if self.kept is not None:
             a = a.astype(np.float16)
             for j in range(m):

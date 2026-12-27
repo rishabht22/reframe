@@ -1,0 +1,32 @@
+{
+ "name": "x32_shift",
+ "stage": "exploratory",
+ "seeds": [
+  347
+ ],
+ "policies": [
+  "hopper",
+  "can_dppo_e5000",
+  "square_dsrl_td100_e3000"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 24,
+  "folds": 4,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "n12": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 12
+  }
+ }
+}
