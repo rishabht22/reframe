@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from iterate import budget, pooled_efficiency  # noqa: E402
+from iterate import budget, pooled_correlation, pooled_efficiency  # noqa: E402
 
 MANY = 10 ** 9
 
@@ -58,3 +58,30 @@ def test_pooling_finds_a_weak_signal():
     four = np.array([budget(s, *pooled_efficiency([dict(r2=sq(v), r2s=[sq(v)], rollouts=N) for v in q[:-1]], sq(q[-1]), N, 0.8, [0.5, 0.8, 0.95]), 1) for q in r])
     best = 480 * 0.08 ** 2
     assert (one == 0).mean() > 0.35 and (four == 0).mean() < 0.12 and np.abs(four - best).mean() < 0.65 * np.abs(one - best).mean()
+
+
+def test_pooled_correlation():
+    F = [0.5, 0.8, 0.95]
+    r2, noise = pooled_correlation([], -0.2, 0.05, 100, 0.8, F)
+    assert r2 == pytest.approx(-0.04) and noise == pytest.approx(0.0025)
+    hist = [dict(r=[0.0, 0.1, 0.3], r_se=[0.1, 0.02, 0.1], rollouts=100), dict(r=[0.3], r_se=[0.04], rollouts=100)]
+    r2, noise = pooled_correlation(hist, 0.2, 0.03, 200, 0.8, F)
+    assert r2 == pytest.approx((0.1 / 4 + 0.3 / 4 + 0.2 / 2) ** 2) and noise == pytest.approx((0.02 ** 2 + 0.04 ** 2) / 16 + 0.03 ** 2 / 4)
+    assert budget(dict(nats=100, per_r2=2000), r2, 200, 1.0, noise) == pytest.approx(min(100, 2000 * (r2 - noise)))
+
+
+@pytest.mark.parametrize("signal", [0.0, 0.1])
+def test_correlation_from_single_decisions(signal):
+    """A process whose outcome is a sum of rewards: Cov(y, sum A_t) = E sum_t A_t (return after t - value).  The estimate is unbiased, and with a good value function its error is much smaller."""
+    g, N, T, runs = np.random.default_rng(2), 200, 40, 400
+    plain, fine = [], []
+    for _ in range(runs):
+        A, e, s0 = g.normal(size=(N, T)), g.normal(size=(N, T)), g.normal(size=N) * 5
+        reward = signal * A + e                                             # the value of the start is s0, later states add nothing
+        y = s0 + reward.sum(1)
+        after = reward[:, ::-1].cumsum(1)[:, ::-1]                          # return after t minus the value of the state
+        plain.append(np.cov(y, A.sum(1))[0, 1]); fine.append((A * after).sum(1).mean())
+    truth = signal * T
+    for v in (plain, fine):
+        assert abs(np.mean(v) - truth) < 4 * np.std(v) / runs ** 0.5
+    assert np.std(fine) < 0.8 * np.std(plain)

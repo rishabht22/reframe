@@ -7,7 +7,9 @@
 Iteration k: collect ``rollouts`` rollouts with the current controller (or, with ``steps``, as many as give about that number of simulator steps; ``rollouts`` is then the number for the first iteration), estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
 write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  With ``guard``, the controller stays as it is when the cross-validated efficiency is not positive; the rollouts are kept.  With ``per_r2`` = k the change has
 c = k (R2 - 1 / N) v nats, at least 0 and at most ``nats``: R2 is that efficiency, measured with N rollouts, 1 / N its average without any signal, and v = Var(y) / Var(y of the frozen policy), at most 1.  This maximises
-the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.
+the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  With ``precise``, the correlation of critic and outcome is estimated decision by decision: E sum_t A_t (what the rollout still earned after decision t, minus the value of its state) = Cov(y, sum_t A_t), because A_t has mean
+zero given everything before it.  The advantage estimate with the factor 0.95 takes the place of the bracket.  This has a much smaller standard error e than the correlation over whole rollouts, and e^2 takes the place of 1 / N.
+With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.
 Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
@@ -25,10 +27,11 @@ import numpy as np  # noqa: E402
 from path import spread, table  # noqa: E402
 
 
-def budget(s, r2, n, variance):
-    """Nats of the next change, from its cross-validated efficiency with ``n`` rollouts and the variance of their outcome relative to that of the frozen policy."""
+def budget(s, r2, n, variance, noise=None):
+    """Nats of the next change, from its cross-validated efficiency with ``n`` rollouts and the variance of their outcome relative to that of the frozen policy.  ``noise``: average of the estimate without any signal, 1 / n for the
+    squared correlation over n rollouts."""
     if "per_r2" in s:
-        return min(s["nats"], s["per_r2"] * max(r2 - 1 / n, 0.0) * min(variance, 1.0))
+        return min(s["nats"], s["per_r2"] * max(r2 - (1 / n if noise is None else noise), 0.0) * min(variance, 1.0))
     return 0.0 if s.get("guard") and r2 <= 0 else s["nats"]
 
 
@@ -39,6 +42,15 @@ def pooled_efficiency(hist, r2, n, factor, factors):
     r2, n = np.array([a for a, _ in q]), np.array([b for _, b in q])
     r = np.average(np.sign(r2) * np.abs(r2) ** 0.5, weights=n)
     return float(np.sign(r) * r * r), int(n.sum())
+
+
+def pooled_correlation(hist, r, e, n, factor, factors):
+    """(signed R2, its noise) with ``precise``: weighted average of the correlations as above, and the square of its standard error."""
+    pick = lambda v: v[factors.index(factor)] if len(v) == len(factors) else v[0]  # noqa: E731
+    q = np.array([(pick(h["r"]), pick(h["r_se"]), h["rollouts"]) for h in hist] + [(r, e, n)], float)
+    w = q[:, 2] / q[:, 2].sum()
+    m = float((w * q[:, 0]).sum())
+    return float(np.sign(m) * m * m), float((w ** 2 * q[:, 1] ** 2).sum())
 
 
 def block(a):
@@ -85,14 +97,33 @@ def fitted(a):
     return Z / np.sqrt(var)
 
 
+def valued(a):
+    """For ``precise``: writes the advantage estimate (factor 0.95) of the newest decisions.  Every rollout is valued by networks that were trained without it."""
+    import torch
+
+    from reframe.generators.registry import load_generator
+    from reframe.luck import select as se
+    from reframe.luck.iterate import window
+    from reframe.luck.value import gae, value
+    torch.set_num_threads(1)
+    policy, folder, q, settings, seed = a
+    c, gen = se.Settings(**settings), load_generator(policy)
+    now = torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
+    now.gen = gen
+    d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, gen.spec.execute)
+    V = value(d.S, d.row, d.y, window(d, c.value_window), steps=c.value_steps, seed=seed)
+    np.save(f"{folder}/advantage.npy", gae(V, d.reward, d.end == np.arange(len(d.row)), 0.95)[d.iteration == q])
+
+
 def selected(a):
-    """The same for the method "select".  With fold ``k``: standardised scores of the fold's rollouts for every factor of the advantage estimate; without: critic and step size for the given factor."""
+    """The same for the method "select".  With fold ``k``: for every factor of the advantage estimate the standardised scores of the fold's rollouts, and with ``precise`` the sums of score times advantage; without a fold: critic and step
+    size for the given factor."""
     import torch
 
     from reframe.generators.registry import load_generator
     from reframe.luck import select as se
     torch.set_num_threads(1)
-    policy, folder, q, settings, seed, k, K, nats, factors = a
+    policy, folder, q, settings, seed, k, K, nats, factors, precise = a
     c, gen = se.Settings(**settings), load_generator(policy)
     he, now = gen.spec.execute, torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
     now.gen = gen
@@ -104,7 +135,7 @@ def selected(a):
     use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
     p, choice, x = f["p"][use], f["choice"][use], now.candidates(np.load(f"{folder}/rollouts_{q:02d}.npz")["fresh"][use], d.S[i[use]])[0]
     assert np.abs(x[np.arange(len(x)), choice] - d.x[i[use]]).max() < 1e-4, "the candidates do not belong to these rollouts"
-    Zs = []
+    Zs, Cs, adv = [], [], np.load(f"{folder}/advantage.npy")[use] if precise else None
     for net in nets:
         A = se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
         if k is None:
@@ -112,8 +143,10 @@ def selected(a):
                 B, shift = se.parts(net, now, d.S[i], f["a"], x, p)
                 return net, se.step_size(B, p, len(new), nats, shift)
             return net, se.step_size(A, p, len(new), nats)
-        Zs.append(np.bincount(np.searchsorted(out, d.row[i[use]]), A[np.arange(len(A)), choice], minlength=len(out)) / np.sqrt((p * A ** 2).sum() / len(out)))
-    return np.stack(Zs)
+        r, s, A = np.searchsorted(out, d.row[i[use]]), np.sqrt((p * A ** 2).sum() / len(out)), A[np.arange(len(A)), choice]
+        Zs.append(np.bincount(r, A, minlength=len(out)) / s)
+        Cs.append(np.bincount(r, A * adv, minlength=len(out)) / s if precise else np.zeros(len(out)))
+    return np.stack([Zs, Cs])
 
 
 def run(cfg, policy, setting, seed, workers):
@@ -161,18 +194,27 @@ def run(cfg, policy, setting, seed, workers):
             if select:
                 c = Selection(**s["learner"])
                 factors = [hist[-1]["factor"]] if q >= c.choose else list(c.gae)
-                res = spread(selected, [job(k, nats, factors) for k in range(K)], workers)
-                Zs = np.empty((len(factors), N))
+                precise, start = bool(s.get("precise")), (hist or [h])[0]
+                if precise:
+                    spread(valued, [(policy, str(folder), q, s["learner"], seed * 1000 + q)], 1)
+                res = spread(selected, [job(k, nats, factors, precise) for k in range(K)], workers)
+                Zs, Cs = np.empty((2, len(factors), N))
                 for k in range(K):
-                    Zs[:, np.arange(N) % K == k] = res[k]
-                r2s = [efficiency(y, Z)[0] for Z in Zs]
-                pooled = np.mean([g["r2s"] for g in hist[: c.choose]] + [r2s], 0) if q < c.choose else r2s
+                    Zs[:, np.arange(N) % K == k], Cs[:, np.arange(N) % K == k] = res[k]
+                r2s, past = [efficiency(y, Z)[0] for Z in Zs], hist[len(hist) + 1 - s.get("pool", 1):]
+                if precise:
+                    sd = max(h["sd"], 1e-9) / (1.0 if binary else start["sd"])          # the advantages are in units of the first standard deviation
+                    h["r"], h["r_se"] = [(v / sd).tolist() for v in (Cs.mean(1), Cs.std(1) / N ** 0.5)]
+                pooled = np.mean([g["r" if precise else "r2s"] for g in hist[: c.choose]] + [h["r"] if precise else r2s], 0) if q < c.choose else r2s
                 best = int(np.argmax(pooled))
-                Z, h["factor"], h["r2s"] = Zs[best], factors[best], r2s
-                used, n_used = pooled_efficiency(hist[len(hist) + 1 - s.get("pool", 1):], r2s[best], N, factors[best], list(c.gae))
-                h["used"] = used
-                nats = h["budget"] = budget(s, used, n_used, (h["sd"] / (hist or [h])[0]["sd"]) ** 2)
-                net, var = spread(selected, [job(None, nats, [factors[best]])], 1)[0] if nats > 0 else (None, 0.0)
+                Z, h["factor"], h["r2s"], variance = Zs[best], factors[best], r2s, (h["sd"] / start["sd"]) ** 2
+                if precise:
+                    h["used"], h["noise"] = pooled_correlation(past, h["r"][best], h["r_se"][best], N, factors[best], list(c.gae))
+                    nats = h["budget"] = budget(s, h["used"], N, variance, h["noise"])
+                else:
+                    h["used"], n_used = pooled_efficiency(past, r2s[best], N, factors[best], list(c.gae))
+                    nats = h["budget"] = budget(s, h["used"], n_used, variance)
+                net, var = spread(selected, [job(None, nats, [factors[best]], False)], 1)[0] if nats > 0 else (None, 0.0)
                 h["step"] = float(var)
             else:
                 res = spread(fitted, [job(k) for k in [None, *range(K)]], workers)
