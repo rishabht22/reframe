@@ -54,3 +54,13 @@ def test_untrained_steering_is_the_frozen_policy_with_a_choice_among_equal_candi
     a, b = (outcomes(world, load(gen, "steering", tmp_path / "a.pt")) for _ in range(2))
     assert a == b and len(a) == N
     assert outcomes(world, load(gen, "scaled", None, 1.0)) == outcomes(world, load(gen, "frozen", None))
+
+
+def test_noise_of_a_finished_controller(tmp_path):
+    from reframe.luck.select import Selector
+    s = Selector(10, 4, np.zeros(2, np.float32), np.ones(2, np.float32))
+    torch.save(s, tmp_path / "a.pt")
+    s.spread = 0.7
+    torch.save(s, tmp_path / "b.pt")
+    assert load(None, "steering", tmp_path / "a.pt").spread == 1.0 and load(None, "steering", tmp_path / "b.pt").spread == 0.7
+    assert load(None, "steering", tmp_path / "a.pt", 0.5).spread == 0.5

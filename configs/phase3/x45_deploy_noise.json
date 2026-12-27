@@ -1,0 +1,39 @@
+{
+ "name": "x45_deploy_noise",
+ "stage": "exploratory",
+ "reference": {
+  "seed": 356,
+  "rollouts": 400
+ },
+ "policies": [
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e5000"
+ ],
+ "methods": {
+  "noise1.0": {
+   "kind": "steering",
+   "file": "artifacts/phase3/x43_fade/{policy}__fade__s{seed}/controller_final.pt",
+   "seeds": [
+    351
+   ],
+   "scale": 1.0
+  },
+  "noise0.7": {
+   "kind": "steering",
+   "file": "artifacts/phase3/x43_fade/{policy}__fade__s{seed}/controller_final.pt",
+   "seeds": [
+    351
+   ],
+   "scale": 0.7
+  },
+  "noise0.5": {
+   "kind": "steering",
+   "file": "artifacts/phase3/x43_fade/{policy}__fade__s{seed}/controller_final.pt",
+   "seeds": [
+    351
+   ],
+   "scale": 0.5
+  }
+ }
+}

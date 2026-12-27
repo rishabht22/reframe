@@ -4,7 +4,7 @@
     python scripts/final.py configs/phase3/<name>.json [--workers 4] [--policies ...] [--methods ...]
 
 The configuration: {"name", "reference": {"seed", "rollouts"}, "policies": [...], "methods": {name: {"kind", "file": path pattern with {policy} and {seed}, "seeds": [...]}}}.
-kind: "frozen" (no file), "scaled" (the frozen policy with noise of size "scale"), "steering" (a controller file of scripts/iterate.py), "ppo" (scripts/train_matrix.py), "dsrl" (scripts/dsrl_matrix.py).
+kind: "frozen" (no file), "scaled" (the frozen policy with noise of size "scale"), "steering" (a controller file of scripts/iterate.py, optionally with noise of size "scale"), "ppo" (scripts/train_matrix.py), "dsrl" (scripts/dsrl_matrix.py).
 Results: results/<name>/<policy>__<method>[__s<seed>].json with the outcome of every rollout.  Finished ones are skipped, missing controllers are reported.
 """
 import argparse
@@ -21,8 +21,8 @@ import numpy as np  # noqa: E402
 from path import spread  # noqa: E402
 
 
-def load(gen, kind, file, scale=1.0):
-    """The noise rule of a trained controller, as in its own training script; None for the frozen policy."""
+def load(gen, kind, file, scale=None):
+    """The noise rule of a trained controller, as in its own training script.  ``scale``: size of the noise of a "scaled" or "steering" rule; by default a controller keeps its own."""
     import torch
     if kind == "frozen":
         return lambda obs, eps, first: eps
@@ -31,6 +31,7 @@ def load(gen, kind, file, scale=1.0):
     z = torch.load(file, weights_only=False)
     if kind == "steering":
         z.gen, z.spent, z.kept = gen, 0.0, {}
+        z.spread = scale or z.spread
         return z
     if kind == "ppo":
         from reframe.luck.controller import Controller
@@ -70,7 +71,7 @@ def main():
                 if file is not None and not file.exists():
                     print("missing:", file.relative_to(ROOT), flush=True)
                     continue
-                parts = spread(block, [(p, s["kind"], str(file), s.get("scale", 1.0), ref["seed"], b) for b in np.array_split(np.arange(ref["rollouts"]), 4 * a.workers)], a.workers)
+                parts = spread(block, [(p, s["kind"], str(file), s.get("scale"), ref["seed"], b) for b in np.array_split(np.arange(ref["rollouts"]), 4 * a.workers)], a.workers)
                 rows = sorted(r for part in parts for r in part)
                 assert [r[0] for r in rows] == list(range(ref["rollouts"]))
                 y = np.array([r[1] for r in rows])
