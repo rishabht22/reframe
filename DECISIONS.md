@@ -802,3 +802,15 @@ Entries above this line belong to the first phase and are not edited. They bind 
   text says how many failed. "Judge" becomes critic, "luck" variance, "price" minimum KL cost, "rounds" iterations, "held back" held out. Theory of few directions, choice of a controller and importance sampling move to the appendix.
 - Results, numbers and registered rules do not change.
 - Status: active
+
+## D-064: a DSRL-style baseline and PPO on more policies
+
+- Date: 2026-12-27, 04:14 UTC. Known: everything up to Y9, the first results of Y10 and X21. Not known: any run of the baseline.
+- Reason: DSRL is the best known method for steering the noise of robot policies, and its authors write that they have no "clear way to quantify in advance how much improvement is possible with a given diffusion policy"
+  (arXiv 2506.15799, discussion). A robotics reader will ask for a comparison with it. The noise-aliased variant needs about 30 passes through the diffusion policy per training step and a GPU; the SAC variant, which the authors use for
+  Transport with networks of 128 units, runs on this machine.
+- Implementation: `reframe/luck/dsrl_sac.py`, after their released code and settings; the differences are listed there. It is called "DSRL-style (SAC)" in the paper.
+- **X22** first, on a development policy, to test the implementation and choose between the two noise limits of the authors. Then, registered separately before it starts, the comparison on held-back policies with the simulator steps
+  of the rounds, and PPO with these steps on the policies of the first group where it is missing (Lift e8000, Walker2d, HalfCheetah).
+- Every outcome is reported, also if DSRL-style training is better than the rounds.
+- Status: active

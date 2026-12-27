@@ -1,0 +1,10 @@
+{
+ "name": "x22_dsrl_can",
+ "stage": "exploratory",
+ "seeds": [335],
+ "train": {"eval_episodes": 200, "budget": 1268966, "eval_every": 211495},
+ "settings": {
+  "can_dppo_e5000__m15": {"policy": "can_dppo_e5000", "magnitude": 1.5},
+  "can_dppo_e5000__m10": {"policy": "can_dppo_e5000", "magnitude": 1.0}
+ }
+}
