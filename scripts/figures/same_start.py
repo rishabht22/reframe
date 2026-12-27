@@ -86,7 +86,7 @@ def plot(policy, logs, src, out):
             for q in ax.spines.values():
                 q.set_visible(False)
             if i == 0:
-                ax.set_title("start" if j == 0 else f"step {m['steps'][j]}", pad=3)
+                ax.set_title("initial state" if j == 0 else f"step {m['steps'][j]}", pad=3)
             if j == 0:
                 ax.set_ylabel(("noise A", "noise B")[i], color=INK)
     ax = fig.add_subplot(gs[1]); ax.grid(False)
@@ -97,7 +97,7 @@ def plot(policy, logs, src, out):
         ax.scatter(x[~ok], np.full((~ok).sum(), s), s=9, facecolors="none", edgecolors="#f47230", linewidths=0.7)
     ax.set_ylim(STARTS - 0.4, -0.6); ax.set_xlim(-0.8, y.shape[1] - 0.2)
     ax.set_yticks([0, STARTS - 1]); ax.set_yticklabels(["1", str(STARTS)]); ax.set_xticks([])
-    ax.set_ylabel("Start", labelpad=-6); ax.set_xlabel("24 episodes, each with new noise")
+    ax.set_ylabel("Initial state", labelpad=-6); ax.set_xlabel("24 rollouts with different noise")
     ax.tick_params(length=0)
     for q in ax.spines.values():
         q.set_visible(False)

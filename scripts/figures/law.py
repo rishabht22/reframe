@@ -16,8 +16,8 @@ from style import INK, MUTED, PAGE, plt  # noqa: E402
 
 from reframe.paths import REPO  # noqa: E402
 
-KIND = {"action": ("Choosing actions", "#f47230", "s"), "shift": ("Learned shift", "#257de0", "o"), "constant": ("Constant shift", "#00b894", "D")}
-TRAINED = {"full": ("PPO, all directions", "#257de0", "^"), "balanced4": ("PPO, balanced four", "#c2347a", "v")}
+KIND = {"action": ("Action critic", "#f47230", "s"), "shift": ("Learned mean shift", "#257de0", "o"), "constant": ("Constant shift", "#00b894", "D")}
+TRAINED = {"full": ("PPO, all directions", "#257de0", "^"), "balanced4": ("PPO, 4 directions", "#c2347a", "v")}
 
 
 def trained():
@@ -57,8 +57,8 @@ def main():
         if len(q) > 2:
             z = summary(q)
             ax.text(0.97, 0.05, f"r = {z['correlation']:.2f}\nslope {z['slope']:.2f}", transform=ax.transAxes, va="bottom", ha="right", color=INK, fontsize=6.5)
-        ax.set_title({1: "Fitted to recordings, 1 nat", 3: "Fitted to recordings, 3 nats"}.get(dose, "Trained by PPO, 1 nat"), loc="left"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect("equal")
-    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the score)", fontsize=7, y=-0.04)
+        ax.set_title({1: "Fitted offline, 1 nat", 3: "Fitted offline, 3 nats"}.get(dose, "Trained by PPO, 1 nat"), loc="left"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect("equal")
+    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the outcome)", fontsize=7, y=-0.04)
     h = [plt.Line2D([], [], color=c, marker=m, linestyle="", markeredgecolor="white") for _, c, m in [*KIND.values(), *(TRAINED.values() if T else ())]]
     fig.legend(h, [n for n, _, _ in [*KIND.values(), *(TRAINED.values() if T else ())]], loc="upper center", ncol=5, frameon=False, handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.5, 1.05))
     out = REPO / spec["out"] / "law.pdf"

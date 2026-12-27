@@ -1,0 +1,124 @@
+\section{Proofs}
+\label{app:proofs}
+\textbf{Equation~\ref{eq:variance}.} With deterministic dynamics, $A^*(s_t,x_t)=V(s_{t+1})-V(s_t)$, where $V=y$ after the last decision, so the sum in Equation~\ref{eq:sum} telescopes. Given the past, $x_t\sim\mathcal N(0,I)$ and $\mathbb E[A^*(s_t,x_t)\mid s_t]=0$. The terms are martingale differences and therefore uncorrelated with each other and with $V(s_0)$. With stochastic dynamics, a third term appears.
+
+\textbf{Proposition~\ref{prop:cost}.} Fix $s_0$. Let $P$ and $Q$ be the distributions of the noise sequence under the frozen policy and under the controller. By the chain rule, $\mathrm{KL}(Q\|P)=c(s_0)$. The outcome is a function of the noise sequence, so the data processing inequality gives $\mathrm{kl}(J(s_0)\|V(s_0))\le c(s_0)$. For equality at $J=1$, take $Q=P(\cdot\mid y=1)$, whose divergence is $-\log V(s_0)$. This is a noise controller: in state $s$ it draws $x$ with density $\big(V(s)+A^*(s,x)\big)/V(s)$ relative to the frozen noise. Averaging over initial states and using joint convexity, $\mathrm{kl}(J\|p)\le c$ also holds for the average success rate. \hfill$\square$
+
+\textbf{Proposition~\ref{prop:law}.} We assume that $A$ has finite exponential moments and that episodes have bounded length. The density of the controller relative to the frozen noise in one decision is $\exp(\lambda A(s,x)-\psi_\lambda(s))$ with $\psi_\lambda(s)=\log\mathbb E_x e^{\lambda A(s,x)}=\lambda^2\,\mathrm{Var}_x A(s,x)/2+O(\lambda^3)$, because $A$ has zero mean. The density of an episode is the product, $1+\lambda Z+O(\lambda^2)$. Hence $J-p=\lambda\,\mathbb E[yZ]+O(\lambda^2)=\lambda\,\mathrm{Cov}(y,Z)+O(\lambda^2)$, since $\mathbb E Z=0$. The cost of a decision is $\lambda\,\mathbb E_q A-\psi_\lambda=\lambda^2\,\mathrm{Var}_xA/2+O(\lambda^3)$. As $Z$ is a sum of martingale differences, the variances add and $c=\lambda^2\,\mathrm{Var}(Z)/2+O(\lambda^3)$. Dividing gives the limit. By Equation~\ref{eq:sum} and the same orthogonality, $\mathrm{Cov}(y,Z)=\sum_t\mathbb E[A^*A]\le\big(\sum_t\mathbb E A^{*2}\big)^{1/2}\mathrm{Var}(Z)^{1/2}$ by the Cauchy--Schwarz inequality, with equality for $A=A^*$, and Equation~\ref{eq:variance} gives $\sum_t\mathbb E A^{*2}=\mathrm{Var}(y)-\mathrm{Var}\,V(s_0)$. \hfill$\square$
+
+The same expansion holds for any smooth family of controllers $q_\lambda$ with $q_0=\mathcal N(0,I)$, under the usual conditions for exchanging derivatives and expectations. Its critic is $A(s,x)=\partial_\lambda\log q_\lambda(x\mid s)$ at $\lambda=0$, which has zero mean in every state because densities integrate to one, and $\mathbb E[A^2]$ is the Fisher information, which gives the KL cost to second order.
+
+\section{Protocol and Registered Hypotheses}
+\label{app:protocol}
+Table~\ref{tab:hypotheses} lists all registered hypotheses. H1 to H5 were fixed together with seeds, configurations and tested analysis code before the first rollout of a held-out policy. The order was: collect rollouts of all held-out policies, fit and score the critics, commit the predicted gains of a policy, deploy its controllers, and train with PPO last. H6 to H11 were added later, each before the first run that it is judged on.
+
+\begin{table}[h]
+\centering
+\caption{Registered hypotheses. All refer to held-out policies. Gains are in standard deviations of the frozen outcome; intervals are 95\% bootstrap intervals over policies unless stated otherwise.}
+\label{tab:hypotheses}
+\footnotesize
+\begin{tabular}{@{}lp{0.60\textwidth}p{0.20\textwidth}l@{}}
+\toprule
+ & Hypothesis and criterion & Result & Confirmed \\
+\midrule
+H1 & The initial state explains less than half of the variance of success on at least 10 of 12 manipulation policies. & \StartBelowHalf{} of \StartOf & yes \\
+H2 & At one nat, predicted and measured gains of all offline controllers correlate at 0.7 or more, with a slope through zero between 0.6 and 1.4. & $r=\LawHeldOneCorrelation$, slope \LawHeldOneSlope & yes \\
+H3 & Across the eight policies trained with PPO, the rank correlation of efficiency (mean of $\sqrt{R^2}$ of the two trained controller types) and improvement is at least 0.643, the one-sided 5\% value. & \TrainRho & \textbf{no} \\
+H4 & Deployed at three nats, the critic with the highest efficiency improves the policy: the interval of the mean gain over 14 policies is above zero. & \PickGain{} [\PickGainLow, \PickGainHigh] & yes \\
+H5 & The sign of the correlation between noise magnitude and outcome tells whether half noise helps (no numerical criterion). & 3 of 6 policies with a clear effect & \textbf{no} \\
+H6 & The criterion of H2 for the \TrainRuns{} controllers trained by PPO, rescaled to one nat. & $r=\PpoCorrelation$, slope \PpoSlope & yes \\
+H7 & For the \WalkN{} PPO runs not yet executed, $\log(K\delta T)$ and the logarithm of the KL cost correlate at 0.85 or more; the median ratio is between 0.5 and 2 without Lift e5000; the growth exponent is below 1.3 without Lift e5000 and above 1.3 on Lift e5000. & $r=\WalkCorrelation$, ratio \WalkRatio, exponents \WalkGrowth{} and \WalkGrowthLift & yes \\
+H8 & On the four policies with $K\delta T>100$ nats, PPO with $\delta=30/(KT)$ ends with a higher success rate than with $\delta=0.01$: the interval over 16 matched pairs is above zero. & \BudgetUsual{} points [\BudgetUsualLow, \BudgetUsualHigh] & yes \\
+H9 & Over all 54 steps of iterative steering, predicted and measured gains correlate at 0.7 or more, with a slope between 0.6 and 1.4. & $r=\PathCorrelation$, slope \PathSlope & yes \\
+H10 & On the six policies with an efficiency significantly above zero, the total gain and the gain beyond the first iteration have intervals above zero. & \PathGain{} [\PathGainLow, \PathGainHigh]; \PathBeyond{} [\PathBeyondLow, \PathBeyondHigh] & yes \\
+H11 & On Lift e5000, Can ph and Can mh, iterative steering ends on average more than two standard errors above the better of two PPO variants with the same number of simulator steps. & \LongGain{} points, standard error \LongSe & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Prior knowledge about the held-out policies.} The success rates of the frozen policies were known, since they decide which policies can be trained. Half noise had been tried on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah. An earlier part of the project had evaluated Square td20 and two Lift policies and trained once on Lift e5000. No critic had been fitted to any of the fourteen policies. H6 was registered when most results for H2 were known, H7 and H8 when 14 of the 32 PPO runs were known, of which most of the others are repetitions with a new seed. H9 to H11 were registered after H1 to H8 and after iterative steering on three development policies.
+
+\textbf{Choice of policies for training.} Iterative steering was run on held-out policies with a frozen success rate between 25\% and 90\%, on Lift e8000, and on the two locomotion policies. PPO was trained on the eight manipulation policies between 5\% and 90\%. Lift e8000 and Lift U-Net already succeed in more than 90\% of rollouts, and on Transport 200{,}000 simulator steps are only about 250 episodes.
+
+\section{Additional Results}
+\label{app:tables}
+\begin{table}[h]
+\centering
+\caption{All robot policies. Rollouts: score on the rollouts of the frozen policy, success rate (\%) or return. Init.\ state: share of the outcome variance explained by the initial state. Min.\ KL: average cost of certain success in nats (Proposition~\ref{prop:cost}), over initial states with at least one success. Unsolved: percentage of initial states without success. Best $R^2$: highest efficiency among the critics, with an interval over initial states. Frozen, steered (this critic at three nats) and half noise: scores on 400 test rollouts from the same initial states. Stars mark development policies.}
+\label{tab:policies}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\input{tables/policies}
+\end{table}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/choice.pdf}
+\caption{Gain of the critic with the highest efficiency, deployed at three nats, and of halving the noise scale. Bars are standard errors. Half noise is a large change: for a policy with 28 noise dimensions it costs about nine nats per decision, so the efficiency law does not apply to it.}
+\label{fig:choice}
+\end{figure}
+\textbf{Offline controllers.} Always using the learned mean shift, without looking at the efficiency, gains \PickAlwaysShift{} s.d. on average and always using the action critic \PickAlwaysAction, about as much as selecting by efficiency (\PickGain). On these policies, efficiency tells where steering is worthwhile rather than which critic to use. Its rank correlation with the gain across policies is \PickRho{} (post hoc).
+
+\textbf{Prediction error.} The root mean square error of the predictions is \LawHeldOneRmsError{} s.d. at one nat, of which the finite number of test rollouts explains \LawHeldOneChance. For the steps of iterative steering it is \PathRmsError, of which the finite numbers of rollouts for prediction and test explain \PathBoth{} (post hoc). Importance sampling at three nats has an error of \ImpThreeWeightsRmsError, against \ImpThreeLawRmsError{} for efficiency on the same \ImpN{} controllers; at one nat the correlations are \ImpOneWeightsCorrelation{} and \ImpOneLawCorrelation.
+
+\begin{table}[h]
+\centering
+\caption{Efficiency $R^2$ of every critic on new initial states. Negative values denote a negative correlation. Strongest 4 is PSS-style.}
+\label{tab:families}
+\footnotesize
+\input{tables/families}
+\end{table}
+\begin{table}[h]
+\centering
+\caption{Iterative steering: score of the frozen policy (0) and after every iteration, on 2{,}048 new rollouts each. KL: divergence from the frozen policy after the last iteration, in nats. One step: the first critic with a budget of 18 nats. PPO, equal steps: trained with the simulator steps of iterative steering. Stars mark development policies.}
+\label{tab:rounds}
+\footnotesize
+\input{tables/rounds}
+\end{table}
+
+\textbf{When to stop.} Stopping at the first iteration whose efficiency is not significantly above zero is too conservative, because with 2{,}048 rollouts the interval is as wide as the efficiencies that remain: \PathLateUp{} of the \PathLate{} steps taken after this point on the first group still improved the score.
+
+\begin{table}[h]
+\centering
+\caption{PPO on eight held-out robot policies, 200{,}000 simulator steps, means over four runs (steering all directions or four, two seeds). $T$: decisions per episode. $K\delta T$: predicted KL cost for the standard limit $\delta=0.01$. Success rates in percent. Scaled limit: the same runs with $\delta=30/(KT)$, for the policies with a predicted cost above 100 nats.}
+\label{tab:training}
+\footnotesize
+\input{tables/training}
+\end{table}
+
+\section{Efficiency and the Amount of Data}
+\label{app:data}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/data.pdf}
+\caption{Efficiency of mean-shift critics on new initial states against the number of rollouts used for fitting, on three development policies. Bars are standard errors over folds and disjoint subsets.}
+\label{fig:data}
+\end{figure}
+Restricting the controller to few noise directions reduces what it can express but also what it has to learn. Write a critic as $w^\top f$ with $d$ uncorrelated features $f$ of unit variance, and normalize the outcome. The optimal weights are the covariances $g$ of features and outcome, with efficiency $\eta=\|g\|^2$. Estimated from $N$ rollouts they become $g+e$, where each entry of $e$ has variance of about $1/N$. On new rollouts the efficiency is $(g^\top(g+e))^2/\|g+e\|^2$. Replacing numerator and denominator by their means and dropping $\eta/N$ against $\eta^2$ gives
+\begin{equation}
+R^2_N\approx\frac{\eta^2}{\eta+d/N}.
+\label{eq:data}
+\end{equation}
+Few directions are better when data is scarce, all directions when it is plentiful. Figure~\ref{fig:data} agrees on Can e5000, where four well chosen directions are better at every size but the gap closes; a fit gives $\eta=\DataAllEta$ and $d={}$\DataAllSize{} for all directions, and $\eta=\DataFourEta$ and $d={}$\DataFourSize{} for four. On Hopper all directions are better from 500 rollouts on. On Square no shift finds a signal. For Hopper and Square, $\eta$ and $d$ cannot be identified separately, so Equation~\ref{eq:data} is supported by one policy only.
+
+\section{Implementation Details}
+\label{app:details}
+\textbf{Critics.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.
+
+\textbf{Centering.} Mean-shift critics have zero mean over the frozen noise by construction. For the action critic, we subtract the average score of eight other noise samples and correct the efficiency by the factor $1+1/8$ for the variance this adds. The registered analysis evaluates it on at most 160{,}000 decisions per policy, with the same number of episodes from every initial state.
+
+\textbf{Offline evaluation.} The initial states are split into two halves. The critic and its value function are fitted on one half and scored on the other, in both directions. Intervals resample initial states. In iterative steering, every rollout has its own initial state, and we use five-fold cross-validation over rollouts; the step itself uses a critic fitted to all rollouts of the iteration.
+
+\textbf{PPO.} The controller outputs the noise mean $\mu(s)$ with unit variance. Actor and critic are separate networks with two hidden layers of 128 and 256 units. Each update uses 1{,}024 decisions from eight simulators, minibatches of 256, generalized advantage estimation with $\lambda=0.95$, a discount of 0.99 per simulator step, clipping at 0.2 and Adam with a learning rate of $3\cdot10^{-4}$. Gradient steps are taken until the KL divergence from the previous controller, averaged over the batch, reaches $\delta$; a last step that exceeds it by more than 10\% is shortened. The reward is one for success and zero otherwise. These settings were chosen on Can e5000 and not changed. Success before and after training is measured on 400 rollouts from the same initial states. Soft actor-critic, the learner of DSRL, ended below the frozen policy in \SacBelow{} of \SacRuns{} runs with 100{,}000 simulator steps (\SacTo\% against \SacFrom\% success on average). We did not tune it further and make no claim about DSRL.
+
+\textbf{PPO with equal simulator steps.} The standard variant keeps all settings. The second variant makes 200 updates with batches \LongBatchLow{} to \LongBatchHigh{} times as large, four minibatches per batch, and $\delta=30/(KT)$. With the standard limit the KL cost is \LongLiftUsualNats{} (Lift e5000), \LongCanPhUsualNats{} (Can ph) and \LongCanMhUsualNats{} nats (Can mh), against \LongLiftUsualExpected, \LongCanPhUsualExpected{} and \LongCanMhUsualExpected{} from Equation~\ref{eq:kdt}. On Can mh, the controller stopped succeeding within the first sixth of training and kept moving away from the frozen policy. The second variant costs \LongLiftLargeNats, \LongCanPhLargeNats{} and \LongCanMhLargeNats{} nats.
+
+\textbf{Momentum in PPO.} If updates $j$ steps apart share a part $C_j=\mathbb E\,\Delta_k^\top\Delta_{k+j}/(2\delta)$ of their direction, Equation~\ref{eq:walk} gives
+\begin{equation}
+c\approx K\,\delta\,T\,\Big(1+2\sum_{j\ge1}C_j\Big) .
+\label{eq:memory}
+\end{equation}
+We recorded the direction of every update in \LinkN{} runs on Square td100. With the standard limit, an update takes about \LinkUsualMomentumSteps{} gradient steps, successive updates share \LinkUsualMomentum\% of their direction, and the cost is \LinkUsualMomentumRatio{} times $K\delta T$. With a ten times smaller limit, an update takes only \LinkSmallMomentumSteps{} gradient steps, less than the memory of Adam; successive updates share \LinkSmallMomentum\%, and the cost is \LinkSmallMomentumRatio{} times $K\delta T$. Without momentum they share $\LinkSmallWithout\%$, and the factor is \LinkSmallWithoutRatio. Equation~\ref{eq:memory} with the measured directions gives the cost of all \LinkN{} runs within \LinkWorst\%.
+
+\textbf{Simulation.} We compiled the control loop of robosuite, which makes rollouts \SimFastLow{} to \SimFastHigh{} times faster. It starts from robosuite's initial states and issues the same MuJoCo calls. In \SimEpisodes{} rollouts of three policies (Can e5000, Lift e5000, Square td100) in both versions with the same initial states and noise, \SimSame\% have the same outcome, and the success rates differ by \SimDiff{} percentage points (standard error \SimSe). All experiments ran on four CPU cores.
+
+\textbf{Second computation.} We repeated the test of the efficiency law with separate code from the raw rollouts and saved controllers. It gives $r=\AgainOneCorrelation$ and a slope of \AgainOneSlope{} at one nat, and $r=\AgainThreeCorrelation$ and \AgainThreeSlope{} at three nats. The efficiencies of all mean shifts are identical; those of the action critics differ by up to \AgainMost, because the second computation uses all rollouts and other noise samples.

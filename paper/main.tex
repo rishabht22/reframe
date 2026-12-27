@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage{microtype,graphicx,booktabs}
 \usepackage{hyperref}
+\usepackage{algorithm,algorithmic}
 \usepackage{icml2027}                                   % official style; anonymous unless the option "accepted" is given
 \usepackage{amsmath,amssymb,amsthm}
 \newtheorem{proposition}{Proposition}
@@ -23,255 +24,229 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-A robot that runs a pretrained diffusion policy can succeed or fail from exactly the same start, depending on the random noise that the policy draws. Controllers that choose this noise improve some frozen robot policies a lot and ruin others, and so far one has to train them to find out. We show that two quantities decide this, and that both are known before training: what a nat of change \emph{buys}, the efficiency of a controller, is the squared correlation between the controller's score and the outcome on recorded episodes of the frozen policy, and what reinforcement learning \emph{spends} is the number of updates times the KL limit times the decisions per episode, because its updates form a random walk where the outcome cannot be predicted. On 14 simulated robot policies kept back for a preregistered test, the gains predicted for \LawHeldOneN{} controllers correlate with the measured ones at \LawHeldOneCorrelation, and PPO, which improves one of eight policies and damages others, pays the predicted cost. A steered policy is a frozen policy again, so the measurement can be repeated: with six rounds of recording, fitting and a small predicted step, six held-back policies gain \PathGain{} standard deviations on average, for example from \PathCanMhFrom{} to \PathCanMhTo{} percent success at moving a can, where PPO with as many simulator steps ends at \LongCanMhBest.
-
+Pretrained diffusion policies for robots can be improved without changing their weights, by steering the noise from which they generate actions. How much a given policy can gain is unknown until a steering controller has been trained, and training can leave the robot worse than before. We show that the gain can be predicted from rollouts of the frozen policy alone: for small KL budgets it is determined by the squared correlation between the controller's score and the task outcome, which we call steering efficiency. Building on this result, we propose iterative noise steering, which repeatedly collects rollouts, fits a critic, and takes a small step whose gain is predicted in advance. On 14 held-out simulated robot policies, predicted and measured gains of \LawHeldOneN{} controllers correlate at \LawHeldOneCorrelation. With the same number of simulator steps, iterative steering exceeds the better of two PPO variants by \LongGain{} percentage points on average over three manipulation policies, for example with \LongCanMhRounds\% against \LongCanMhBest\% success on a pick-and-place task.
 \end{abstract}
 
-\section{Introduction} Let a robot run the same pretrained diffusion policy twice from exactly the same start. Often it succeeds once and fails once. The network, the robot and the object are the same; the only difference is the random noise from which the policy generated its actions \citep{chi2023diffusion}.
+\section{Introduction}
+\label{sec:intro}
+Diffusion policies \citep{chi2023diffusion} have become a standard way to learn robot manipulation from demonstrations. A pretrained policy is rarely perfect: the released policies for the RoboMimic benchmark \citep{mandlekar2021robomimic} that we study succeed in \FrozenLow{} to \FrozenHigh{} of their rollouts. One way to improve such a policy is to fine-tune its weights with reinforcement learning \citep{ren2024dppo}. A lighter alternative keeps the policy frozen and learns a small controller that chooses the noise from which the policy denoises its actions. This \emph{noise steering} has been done with controllers for the full noise vector \citep{wagenmaker2025dsrl}, for a few of its directions \citep{ni2026pss,liu2026lorn}, and with a single fixed noise vector \citep{patil2026ticket}.
 
-This noise is a handle. If a small controller chooses it instead of a random number generator, the behavior changes while the policy stays frozen. \emph{Noise steering} has become a popular way to improve robot policies after training: controllers set the full noise vector \citep{wagenmaker2025dsrl}, a few of its directions \citep{ni2026pss,liu2026lorn}, or a single vector for the whole episode \citep{patil2026ticket}. It works very well on some policies, does nothing on others and ruins a few. So far the only way to find out is to train and see.
+Noise steering does not work equally well on every robot policy, and it is not known in advance where it will work. In our experiments, the same PPO setup raises the success of a Lift policy from \TrainLiftStart\% to \TrainLiftFinal\% and lowers that of a Can policy from \TrainCanStart\% to \TrainCanFinal\%. Finding out requires training the controller, which takes robot time and can make the robot worse.
 
-We ask what decides this, and whether it can be known beforehand. Our answer has five parts.
-
-\textbf{How much is luck of the noise?} The outcome of a frozen policy varies because of the start and because of the noise, and the two shares add up exactly. We measure them by running each policy many times from the same starts. On the simulated robot policies that we kept back for testing, the start explains between \StartLow\% and \StartHigh\% of the variance of success, \StartMedian\% in the median. The rest is luck of the noise, which a controller could in principle control.
-
-\textbf{What would the best controller need?} We measure the change that a controller makes by the KL divergence of its noise from the original noise, summed over the episode. Certain success from a start with success rate $V$ costs $-\log V$ nats, no less. On starts from which a released policy succeeds at all, this is \PriceMedian{} nats in the median policy: good behavior is close by.
-
-\textbf{What does a given controller get?} Much less. Every controller rests on a \emph{judge}, a score that says which noise is better in which state. For small changes, the share of the nats that is turned into success equals the share of the outcome's variance that the judge predicts on episodes of the frozen policy. We call it the efficiency. It is a correlation in recorded data, so it can be measured before any controller has run. You can only steer what you can predict.
-
-\textbf{What does reinforcement learning pay?} PPO \citep{schulman2017ppo} limits its updates per decision, but an episode pays for all decisions of all updates. If the updates follow a real signal they add up to an improvement. If they follow noise, they form a random walk whose cost is simply the number of updates times the limit times the decisions per episode. This is what we see on seven of eight policies. The formula predicts the cost before training, explains why PPO damages policies that decide often, and suggests a remedy: limit the change per episode.
-
-\textbf{Can it be repeated?} A steered policy is again a fixed policy that draws Gaussian noise. We record it, fit a new judge, and the law predicts the next step. On six held-back policies, six such rounds gain \PathGain{} standard deviations on average, \PathBeyond{} more than one step. Can mh, a policy that moves a can, rises from \PathCanMhFrom{} to \PathCanMhTo{} percent success, where PPO with as many simulator steps ends at \LongCanMhBest{} percent, and Walker2d from a score of \PathWalkerFrom{} to \PathWalkerTo{}. All \PathN{} steps were predicted before they were taken, with a correlation of \PathCorrelation{} and a slope of \PathSlope.
+There is reason to expect large gains. Figure~\ref{fig:start} shows a policy that succeeds and fails at the same pick-and-place task from the same initial state, only because it drew different noise. Across our held-out manipulation policies, the initial state explains only \StartMedian\% of the variance of success in the median; the rest comes from the policy's own noise. The question is how much of this variance a learned controller can turn into success.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/same_start.pdf}
-\caption{Left: two episodes of the same frozen policy (Can U-Net) from the same start; only the noise differs. Right: the outcomes of the first twelve recorded starts, each run with 24 noise sequences. The start is the first one that succeeds in exactly half of its episodes, the two episodes are its first success and its first failure.}
+\caption{Left: two rollouts of the same frozen policy (Can U-Net) from the same initial state with different noise; one places the can in the bin, the other does not. Right: outcomes of the first twelve recorded initial states with 24 rollouts each. The state shown is the first one that succeeds in exactly half of its rollouts, and the rollouts are its first success and first failure.}
 \label{fig:start}
 \end{figure*}
 
-The theory holds for any policy that turns Gaussian noise into actions. All our evidence comes from robot policies in simulation, and our claims are about these.
+We answer this question with a quantity that can be measured before any controller is trained or deployed. Every steering controller follows a score that rates noise in a given state, for example a learned critic. We define its \emph{steering efficiency} as the squared correlation between the summed score of a rollout and the task outcome, measured on rollouts of the frozen policy. We prove that, for small KL budgets, the efficiency determines the gain of the controller. A controller can only steer what its critic can predict.
+
+This leads to a simple algorithm. A steered policy is again a frozen policy that draws Gaussian noise, so its efficiency can be measured in the same way. \emph{Iterative noise steering} collects rollouts, fits a critic, predicts the gain of a small step, takes the step, and repeats. We also analyze PPO \citep{schulman2017ppo}, the standard alternative. Where the critic predicts little, its updates behave like a random walk, whose KL cost grows with the number of decisions per episode. This explains why PPO degrades robot policies that replan often.
 
 Our contributions are:
-\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}
-\item A simple theory of noise steering: an exact split of a policy's luck, the least cost of success, a law that turns a correlation in recordings into the gain of a controller, and a formula for what PPO spends (Section~\ref{sec:theory}).
-\item A measurement of luck, price and efficiency on \NPolicies{} released robot policies for manipulation and locomotion (Section~\ref{sec:method}).
-\item Steering in rounds, a procedure that measures, takes a small step of predicted size and repeats (Section~\ref{sec:rounds}).
-\item A test with hypotheses and predictions fixed in advance, on 14 policies kept back for it: \LawHeldOneN{} controllers fitted to recordings, \PpoN{} trained by PPO, and \PathN{} steps of steering in rounds. Two of our predictions failed (Section~\ref{sec:results}).
+\vspace{-0.8em}
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\item We introduce steering efficiency and prove that it determines the gain of any noise steering controller for small KL budgets (Section~\ref{sec:theory}).
+\item We propose iterative noise steering, which improves a frozen robot policy in small steps of predicted size (Section~\ref{sec:method}).
+\item We evaluate on \NPolicies{} released policies for manipulation and locomotion, 14 of them held out, with hypotheses and predictions fixed in advance. Efficiency predicts the gains of \LawHeldOneN{} offline controllers and of \PathN{} iterative steps, and iterative steering outperforms PPO with the same number of simulator steps on average (Section~\ref{sec:experiments}).
 \end{itemize}
-
-\section{Setting}
-\label{sec:setting} A frozen robot policy turns the state $s$ of the robot and its surroundings, which includes the step of the episode, and fresh noise $x\sim\mathcal N(0,I_D)$ into a short sequence of actions. We use deterministic sampling \citep{song2021ddim} and simulators without randomness of their own, so an episode is decided by its start $s_0$ and the noise vectors $x_0,x_1,\dots$ that the policy draws. The outcome $y$ is 1 for success and 0 for failure, or a sum of rewards. Let $V(s)$ be the expected outcome of the frozen policy from state $s$ and $p=\mathbb E\,V(s_0)$ its success rate.
-
-A \emph{noise controller} draws $x$ from its own distribution $q(\cdot\mid s)$ instead of $\mathcal N(0,I)$. This covers a learned shift of the noise, a controller trained by reinforcement learning, a fixed noise vector blurred by a little randomness, and choosing among several candidates with a critic. Its \emph{cost} $c$ is the KL divergence from the frozen noise to its own, $\mathrm{KL}(q\,\|\,\mathcal N(0,I))$, added up over the decisions of an episode and averaged over episodes, in nats. For a shift by $\mu(s)$, a decision costs $\|\mu(s)\|^2/2$.
-
-\section{Luck, Price and Efficiency}
-\label{sec:theory}
-\subsection{Two Kinds of Luck} Whether an episode succeeds is luck in two senses: the start may be easy or hard, and the noise may be good or bad. Let $A^*(s,x)$ be the expected outcome after using noise $x$ in state $s$, minus $V(s)$. Then
-\begin{equation} y-p=\big[V(s_0)-p\big]+\sum_t A^*(s_t,x_t),
-\label{eq:sum}
-\end{equation} because the terms telescope. Each term has mean zero given everything before it, so all are uncorrelated and their variances add:
-\begin{equation}
-\mathrm{Var}(y)=\underbrace{\mathrm{Var}\,V(s_0)}_{\text{luck of the start}}+\underbrace{\sum_t\mathbb E\,A^*(s_t,x_t)^2}_{\text{luck of the noise}} .
-\label{eq:luck}
-\end{equation} A noise controller cannot change the first part. Running the frozen policy several times from the same start measures how large it is.
-
-\subsection{The Price of Success}
-\begin{proposition}
-\label{prop:price} Let a controller succeed with probability $J(s_0)$ from start $s_0$ at cost $c(s_0)$. Then $\mathrm{kl}\big(J(s_0)\,\|\,V(s_0)\big)\le c(s_0)$, where $\mathrm{kl}$ is the KL divergence between two coin flips. The bound is attained: certain success costs $-\log V(s_0)$ nats.
-\end{proposition} The outcome is a function of start and noise, and processing data cannot increase a KL divergence; the controller that attains the bound draws the noise that the frozen policy would have drawn in its own successful episodes, that is, it conditions on success \citep{levine2018rl,russo2026success}. So a start from which the frozen policy never succeeds cannot be repaired at any cost, and one from which it succeeds half of the time needs only $\log 2\approx0.7$ nats, spread over the whole episode. The price says what the best controller needs. The next result says what a given one gets.
-
-\subsection{The Efficiency Law} A \emph{judge} is any score $A(s,x)$ that averages to zero over the frozen noise in every state. It defines a family of controllers with density proportional to $\exp(\lambda A(s,x))$ times the frozen density, where $\lambda$ sets the strength. A shift by $\lambda\mu(s)$ is the judge $\mu(s)^\top x$; drawing many candidates and preferring those that a critic likes is a judge as well. Let $Z=\sum_t A(s_t,x_t)$ be the summed score over an episode of the \emph{frozen} policy.
-
-\begin{proposition}
-\label{prop:law} Let $J$ be the expected outcome of the controller and $c$ its cost. As $\lambda\to0$,
-\begin{equation}
-\frac{(J-p)^2}{2\,\mathrm{Var}(y)\,c}\;\longrightarrow\;R^2=\mathrm{Corr}(y,Z)^2\;\le\;1-\frac{\mathrm{Var}\,V(s_0)}{\mathrm{Var}(y)},
-\label{eq:law}
-\end{equation} and the judge $A^*$ attains the limit on the right.
-\end{proposition} We call $R^2$ the \emph{efficiency} of a judge. For success it is the share of the nats that buys success, since $\mathrm{kl}(J\|p)\approx(J-p)^2/(2p(1-p))$ for small gains. The best judge reaches the share of the luck that comes from the noise; a judge that predicts one percent of the outcome's variance turns one percent of its nats into success. Solving $\mathrm{kl}(J\|p)=R^2c$ for $J$, or using $J=p+\sqrt{2R^2c\,\mathrm{Var}(y)}$ for real-valued outcomes, turns an efficiency into a prediction.
-
-Both sides of the law are about the same controller, but only the left side needs the controller to be run. The right side is a correlation in recorded episodes of the frozen policy: \emph{a controller can steer only as well as its judge predicts.} This holds however the judge was obtained, also by reinforcement learning, as long as the steps are small.
-
-\subsection{Why It Can Help to Steer Few Directions}
-\label{sec:few} A judge restricted to a few noise directions can predict less in principle, but it has less to learn. If a family has efficiency $\eta$ when fitted perfectly and $d$ parameters, and is fitted on $N$ episodes, every parameter carries an error of about $1/N$ in units of the variance of the outcome. On new episodes this leaves
-\begin{equation} R^2_N\approx\frac{\eta^2}{\eta+d/N}.
-\label{eq:data}
-\end{equation} Few directions win while data is scarce, all directions win in the end. This is an approximation, not a theorem; Appendix~\ref{app:data} derives and tests it.
-
-\subsection{What Reinforcement Learning Spends}
-\label{sec:walk} The efficiency says what a nat buys. A learner such as PPO \citep{schulman2017ppo} also decides how many nats are spent, usually without saying so. It improves the controller in $K$ updates and limits each of them to $\delta$ nats per decision. Let $\mu=\Delta_1+\dots+\Delta_K$ be the shift that results in some state, where $\|\Delta_k\|^2/2=\delta$. Its cost per decision is
-\begin{equation}
-\tfrac12\|\mu\|^2=K\delta+\sum_{j<k}\Delta_j^\top\Delta_k .
-\label{eq:walk}
-\end{equation} If all updates point the same way, this is $K^2\delta$. If their directions are unrelated, the second term averages to zero, and an episode of $T$ decisions costs about
-\begin{equation} c\approx K\,\delta\,T .
-\label{eq:kdt}
-\end{equation} If updates $j$ steps apart share a part $C_j=\mathbb E\,\Delta_k^\top\Delta_{k+j}/(2\delta)$ of their direction, for example because of momentum, this becomes
-\begin{equation} c\approx K\,\delta\,T\,\Big(1+2\sum_{j\ge1}C_j\Big) .
-\label{eq:memory}
-\end{equation} All three factors of Equation~\ref{eq:kdt} are known before training. The updates of PPO follow a noisy estimate of the same advantage that a judge has to predict. So where the outcome cannot be predicted, we expect a random walk: PPO pays $K\delta T$ nats and buys nothing. The limit per decision does not prevent this, because $T$ is large for policies that decide often.
-
-\section{Measuring Efficiency from Recordings}
-\label{sec:method}
-Everything we need comes from episodes of the frozen policy, with the noise that was drawn in every decision. No controller is run.
-
-\textbf{Splitting the luck.} We run the frozen policy from \NStarts{} starts with \NRepeats{} fresh noise sequences each (\NRepeatsTransport{} for the slow task Transport, \NRepeatsLoco{} for locomotion). A standard analysis of variance separates the variance between starts from the variance within them.
-
-\textbf{Fitting a judge.} The best judge is $A^*$. Its target is not observed, but we can estimate it from what happened next: we fit a success predictor $\hat V(s)$ on the recordings and use the change $\hat V(s')-\hat V(s)$ over the next 16 simulator steps, or the outcome itself if the episode ends before. A small
-network is then trained to predict this target from the state and either the noise or the actions, with the average over the frozen noise subtracted.
-
-\textbf{Families of controllers.} We compare seven judges that stand for the ways in which frozen policies are steered:
-\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{1pt}
-\item \emph{action}: scores a sequence of actions with a critic and prefers noise that leads to good ones, as in choosing among candidates;
-\item \emph{shift}: moves the mean of the noise by a learned $\mu(s)$ in all directions, the form used by most noise steering methods;
-\item \emph{shift in four directions}: the four with the strongest effect on the actions (PSS-style), the same ranking with every state counted equally (balanced), four that move the gripper, or four random ones;
-\item \emph{constant}: the same shift in every state.
-\end{itemize}
-
-\textbf{Scoring without cheating.} The starts are split into two halves. A judge, and the success predictor behind its targets, are fitted on one half and scored on the other, both ways. The score is the squared correlation $R^2$ between the outcome and the summed judge $Z$ of an episode, with a minus sign if they are
-negatively correlated. Intervals resample starts.
-
-\textbf{Setting the dose.} The cost of a controller of strength $\lambda$ is close to $\lambda^2\mathrm{Var}(Z)/2$, and $\mathrm{Var}(Z)$ is measured on the recordings, too. So $\lambda$ can be set for a wanted number of nats, and Proposition~\ref{prop:law} predicts the success at this dose.
-
-\section{Experimental Setup}
-\label{sec:setup}
-\textbf{Policies.} We use \NPolicies{} pretrained diffusion policies released with DPPO \citep{ren2024dppo} and DSRL \citep{wagenmaker2025dsrl}, without any change: fifteen manipulation policies for the RoboMimic tasks Lift, Can, Square and Transport \citep{mandlekar2021robomimic} and three locomotion policies. They differ in architecture
-(MLP and U-Net), length of the action sequence (1 to 16), quality of the demonstrations, training length, and in how often they succeed (\FrozenLow{} to \FrozenHigh). Noise has between \DimLow{} and \DimHigh{} dimensions. All use eight steps of deterministic sampling.
-
-\textbf{Held-back policies.} We developed the method on four policies (Can e5000, Can e8000, Square td100 and Hopper). The other fourteen were kept back. Before recording them we fixed the hypotheses, the pass rules, the analysis script and all settings in the project's public history, and before running any controller we committed its predicted gain. Pass
-rules are judged on the held-back policies only. Appendix~\ref{app:protocol} lists what had been seen of them before, and all stages.
-
-\textbf{Simulation.} Episodes run in MuJoCo \citep{todorov2012mujoco} with the RoboSuite tasks \citep{zhu2020robosuite}. A compiled version of the control loop makes this \SimFastLow{} to \SimFastHigh{} times faster. In \SimEpisodes{} episodes run in both versions, \SimSame\% end the same way and the success rates agree (Appendix~\ref{app:details}). Controllers are compared on the same starts. All experiments ran on four CPU cores.
-
-\section{Results}
-\label{sec:results}
-\subsection{Noise Decides Most Outcomes}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/luck.pdf}
-\caption{The variance of the outcome of each policy, split into the luck of the start and the luck of the noise. Orange: the part of the noise luck that the best of our judges predicts on new starts. Policies with a star were used for development.}
-\label{fig:luck}
-\end{figure}
-Figure~\ref{fig:luck} splits the luck of all policies. On \StartBelowHalf{} of \StartOf{} held-back manipulation policies the start explains less than half of the variance of success, so H1 holds. For locomotion the start explains almost nothing.
-
-The price of certain success is low. Averaged over the starts that succeeded at least once, it is \PriceMedian{} nats in the median policy and at most \PriceHigh. If the best controller were known, very small changes of the noise would do. This leaves out the starts without a single success in our recordings, \NeverMedian\% in the median policy and \NeverHigh\% for Transport MLP, which succeeds in \FrozenLow{} of its episodes (Table~\ref{tab:policies}).
-
-Learned judges are far from this limit. The best of them predicts between \EffLow{} and \EffHigh{} percent of the variance, depending on the policy (Table~\ref{tab:policies}). This is the main difference between policies: not how much of their success is luck of the noise, but how much of this luck can be predicted. On the Square task almost none of it can, whichever policy, judge or
-set of directions we take.
-
-\subsection{Efficiency Predicts Controllers}
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/law.pdf}
-\caption{Gain predicted from recordings of the frozen policy against the gain when the same controller was run, in standard deviations of the outcome. Each point is one controller on one policy, bars are standard errors. Left and middle: judges fitted to recordings. Right: controllers trained by PPO, scaled to one nat (Section~\ref{sec:training}). Filled: held-back policies; open: policies used for development. Numbers refer to the filled points.}
-\label{fig:law}
-\end{figure*}
-We ran all \LawHeldOneN{} controllers of the held-back policies at one nat (Figure~\ref{fig:law}, left). Predicted and measured gains correlate at \LawHeldOneCorrelation, and the slope of measured on predicted gains is \LawHeldOneSlope, so H2 holds. Nothing in the prediction was fitted to a controlled episode. The root mean square error is \LawHeldOneRmsError{} standard deviations, where the finite number of test
-episodes alone gives \LawHeldOneChance. At three nats the correlation is \LawHeldThreeCorrelation{} and the slope \LawHeldThreeSlope.
-
-Two checks that we added later put this in perspective. First, if the law were exact, noise in the test episodes would still limit the correlation at one nat to \LawOneCeiling{} on average. Second, Lift e5000 is by far the most predictable policy and carries much of the correlation: without it, the correlation falls to \LawOneNoLiftCorrelation{} at one nat (limit \LawOneCeilingNoLift) and to
-\LawThreeNoLiftCorrelation{} at three (limit \LawThreeCeilingNoLift). The slopes hardly change (\LawOneNoLiftSlope{} and \LawThreeNoLiftSlope). So the law gives the size of a gain, but it is optimistic, the measured gains being about three quarters of the predicted ones, and it does not rank controllers whose gains are all close to zero.
-
-\textbf{Importance sampling.} The \ImpN{} controllers that shift the noise have a known density ratio to the frozen policy, so their outcome can also be estimated by reweighting the same recordings, the standard way to evaluate a policy without running it \citep{jiang2016doubly,levine2020offline}. This needs no assumption of small steps. But the weights spread out quickly: at one nat the recordings are worth \ImpOneShare\% of their episodes, at three nats \ImpThreeShare\%. At one nat these estimates correlate with the measured gains at \ImpOneWeightsCorrelation, the law at \ImpOneLawCorrelation; at three nats it is \ImpThreeWeightsCorrelation{} against \ImpThreeLawCorrelation, with a root mean square error of \ImpThreeWeightsRmsError{} against \ImpThreeLawRmsError. The law gives up exactness for a much smaller variance.
-
-\subsection{Choosing a Controller without Training}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/choice.pdf}
-\caption{Gain of the controller whose judge has the highest efficiency on the recordings, at three nats, and of a policy that uses half of its noise. Bars are standard errors.}
-\label{fig:choice}
-\end{figure}
-Efficiency can be used directly: fit all judges on the recordings, take the one with the highest efficiency, and run it at three nats. No reward is collected with the controller. This improves the held-back policies by \PickGain{} standard deviations on average (95\% interval \PickGainLow{} to \PickGainHigh), so H4 holds (Figure~\ref{fig:choice}). The worst result is $\PickWorst$.
-
-Two comparisons limit this result. Always taking the learned shift in all directions, without looking at the efficiency, gains \PickAlwaysShift{} on average, always scoring actions \PickAlwaysAction. On these policies the efficiency tells \emph{where} steering pays, not which judge to take. The six policies with the highest efficiencies are the six with the largest gains, \PickFirstSix{} on average, while the other eight gain \PickOthers{} (rank correlation over policies \PickRho; we looked at this after the results were known).
-
-The other is half noise, the strongest simple alternative. Its mean gain is the same, \HalfMean, but its results differ in kind. It gains up to \HalfBest{} standard deviations on HalfCheetah, far more than any controller at three nats, and loses \HalfWorst{} on Lift e5000, where success falls from \HalfWorstFrozen{} to \HalfWorstScore{} percent. In our terms it is a very large step: halving the noise of a policy with 28 noise dimensions costs about nine nats per
-decision, so the efficiency law says nothing about it.
-
-\subsection{What Reinforcement Learning Pays}
-\label{sec:training}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/walk.pdf}
-\caption{Left: distance of the controller from the frozen noise during training with PPO, in units of the limit per update; one line per run. Right: cost of the trained controllers against Equation~\ref{eq:kdt}, computed from the step budget and recordings of the frozen policy.}
-\label{fig:walk}
-\end{figure}
-\begin{table}[t]
-\centering
-\caption{PPO on eight held-back policies, means over four runs. $T$: decisions per episode. $K\delta T$: cost expected from Equation~\ref{eq:kdt} for the usual limit of $\delta=0.01$ nats per decision and update. Success in percent, before and after training. Last columns: the same runs with $\delta=30/(KT)$, which Equation~\ref{eq:kdt} expects to cost 30 nats, for the policies with a usual cost above 100 nats.}
-\label{tab:training}
-\footnotesize
-\setlength{\tabcolsep}{3.2pt}
-\input{tables/training}
-\end{table}
-We trained \TrainRuns{} controllers with PPO for 200{,}000 simulator steps each: eight held-back policies, all directions or the four balanced ones, two seeds (Table~\ref{tab:training}).
-
-\textbf{Efficiency does not rank what PPO gains.} We had expected that the policies with the highest efficiencies would gain most (H3). They do not: the rank correlation is \TrainRho, far below the required 0.643. PPO improves one policy, Lift e5000, the one with the highest efficiency, from \TrainLiftStart{} to \TrainLiftFinal{} percent. On the seven others it changes success by at most
-\TrainOthersBest{} point upward, and on \TrainLost{} of them it loses more than three points; Can mh, which our judges improve, falls from \TrainCanStart{} to \TrainCanFinal{} percent.
-
-\textbf{PPO walks at random.} The reason is what PPO pays. Its controllers cost between \WalkLow{} and \WalkHigh{} nats per episode, and Equation~\ref{eq:kdt} says how much beforehand. We found this on the first 14 runs and registered it for the other \WalkN{} before they existed (H7; most of them repeat a policy with a new seed). Predicted and measured costs correlate at \WalkCorrelation{} on a logarithmic scale, and the measured ones are
-\WalkRatio{} times as large in the median (Figure~\ref{fig:walk}, right). On the seven policies that PPO does not improve, the distance from the frozen noise grows with the updates to the power \WalkGrowth: it is a random walk (left). On Lift e5000 the exponent is \WalkGrowthLift; there the updates agree. By Proposition~\ref{prop:price}, none of the \TrainRuns{} controllers needed more than \TrainUsedHigh\% of its nats for the success that it reached.
-
-\textbf{A limit per episode.} PPO limits every update to $\delta=0.01$ nats per decision, whatever the length of an episode. The policies that decide in every simulator step take 150 to 390 decisions per episode, so Equation~\ref{eq:kdt} predicts hundreds of nats. We set $\delta=30/(KT)$ instead and trained again on the four policies whose usual cost is above 100 nats, with
-the same seeds (H8). This prevents the damage: success ends \BudgetUsual{} points higher than with the usual limit (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh; \BudgetWorse{} of \BudgetN{} pairs go the other way), and stays close to the frozen policy (difference $\BudgetFrozen$ points, $\BudgetFrozenLow$ to $\BudgetFrozenHigh$). It does not improve these policies with this budget; Section~\ref{sec:rounds} gives it more.
-We also expected about 30 nats, but the median run paid \BudgetNats{} (\BudgetNatsUsual{} with the usual limit) and none paid less than \BudgetNatsLow. The reason is momentum: with a small limit an update takes few gradient steps, so successive updates share most of their direction. Equation~\ref{eq:memory} with the measured directions gives the cost within \LinkWorst\% (Appendix~\ref{app:details}).
-
-\textbf{The law holds for trained controllers.} Finally, we measured the efficiency of all \PpoN{} trained controllers on the recordings, committed the predictions, and scaled each controller to one nat, without training it again (H6; Figure~\ref{fig:law}, right). Predicted and measured gains correlate at \PpoCorrelation{} with a slope of \PpoSlope. The four controllers for Lift e5000 carry this
-correlation. For the other \PpoOthersN{} the law predicts at most \PpoOthersMost{} standard deviations, and it is right that little happens: the root mean square error is \PpoOthersRms, where the test episodes alone give \PpoOthersChance{} (their correlation is only \PpoOthersCorrelation). This includes the controller that ruined Can mh. As trained it costs \PpoWorstNats{} nats and succeeds in \PpoWorstFull\% of episodes; at one nat it
-succeeds in \PpoWorstOne\%, the frozen policy in \PpoWorstFrozen\%. The damage comes from the size of the walk, not from its direction.
-
-\subsection{Steering in Rounds}
-\label{sec:rounds}
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/path.pdf}
-\caption{Steering \PathPolicies{} held-back policies in rounds. Every round records 2{,}048 new episodes, fits a shift to them and takes a step of three nats. Titles: score of the frozen policy and after six rounds. Blue: the learned shift had an efficiency above zero in the earlier recordings of the frozen policy; orange: it had not. Last panel: gain of every step against its prediction.}
-\label{fig:path}
-\end{figure*}
-A step of three nats is small. But a steered policy is again a fixed policy that draws Gaussian noise, so everything can be repeated: record it, fit a new judge, measure its efficiency by five-fold cross-validation, and take the next step. The law predicts every step before it is taken.
-
-We developed this on three policies. Can e5000 goes from \PathDevCanFrom{} to \PathDevCanTo{} percent, Hopper from \PathDevHopperFrom{} to \PathDevHopperTo, and Square td100 from \PathDevSquareFrom{} to \PathDevSquareTo{} percent. We then registered the same six rounds for \PathPolicies{} held-back policies: the \PathSteerN{} on which the learned shift had an efficiency above zero in the recordings of Section~\ref{sec:method}, and \PathLeaveN{} on which it had not (Figure~\ref{fig:path}, Table~\ref{tab:rounds}).
-
-\textbf{Every step is predicted.} Over all \PathN{} steps, predicted and measured gains correlate at \PathCorrelation{} with a slope of \PathSlope, so H9 holds. As before, the predictions are optimistic. The root mean square error is \PathRmsError{} standard deviations, of which the finite number of episodes explains \PathBoth{} (computed after the results were known). For the steps after the first, whose gains are smaller, the correlation is \PathLaterCorrelation.
-
-\textbf{Rounds go far beyond one step.} On the first group, six rounds gain \PathGain{} standard deviations on average (95\% interval \PathGainLow{} to \PathGainHigh), \PathBeyond{} (\PathBeyondLow{} to \PathBeyondHigh) more than the first round alone, so H10 holds. Can mh rises from \PathCanMhFrom{} to \PathCanMhTo{} percent, Can ph from \PathCanPhFrom{} to \PathCanPhTo, and Walker2d from \PathWalkerFrom{} to \PathWalkerTo.
-On the second group the gain is \PathLeave{} (\PathLeaveLow{} to \PathLeaveHigh); on Square U-Net nothing is predicted and nothing happens. Half noise gains \PathHalf{} on the first group and beats six rounds on one of the \PathSteerN{} policies, HalfCheetah.
-
-\textbf{PPO with as many simulator steps.} On Lift e5000, Can ph and Can mh we also trained PPO for the \LongLiftSteps{} to \LongCanMhSteps{} million simulator steps that the six rounds recorded: once with the usual limit, once with 200 updates of larger batches and the limit per episode of Section~\ref{sec:training}. On Lift e5000, the most predictable policy, PPO is slightly better (\LongLiftBest{} against \LongLiftRounds{} percent). On Can ph its better setting ends at \LongCanPhBest{} and on Can mh at \LongCanMhBest, the rounds at \LongCanPhRounds{} and \LongCanMhRounds. Even the best evaluation during training, picked with hindsight, is \LongCanPhPeak{} and \LongCanMhPeak{} percent. The mean difference is \LongGain{} points with a standard error of \LongSe, so H11 holds.
-
-\textbf{Is it the data or the dose?} It is both. On the first group, the first judge alone, scaled to the 18 nats of all rounds together, gains \PathBigRatio{} times as much as with three nats, less than the $\sqrt6\approx2.4$ that the law would give if it held for large steps. Six rounds gain \PathGainRatio{} times as much, and they are better on all \PathBigWinsAll{} policies of both groups.
-
-\textbf{When to stop?} Stopping at the first efficiency whose interval includes zero is too cautious, because with 2{,}048 episodes the interval is as wide as the efficiencies that remain. \PathLateUp{} of the \PathLate{} steps that the first group took after this point still raised the score.
 
 \section{Related Work}
 \label{sec:related}
-\textbf{Steering a frozen policy.} DSRL trains a reinforcement learning agent that sets the noise of a diffusion policy \citep{wagenmaker2025dsrl}. Others restrict the noise to the directions with the largest effect on the actions \citep{ni2026pss} or to a random subspace \citep{liu2026lorn}, limit how far it may move from the prior \citep{simsir2026lpds}, use one fixed noise vector \citep{patil2026ticket}, or simply less noise \citep{huang2026dsgrpo}. DOIT corrects the denoising steps so that a frozen diffusion model samples from a high-reward distribution \citep{zhu2026doit}. These papers propose controllers; we ask how much any of them can gain on a given policy, and measure it beforehand. LP-DS showed that a limit on the KL divergence keeps steering stable. Our cost is the same quantity; the limit on success that it implies, the split of luck and the efficiency are what we add.
+\textbf{Noise steering of robot policies.} DSRL trains a reinforcement learning agent that outputs the noise of a frozen diffusion policy \citep{wagenmaker2025dsrl}. PSS restricts the noise to the directions with the largest effect on the actions \citep{ni2026pss}, LoRN to a random subspace \citep{liu2026lorn}. LP-DS constrains the distance from the prior \citep{simsir2026lpds}, DS-GRPO reduces the noise scale \citep{huang2026dsgrpo}, golden tickets fix one noise vector \citep{patil2026ticket}, and DOIT corrects the denoising steps \citep{zhu2026doit}. These works propose controllers. We predict how much a controller improves a given policy before it is deployed.
 
-\textbf{Are good actions in the support?} Keeping the best of several rollouts raises the success of robot diffusion policies a lot, which suggests that good behavior is present but not sampled reliably \citep{sudhakar2026critics}. For new objects the required noise can be extremely unlikely \citep{gokmen2026unlocking}. Our price of success, $-\log V(s_0)$, puts one number on both observations.
+\textbf{Untapped success of pretrained policies.} Choosing the best of several rollouts improves diffusion policies considerably \citep{sudhakar2026critics}, while for new objects the required noise can be extremely unlikely \citep{gokmen2026unlocking}. We measure how much KL divergence success requires in principle, and how much improvement a learned critic reaches in practice.
 
-\textbf{Skill, luck and small steps.} \citet{pan2024skill} split returns into the effect of the agent's actions and of the environment. We split the variance of the outcome of a fixed policy into its start and its own noise. The gain of a small step under a limit on the KL divergence is given by the natural gradient
-\citep{kakade2001natural}, and regressing outcomes on summed scores is the idea of episodic natural actor-critic methods \citep{peters2008natural}. Dividing by the variance of the outcome turns this into an efficiency that has a fixed upper limit and can be compared between policies. Drawing noise as in successful episodes is conditioning on success, a form of optimal control \citep{levine2018rl}. \citet{russo2026success} shows that exact conditioning improves a policy in every state by the relative variance of success over its own actions; summed over an episode, this variance is our luck of the noise. We add the luck of the start, a limit for arbitrary controllers in nats, and the case that matters in practice, a judge that is learned and imperfect.
+\textbf{Policy improvement with bounded steps.} The gain of a small step under a KL constraint is given by the natural gradient \citep{kakade2001natural}, and regressing returns on summed scores is the basis of the episodic natural actor-critic \citep{peters2008natural}. We normalize this gain by the variance of the outcome, which yields a quantity between zero and one that is comparable across robot policies. Iterative noise steering belongs to the family of conservative policy iteration \citep{kakade2002approximately}, relative entropy policy search \citep{peters2010reps} and TRPO \citep{schulman2015trpo}; it adds a prediction of the gain of every step. A square-root relation between reward and KL divergence is also known from the optimization of learned reward models \citep{gao2023scaling,mroueh2024information}. \citet{russo2026success} relates the improvement by conditioning on success to the variance of success over actions, and \citet{pan2024skill} decompose returns into effects of the agent and of the environment.
 
-\textbf{Improving in rounds.} Fitting an advantage to fresh data and taking a step of limited size is the idea of conservative policy iteration \citep{kakade2002approximately}, relative entropy policy search \citep{peters2010reps} and TRPO \citep{schulman2015trpo}. High confidence policy improvement tests a new policy on held-out data before it is used, with importance weights \citep{thomas2015high}. Our rounds belong to this family. We add a prediction of the size of every gain.
+\textbf{Evaluating policies from logged data.} Importance sampling and related estimators evaluate a new policy without running it \citep{jiang2016doubly,levine2020offline} and can certify an improvement \citep{thomas2015high}. We compare with importance sampling in Section~\ref{sec:law}. PPO's gradient estimates are known to be noisy \citep{ilyas2020closer}, which can stall learning \citep{beukman2026stagnation,liu2026gtr}; we quantify what this noise costs a frozen robot policy.
 
-\textbf{Noise in policy gradients.} Gradient estimates of PPO often agree poorly with the true gradient \citep{ilyas2020closer}. When steps are too large for this noise, learning stalls \citep{beukman2026stagnation}, and updates in changing environments have been found persistent but without direction \citep{liu2026gtr}. We measure the consequence in nats: the distance from the frozen policy grows like a random walk of known size.
+\section{Preliminaries}
+\label{sec:setting}
+\textbf{Diffusion policies.} A frozen policy maps the state $s$ of the robot and the objects, including the time step, and noise $x\sim\mathcal N(0,I_D)$ to a sequence of actions, using deterministic DDIM sampling \citep{song2021ddim}. An episode consists of up to $T$ such decisions, starting from an initial state $s_0$. The simulators are deterministic, so an episode is determined by $s_0$ and the noise $x_0,x_1,\dots$. The outcome $y$ is one for task success and zero for failure, or the return in locomotion. We write $V(s)$ for the expected outcome of the frozen policy from state $s$ and $p=\mathbb E\,V(s_0)$ for its success rate.
 
-\textbf{Reward against divergence.} In the alignment of language models, the gain in reward grows with the square root of the KL divergence from the reference model and falls again when a learned reward is optimized too far \citep{gao2023scaling}; the square root is also proved as an upper bound \citep{mroueh2024information}. Equation~\ref{eq:law} has the same shape. What we add is its coefficient: it is the correlation between judge and outcome over whole episodes, it can be measured before anything is optimized, and the luck of the start limits it.
+\textbf{Noise steering.} A controller draws $x$ from a distribution $q(\cdot\mid s)$ instead of $\mathcal N(0,I)$. This covers a learned shift of the mean, a policy trained by reinforcement learning, and resampling among candidates with a critic. We measure how far the controller moves from the frozen policy by its \emph{KL cost} $c$, the divergence $\mathrm{KL}(q\,\|\,\mathcal N(0,I))$ summed over the decisions of an episode, in nats. For a mean shift $\mu(s)$, one decision costs $\|\mu(s)\|^2/2$.
+
+\section{Steering Efficiency}
+\label{sec:theory}
+\subsection{Variance Decomposition and Minimum KL Cost}
+Let $A^*(s,x)$ be the advantage of noise $x$ in state $s$, the expected outcome after using $x$ minus $V(s)$. The outcome of an episode decomposes into
+\begin{equation}
+y-p=\big[V(s_0)-p\big]+\sum_t A^*(s_t,x_t).
+\label{eq:sum}
+\end{equation}
+Each term has zero mean given the past, so the terms are uncorrelated and their variances add:
+\begin{equation}
+\mathrm{Var}(y)=\underbrace{\mathrm{Var}\,V(s_0)}_{\text{initial state}}+\underbrace{\sum_t\mathbb E\,A^*(s_t,x_t)^2}_{\text{policy noise}} .
+\label{eq:variance}
+\end{equation}
+Steering can only affect the second part. The change that success requires is bounded from below.
+\begin{proposition}
+\label{prop:cost}
+Let a controller succeed with probability $J(s_0)$ from initial state $s_0$ at KL cost $c(s_0)$. Then $\mathrm{kl}\big(J(s_0)\,\|\,V(s_0)\big)\le c(s_0)$, where $\mathrm{kl}(a\|b)$ is the divergence between Bernoulli distributions with means $a$ and $b$. The bound is tight: success with probability one costs $-\log V(s_0)$ nats.
+\end{proposition}
+The optimal controller draws noise as the frozen policy does in its successful episodes \citep{levine2018rl}. Initial states from which the frozen policy never succeeds cannot be repaired by steering, and a state with a success rate of 50\% needs only $0.7$ nats. Proofs are in Appendix~\ref{app:proofs}.
+
+\subsection{Efficiency Determines the Gain}
+A learned controller does not know $A^*$. It follows a \emph{critic} $A(s,x)$, any score with zero mean over the frozen noise in every state. We consider controllers whose density is proportional to $\exp(\lambda A(s,x))$ times the density of the frozen noise, where $\lambda$ sets the step size. A mean shift $\lambda\mu(s)$ corresponds to the critic $\mu(s)^\top x$, and resampling candidates by a critic is of this form as well. For small steps this is no restriction: every smooth family of controllers that starts at the frozen noise has a critic, the derivative of its log-density (Appendix~\ref{app:proofs}). Let $Z=\sum_t A(s_t,x_t)$ be the summed score of an episode of the frozen policy.
+
+\begin{proposition}
+\label{prop:law}
+Let $J$ be the expected outcome of the controller and $c$ its KL cost. As $\lambda\to0$,
+\begin{equation}
+\frac{(J-p)^2}{2\,\mathrm{Var}(y)\,c}\;\longrightarrow\;R^2=\mathrm{Corr}(y,Z)^2\;\le\;1-\frac{\mathrm{Var}\,V(s_0)}{\mathrm{Var}(y)},
+\label{eq:law}
+\end{equation}
+and the critic $A^*$ attains the upper bound.
+\end{proposition}
+We call $R^2$ the \emph{steering efficiency} of the critic. It predicts the gain of a controller with a small KL budget $c$,
+\begin{equation}
+J-p\approx\sqrt{2\,R^2\,c\;\mathrm{Var}(y)} .
+\label{eq:gain}
+\end{equation}
+For success rates we solve $\mathrm{kl}(J\|p)=R^2c$ for $J$, which agrees with Equation~\ref{eq:gain} for small gains and keeps $J$ below one. The right-hand side needs only rollouts of the frozen policy. The result holds for any critic, however it was trained, but only for small steps.
+
+\subsection{KL Cost of Reinforcement Learning}
+\label{sec:walk}
+PPO limits the KL divergence of each of its $K$ updates to $\delta$ per decision. Let $\mu=\Delta_1+\dots+\Delta_K$ be the resulting mean shift in some state, with $\|\Delta_k\|^2/2=\delta$. Its KL cost per decision is
+\begin{equation}
+\tfrac12\|\mu\|^2=K\delta+\sum_{j<k}\Delta_j^\top\Delta_k .
+\label{eq:walk}
+\end{equation}
+If all updates agree, this is $K^2\delta$. If the critic predicts little, the directions of the updates are dominated by noise, the second term averages out, and an episode with $T$ decisions costs
+\begin{equation}
+c\approx K\,\delta\,T .
+\label{eq:kdt}
+\end{equation}
+The controller then moves away from the frozen policy without gaining anything. Because the limit applies to single decisions, the cost grows with $T$: it is highest for policies that replan at every step.
+
+\section{Iterative Noise Steering}
+\label{sec:method}
+\begin{algorithm}[t]
+\caption{Iterative noise steering}
+\label{alg:main}
+\begin{algorithmic}
+\STATE {\bfseries Input:} frozen policy $\pi$, rollouts per iteration $N$, KL budget $c$, iterations $M$
+\STATE Initialize the total shift $\mu_{\mathrm{tot}}(s)=0$
+\FOR{$m=1$ {\bfseries to} $M$}
+\STATE Collect $N$ rollouts with $x=\epsilon+\mu_{\mathrm{tot}}(s)$, $\epsilon\sim\mathcal N(0,I)$; store states, $\epsilon$ and outcomes
+\STATE Fit value function $\hat V$ and mean shift $\mu$ to the rollouts
+\STATE Estimate $R^2$ by cross-validation (Equation~\ref{eq:law})
+\STATE Set $\lambda$ so that the KL cost of $\lambda\mu$ is $c$
+\STATE Predict the next score with Equation~\ref{eq:gain}
+\STATE $\mu_{\mathrm{tot}}\leftarrow\mu_{\mathrm{tot}}+\lambda\mu$
+\ENDFOR
+\STATE {\bfseries Return} $\pi$ steered by $\mu_{\mathrm{tot}}$
+\end{algorithmic}
+\end{algorithm}
+\textbf{Critic.} We fit a value function $\hat V(s)$ to the outcomes of the rollouts and use its change over the next 16 simulator steps, $\hat V(s')-\hat V(s)$, as an estimate of the advantage; near the end of an episode, the outcome replaces $\hat V(s')$. The critic is a small network trained on this target. For a mean shift, the network outputs $\mu(s)$ and is trained so that it points along the average product of advantage and noise.
+
+\textbf{Efficiency.} We score the critic on rollouts that were not used to fit it or its value function, and compute the squared correlation between the summed score $Z$ and the outcome. The KL cost of a step $\lambda$ is $\lambda^2\mathrm{Var}(Z)/2$, so the same rollouts determine the $\lambda$ for a given budget.
+
+\textbf{Iterations.} A single step must stay small for the prediction to hold. However, a steered policy again draws Gaussian noise around a fixed mean and can be treated as a new frozen policy. Algorithm~\ref{alg:main} repeats the procedure. We use $N=2{,}048$ rollouts, $c=3$ nats and $M=6$ iterations for all policies.
+
+\section{Experiments}
+\label{sec:experiments}
+We ask: (1) How much can steering improve robot policies in principle? (2) Does efficiency predict the gain of a controller? (3) How does iterative steering compare with single steps and with PPO? (4) What does PPO's KL cost explain?
+
+\subsection{Setup}
+\label{sec:setup}
+\textbf{Robot policies.} We use \NPolicies{} pretrained diffusion policies released with DPPO \citep{ren2024dppo} and DSRL \citep{wagenmaker2025dsrl} without modification: 15 manipulation policies for the RoboMimic tasks Lift, Can, Square and Transport \citep{mandlekar2021robomimic} and three locomotion policies (Hopper, Walker2d, HalfCheetah). They differ in architecture (MLP, U-Net), action horizon (1 to 16 steps), demonstration quality and training length. Names give the task and the variant, for example Can mh for a Can policy trained on demonstrations from several operators (multi-human). The noise has \DimLow{} to \DimHigh{} dimensions. All policies observe low-dimensional states and run in MuJoCo \citep{todorov2012mujoco}, the manipulation tasks with robosuite \citep{zhu2020robosuite}.
+
+\textbf{Held-out policies.} We developed the method on four policies (Can e5000, Can e8000, Square td100, Hopper) and held out the other fourteen. Before collecting their rollouts we fixed hypotheses, pass criteria, seeds and analysis code, and we recorded every predicted gain before running the controller. Later experiments were registered in the same way. Nine of eleven hypotheses were confirmed; Appendix~\ref{app:protocol} lists all of them.
+
+\textbf{Controllers.} We evaluate seven critics that represent common steering methods: an \emph{action} critic that resamples among noise candidates by the actions they produce; a learned \emph{mean shift} in all noise directions; shifts restricted to four directions, namely those with the strongest effect on the actions (PSS-style), a balanced version of this ranking, gripper directions, or random ones; and a \emph{constant} shift. Baselines are PPO on the noise mean and \emph{half noise}, which halves the noise scale without any learning.
+
+\textbf{Metrics.} We report success rates, returns for locomotion, and gains in standard deviations (s.d.) of the frozen policy's outcome, which are comparable across tasks. Controllers are compared on the same initial states.
+
+\subsection{Potential of Noise Steering}
+\label{sec:potential}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/variance.pdf}
+\caption{Variance of the outcome of each robot policy, split into initial state and policy noise. Orange: the part of the noise variance that the best critic predicts on new initial states, its efficiency $R^2$. Right: $R^2$ and score of the frozen policy. Stars mark development policies.}
+\label{fig:variance}
+\end{figure}
+We run every frozen policy \NRepeats{} times from each of \NStarts{} initial states (fewer repetitions for Transport, 32 for locomotion). Figure~\ref{fig:variance} shows that the initial state explains between \StartLow\% and \StartHigh\% of the variance of success on held-out manipulation policies, less than half on all of them, and almost none in locomotion. Most outcomes are therefore decided by noise that a controller could choose.
+
+The change that success requires is small. By Proposition~\ref{prop:cost}, reliable success costs \PriceMedian{} nats in the median policy and at most \PriceHigh, averaged over the initial states with at least one successful rollout. States without any success make up \NeverMedian\% in the median policy, but \NeverHigh\% for Transport MLP.
+
+Learned critics reach only a small part of this potential. The best critic of each policy explains between \EffLow\% and \EffHigh\% of the variance of the outcome. Robot policies thus differ less in how much noise matters than in how well its effect can be predicted. Lift and Can policies are predictable, whereas on Square no critic finds a useful signal.
+
+\subsection{Efficiency Predicts the Gain}
+\label{sec:law}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/law.pdf}
+\caption{Predicted against measured gain. Each point is one controller on one robot policy; bars are standard errors. Left and middle: critics fitted offline to rollouts of the frozen policy, deployed at one and three nats. Right: controllers trained by PPO, rescaled to one nat. Filled points are held-out policies, open points development policies; $r$ and slope refer to held-out policies.}
+\label{fig:law}
+\end{figure*}
+We deploy all \LawHeldOneN{} offline controllers of the held-out policies with a KL budget of one nat (Figure~\ref{fig:law}). Predicted and measured gains correlate at $r=\LawHeldOneCorrelation$, with a slope of \LawHeldOneSlope. No parameter of the prediction was fitted to a steered rollout. With three nats, $r=\LawHeldThreeCorrelation$ and the slope is \LawHeldThreeSlope. The predictions are optimistic: measured gains are about three quarters of the predicted ones, as expected when steps are no longer infinitesimal.
+
+Lift e5000, the policy with the highest efficiency, contributes much of the correlation. Without it, $r$ is \LawOneNoLiftCorrelation{} at one nat and \LawThreeNoLiftCorrelation{} at three, while the finite number of test rollouts alone would limit it to \LawOneCeilingNoLift{} and \LawThreeCeilingNoLift. Efficiency thus separates policies that can be steered from policies that cannot, but it does not rank controllers whose gains are all close to zero.
+
+\textbf{Comparison with importance sampling.} Shifted noise has a known density ratio, so the gain can also be estimated by reweighting the same rollouts. For the \ImpN{} mean-shift controllers at three nats, this estimate correlates with the measured gain at \ImpThreeWeightsCorrelation, against \ImpThreeLawCorrelation{} for efficiency, because the weights reduce the effective sample size to \ImpThreeShare\% of the rollouts.
+
+\textbf{Selecting a controller offline.} Deploying the critic with the highest efficiency at three nats improves the held-out policies by \PickGain{} s.d. on average (95\% confidence interval \PickGainLow{} to \PickGainHigh). The six policies with the highest efficiency gain \PickFirstSix{} s.d., the other eight \PickOthers{} (post hoc analysis). Half noise has the same mean gain but is unreliable: it helps most on HalfCheetah and lowers the success of Lift e5000 from \HalfWorstFrozen\% to \HalfWorstScore\% (Appendix~\ref{app:tables}).
+
+\textbf{Controllers trained by PPO.} Efficiency also applies to controllers obtained by reinforcement learning. We measured it for \PpoN{} PPO controllers on rollouts of the frozen policy and rescaled each controller to one nat. Predicted and measured gains correlate at \PpoCorrelation{} with a slope of \PpoSlope{} (Figure~\ref{fig:law}, right); the four controllers for Lift e5000 account for this correlation, and the other \PpoOthersN{} are correctly predicted to gain almost nothing.
+
+\subsection{Iterative Steering Improves Robot Policies}
+\label{sec:rounds}
+\begin{table*}[t]
+\centering
+\caption{Success rate (\%) and return (Walker2d, HalfCheetah) on held-out robot policies. Single step: one critic, fitted to the frozen policy, with a KL budget of 3 or 18 nats. PPO: 0.2M simulator steps, mean of four runs, or as many steps as iterative steering (1.3M to 2.5M), the better of two variants. Iterative: Algorithm~\ref{alg:main}, 6 iterations of 3 nats. Top: policies whose mean-shift critic has an efficiency significantly above zero on the initial rollouts; bottom: policies where it has not. Steering is evaluated on 2{,}048 rollouts, half noise and PPO on 400. Best result in bold; --: not run.}
+\label{tab:main}
+\small
+\input{tables/main}
+\end{table*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/path.pdf}
+\caption{Iterative noise steering on \PathPolicies{} held-out robot policies. Each iteration collects 2{,}048 rollouts and takes a step of three nats. Titles give the score of the frozen policy and after six iterations. Open circles were predicted before the step was taken. Last panel: gain of every step against its prediction.}
+\label{fig:path}
+\end{figure*}
+We apply Algorithm~\ref{alg:main} to \PathPolicies{} held-out policies: the \PathSteerN{} whose mean-shift critic has an efficiency significantly above zero, and \PathLeaveN{} manipulation policies where it has not (Table~\ref{tab:main}, Figure~\ref{fig:path}).
+
+\textbf{Iterations multiply the gain of a single step.} On the first group, six iterations gain \PathGain{} s.d. (95\% interval \PathGainLow{} to \PathGainHigh), \PathBeyond{} s.d. (\PathBeyondLow{} to \PathBeyondHigh) more than the first step alone. Can mh improves from \PathCanMhFrom\% to \PathCanMhTo\% success, Can ph from \PathCanPhFrom\% to \PathCanPhTo\%, and Walker2d from a return of \PathWalkerFrom{} to \PathWalkerTo. On the second group the gain is only \PathLeave{} s.d. (\PathLeaveLow{} to \PathLeaveHigh). Efficiency measured on the frozen policy therefore indicates where iterative steering is worthwhile.
+
+\textbf{New rollouts are needed.} Spending the total budget of 18 nats in a single step with the first critic is worse on all \PathBigWinsAll{} policies. On the first group it gains \PathBigRatio{} times as much as a step of three nats, iterative steering \PathGainRatio{} times as much.
+
+\textbf{Every step is predicted.} Over all \PathN{} steps, predicted and measured gains correlate at \PathCorrelation{} with a slope of \PathSlope. After the first iteration, when gains are smaller, the correlation is \PathLaterCorrelation.
+
+\textbf{Comparison with PPO.} On Lift e5000, Can ph and Can mh we train PPO with the \LongLiftSteps M to \LongCanMhSteps M simulator steps that iterative steering uses, in two variants: standard settings, and larger batches with a KL limit scaled to the episode length (Section~\ref{sec:cost}). Taking the better variant for each policy, iterative steering is \LongGain{} percentage points better on average (standard error \LongSe). PPO is slightly better on Lift e5000 (\LongLiftBest\% against \LongLiftRounds\%), where the critic is most predictive. On Can mh it ends at \LongCanMhBest\%, below the frozen policy, and even its best checkpoint, selected in hindsight, reaches only \LongCanMhPeak\%.
+
+\subsection{KL Cost of PPO}
+\label{sec:cost}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/walk.pdf}
+\caption{KL cost of PPO on eight held-out manipulation policies. Left: divergence from the frozen policy during training, in units of the limit per update; one line per run. Right: final cost against the prediction $K\delta T$ (Equation~\ref{eq:kdt}).}
+\label{fig:walk}
+\end{figure}
+To understand why PPO fails on some robot policies, we train \TrainRuns{} controllers on eight held-out manipulation policies for 200{,}000 simulator steps (Table~\ref{tab:training}). PPO improves only Lift e5000. On \TrainLost{} of the eight policies it loses more than three percentage points. Contrary to our hypothesis, efficiency does not rank the improvement by PPO across policies (rank correlation \TrainRho).
+
+The KL cost explains this. PPO spends between \WalkLow{} and \WalkHigh{} nats per episode, far more than the few nats that success requires. Equation~\ref{eq:kdt} predicts this cost with a correlation of \WalkCorrelation{} on a logarithmic scale (Figure~\ref{fig:walk}, right). On the seven policies that PPO does not improve, the divergence grows linearly with the number of updates (exponent \WalkGrowth), as in a random walk; on Lift e5000 the exponent is \WalkGrowthLift, because the updates agree (left). Rescaled to one nat, even the controller that lowers Can mh to \PpoWorstFull\% success performs like the frozen policy (\PpoWorstOne\% against \PpoWorstFrozen\%). The damage comes from the distance, not from the direction.
+
+This suggests scaling the KL limit with the episode length, $\delta=30/(KT)$. On the four policies with the highest cost, this raises the final success by \BudgetUsual{} percentage points (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh) compared with the standard limit $\delta=0.01$. It prevents the damage but does not improve these policies beyond the frozen one. The actual cost exceeds the intended 30 nats (median \BudgetNats) because Adam's momentum correlates successive updates (Appendix~\ref{app:details}).
 
 \section{Limitations}
-\label{sec:limits} The law is about small steps. At three nats it overrates gains by about a third, and it says nothing about controllers that spend hundreds of nats, only that these nats are not needed. The cost formula was \LongWorstRatio{} times too low for one long PPO run that had already failed (Appendix~\ref{app:details}). Efficiency depends on the amount of data as well as on the policy: a low value says that our judges found nothing in these recordings, not that nothing is there. The price of success is the opposite kind of number, a limit for the best conceivable controller. All results are from simulated robots with low-dimensional observations and simulators without randomness of their own. The theory does not use that the policy controls a robot, but we have not tested it anywhere else. On a real robot the randomness of the world adds a third share of luck, and recording thousands of episodes per round would be expensive. The rounds used one seed per policy.
+\label{sec:limits}
+All experiments are in simulation, with low-dimensional observations and deterministic dynamics. On a real robot, stochastic dynamics would add a third source of variance, and thousands of rollouts per iteration would be expensive. Efficiency depends on the critic and the amount of data: a low value means that our critics found no signal, not that none exists. The theory covers small steps; at three nats it overestimates gains by about a third. Equation~\ref{eq:kdt} underestimated the cost of one long PPO run, which had already failed, by a factor of \LongWorstRatio. Iterative steering was run with one seed per policy, and PPO with matched steps in two variants on three policies.
 
 \section{Conclusion}
 \label{sec:conclusion}
-On the simulated robot policies that we tested, success is mostly the luck of the policy's own noise, and in principle small changes of this noise would repair many failures. What a controller gets is set by how well its score predicts the outcome, and what reinforcement learning pays is set by its step size and the length of an episode. Both can be known before anything is trained. This suggests a simple recipe: record the policy, fit a judge, take a small step where it predicts, and record again.
+We introduced steering efficiency, a quantity measured on rollouts of a frozen robot policy that predicts how much a noise steering controller will improve it. It shows which policies can be improved before a controller is deployed, and it guides an iterative algorithm that improves robot policies in small, predicted steps and outperforms PPO on average at equal simulator steps. Testing the approach on real robots and with image observations is the natural next step.
 
 \section*{Impact Statement}
 This paper presents work whose goal is to advance the field of machine learning. There are many potential societal consequences of our work, none of which we feel must be specifically highlighted here.
 
 \section*{AI Disclosure Statement}
 We used AI tools such as Claude Code and Codex in all parts of this work: to develop the research question, design the experiments, write the code, run and analyze the experiments, search the literature, make the figures and
-draft the text. The code has automated tests, every number in the paper is generated by a script from saved results, the test of the efficiency law was computed a second time from the raw recordings and single episodes with separate code, and the titles and authors of
+draft the text. The code has automated tests, every number in the paper is generated by a script from saved results, the test of the efficiency law was computed a second time from the raw rollouts with separate code, and the titles and authors of
 the references were checked against arXiv where they are listed there. \pending{one sentence by the authors: what they checked themselves} The authors take full responsibility for the content of the paper.
 
 \bibliography{references}
@@ -280,109 +255,5 @@ the references were checked against arXiv where they are listed there. \pending{
 \newpage
 \appendix
 \onecolumn
-\section{Proofs}
-\label{app:proofs}
-\textbf{Equation~\ref{eq:luck}.} Without randomness in the simulator, $A^*(s_t,x_t)=V(s_{t+1})-V(s_t)$ with $V=y$ after the last decision, so the sum in Equation~\ref{eq:sum} telescopes. Given the past, $x_t\sim\mathcal N(0,I)$ and $\mathbb E[A^*(s_t,x_t)\mid s_t]=0$, so the terms are
-martingale differences and uncorrelated with each other and with $V(s_0)$. If the simulator is random, its own share appears as a third term.
-
-\textbf{Proposition~\ref{prop:price}.} Fix $s_0$. Let $P$ and $Q$ be the distributions of the sequence of noise vectors under the frozen policy and the controller. By the chain rule $\mathrm{KL}(Q\|P)=c(s_0)$. The outcome is a function of this sequence, so the data processing inequality gives
-$\mathrm{kl}(J(s_0)\|V(s_0))\le c(s_0)$. For equality at $J=1$ take $Q=P(\cdot\mid y=1)$, whose divergence is $-\log V(s_0)$. It is a noise controller: it draws $x$ in state $s$ with density $\big(V(s)+A^*(s,x)\big)/V(s)$ relative to the frozen one. Averaging over starts and
-using that $\mathrm{kl}$ is jointly convex, $\mathrm{kl}(J\|p)\le c$ for the average success, too.
-
-\textbf{Proposition~\ref{prop:law}.} We assume that $A$ has finite exponential moments and that episodes have bounded length. The density of the controller relative to the frozen noise in one decision is $\exp(\lambda A(s,x)-\psi_\lambda(s))$ with $\psi_\lambda(s)=\log\mathbb E_x e^{\lambda A(s,x)}=\lambda^2\,\mathrm{Var}_x A(s,x)/2+O(\lambda^3)$, because $A$ has mean zero.
-The density of an episode is the product, $1+\lambda Z+O(\lambda^2)$, so $J-p=\lambda\,\mathbb E[yZ]+O(\lambda^2)=\lambda\,\mathrm{Cov}(y,Z)+O(\lambda^2)$ as $\mathbb E Z=0$. The cost of a decision is $\lambda\,\mathbb E_q A-\psi_\lambda=\lambda^2\,\mathrm{Var}_xA/2+O(\lambda^3)$. $Z$ is a sum of martingale differences, so the
-variances add and $c=\lambda^2\,\mathrm{Var}(Z)/2+O(\lambda^3)$. Dividing gives the limit. By Equation~\ref{eq:sum} and the same orthogonality, $\mathrm{Cov}(y,Z)=\sum_t\mathbb E[A^*A]\le\big(\sum_t\mathbb E A^{*2}\big)^{1/2}\mathrm{Var}(Z)^{1/2}$ by the Cauchy--Schwarz inequality, with equality for $A=A^*$.
-Equation~\ref{eq:luck} turns the first factor into $\mathrm{Var}(y)-\mathrm{Var}\,V(s_0)$.
-
-\section{Protocol}
-\label{app:protocol}
-\textbf{Exploration.} The idea of this paper was found on Can e5000, Can e8000, Square td100 and Hopper. These runs used their own random seeds. Their numbers are marked with a star wherever they appear, and no hypothesis rests on them.
-
-\textbf{Held-back policies.} The protocol with hypotheses, pass rules, seeds, configurations and the tested analysis script was fixed before the first seed of this stage was used. It was carried out in this order: record all held-back policies; fit and score the judges and commit the predictions of a policy; only then run its controllers; train with PPO last. The runs
-used a separate copy of the code at the commit of the protocol.
-
-\textbf{What had been seen of the held-back policies.} We knew the frozen success of all fourteen, since it decided which of them can be trained. We had tried half noise on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah, so its results on these are repetitions with new seeds. The start share of Square td20 had been computed but
-not read. An earlier phase of the project had evaluated Square td20 and both Lift MLPs and trained once on Lift e5000. No judge had been fitted to any of the fourteen.
-
-\textbf{Hypotheses.}
-\begin{itemize}
-\item \emph{H1.} The start explains less than half of the variance of success on at least 10 of the 12 held-back manipulation policies.
-\item \emph{H2.} Over all held-back policies and judges at one nat, predicted and measured gains correlate at 0.7 or more, and the slope through zero of measured on predicted gains lies between 0.6 and 1.4. Gains are in standard deviations of the frozen score.
-\item \emph{H3.} Over the eight held-back manipulation policies with a frozen success between 0.05 and 0.9 that we train with PPO, the rank correlation between efficiency and gain is at least 0.643, the one-sided 5\% value for eight points. The efficiency of a policy is the mean of $\sqrt{R^2}$ over the two trained interfaces.
-\item \emph{H4.} At three nats, the judge with the highest efficiency on the recordings improves the frozen policy: the 95\% interval of the mean gain over the 14 policies, resampling policies, lies above zero.
-\item \emph{H5}, without a pass rule. The sign of the correlation between noise size and outcome on the recordings says whether half noise helps. This did not hold: half noise has a clear effect on six policies, and the sign agrees on three of them.
-\end{itemize}
-
-\textbf{Hypotheses added later.} These were written down after the protocol was fixed, each before the first run that it is judged on.
-\begin{itemize}
-\item \emph{H6.} The rule of H2 for the \TrainRuns{} controllers trained with PPO, scaled to one nat. Registered before the first of them was trained, when most results for H2 were known. A controller with a negative $R^2$ counts as a prediction of no change.
-\item \emph{H7.} For the \WalkN{} PPO runs that did not exist yet, the logarithms of the cost from Equation~\ref{eq:kdt} and of the measured cost correlate at 0.85 or more, and the median ratio of the two on policies other than Lift e5000 lies between one half and two. The distance from the frozen noise grows with an average exponent below 1.3 on these policies and above 1.3 on Lift e5000.
-We had found both patterns on the first 14 runs. Sixteen of the \WalkN{} runs repeat a policy with a new seed; Square mh had not been seen.
-\item \emph{H8.} On the four policies where Equation~\ref{eq:kdt} predicts more than 100 nats, PPO with a limit of $\delta=30/(KT)$ ends with a higher success than with $\delta=0.01$: the 95\% interval of the mean difference over 16 pairs with the same policy, directions and seed, resampling pairs, lies above zero. Registered when 14 of the 32 runs with the usual limit were known.
-\item \emph{H9.} Over all 54 steps of steering in rounds on nine held-back policies, the gain predicted before a round and the gain measured after it, in standard deviations of the score before the round, correlate at 0.7 or more, with a slope through zero between 0.6 and 1.4.
-\item \emph{H10.} On the six held-back policies whose learned shift had an efficiency with a 95\% interval above zero, the total gain after six rounds and the part of it beyond the first round both have a 95\% interval, resampling policies, above zero.
-\item \emph{H11.} On Lift e5000, Can ph and Can mh, the last evaluation of the rounds is on average higher than that of PPO with the same number of simulator steps by more than two standard errors. PPO is trained in two settings, and the better one counts for each policy.
-\end{itemize}
-H9 to H11 were registered together, after all results on H1 to H8 and after the rounds on the three policies used for development. So one step was known to work on some of the nine policies, but none of them had been steered in rounds. The other three are those with a frozen success between 0.25 and 0.9 whose learned shift had an interval that includes zero.
-Lift e8000 and Lift U-Net were not trained because they already succeed in about 93\% of episodes, and Transport because 200{,}000 steps are only about 250 of its episodes.
-
-\section{All Policies and Judges}
-\label{app:tables}
-\begin{table}[h]
-\centering
-\caption{All policies. Score: average outcome on the recordings, success in percent or sum of rewards. Start: share of the variance of the outcome explained by the start. Price: average cost of certain success in nats, over starts that succeeded at least once. Never: percentage of starts without a success. Best efficiency: highest $R^2$ among the judges that we ran, with a 95\% interval that resamples starts,
-and its judge. The last three columns are scores on the test episodes. Policies with a star were used for development.}
-\label{tab:policies}
-\footnotesize
-\input{tables/policies}
-\end{table}
-\begin{table}[h]
-\centering
-\caption{Efficiency $R^2$ of every judge on new starts. Negative values mean a negative correlation.}
-\label{tab:families}
-\footnotesize
-\input{tables/families}
-\end{table}
-\begin{table}[h]
-\centering
-\caption{Steering in rounds: score of the frozen policy (0) and after every round of three nats, on 2{,}048 new episodes each. Nats: distance from the frozen policy after the last round. One large step: the judge of the first round alone, scaled to 18 nats. PPO, same steps: trained for as many simulator steps as the six rounds recorded. Policies with a star were used for development.}
-\label{tab:rounds}
-\footnotesize
-\input{tables/rounds}
-\end{table}
-
-\section{Data and Efficiency}
-\label{app:data}
-\begin{figure}[h]
-\centering
-\includegraphics[width=\textwidth]{figures/data.pdf}
-\caption{Efficiency of learned shifts on new starts against the number of recorded episodes they were fitted on, for three policies used for development. Bars are standard errors over folds and disjoint subsets.}
-\label{fig:data}
-\end{figure}
-\textbf{Where Equation~\ref{eq:data} comes from.} Write a judge as $w^\top f$ with $d$ features $f$ of an episode that are uncorrelated and have variance one, and measure outcomes in units of their standard deviation. The best weights are the covariances $g$ of features and outcome, with efficiency $\eta=\|g\|^2$. Estimated on $N$ episodes they become $g+e$, where each entry of $e$ has variance of about $1/N$. On new episodes this judge has efficiency $(g^\top(g+e))^2/\|g+e\|^2$. Replacing numerator and denominator by their averages, and dropping $\eta/N$ against $\eta^2$, gives $\eta^2/(\eta+d/N)$. A network is not linear in fixed features, so $d$ is an effective number of parameters.
-
-\textbf{Test.} Figure~\ref{fig:data} fits shifts on parts of the recordings and scores them on the other half of the starts. On Can, four well chosen directions beat all directions at every size we have, but the gap closes. Equation~\ref{eq:data} describes this with $\eta=\DataAllEta$ and $d={}$\DataAllSize{} for all directions and $\eta=\DataFourEta$ and
-$d={}$\DataFourSize{} for the four balanced ones: all directions have about five times more to gain and need about a hundred times more data to do so. On Hopper all directions win from 500 episodes on. On Square no shift predicts the outcome at any size. For Hopper and Square the curves are too straight or too flat to tell $\eta$ and $d$ apart, so
-Equation~\ref{eq:data} is confirmed on one policy only.
-
-\section{Details}
-\label{app:details}
-\textbf{Judges.} The \emph{action} judge is the average of three networks with inputs state and actions, fitted with AdamW to the target of Section~\ref{sec:method}; when it is run, it draws one of 32 candidates with probability proportional to $\exp(\lambda A)$, the first candidate being the noise that the frozen policy would have used. Shifts are one network with two hidden layers of 128 units, fitted so that
-$\mu(s)$ points along the average of target times noise. Directions are found on 1{,}024 recorded states by finite differences of the decoder. The target looks 16 simulator steps ahead. All settings are the same for all policies.
-
-\textbf{Average over the frozen noise.} For shifts it is zero. For the action judge we subtract the average score of eight other noise draws and correct the efficiency by the factor $1+1/8$ for the noise that this adds. Drawing them for every decision is slow, so the registered analysis uses at most 160{,}000 decisions per policy, taking the same number of episodes from every start. For policies that decide in every simulator
-step this is as little as an eighth of the recordings, and their efficiency for this judge is less certain.
-
-\textbf{PPO.} The controller sets the mean of the noise in the chosen directions, $\mu(s)$, and keeps its size at one. Actor and critic are separate networks with two hidden layers of 128 and 256 units. An update uses 1{,}024 decisions from eight simulators, minibatches of 256, advantages with $\lambda=0.95$ and a discount of 0.99 per simulator step, clipping at 0.2 and Adam with a learning rate of
-$3\cdot10^{-4}$. Gradient steps are taken until the KL divergence from the controller before the update, averaged over the batch, reaches $\delta$; a last step that ends more than 10\% beyond it is shortened to end exactly there. The reward is one for success and zero otherwise. These settings were chosen in an earlier part of the project on Can e5000 and not changed. There we had also tried soft actor-critic, the learner of DSRL: in \SacBelow{} of \SacRuns{} runs (\SacSettings{} settings, 100{,}000 simulator steps each) it ended below the frozen policy, on average at \SacTo{} instead of \SacFrom{} percent. We did not tune it further, so this says nothing about what it can reach. Success before and after training is measured in 400 episodes with the same starts. The longer runs of Section~\ref{sec:rounds} keep everything except the number of steps, or use 200 updates with batches \LongBatchLow{} to \LongBatchHigh{} times as large, four minibatches per batch, and $\delta=30/(KT)$. With the usual limit they cost \LongLiftUsualNats{} (Lift e5000), \LongCanPhUsualNats{} (Can ph) and \LongCanMhUsualNats{} nats (Can mh), where Equation~\ref{eq:kdt} gives \LongLiftUsualExpected, \LongCanPhUsualExpected{} and \LongCanMhUsualExpected. On Can mh this is \LongWorstRatio{} times too low: there the controller had stopped succeeding altogether within the first sixth of training, and kept moving away. With large batches they cost \LongLiftLargeNats, \LongCanPhLargeNats{} and \LongCanMhLargeNats{} nats instead of 30.
-
-\textbf{Momentum.} In \LinkN{} runs on Square td100 we recorded the direction of every update. With the usual limit an update takes about \LinkUsualMomentumSteps{} gradient steps, successive updates share \LinkUsualMomentum\% of their direction, and the cost is \LinkUsualMomentumRatio{} times $K\delta T$. With a ten times smaller limit an update takes only \LinkSmallMomentumSteps, the momentum of Adam outlives it, successive updates share \LinkSmallMomentum\%, and the cost is \LinkSmallMomentumRatio{} times $K\delta T$. Without momentum they share $\LinkSmallWithout\%$, and the factor is \LinkSmallWithoutRatio. Equation~\ref{eq:memory} with the measured directions gives the cost of all \LinkN{} runs within \LinkWorst\%.
-
-\textbf{Rounds.} A round records 2{,}048 episodes from new starts, one per start. The efficiency of the next step is measured by five-fold cross-validation over episodes: five judges, each with its own success predictor, are fitted without one fold and scored on it. The step uses a judge fitted on all episodes of the round, scaled to three nats. Its shift is added to those of the rounds before. The score after the last round comes from 2{,}048 further episodes.
-
-\textbf{Simulators.} The compiled control loop starts from RoboSuite's own initial states and issues the same sequence of MuJoCo calls without repeated ones. Over 40 steps of gentle motion its states stay within $2\cdot10^{-4}$ of RoboSuite's on all four tasks. Once objects touch, rounding decides which way a contact goes, so single episodes can end differently. We ran \SimEpisodes{} episodes of
-three policies (Can e5000, Lift e5000, Square td100) in both versions with the same starts and noise: \SimSame\% end the same way, and success differs by \SimDiff{} points with a standard error of \SimSe. Locomotion was tested against Gymnasium.
-
-\textbf{A second computation.} We computed the test of the efficiency law again with separate code, from the raw recordings, the saved controllers and the single test episodes. It gives a correlation of \AgainOneCorrelation{} and a slope of \AgainOneSlope{} at one nat, and \AgainThreeCorrelation{} and \AgainThreeSlope{} at three. All efficiencies of the shifts are the same; those of the action judges differ by up to \AgainMost, because the second computation uses all recorded episodes and other noise draws.
-
+\input{appendix}
 \end{document}

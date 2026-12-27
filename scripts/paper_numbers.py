@@ -73,7 +73,7 @@ def table_policies(M, spec):
         price, never = (f"{w['mean']:.2f}", pct(w["starts_never"])) if w and w["mean"] is not None else ("--", "--")
         L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, never, f"{three(e['r2'])} [{three(e['ci'][0])}, {three(e['ci'][1])}]", FAMILY[b]]
                             + [f(q["score"]) if q else "--" for q in (froz, best, half)]) + r" \\")
-    return "\n".join([r"\begin{tabular}{lrrrrllrrr}", r"\toprule", r"Policy & Score & Start & Price & Never & Best efficiency & Judge & Frozen & Judge, 3 nats & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+    return "\n".join([r"\begin{tabular}{lrrrrllrrr}", r"\toprule", r"Policy & Rollouts & Init.\ state & Min.\ KL & Unsolved & Best $R^2$ [95\% CI] & Critic & Frozen & Steered & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
 def table_rounds(spec):
@@ -89,8 +89,27 @@ def table_rounds(spec):
         b = ppo["by_policy"].get(p) if ppo else None
         L.append(" & ".join([spec["names"][p] + ("$^*$" if name[0] == "x" else ""), *(f(h["score"]) for h in R), f"{R[-1]['nats']:.0f}", f(big["score"]) if big else "--", *((f(b[k][0]) for k in ("usual", "large")) if b else ("--", "--"))]) + r" \\")
     n = len(R)
-    return "\n".join([rf"\begin{{tabular}}{{l{'r' * n}rrrr}}", r"\toprule", rf" & \multicolumn{{{n}}}{{c}}{{Score after round}} & Nats, & One large & \multicolumn{{2}}{{c}}{{PPO, same steps}} \\",
-                      rf"\cmidrule(lr){{2-{n + 1}}}\cmidrule(lr){{{n + 4}-{n + 5}}}", "Policy & " + " & ".join(map(str, range(n))) + r" & round 6 & step & usual & large batch \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+    return "\n".join([rf"\begin{{tabular}}{{l{'r' * n}rrrr}}", r"\toprule", rf" & \multicolumn{{{n}}}{{c}}{{Score after iteration}} & KL, & One step, & \multicolumn{{2}}{{c}}{{PPO, equal steps}} \\",
+                      rf"\cmidrule(lr){{2-{n + 1}}}\cmidrule(lr){{{n + 4}-{n + 5}}}", "Policy & " + " & ".join(map(str, range(n))) + r" & final & 18 nats & standard & large batch \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+
+
+def table_main(spec):
+    """The main comparison on the nine held-back policies steered in rounds.  Averages over the seeds that exist; the best result of a row is bold."""
+    cfg, L = read("configs/phase3/y7_rounds.json"), []
+    ppo = read("results/y11_both_seeds.json") or read("results/y9_long_ppo.json")
+    for group in ("steer", "leave"):
+        for p in sorted(cfg[group], key=list(spec["names"]).index):
+            R = [r["rounds"] for r in (read(f"results/y7_rounds/{p}__s420.json"), read(f"results/y10_repeat/{p}__s421.json") if read("results/y10_repeat.json") else None) if r]
+            mean = lambda k: float(np.mean([r[k]["score"] for r in R]))  # noqa: E731
+            short = [read(f"results/y3_training/{f.name}")["final"] for f in sorted((ROOT / "results/y3_training").glob(f"{p}__*.json"))]
+            b = ppo["by_policy"].get(p) if ppo else None
+            v = [read(f"results/y2_deploy/{p}__half_noise.json")["score"], mean(1), read(f"results/y7_rounds_big/{p}__s420.json")["score"], float(np.mean(short)) if short else None, b[b["best"]][0] if b else None, mean(-1)]
+            f = (lambda x: f"{100 * x:.1f}") if R[0][0]["binary"] else (lambda x: f"{x:,.0f}")
+            top = max(x for x in v if x is not None)
+            L.append(" & ".join([spec["names"][p], f(mean(0)), *("--" if x is None else rf"\textbf{{{f(x)}}}" if x == top else f(x) for x in v)]) + r" \\")
+        L.append(r"\midrule" if group == "steer" else r"\bottomrule")
+    return "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", r" & & & \multicolumn{2}{c}{Single step} & \multicolumn{2}{c}{PPO} & Iterative \\", r"\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
+                      r"Policy & Frozen & Half noise & 3 nats & 18 nats & 0.2M steps & equal steps & (ours) \\", r"\midrule", *L, r"\end{tabular}"])
 
 
 def table_seeds(spec):
@@ -106,7 +125,7 @@ def table_seeds(spec):
         f = (lambda v: f"{100 * v:.1f}") if a[0]["binary"] else (lambda v: f"{v:,.0f}")
         w = [q["by_policy"].get(p) for q in ppo]
         L.append(" & ".join([spec["names"][p], f(a[0]["score"]), f(b[0]["score"]), f(a[-1]["score"]), f(b[-1]["score"]), *(f(q[k][0]) if q else "--" for k in ("usual", "large") for q in w)]) + r" \\")
-    return "\n".join([r"\begin{tabular}{lrrrrrrrr}", r"\toprule", r" & \multicolumn{2}{c}{Frozen} & \multicolumn{2}{c}{Six rounds} & \multicolumn{2}{c}{PPO, usual} & \multicolumn{2}{c}{PPO, large batch} \\",
+    return "\n".join([r"\begin{tabular}{lrrrrrrrr}", r"\toprule", r" & \multicolumn{2}{c}{Frozen} & \multicolumn{2}{c}{Iterative steering} & \multicolumn{2}{c}{PPO, standard} & \multicolumn{2}{c}{PPO, large batch} \\",
                       r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}", "Policy" + " & seed 1 & seed 2" * 4 + r" \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
@@ -129,8 +148,8 @@ def table_training(spec):
         nats = lambda Q: f"{np.mean([t['evals'][-1]['cost'] for t in Q]):,.0f}" if Q else "--"  # noqa: E731
         end = lambda Q: f"{100 * np.mean([t['final'] for t in Q]):.0f}" if Q else "--"  # noqa: E731
         L.append(" & ".join([spec["names"][p], f"{seen[p]:.0f}", f"{kdt[p]:,.0f}", nats(R), f"{100 * np.mean([t['start'] for t in R]):.0f}", end(R), nats(N), end(N)]) + r" \\")
-    return "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Nats} & \multicolumn{2}{c}{Success} & \multicolumn{2}{c}{Limit/episode} \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
-                      r"Policy & $T$ & $K\delta T$ & paid & frozen & PPO & paid & PPO \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+    return "\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{KL cost} & \multicolumn{2}{c}{Success} & \multicolumn{2}{c}{Scaled limit} \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+                      r"Policy & $T$ & $K\delta T$ & actual & frozen & PPO & actual & PPO \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
 def walk_costs(T):
@@ -404,6 +423,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     (o / "tables" / "policies.tex").write_text(table_policies(M, spec) + "\n")
     (o / "tables" / "families.tex").write_text(table_families(M, spec) + "\n")
     (o / "tables" / "rounds.tex").write_text(table_rounds(spec) + "\n")
+    (o / "tables" / "main.tex").write_text(table_main(spec) + "\n")
     if t := table_seeds(spec):
         (o / "tables" / "seeds.tex").write_text(t + "\n")
     if len(list((ROOT / "results/y3_training").glob("*.json"))) == 32:

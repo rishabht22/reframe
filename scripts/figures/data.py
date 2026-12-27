@@ -34,7 +34,7 @@ def main():
             ax.errorbar(N, [np.mean(q) for q in v], [np.std(q, ddof=1) / len(q) ** 0.5 for q in v], color=c, marker=m, markersize=4, linewidth=1.2, elinewidth=0.8, markeredgecolor="white", markeredgewidth=0.4)
         ax.axhline(0, color=MUTED, linewidth=0.6)
         ax.set_xscale("log"); ax.set_xticks([100, 300, 1000]); ax.set_xticklabels(["100", "300", "1,000"]); ax.minorticks_off()
-        ax.set_title(spec["names"][p], loc="left", color=INK); ax.set_xlabel("Recorded episodes")
+        ax.set_title(spec["names"][p], loc="left", color=INK); ax.set_xlabel("Rollouts used for fitting")
     axes[0].set_ylabel(r"Efficiency $R^2$")
     fig.legend([plt.Line2D([], [], color=c, marker=m, markeredgecolor="white", linewidth=1.2) for _, c, m in LOOK.values()], [n for n, _, _ in LOOK.values()], loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.13))
     out = REPO / spec["out"] / "data.pdf"

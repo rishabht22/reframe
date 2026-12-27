@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & & \multicolumn{2}{c}{Single step} & \multicolumn{2}{c}{PPO} & Iterative \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy & Frozen & Half noise & 3 nats & 18 nats & 0.2M steps & equal steps & (ours) \\
+\midrule
+Can mh & 57.0 & 55.2 & 63.7 & 66.9 & 25.8 & 49.0 & \textbf{78.2} \\
+Can ph & 78.2 & 84.2 & 81.7 & 86.2 & 72.1 & 82.0 & \textbf{92.5} \\
+Lift e5000 & 77.4 & 40.0 & 95.3 & 95.8 & 96.7 & \textbf{99.2} & 97.9 \\
+Lift e8000 & 93.2 & 92.0 & 97.9 & 99.0 & -- & -- & \textbf{99.6} \\
+Walker2d & 2,100 & 2,797 & 2,418 & 2,843 & -- & -- & \textbf{3,342} \\
+HalfCheetah & 3,714 & \textbf{4,441} & 3,782 & 3,863 & -- & -- & 4,036 \\
+\midrule
+Can U-Net & 57.0 & 58.2 & 58.7 & 61.7 & 59.2 & -- & \textbf{65.4} \\
+Square td20 & 35.5 & \textbf{42.0} & 36.1 & 37.0 & 34.7 & -- & 40.1 \\
+Square U-Net & 30.8 & 24.5 & \textbf{31.7} & 30.1 & 29.4 & -- & 31.0 \\
+\bottomrule
+\end{tabular}

@@ -794,3 +794,11 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - **"An Efficiency Law for Noise Steering of Pretrained Diffusion Policies"** replaces the working title "You Can Only Steer What You Can Predict" of D-056. It names the main result (the law) and what it is about. The old title stays in the text as the short form of the idea.
 - 03:52 UTC, on the owner's advice: **"An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies"**, because all policies control (simulated) robots and the title should not promise more.
 - Status: active
+
+## D-063: the paper is rewritten as a robotics paper in standard terms
+
+- Date: 2026-12-27, 04:03 UTC. The owner asked for a focused, normal ICML paper about robot policies, without metaphors (coin flips, luck, price, judge) and side topics.
+- New order: introduction, related work, preliminaries, steering efficiency, iterative noise steering (with an algorithm), experiments with one main table, limitations. Registered hypotheses move to a table in the appendix with their outcomes; the main
+  text says how many failed. "Judge" becomes critic, "luck" variance, "price" minimum KL cost, "rounds" iterations, "held back" held out. Theory of few directions, choice of a controller and importance sampling move to the appendix.
+- Results, numbers and registered rules do not change.
+- Status: active

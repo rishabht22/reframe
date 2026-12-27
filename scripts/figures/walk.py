@@ -28,7 +28,7 @@ def main():
     fig, (a, b) = plt.subplots(1, 2, figsize=(COLUMN, 1.75), gridspec_kw=dict(wspace=0.52))
     n = np.array([1, 200])
     a.plot(n, n, color=MUTED, linewidth=0.9); a.plot([1, 25], [1, 625], color=MUTED, linewidth=0.9, linestyle=(0, (3, 2)))
-    a.text(230, 1.6, "random walk\n(solid)", fontsize=6, color=INK, ha="right"); a.text(1.1, 180, "straight line\n(dashed)", fontsize=6, color=INK)
+    a.text(230, 1.6, "random walk\n(solid)", fontsize=6, color=INK, ha="right"); a.text(1.1, 180, "aligned\n(dashed)", fontsize=6, color=INK)
     for q in F:
         d = json.loads((REPO / f"results/{train['name']}/{q['setting']}__{q['method']}__s{q['seed']}.json").read_text())
         c = LIFT if q["policy"] == "lift_dppo_e5000" else REST

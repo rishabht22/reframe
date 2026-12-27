@@ -46,7 +46,7 @@ def main():
     for n, ax in enumerate(cells[:len(runs)]):
         ax.set_ylim(-0.1, top + 0.1); ax.set_yticks(np.arange(0, top + 0.1, 0.5))
         ax.tick_params(labelleft=n % cols == 0, labelbottom=n + cols >= len(runs))
-        ax.set_ylabel("Gain (s.d.)" if n % cols == 0 else ""); ax.set_xlabel("Round" if n + cols >= len(runs) else "")
+        ax.set_ylabel("Gain (s.d.)" if n % cols == 0 else ""); ax.set_xlabel("Iteration" if n + cols >= len(runs) else "")
     ax, P = cells[-1], points(runs)
     ends = np.array([-0.08, 1.05 * max(max(q["predicted_gain"], q["gain"]) for q in P)])
     ax.plot(ends, ends, color=MUTED, linewidth=0.8); ax.axhline(0, color=MUTED, linewidth=0.6)
@@ -56,8 +56,8 @@ def main():
     ax.set_xlabel("Predicted gain (s.d.)"); ax.set_ylabel("Measured", labelpad=0); ax.set_yticks([0, 0.5]); ax.set_xticks([0, 0.5])
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.2 / H), w_pad=0.6, h_pad=0.6)
     mark = lambda c, **k: plt.Line2D([], [], color=c, marker="o", markersize=3.5, **k)  # noqa: E731
-    L = [("Measured", mark(BLUE))] if not cfg.get("leave") else [("Measured, efficiency was above zero", mark(BLUE)), ("Measured, efficiency was not above zero", mark(ORANGE))]
-    L.append(("Predicted before the round", mark(INK, markerfacecolor="white", linestyle="")))
+    L = [("Measured", mark(BLUE))] if not cfg.get("leave") else [("Measured (efficiency > 0)", mark(BLUE)), ("Measured (efficiency not significant)", mark(ORANGE))]
+    L.append(("Predicted before the step", mark(INK, markerfacecolor="white", linestyle="")))
     fig.legend([h for _, h in L], [t for t, _ in L], loc="upper center", ncol=len(L), frameon=False, bbox_to_anchor=(0.5, 1.0), borderaxespad=0.1)
     out = REPO / spec["out"] / "path.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)

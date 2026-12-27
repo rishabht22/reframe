@@ -52,9 +52,9 @@ def main():
         v = np.array([q[j] for q in R])
         ax.errorbar(v[:, 0], y, xerr=v[:, 1], fmt="o", color=INK if j == 1 else MUTED, markerfacecolor=face, markeredgewidth=0.8, markersize=4, elinewidth=0.7, zorder=3)
     ax.set_yticks(y); ax.set_yticklabels([q[0] for q in R], color=INK); ax.tick_params(axis="y", length=0); ax.grid(axis="y", visible=False)
-    ax.set_ylim(-0.7, len(R) - 0.3); ax.set_xlabel("Gain over the frozen policy (standard deviations of its score)")
+    ax.set_ylim(-0.7, len(R) - 0.3); ax.set_xlabel("Gain over the frozen policy (s.d. of the outcome)")
     fig.legend([plt.Line2D([], [], color=INK, marker="o", linestyle="", markersize=4), plt.Line2D([], [], color=MUTED, marker="o", markerfacecolor="white", linestyle="", markersize=4)],
-               ["Judge with the highest efficiency", "Half noise"], loc="upper center", ncol=2, frameon=False, handletextpad=0.1, bbox_to_anchor=(0.46, 0.975))
+               ["Critic with the highest efficiency", "Half noise scale"], loc="upper center", ncol=2, frameon=False, handletextpad=0.1, bbox_to_anchor=(0.46, 0.975))
     out = REPO / spec["out"] / "choice.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out); fig.savefig(out.with_suffix(".png"), dpi=200) if spec.get("png") else None
