@@ -38,7 +38,7 @@ def main():
     for s in spec["measurements"]:
         (opened if s["opened"] else held).extend(rows(json.loads((REPO / s["config"]).read_text())))
     T = trained()
-    fig, axes = plt.subplots(1, 3 if T else 2, figsize=(PAGE, 2.35), sharey=True)
+    fig, axes = plt.subplots(1, 3 if T else 2, figsize=(PAGE, 2.15), sharey=True)
     v = [r[k] for r in held + opened + [q for q, _ in T] if r.get("dose", 1) in (1, 3) for k in ("predicted_gain", "gain")]
     lo, hi = min(v) - 0.06, max(v) + 0.08
     for ax, dose in zip(axes, (1, 3, "ppo")):

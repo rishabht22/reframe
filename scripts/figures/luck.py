@@ -33,7 +33,7 @@ def main():
                 M.append((p, src["opened"], json.loads(f.read_text())))
     order = list(spec["names"])
     M.sort(key=lambda q: order.index(q[0]))
-    fig, ax = plt.subplots(figsize=(COLUMN, 0.19 * len(M) + 0.75))
+    fig, ax = plt.subplots(figsize=(COLUMN, 0.18 * len(M) + 0.7))
     for i, (p, opened, m) in enumerate(M):
         s, b = max(m["start_share"], 0), max(max(v["r2"] for v in m["families"].values()), 0)
         ax.barh(i, s, 0.62, color=START); ax.barh(i, b, 0.62, left=s + 0.004, color=FOUND)
