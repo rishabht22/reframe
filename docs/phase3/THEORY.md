@@ -153,6 +153,31 @@ iterations and square the average; `N` is then the number of all their rollouts.
 **The cost of the step itself.** The shift `lam g` costs exactly `lam^2 |g|^2 / 2`. It must not be estimated from the candidates: once earlier changes make the selection prefer one candidate strongly, the others no longer show how far a
 shift moves the noise, and the estimate is too low (by a factor of two in late iterations on Can and Hopper). Only the cost of the new selection is computed from them.
 
+## 11. Measuring the efficiency decision by decision (X39)
+
+The efficiency is a squared correlation, `R2 = r^2` with `r = Corr(y, Z)` and `Z = sum_t A_t`. Here `A_t` is the critic's value of the chosen noise minus its average over the noise that could have been drawn, so it has mean zero given
+everything that happened before decision `t`. One number per rollout is wasteful: with 200 rollouts the standard error of `r` is 0.07. Every decision can be used on its own.
+
+**Statement.** Let `G_t` be what the rollout still earns from decision `t` on and `b_t` any number that is known before decision `t`. Then
+
+`Cov(y, Z) = E sum_t A_t (G_t - b_t)`.
+
+*Why:* write `y = (earned before t) + G_t`. What was earned before `t`, and `b_t`, are fixed when the noise of decision `t` is drawn, and `A_t` has mean zero. So `E[A_t (earned before t)] = 0` and `E[A_t b_t] = 0`, and
+`E[A_t y] = E[A_t (G_t - b_t)]`. Sum over `t`; `E Z = 0`, so the left side is the covariance.
+
+The right side holds for every `b_t`, but its noise differs. We take `b_t = V(s_t)`, the expected remaining outcome, which removes what the start and the earlier decisions contribute to `y`. `V` comes from networks that were trained
+without this rollout. Dividing by the standard deviations of `y` and `Z` gives `r`; the spread between rollouts gives its standard error `e`.
+
+**A small bias for much less noise.** `G_t - V(s_t)` still contains the noise of all later decisions. The generalised advantage estimate with a factor of 0.95 counts what happens `m` decisions later with the weight `0.95^m`. This is
+exact if `V` is exact, and otherwise misses a part of late effects. On 17 recorded iterations the average is close to that of the correlation on Hopper (0.087 against 0.086) and Square (0.051 against 0.054) and higher on Can (0.123
+against 0.088), and the standard error falls from 0.099 to 0.044, from 0.068 to 0.031 and from 0.057 to 0.042. A factor of 0.8 has still less noise but reads too high on Hopper (0.134), so we do not use it for the measurement.
+
+In the step rule, `E[estimate^2] = r^2 + e^2`, so `e^2` replaces `1/N`.
+
+**One value function for many controllers.** The value of a state depends on the controller that acts from there on. Old rollouts come from weaker controllers. Training on all of them gives values that are too low; training on the newest
+ones only wastes data. We give the networks one more input: the average score of the controller that made the rollout. They learn from all rollouts how values rise with it, and are then asked for the newest controller. In iteration 3 of
+X38 on Hopper this explains 82% instead of 63% of the variance of the return still to come.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.
