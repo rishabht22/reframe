@@ -6,6 +6,7 @@ import pytest
 import torch
 
 from reframe.luck import dsrl_sac as ds
+from reframe.luck.dsrl_na import NA
 
 
 def test_density_of_the_squashed_gaussian():
@@ -32,6 +33,30 @@ def test_learns_which_noise_is_good():
     assert float(q[x[:, 0] > 0.3, 0].mean()) > 0.35 and float(q[x[:, 0] < -0.3, 0].mean()) < -0.35 and abs(float(q[:, 1].mean())) < 0.15
 
 
+def test_na_learns_from_actions_which_noise_is_good():
+    """The policy adds the state to the noise.  Rewards depend on the action; the actor must find the noise through the two critics."""
+    class Gen:
+        spec = type("S", (), dict(execute=1, action_dim=2, noise_dim=2, horizon=1))
+
+        @staticmethod
+        def decode_normalized(x, w):
+            return (0.5 * x + 0.5 * w)[:, None]
+    c = ds.Config(policy="none", seed=0, budget=0, eval_every=1, magnitude=1.5, variant="na")
+    na, g = NA(Gen, 2, 2, c, 0.99, 0), torch.Generator().manual_seed(0)
+    x = 2 * torch.rand(4000, 2, generator=g) - 1
+    a = na.action(x, torch.randn(4000, 2, generator=g))
+    r = -10 * (a[:, 0] - 0.2) ** 2                                   # best noise in the first dimension: 0.4 - x_1
+    for i in range(1500):
+        j = torch.randint(4000, (256,), generator=g)
+        na.update(x[j], a[j], r[j], torch.ones(256), x[j])
+        if i % 2:
+            na.distil(x[j])
+    with torch.no_grad():
+        w = 1.5 * ds.squashed(na.actor(x)[0], torch.randn(4000, 2, generator=g))[0]
+    want = (0.4 - x[:, 0]).clamp(-1.5, 1.5)
+    assert float(torch.corrcoef(torch.stack([w[:, 0], want]))[0, 1]) > 0.7 and abs(float((w[:, 0] - want).mean())) < 0.2 and abs(float(w[:, 1].mean())) < 0.25
+
+
 def test_cost_of_a_controller_is_the_divergence():
     """A narrow Gaussian around zero, almost unchanged by the limit: KL(N(0, s^2) || N(0, 1)) = (s^2 - 1) / 2 - log s."""
     class A(torch.nn.Module):
@@ -43,14 +68,14 @@ def test_cost_of_a_controller_is_the_divergence():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("save_every", [600, 0])                     # 0: after every decision, so the run also stops in the middle of an interval
-def test_resumed_training_is_identical(tmp_path, monkeypatch, save_every):
+@pytest.mark.parametrize("policy,variant,save_every", [("lift_dppo_e5000", "sac", 600), ("lift_dppo_e5000", "sac", 0), ("lift_dppo_e5000", "na", 0), ("hopper", "na", 0)])     # 0: saved after every decision
+def test_resumed_training_is_identical(tmp_path, monkeypatch, policy, variant, save_every):
     from reframe.fastsim.rollout import make
     try:
-        gen, sim = make("lift_dppo_e5000", 4)
+        gen, sim = make(policy, 4)
     except (FileNotFoundError, OSError) as e:
         pytest.skip(f"released checkpoint is not here: {e}")
-    c = ds.Config(policy="lift_dppo_e5000", seed=399, budget=5000, eval_every=2000, eval_episodes=8, first_steps=1500, updates_per_step=0.1)
+    c = ds.Config(policy=policy, seed=399, budget=5000, eval_every=2000, eval_episodes=8, first_steps=1500, updates_per_step=0.1, variant=variant, magnitude=1.5)
     whole, f, calls, evaluate = ds.train(gen, sim, c), tmp_path / "run.pt", [], ds.evaluate
 
     class Stop(Exception):
@@ -65,6 +90,6 @@ def test_resumed_training_is_identical(tmp_path, monkeypatch, save_every):
     with pytest.raises(Stop):
         ds.train(gen, sim, c, resume=f, save_every=save_every)
     monkeypatch.setattr(ds, "evaluate", evaluate)
-    gen, sim = make("lift_dppo_e5000", 4)
+    gen, sim = make(policy, 4)
     again = ds.train(gen, sim, c, resume=f, save_every=save_every)
     assert again["evals"] == whole["evals"] and again["episodes"] == whole["episodes"] and again["updates"] == whole["updates"] > 0

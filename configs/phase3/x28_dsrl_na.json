@@ -1,0 +1,10 @@
+{
+ "name": "x28_dsrl_na",
+ "stage": "exploratory",
+ "seeds": [343],
+ "train": {"variant": "na", "magnitude": 1.5, "eval_episodes": 200},
+ "settings": {
+  "hopper": {"policy": "hopper", "budget": 1000000, "eval_every": 100000, "first_steps": 32000, "updates_per_step": 0.625, "hidden": 128},
+  "can_dppo_e5000": {"policy": "can_dppo_e5000", "budget": 600000, "eval_every": 60000, "first_steps": 24000, "updates_per_step": 1.25, "hidden": 256}
+ }
+}

@@ -1,6 +1,6 @@
-"""DSRL-style baseline: soft actor-critic whose action is the noise of a frozen diffusion policy.
+"""DSRL-style baseline: soft actor-critic whose action is the noise of a frozen diffusion policy.  Two variants: "sac", and "na" (dsrl_na.py), which the authors use for all tasks except Transport.
 
-This follows the SAC variant of DSRL (Wagenmaker et al., arXiv 2506.15799; code github.com/ajwagen/dsrl, cfg/robomimic/dsrl_transport.yaml): actor and two critics with three layers of 128 units, layer
+The class SAC follows the SAC variant of DSRL (Wagenmaker et al., arXiv 2506.15799; code github.com/ajwagen/dsrl, cfg/robomimic/dsrl_transport.yaml): actor and two critics with three layers of 128 units, layer
 normalisation and tanh; reward -1 per simulator step until success; four parallel simulators; five gradient steps per decision; target entropy 0; noise limited to [-1, 1] per dimension; an episode ends for the
 learner when its time is up.  Differences: our simulators end a decision at success; policies that execute he steps per decision use the discount 0.99 ** (he / 4) and 5 he / 4 gradient steps per
 decision, so that both are the same per simulator step as for the chunks of four steps that the authors used on Lift, Can and Square.
@@ -39,6 +39,9 @@ class Config:
     lr: float = 3e-4
     tau: float = 0.005
     target_entropy: float = 0.0
+    variant: str = "sac"
+    block: int = 20                    # variant "na": after so many gradient steps ...
+    noise_critic_steps: int = 10       # ... follow so many steps of the critic on the noise
 
 
 class Net(nn.Module):
@@ -131,8 +134,8 @@ class Rule:
 def evaluate(gen, sim, rule, c: Config):
     rule.spent, rule.decisions = 0.0, 0
     rows = run_episodes(gen, sim, c.seed, range(c.eval_episodes), rule)
-    ok = [r["success"] for r in rows]
-    return dict(score=float(np.mean(ok)), outcomes="".join("1" if x else "0" for x in ok), length=float(np.mean([r["length"] for r in rows])), cost=rule.spent / len(rows), decisions=rule.decisions / len(rows))
+    y = [r["score"] for r in rows]
+    return dict(score=float(np.mean(y)), outcomes="".join("1" if x else "0" for x in y) if np.isin(y, (0, 1)).all() else [round(float(x), 1) for x in y], length=float(np.mean([r["length"] for r in rows])), cost=rule.spent / len(rows), decisions=rule.decisions / len(rows))
 
 
 def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_every=600) -> dict:
@@ -140,18 +143,22 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
     D, he, N, t0 = gen.spec.noise_dim, gen.spec.execute, c.n_envs, time.time()
     saved = time.time()
     norm = gen.normalize_obs
-    sac = SAC(gen.spec.obs_dim, D, c, c.discount ** (he / 4), int(rng(c.seed, "network").integers(2 ** 31)))
+    from ..fastsim.loco import LocoSim
+    from .dsrl_na import NA
+    args = gen.spec.obs_dim, D, c, c.discount ** (he / 4), int(rng(c.seed, "network").integers(2 ** 31))
+    na, dense = c.variant == "na", isinstance(sim, LocoSim)
+    sac = NA(gen, *args) if na else SAC(*args)
     rule = Rule(sac.actor, norm, c.magnitude)
     noise, pick = [rng(c.seed, "train_noise", i) for i in range(N)], torch.Generator().manual_seed(int(rng(c.seed, "minibatch").integers(2 ** 31)))
     cap = c.budget // he * 2 + 10_000 if he > 1 else c.budget + 10_000
-    B = {k: torch.zeros(cap, *s) for k, s in dict(x=(gen.spec.obs_dim,), a=(D,), r=(), end=(), x2=(gen.spec.obs_dim,)).items()}
-    v = dict(n=0, n_ep=0, steps=0, owed=0.0, updates=0, evals=[], logs=[], ok=[], ids=[0] * N, taken=[[] for _ in range(N)])
+    B = {k: torch.zeros(cap, *s) for k, s in dict(x=(gen.spec.obs_dim,), a=(he * gen.spec.action_dim if na else D,), r=(), end=(), x2=(gen.spec.obs_dim,)).items()}
+    v = dict(n=0, n_ep=0, steps=0, owed=0.0, updates=0, evals=[], logs=[], ok=[], ids=[0] * N, total=[0.0] * N, taken=[[] for _ in range(N)])
 
     def start(i):
         v["n_ep"] += 1
-        v["ids"][i], v["taken"][i] = v["n_ep"], []
+        v["ids"][i], v["taken"][i], v["total"][i] = v["n_ep"], [], 0.0
         o = sim.reset(i, start_seed(c.seed, v["n_ep"], "train_start"))
-        if len(sim._start) > 100:
+        if len(getattr(sim, "_start", ())) > 100:                              # start states that the simulator keeps
             sim._start.clear()
         return o
 
@@ -184,17 +191,21 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
     while v["steps"] < c.budget:
         before = v["steps"]
         eps = np.stack([g.standard_normal(D) for g in noise]).astype(np.float32)
-        if before < c.first_steps:                                             # the frozen policy, its noise limited to the range of the actor
-            a = torch.as_tensor(eps / c.magnitude).clamp(-1, 1); w = c.magnitude * a
+        if before < c.first_steps:                                             # the frozen policy; for "sac" its noise is limited to the range of the actor
+            a = torch.as_tensor(eps / c.magnitude) if na else torch.as_tensor(eps / c.magnitude).clamp(-1, 1)
+            w = c.magnitude * a
         else:
             a, w = rule.act(obs, eps)
-        act, nobs, R, end = gen.decode(obs, w.numpy()).numpy(), [], [], []
+        chunk, nobs, R, end = gen.decode_normalized(x, w), [], [], []
+        act = gen.unnormalize_action(chunk).numpy()
+        a = chunk[:, :he].reshape(N, -1) if na else a
         for i in range(N):
             r = sim.step_chunk(i, act[i, :he])
             v["taken"][i].append(act[i, :he].copy())
-            nobs.append(r.obs); R.append(-float(r.steps - r.success)); end.append(r.done); v["steps"] += r.steps
+            nobs.append(r.obs); R.append(float(r.reward) if dense else -float(r.steps - r.success)); end.append(r.done); v["steps"] += r.steps
+            v["total"][i] += float(r.reward) if dense else float(r.success)
             if r.done:
-                v["ok"] = (v["ok"] + [bool(r.success)])[-100:]
+                v["ok"] = (v["ok"] + [v["total"][i]])[-100:]
         nobs = np.stack(nobs)
         x2, n = norm(torch.as_tensor(nobs, dtype=torch.float32)), v["n"]
         for k, q in zip(B, (x, a, torch.tensor(R), torch.tensor(end, dtype=torch.float32), x2)):
@@ -208,6 +219,9 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
                 j = torch.randint(n, (c.batch,), generator=pick)
                 st = sac.update(*(B[k][j] for k in B))
                 v["owed"] -= 1; v["updates"] += 1
+                if na and v["updates"] % c.block == 0:
+                    for _ in range(c.noise_critic_steps):
+                        sac.distil(B["x"][torch.randint(n, (c.batch,), generator=pick)])
                 if v["updates"] % 5000 == 0:
                     v["logs"].append(dict(steps=v["steps"], updates=v["updates"], train_success=float(np.mean(v["ok"])) if v["ok"] else None, q=st[0], entropy=st[1], alpha=st[2]))
         if v["steps"] // c.eval_every > before // c.eval_every or v["steps"] >= c.budget:
