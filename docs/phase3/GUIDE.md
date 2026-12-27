@@ -51,6 +51,8 @@ and the test that it predicts 82 controllers and 54 steps before they run.
 
 **Are the rounds not just policy iteration or TRPO?** They belong to that family, and the paper says so. New is that every step comes with a predicted gain, and that the predictions were tested.
 
+**Does this hold for all diffusion policies?** The proofs only use that the policy turns Gaussian noise into actions, so they hold for others, too. Tested it is only on 18 simulated robot policies, and the paper claims results only for these.
+
 **Does one policy carry the main correlation?** Largely. Without Lift e5000 it falls from 0.76 to 0.57. If the law were exactly true, noise in the tests alone would limit it to about 0.71 there. The paper says both.
 
 **Why are the predictions too optimistic?** The law holds for tiny steps. At one to three nats the curve already bends, so we get about 70 to 75% of the predicted gain.
