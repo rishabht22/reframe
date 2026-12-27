@@ -1,4 +1,6 @@
-# You can only steer what you can predict: the theory in plain steps
+# The efficiency law of noise steering: the theory in plain steps
+
+In one sentence: you can only steer what you can predict.
 
 Working document of phase three (exploratory). Code: `reframe/luck/limits.py`, `law.py`, `energy.py`; checks on solvable cases: `tests/luck/`.
 

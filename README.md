@@ -1,4 +1,4 @@
-# REFRAME: You Can Only Steer What You Can Predict
+# REFRAME: An Efficiency Law for Noise Steering of Pretrained Diffusion Policies
 
 A pretrained diffusion policy can succeed or fail from exactly the same start, depending on the random noise it draws. A small controller that chooses this noise can improve the policy while the
 policy itself stays frozen. It works very well on some policies and ruins others. This project asks what decides this, and whether it can be known before training.

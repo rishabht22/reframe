@@ -787,3 +787,9 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - **Y11** (`configs/phase3/y11_long_ppo_repeat.json`): the six PPO runs of Y9 again, seed 413, same budgets and settings. The rule of H11 is applied a second time to seeds 421 and 413 and, for the paper, to the averages of both seeds. No new hypothesis.
 - Order: after Y9. A complete version of the paper is written before the repetition ends, and updated afterwards.
 - Status: active
+
+## D-062: a descriptive title
+
+- Date: 2026-12-27, 03:51 UTC. The owner asked for a title like those of most ICML papers.
+- **"An Efficiency Law for Noise Steering of Pretrained Diffusion Policies"** replaces the working title "You Can Only Steer What You Can Predict" of D-056. It names the main result (the law) and what it is about. The old title stays in the text as the short form of the idea.
+- Status: active

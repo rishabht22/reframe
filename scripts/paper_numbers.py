@@ -93,6 +93,23 @@ def table_rounds(spec):
                       rf"\cmidrule(lr){{2-{n + 1}}}\cmidrule(lr){{{n + 4}-{n + 5}}}", "Policy & " + " & ".join(map(str, range(n))) + r" & round 6 & step & usual & large batch \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 
+def table_seeds(spec):
+    """Final scores of both seeds: rounds on the first group, and PPO with as many simulator steps on three policies."""
+    P = read("configs/phase3/y10_repeat.json")["policies"]
+    R = [[read(f"results/{n}/{p}__s{s}.json") for p in P] for n, s in (("y7_rounds", 420), ("y10_repeat", 421))]
+    ppo = [read(f"results/{n}.json") for n in ("y9_long_ppo", "y11_long_ppo_repeat")]
+    if not all(all(r) for r in R) or not all(ppo):
+        return None
+    L = []
+    for p, a, b in sorted(zip(P, *R), key=lambda q: list(spec["names"]).index(q[0])):
+        a, b = a["rounds"], b["rounds"]
+        f = (lambda v: f"{100 * v:.1f}") if a[0]["binary"] else (lambda v: f"{v:,.0f}")
+        w = [q["by_policy"].get(p) for q in ppo]
+        L.append(" & ".join([spec["names"][p], f(a[0]["score"]), f(b[0]["score"]), f(a[-1]["score"]), f(b[-1]["score"]), *(f(q[k][0]) if q else "--" for k in ("usual", "large") for q in w)]) + r" \\")
+    return "\n".join([r"\begin{tabular}{lrrrrrrrr}", r"\toprule", r" & \multicolumn{2}{c}{Frozen} & \multicolumn{2}{c}{Six rounds} & \multicolumn{2}{c}{PPO, usual} & \multicolumn{2}{c}{PPO, large batch} \\",
+                      r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}", "Policy" + " & seed 1 & seed 2" * 4 + r" \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
+
+
 def table_families(M, spec):
     F = [f for f in FAMILY if any(f in m["families"] for _, _, m, _ in M)]
     L = [" & ".join([spec["names"][p] + ("$^*$" if o else "")] + [three(m['families'][f]['r2']) if f in m["families"] else "--" for f in F]) + r" \\" for p, o, m, _ in M]
@@ -321,6 +338,32 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
             claim(f"Long{n}Steps", f"{b['usual_steps'] / 1e6:.1f}", f"{p}, simulator steps of PPO in millions", src)
     c9 = [v["train"].get("decisions_per_update", 1024) / 1024 for k, v in read("configs/phase3/y9_long_ppo.json")["settings"].items() if k.endswith("large")]
     claim("LongBatchLow", f"{min(c9):.1f}", "Long PPO runs, large setting: batch relative to the usual one, smallest", "configs/phase3/y9_long_ppo.json"); claim("LongBatchHigh", f"{max(c9):.1f}", "the same, largest", "configs/phase3/y9_long_ppo.json")
+    if (q := read("results/y10_repeat.json")) and (first := read("results/y7_rounds.json")):
+        src = "results/y10_repeat.json"
+        claim("SeedN", q["law"]["n"], "Rounds with a second seed: steps", src)
+        for k in ("correlation", "slope"):
+            claim(f"Seed{k.title()}", f"{q['law'][k]:.2f}", f"Law for these steps: {k}", src)
+        for n, k in (("Gain", "steer"), ("Beyond", "beyond_first")):
+            claim(f"Seed{n}", f"{q[k]['value']:.2f}", f"Rounds with a second seed, {k}: mean gain", src); claim(f"Seed{n}Low", f"{q[k]['ci'][0]:.2f}", "95% interval, low", src); claim(f"Seed{n}High", f"{q[k]['ci'][1]:.2f}", "95% interval, high", src)
+        d = [abs(v["all"] - first["by_policy"][p]["all"]) for p, v in q["by_policy"].items()]
+        claim("SeedDiffMost", f"{max(d):.2f}", "Largest difference of the total gain between both seeds", src + ", results/y7_rounds.json")
+    if (q := read("results/y11_long_ppo_repeat.json")) and (b2 := read("results/y11_both_seeds.json")):
+        claim("LongSecondGain", f"{100 * q['value']:.1f}", "Rounds minus the better PPO setting, second seed, percentage points", "results/y11_long_ppo_repeat.json"); claim("LongSecondSe", f"{100 * q['se']:.1f}", "its standard error", "results/y11_long_ppo_repeat.json")
+        src = "results/y11_both_seeds.json"
+        claim("LongBothGain", f"{100 * b2['value']:.1f}", "The same on the averages of both seeds", src); claim("LongBothSe", f"{100 * b2['se']:.1f}", "its standard error", src)
+        for n, p in (("Lift", "lift_dppo_e5000"), ("CanPh", "can_ph_h1"), ("CanMh", "can_mh_h1")):
+            v = b2["by_policy"][p]
+            claim(f"LongBoth{n}Rounds", pct(v["rounds"][0]), f"{p}, both seeds: rounds, percent", src); claim(f"LongBoth{n}Best", pct(v[v["best"]][0]), f"{p}, both seeds: the better PPO setting, percent", src)
+            top = [max(e[1] for k in ("usual", "large") for e in read(f"results/{r}.json")["by_policy"][p][k + "_curve"]) for r in ("y9_long_ppo", "y11_long_ppo_repeat")]
+            claim(f"LongBoth{n}Peak", pct(max(top)), f"{p}, both seeds: best evaluation of any PPO run at any time, percent (post hoc)", "results/y9_long_ppo.json, results/y11_long_ppo_repeat.json")
+    for n, E, S in (("Quarter", 512, (331, 332)), ("Sixteenth", 128, (333, 334))):
+        for m, p in (("Can", "can_dppo_e5000"), ("Hopper", "hopper")):
+            T = [read(f"results/x21_rounds_e{E}_test/{p}__s{s}.json") for s in S]
+            if all(T):
+                R, src = read(f"results/x18_path/{p}__s330.json")["rounds"], f"results/x21_rounds_e{E}_test"
+                g, full = np.mean([t["gain"] for t in T]), (R[-1]["score"] - R[0]["score"]) / R[0]["sd"]
+                claim(f"Small{n}{m}Gain", f"{g:.2f}", f"Six rounds of {E} episodes, {p}: mean gain of two seeds", src); claim(f"Small{n}{m}Share", f"{100 * g / full:.0f}", "as a percentage of the gain with 2,048 episodes per round", src + ", results/x18_path")
+                claim(f"Small{n}{m}To", (lambda v: f"{v:,.0f}" if p == "hopper" else pct(v))(np.mean([t["score"] for t in T])), "mean final score", src)
     if q := read("results/recheck/y2_law.json"):
         src = "results/recheck/y2_law.json"
         claim("AgainMost", f"{max(abs(v['again'] - v['committed']) for t in q['efficiency'].values() for f, v in t.items() if f == 'action'):.3f}", "Second computation: largest difference of an efficiency, action judges", src)
@@ -361,6 +404,8 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     (o / "tables" / "policies.tex").write_text(table_policies(M, spec) + "\n")
     (o / "tables" / "families.tex").write_text(table_families(M, spec) + "\n")
     (o / "tables" / "rounds.tex").write_text(table_rounds(spec) + "\n")
+    if t := table_seeds(spec):
+        (o / "tables" / "seeds.tex").write_text(t + "\n")
     if len(list((ROOT / "results/y3_training").glob("*.json"))) == 32:
         (o / "tables" / "training.tex").write_text(table_training(spec) + "\n")
     (ROOT / manifest).write_text(json.dumps(dict(schema="Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status.", phase_two_manifest="paper/phase_two/claim_manifest.json", claims=CLAIMS), indent=1) + "\n")

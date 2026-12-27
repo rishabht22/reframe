@@ -1787,6 +1787,30 @@
    "status": "verified"
   },
   {
+   "id": "SmallQuarterCanGain",
+   "text": "Six rounds of 512 episodes, can_dppo_e5000: mean gain of two seeds",
+   "value": "0.65",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallQuarterCanShare",
+   "text": "as a percentage of the gain with 2,048 episodes per round",
+   "value": "68",
+   "source": "results/x21_rounds_e512_test, results/x18_path",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallQuarterCanTo",
+   "text": "mean final score",
+   "value": "73",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "AgainMost",
    "text": "Second computation: largest difference of an efficiency, action judges",
    "value": "0.021",
