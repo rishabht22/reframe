@@ -1,0 +1,47 @@
+{
+ "name": "x39_knows",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e5000",
+  "can_dppo_e8000"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 16,
+  "folds": 4,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "k2000": {
+   "learner": {
+    "shift": true,
+    "value_knows": true
+   },
+   "nats": 1000,
+   "per_r2": 2000,
+   "pool": 4,
+   "precise": true
+  },
+  "k480": {
+   "learner": {
+    "shift": true,
+    "value_knows": true
+   },
+   "nats": 1000,
+   "per_r2": 480,
+   "pool": 4,
+   "precise": true
+  }
+ }
+}

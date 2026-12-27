@@ -29,9 +29,11 @@ class Networks(nn.Module):
         return x
 
 
-def value(S, row, y, fit, members=10, hidden=64, steps=1500, batch=512, lr=1e-3, decay=1e-4, seed=0):
-    """Expected remaining score of every decision.  S [N, d], row [N] rollout, y [N] score still to come, fit [N] bool: decisions that may be used for training."""
-    S = np.clip((S - S[fit].mean(0)) / S[fit].std(0).clip(1e-2), -10, 10).astype(np.float32)     # without this, training is far too slow
+def value(S, row, y, fit, members=10, hidden=64, steps=1500, batch=512, lr=1e-3, decay=1e-4, seed=0, ask=None):
+    """Expected remaining score of every decision.  S [N, d], row [N] rollout, y [N] score still to come, fit [N] bool: decisions that may be used for training.  ``ask`` [N, d]: inputs for the answer, if they differ from S."""
+    mean, std = S[fit].mean(0), S[fit].std(0).clip(1e-2)
+    scale_in = lambda q: np.clip((q - mean) / std, -10, 10).astype(np.float32)  # noqa: E731     without this, training is far too slow
+    S = scale_in(S)
     ids = np.unique(row[fit])
     g = np.random.default_rng(seed)
     seen = np.zeros((members, int(row.max()) + 1), bool)
@@ -50,6 +52,7 @@ def value(S, row, y, fit, members=10, hidden=64, steps=1500, batch=512, lr=1e-3,
         q, t = net(X[b])[..., 0], T[b]
         loss = (nn.functional.binary_cross_entropy_with_logits(q, t, reduction="none") if binary else (q - t) ** 2).mean(1).sum()
         opt.zero_grad(); loss.backward(); opt.step(); sched.step()
+    X = X if ask is None else torch.as_tensor(scale_in(ask))
     with torch.no_grad():
         q = torch.cat([net(X[i:i + 65536])[..., 0] for i in range(0, len(X), 65536)], 1)
         q = (torch.sigmoid(q) if binary else q * scale + shift).numpy()

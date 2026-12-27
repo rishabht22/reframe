@@ -39,3 +39,19 @@ def test_value_learns_when_the_inputs_vary_little():
     y = (signal + 0.3 * g.normal(size=4000) > 0).astype(np.float32)
     V = value(0.3 + 0.02 * z, np.arange(4000), y, np.ones(4000, bool), steps=500)
     assert np.corrcoef(V, np.sign(signal))[0, 1] > 0.6
+
+
+def test_value_function_that_knows_the_controller():
+    """The second controller earns 1 more per rollout from the same states.  A value function without this knowledge answers with the average of both; with it, it answers for the newest controller, also for old rollouts."""
+    from types import SimpleNamespace
+
+    from reframe.luck.select import Settings, values
+    g, N, T = np.random.default_rng(0), 300, 5
+    row, it = np.repeat(np.arange(2 * N), T), np.repeat([0, 1], N * T)
+    S = g.normal(size=(len(row), 3)).astype(np.float32)
+    y = (S[:, 0] + it + 0.3 * g.normal(size=len(row))).astype(np.float32)
+    d = SimpleNamespace(S=S, row=row, y=y, iteration=it, new=1, sizes=np.array([N, N]), score=np.repeat([0.0, 1.0], N), unit=1.0, episodes=2 * N)
+    error = lambda c: np.abs(values(d, c, 0) - (S[:, 0] + 1)).mean()  # noqa: E731
+    assert error(Settings(value_knows=True)) < 0.15 and error(Settings(value_knows=False)) > 0.35
+    keep = row >= 100
+    assert len(values(d, Settings(value_knows=True), 0, keep)) == keep.sum()

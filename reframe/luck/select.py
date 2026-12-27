@@ -37,6 +37,7 @@ class Settings:
     reuse: bool = True                 # learn from the rollouts of all iterations, not only from the last one
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
     value_steps: int = 1500
+    value_knows: bool = False          # the value function learns from all rollouts and is told which controller made them (``controllers``); value_window is then not used
     gae: tuple = (0.5, 0.8, 0.95)      # factors to choose from
     choose: int = 4                    # the choice is made anew in the first iterations, from the efficiencies averaged over the iterations so far, and then kept
     members: int = 3                   # networks per critic, averaged
@@ -181,13 +182,27 @@ class Rollouts:
         self.y = (c[self.end] - c + self.reward).astype(np.float32)
 
 
+def values(d: Rollouts, c: Settings, seed, keep=None):
+    """The value of every decision in ``keep`` under the newest controller; a rollout is valued by networks that were trained without it.
+
+    Old rollouts were made by weaker controllers, so the same state had a lower value then.  With ``value_knows`` the networks get one more input, the mean score of the rollouts of the same iteration.  They learn from all rollouts
+    how the value of a state depends on it, and are then asked for the value under the newest controller."""
+    i = np.arange(len(d.row)) if keep is None else np.flatnonzero(keep)
+    row = np.unique(d.row[i], return_inverse=True)[1]
+    if not c.value_knows:
+        return value(d.S[i], row, d.y[i], window(d, c.value_window)[i], steps=c.value_steps, seed=seed)
+    m = np.array([d.score[a:a + n].mean() for a, n in zip(np.cumsum(np.r_[0, d.sizes[:-1]]), d.sizes)]) / d.unit
+    made = lambda q: np.c_[d.S[i], q].astype(np.float32)  # noqa: E731
+    return value(made(m[d.iteration[i]]), row, d.y[i], np.ones(len(i), bool), steps=c.value_steps, seed=seed, ask=made(np.full(len(i), m[-1])))
+
+
 def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None, init=None) -> list:
     """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``.  ``init``: a critic to start from."""
     keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
     if not c.reuse:
         keep &= d.iteration == d.new
     i = np.flatnonzero(keep)
-    V = value(d.S[i], np.unique(d.row[i], return_inverse=True)[1], d.y[i], window(d, c.value_window)[i], steps=c.value_steps, seed=seed)
+    V = values(d, c, seed, keep)
     S, a, x, nets = torch.as_tensor(d.S[i]), torch.as_tensor(((d.a[i] - selector.a_mean) / selector.a_std).astype(np.float32)), torch.as_tensor(d.x[i]), []
     for f in factors:
         r = gae(V, d.reward[i], d.end[i] == i, f)

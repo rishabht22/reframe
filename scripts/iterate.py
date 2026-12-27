@@ -103,15 +103,14 @@ def valued(a):
 
     from reframe.generators.registry import load_generator
     from reframe.luck import select as se
-    from reframe.luck.iterate import window
-    from reframe.luck.value import gae, value
+    from reframe.luck.value import gae
     torch.set_num_threads(1)
     policy, folder, q, settings, seed = a
     c, gen = se.Settings(**settings), load_generator(policy)
     now = torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
     now.gen = gen
     d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, gen.spec.execute)
-    V = value(d.S, d.row, d.y, window(d, c.value_window), steps=c.value_steps, seed=seed)
+    V = se.values(d, c, seed)
     np.save(f"{folder}/advantage.npy", gae(V, d.reward, d.end == np.arange(len(d.row)), 0.95)[d.iteration == q])
 
 
