@@ -1507,6 +1507,14 @@
    "status": "verified"
   },
   {
+   "id": "PathBigWinsAll",
+   "text": "Policies of both groups on which rounds are better than one large step",
+   "value": "nine",
+   "source": "results/y7_rounds_big",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "PathBigRatio",
    "text": "One step of 18 nats: gain relative to the step of three nats",
    "value": "1.6",

@@ -298,6 +298,9 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
             sd = {p: read(f"results/y7_rounds/{p}__s420.json")["rounds"][0]["sd"] for p in big}
             b = {p: (big[p]["score"] - q["by_policy"][p]["frozen"]) / sd[p] for p in big}
             claim("PathBig", f"{np.mean([b[p] for p in cfg7['steer']]):.2f}", "First judge alone at 18 nats: mean gain", "results/y7_rounds_big"); claim("PathBigWins", WORDS[sum(q["by_policy"][p]["all"] > b[p] for p in cfg7["steer"])], "Policies on which rounds are better than one large step", "results/y7_rounds_big")
+            rest = {p: read(f"results/y7_rounds_big/{p}__s420.json") for p in cfg7["leave"]}
+            if all(rest.values()):
+                claim("PathBigWinsAll", WORDS[sum(v["all"] * read(f"results/y7_rounds/{p}__s420.json")["rounds"][0]["sd"] + v["frozen"] > (big | rest)[p]["score"] for p, v in q["by_policy"].items())], "Policies of both groups on which rounds are better than one large step", "results/y7_rounds_big")
             claim("PathBigRatio", f"{np.mean([b[p] for p in cfg7['steer']]) / np.mean(first):.1f}", "One step of 18 nats: gain relative to the step of three nats", "results/y7_rounds_big")
             claim("PathGainRatio", f"{q['steer']['value'] / np.mean(first):.1f}", "Six rounds: gain relative to the first round", src)
     if q := read("results/y9_long_ppo.json"):
