@@ -1,0 +1,115 @@
+{
+ "name": "x42_reweight",
+ "stage": "exploratory",
+ "seed": 354,
+ "controllers": [
+  {
+   "policy": "square_dsrl_td100_e3000",
+   "file": "artifacts/phase3/x39_knows/square_dsrl_td100_e3000__k2000__s351/controller_16.pt",
+   "rollouts": 300,
+   "variants": [
+    [
+     "all",
+     1.0
+    ],
+    [
+     "newest",
+     0.5
+    ],
+    [
+     "all",
+     0.5
+    ],
+    [
+     "newest",
+     1.0
+    ],
+    [
+     "newest",
+     0.25
+    ],
+    [
+     "all",
+     0.25
+    ]
+   ]
+  },
+  {
+   "policy": "hopper",
+   "file": "artifacts/phase3/x39_knows/hopper__k2000__s351/controller_16.pt",
+   "rollouts": 150,
+   "variants": [
+    [
+     "all",
+     1.0
+    ],
+    [
+     "newest",
+     0.5
+    ],
+    [
+     "all",
+     0.5
+    ],
+    [
+     "newest",
+     1.0
+    ],
+    [
+     "newest",
+     0.25
+    ],
+    [
+     "all",
+     0.25
+    ]
+   ]
+  },
+  {
+   "policy": "square_dsrl_td100_e3000",
+   "file": "artifacts/phase3/x36_pooled/square_dsrl_td100_e3000__pooled__s351/controller_16.pt",
+   "rollouts": 300,
+   "variants": [
+    [
+     "all",
+     1.0
+    ],
+    [
+     "newest",
+     1.0
+    ],
+    [
+     "all",
+     0.5
+    ],
+    [
+     "all",
+     2.0
+    ]
+   ]
+  },
+  {
+   "policy": "can_dppo_e5000",
+   "file": "artifacts/phase3/x39_knows/can_dppo_e5000__k2000__s351/controller_05.pt",
+   "rollouts": 300,
+   "variants": [
+    [
+     "all",
+     1.0
+    ],
+    [
+     "newest",
+     1.0
+    ],
+    [
+     "newest",
+     0.5
+    ],
+    [
+     "all",
+     0.5
+    ]
+   ]
+  }
+ ]
+}
