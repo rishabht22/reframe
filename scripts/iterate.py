@@ -293,10 +293,10 @@ def test(cfg, policy, setting, seed, workers):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config"); ap.add_argument("stage", choices=("run", "test")); ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--policies", nargs="*"); ap.add_argument("--settings", nargs="*")
+    ap.add_argument("--policies", nargs="*"); ap.add_argument("--settings", nargs="*"); ap.add_argument("--seeds", nargs="*", type=int)
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
-    for seed in cfg["seeds"]:
+    for seed in a.seeds or cfg["seeds"]:
         for p in a.policies or cfg["policies"]:
             for s in a.settings or cfg["settings"]:
                 (run if a.stage == "run" else test)(cfg, p, s, seed, a.workers)
