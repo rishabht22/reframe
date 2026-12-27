@@ -231,3 +231,16 @@ def test_pull_back_to_the_frozen_policy():
     t.add(critic(0), 0.5)
     B, shift = se.pulled(same, t, S, a, x, p, b)
     assert np.abs(B).max() < 1e-5 and shift.max() < 1e-9
+
+
+def test_less_noise_around_the_learned_mean():
+    g, m = np.random.default_rng(4), 50
+    s = se.Selector(10, N, np.zeros(D, np.float32), np.ones(D, np.float32), shift=True)
+    s.gen = Policy
+    s.add(critic(0), 1.0)
+    S, eps = s.state(g.normal(size=(m, DS)).astype(np.float32), np.zeros(m)), g.normal(size=(m, D)).astype(np.float32)
+    x, u = s.candidates(eps, S)
+    s.spread = 0.5
+    y, v = s.candidates(eps, S)
+    G = s.mean(S)[:, None]
+    assert np.allclose(y - G, 0.5 * (x - G), atol=1e-5) and np.allclose(u, v)

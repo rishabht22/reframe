@@ -13,6 +13,8 @@ With ``pool`` = m, R2 is the square of the average correlation of the newest m i
 success in every rollout.  With ``fade``, a nat of distance from the frozen policy must bring the same smallest gain b = sd / sqrt(2 k): the change is lambda (A - b Phi), where Phi is the log-ratio of the current controller and the frozen policy, so the
 critics of earlier iterations fade by the factor 1 - lambda b.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
 episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
+``deploy``: {"noise": [1.0, 0.7], "steps": m}: the rollouts for training need the full noise to explore, the finished controller does not.  Both noise scales are tried on the same initial states with about m simulator steps in total,
+which count as part of ``total``, and the better one is saved in controller_final.pt.
 Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
@@ -45,7 +47,17 @@ def rollouts(s, policy, hist, limit):
 
 def finished(s, hist):
     """Whether the next iteration is the last one, which only evaluates."""
-    return len(hist) >= s["iterations"] or ("total" in s and sum(h["steps"] for h in hist) >= s["total"])
+    return len(hist) >= s["iterations"] or ("total" in s and sum(h["steps"] for h in hist) >= s["total"] - s.get("deploy", {}).get("steps", 0))
+
+
+def deployment(s, policy, seed, state, h, workers):
+    """Scores of the finished controller for every noise scale on the same new initial states; the scale with the highest score is the choice."""
+    N, out = max(1, round(s["deploy"]["steps"] / len(s["deploy"]["noise"]) * h["rollouts"] / h["steps"])), []
+    for v in s["deploy"]["noise"]:
+        res = spread(block, [(policy, seed * 100 + 99, b, str(state), False, v) for b in np.array_split(np.arange(N), 4 * workers)], workers)
+        rows = [r for part, _ in res for r in part]
+        out.append(dict(noise=v, rollouts=N, score=float(np.mean([r["score"] for r in rows])), steps=int(sum(r["length"] for r in rows))))
+    return out, max(out, key=lambda r: r["score"])["noise"]
 
 
 def budget(s, r2, n, variance, noise=None, score=None):
@@ -81,9 +93,11 @@ def block(a):
     import torch
 
     from reframe.fastsim import rollout as ro
-    policy, seed, episodes, state, keep = a
+    policy, seed, episodes, state, keep, *noise = a
     gen, sim = ro.make(policy, 8)
     rule = torch.load(state, weights_only=False)
+    if noise:
+        rule.spread = noise[0]
     rule.gen, rule.spent, rule.kept = gen, 0.0, {}
     rows = ro.run_episodes(gen, sim, seed, episodes, rule, record=True)
     if keep:
@@ -271,8 +285,15 @@ def run(cfg, policy, setting, seed, workers):
         if last:
             shutil.copy(state, folder / "controller_final.pt")
             break
+    choice = {}
+    if "deploy" in s:
+        trials, best = deployment(s, policy, seed, state, hist[-1], workers)
+        st = torch.load(state, weights_only=False)
+        st.spread, choice = best, dict(deployment=trials, noise=best)
+        torch.save(st, folder / "controller_final.pt")
+        print(f"{name}: noise scale {best}:", ", ".join(f"{t['noise']}: {t['score']:.3f}" for t in trials), flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))
+    out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, **choice, history=hist), indent=1))
 
 
 def test(cfg, policy, setting, seed, workers):

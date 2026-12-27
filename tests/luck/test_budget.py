@@ -101,3 +101,4 @@ def test_number_of_rollouts_and_end():
     h = [dict(rollouts=102, steps=51000)]
     assert rollouts(s, "", h, 1000) == 128
     assert not finished(s, h) and finished(s, h * 4) and finished(dict(iterations=1), h) and not finished(dict(iterations=2), h)
+    assert finished(s | dict(deploy=dict(steps=60000)), h * 3) and not finished(s, h * 3)

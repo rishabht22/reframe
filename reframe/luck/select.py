@@ -76,6 +76,7 @@ class Selector:
     """Noise rule for ``run_episodes``."""
     timed = True
     shift, limit = False, 3.0          # limit: largest shift of one noise coordinate, in standard deviations
+    spread = 1.0                       # standard deviation of the proposals; below one only when a finished controller is used
 
     def __init__(self, horizon, n, a_mean=None, a_std=None, shift=False):
         self.shift = shift
@@ -138,6 +139,7 @@ class Selector:
         for j in range(m):
             g = np.random.default_rng(np.frombuffer(eps[j].astype(np.float32).tobytes(), np.uint32))
             w[j, 0], w[j, 1:], u[j] = eps[j], g.standard_normal((self.n - 1, D)), g.random()
+        w *= self.spread
         G = self.mean(S)
         return (w + G[:, None] if np.ndim(G) else w), u
 
