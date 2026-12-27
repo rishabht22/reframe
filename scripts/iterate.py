@@ -97,7 +97,7 @@ def selected(a):
 def run(cfg, policy, setting, seed, workers):
     import torch
 
-    from reframe.generators.registry import max_episode_steps
+    from reframe.generators.registry import load_generator, max_episode_steps
     from reframe.luck.iterate import Steering
     from reframe.luck.select import Selector
     from reframe.luck.select import Settings as Selection
@@ -129,7 +129,8 @@ def run(cfg, policy, setting, seed, workers):
                 np.savez(folder / "candidates.npz", **c)
                 if q == 0:
                     st = torch.load(state, weights_only=False)
-                    st.a_mean, st.a_std = d["action"].astype(np.float32).mean(0), d["action"].astype(np.float32).std(0).clip(1e-3)
+                    st.gen = load_generator(policy)
+                    st.standardise(d["obs"], d["step"] * st.gen.spec.execute, d["action"].astype(np.float32))
                     torch.save(st, state)
             np.savez(folder / f"rollouts_{q:02d}.npz", **d)
             job = lambda k, *more: (policy, str(folder), q, s["learner"], seed * 1000 + q, k, K, *more)  # noqa: E731

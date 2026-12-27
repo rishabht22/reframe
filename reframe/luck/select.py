@@ -69,12 +69,18 @@ class Selector:
     timed = True
 
     def __init__(self, horizon, n, a_mean=None, a_std=None):
-        self.horizon, self.n, self.a_mean, self.a_std = horizon, n, a_mean, a_std
+        self.horizon, self.n, self.a_mean, self.a_std, self.s_mean, self.s_std = horizon, n, a_mean, a_std, 0.0, 1.0
         self.nets, self.weights, self.gen, self.quick, self.spent, self.kept = None, np.zeros(0, np.float32), None, None, 0.0, None
 
     def state(self, obs, t):
         o = self.gen.normalize_obs(torch.as_tensor(np.asarray(obs), dtype=torch.float32)).numpy()
-        return np.c_[o, np.minimum(np.asarray(t) / self.horizon, 1.0) * 2 - 1].astype(np.float32)
+        S = np.c_[o, np.minimum(np.asarray(t) / self.horizon, 1.0) * 2 - 1]
+        return np.clip((S - self.s_mean) / self.s_std, -10, 10).astype(np.float32)
+
+    def standardise(self, obs, t, actions):
+        """Means and standard deviations of the first rollouts, for the inputs of all networks."""
+        S = self.state(obs, t)
+        self.s_mean, self.s_std, self.a_mean, self.a_std = S.mean(0), S.std(0).clip(1e-2), actions.mean(0), actions.std(0).clip(1e-3)
 
     def actions(self, obs, x, batch=4096):
         if self.quick is None:

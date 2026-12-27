@@ -29,8 +29,9 @@ class Networks(nn.Module):
         return x
 
 
-def value(S, row, y, fit, members=10, hidden=128, steps=1500, batch=512, lr=1e-3, decay=1e-4, seed=0):
+def value(S, row, y, fit, members=10, hidden=64, steps=1500, batch=512, lr=1e-3, decay=1e-4, seed=0):
     """Expected remaining score of every decision.  S [N, d], row [N] rollout, y [N] score still to come, fit [N] bool: decisions that may be used for training."""
+    S = np.clip((S - S[fit].mean(0)) / S[fit].std(0).clip(1e-2), -10, 10).astype(np.float32)     # without this, training is far too slow
     ids = np.unique(row[fit])
     g = np.random.default_rng(seed)
     seen = np.zeros((members, int(row.max()) + 1), bool)

@@ -29,3 +29,13 @@ def test_value_learns_a_signal():
     y = (S[:, 0] + g.normal(size=4000) > 0).astype(np.float32)
     V = value(S, np.arange(4000), y, np.ones(4000, bool), steps=300)
     assert np.corrcoef(V, S[:, 0])[0, 1] > 0.85 and 0 <= V.min() and V.max() <= 1
+
+
+def test_value_learns_when_the_inputs_vary_little():
+    """Normalised robot states often move in a small part of [-1, 1]; what matters here is a product of two of them."""
+    g = np.random.default_rng(0)
+    z = g.normal(size=(4000, 6)).astype(np.float32)
+    signal = z[:, 0] * z[:, 1]
+    y = (signal + 0.3 * g.normal(size=4000) > 0).astype(np.float32)
+    V = value(0.3 + 0.02 * z, np.arange(4000), y, np.ones(4000, bool), steps=500)
+    assert np.corrcoef(V, np.sign(signal))[0, 1] > 0.6
