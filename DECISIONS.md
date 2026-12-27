@@ -814,3 +814,14 @@ Entries above this line belong to the first phase and are not edited. They bind 
   of the rounds, and PPO with these steps on the policies of the first group where it is missing (Lift e8000, Walker2d, HalfCheetah).
 - Every outcome is reported, also if DSRL-style training is better than the rounds.
 - Status: active
+
+## D-065: PPO with equal simulator steps on the rest of the first group (H13)
+
+- Date: 2026-12-27, 04:20 UTC. Known: H11 (rounds better than PPO by 12.8 points on Lift e5000, Can ph and Can mh together, PPO better on Lift e5000), all rounds of Y7. Not known: any PPO run on Lift e8000, Walker2d or HalfCheetah.
+- Reason: H11 covers three of the six policies on which the rounds are recommended. Two of the missing ones are walking robots with a reward in every step, where PPO is known to be strong, so this is the harder half of the comparison.
+- **Y12**: the two settings of Y9 (usual; large batches with a limit of 30 / (K T)), the simulator steps that the rounds of Y7 recorded, seed 412, 400 test episodes. On the walking robots PPO is rewarded in every step
+  (divided by 100 times the average reward per step of the frozen policy), and falling ends the episode for the learner. Nothing is tuned for them.
+- **H13**: over Lift e8000, Walker2d and HalfCheetah, the last score of the rounds (Y7) is higher than that of the better PPO setting, on average by more than two standard errors, in standard deviations of the frozen outcome.
+  Expected: 45%. PPO may well win on the walking robots; then the paper says that the rounds are the better choice for sparse success rewards and long horizons, not in general.
+- The table of the paper shows all six policies, whatever comes out.
+- Status: active

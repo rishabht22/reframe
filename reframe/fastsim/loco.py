@@ -91,4 +91,5 @@ class LocoSim:
     def load(self, i, snap):
         self.mj.mj_setState(self.model, self.data[i], snap[0], self.mj.mjtState.mjSTATE_INTEGRATION)
         self.mj.mj_forward(self.model, self.data[i])
+        self.mj.mj_setState(self.model, self.data[i], snap[0], self.mj.mjtState.mjSTATE_INTEGRATION)     # mj_forward has changed the first guess of the contact solver
         self.steps[i] = snap[1]

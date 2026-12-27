@@ -1,4 +1,8 @@
-"""Train a noise controller with PPO on the fast simulator.  Same learner and hyperparameters as phase two (reframe/steering/ppo.py)."""
+"""Train a noise controller with PPO on the fast simulator.  Same learner and hyperparameters as phase two (reframe/steering/ppo.py).
+
+Objective "return" is for the walking robots, whose simulators pay a reward in every step: the score is the sum of the rewards, PPO sees each reward divided by 100 times the average reward per step of the
+frozen policy, so that values are near one as for success rates, and an episode ends for the learner when the robot falls.
+"""
 from __future__ import annotations
 
 import dataclasses
@@ -48,6 +52,9 @@ def evaluate(gen, sim, ctrl, cfg: TrainConfig, n=None):
     from .objectives import OBJECTIVES
     ctrl.spent, ctrl.decisions = 0.0, 0
     ok, rows = [], run_episodes(gen, sim, cfg.seed, range(n or cfg.eval_episodes), ctrl.rule())
+    if cfg.objective == "return":
+        y = [round(float(r["score"]), 2) for r in rows]
+        return dict(score=float(np.mean(y)), outcomes=y, length=float(np.mean([r["length"] for r in rows])), cost=ctrl.spent / len(rows), decisions=ctrl.decisions / len(rows))
     for r in rows:
         ok.append(r["success"] and OBJECTIVES[cfg.objective](sim, np.array([r["end"] + [0] * 4]), r["length"]))
     return dict(score=float(np.mean(ok)), outcomes="".join("1" if x else "0" for x in ok), success=float(np.mean([r["success"] for r in rows])),
@@ -68,6 +75,7 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
     noise = [rng(c.seed, "train_noise", i) for i in range(c.n_envs)]
     N, T = c.n_envs, c.decisions_per_update // c.n_envs
     n_ep, steps, update, evals, logs, ep_ok = 0, 0, 0, [], [], []
+    dense, total = c.objective == "return", [0.0] * N              # total: sum of the rewards of the running episodes
     ids, taken = [0] * N, [[] for _ in range(N)]                    # the running episodes: number of their start and actions so far
 
     def start(i):
@@ -75,7 +83,7 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
         n_ep += 1
         ids[i], taken[i] = n_ep, []
         o = sim.reset(i, start_seed(c.seed, n_ep, "train_start"))
-        if len(sim._start) > 100:                                   # a stored start takes 0.9 MB and 4 ms to make again
+        if len(getattr(sim, "_start", ())) > 100:                                   # a stored start takes 0.9 MB and 4 ms to make again
             sim._start.clear()
         return o
 
@@ -89,7 +97,8 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
     def rebuild(i):
         o = sim.reset(i, start_seed(c.seed, ids[i], "train_start"))
         for a in taken[i]:
-            o = sim.step_chunk(i, a).obs
+            r = sim.step_chunk(i, a)
+            o, total[i] = r.obs, total[i] + getattr(r, "reward", 0.0)
         return o
 
     if resume and Path(resume).exists():
@@ -104,6 +113,7 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
     else:
         record()
         obs = np.stack([start(i) for i in range(N)])
+    unit = evals[0]["score"] / evals[0]["length"] * 100 if dense else 1.0
     while steps < c.budget:
         b = {q: [] for q in ("obs", "z", "rew", "disc", "term", "done", "nobs")}
         before = steps
@@ -115,9 +125,14 @@ def train(gen, sim, B, c: TrainConfig, save=None, log=lambda m: None, resume=Non
             for i in range(N):
                 r = sim.step_chunk(i, act[i, :he])
                 taken[i].append(act[i, :he].copy())
-                win = met(c.objective, sim, i, r)
-                wins.append(win)
-                R.append(c.gamma ** (r.steps - 1) * win); G.append(c.gamma ** r.steps); tm.append(r.success); dn.append(r.done)
+                if dense:
+                    total[i] += r.reward
+                    wins.append(total[i]); R.append(r.reward / unit); tm.append(r.fallen)
+                    total[i] *= not r.done
+                else:
+                    win = met(c.objective, sim, i, r)
+                    wins.append(win); R.append(c.gamma ** (r.steps - 1) * win); tm.append(r.success)
+                G.append(c.gamma ** r.steps); dn.append(r.done)
                 nobs.append(r.obs)
                 steps += r.steps
             if c.price:

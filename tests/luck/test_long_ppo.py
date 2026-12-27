@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from long_ppo import average, compare, setting  # noqa: E402
+from long_ppo import average, compare, final, setting, standardised  # noqa: E402
 
 
 def test_the_budget_leaves_out_the_last_evaluation():
@@ -32,3 +32,13 @@ def test_two_seeds_are_averaged_before_the_better_setting_is_chosen():
     m = average([a, b])
     assert m["p"]["rounds"] == (pytest.approx(0.7), pytest.approx(0.025)) and m["p"]["usual"][0] == pytest.approx(0.5)
     assert compare(m)["by_policy"]["p"]["best"] == "large"
+
+
+def test_returns_are_compared_in_standard_deviations():
+    r = compare(standardised(dict(p=dict(rounds=(3000.0, 30.0), usual=(2000.0, 40.0), large=(2500.0, 40.0))), dict(p=1000.0)))
+    assert r["value"] == pytest.approx(0.5) and r["se"] == pytest.approx(0.05) and r["passed"] and r["by_policy"]["p"]["best"] == "large"
+
+
+def test_error_of_the_last_evaluation():
+    assert final(dict(final=0.75, evals=[dict(outcomes="1101")]))[1] == pytest.approx(0.25)
+    assert final(dict(final=200.0, evals=[dict(outcomes=[100.0, 300.0])]))[1] == pytest.approx(100.0)

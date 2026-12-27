@@ -1,0 +1,75 @@
+{
+ "name": "y12_ppo_more",
+ "stage": "confirmatory",
+ "seeds": [
+  412,
+  413
+ ],
+ "frozen": "x1_noise_treatments",
+ "resume": true,
+ "train": {
+  "eval_episodes": 400
+ },
+ "settings": {
+  "lift_dppo_e8000__usual": {
+   "policy": "lift_dppo_e8000",
+   "train": {
+    "budget": 1065649,
+    "eval_every": 177609
+   }
+  },
+  "lift_dppo_e8000__large": {
+   "policy": "lift_dppo_e8000",
+   "train": {
+    "budget": 1065649,
+    "eval_every": 177609,
+    "decisions_per_update": 1344,
+    "minibatch": 336,
+    "target_kl": 0.00455
+   }
+  },
+  "walker2d__usual": {
+   "policy": "walker2d",
+   "train": {
+    "budget": 9422284,
+    "eval_every": 1570381
+   },
+   "objective": "return"
+  },
+  "walker2d__large": {
+   "policy": "walker2d",
+   "train": {
+    "budget": 9422284,
+    "eval_every": 1570381,
+    "decisions_per_update": 11776,
+    "minibatch": 2944,
+    "target_kl": 0.00102
+   },
+   "objective": "return"
+  },
+  "halfcheetah__usual": {
+   "policy": "halfcheetah",
+   "train": {
+    "budget": 12288000,
+    "eval_every": 2048000
+   },
+   "objective": "return"
+  },
+  "halfcheetah__large": {
+   "policy": "halfcheetah",
+   "train": {
+    "budget": 12288000,
+    "eval_every": 2048000,
+    "decisions_per_update": 15360,
+    "minibatch": 3840,
+    "target_kl": 0.0006
+   },
+   "objective": "return"
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  }
+ }
+}
