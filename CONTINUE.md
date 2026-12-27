@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-26, 22:40 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 01:35 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-060) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-061) - read this part first
 
 **Idea (D-056), title "You Can Only Steer What You Can Predict".** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
 change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. PPO spends updates x limit x decisions nats, whether it gains or not. A steered policy is a
@@ -14,16 +14,16 @@ frozen policy again, so measuring and small predicted steps can be repeated (rou
 - **Y7 is complete, H9 and H10 pass** (`results/y7_rounds.json`): nine held-back policies in rounds; the first group of six gains 0.55 standard deviations. Y8, first group: six rounds beat one large step on all six.
 - H1 to H5 were judged from the frozen git worktree `/home/user/reframe_y` (commit 0165eee; do not edit it). **H1, H2, H4, H6, H7 and H8 pass, H3 and H5 fail.**
 - X18, rounds on three opened policies: Can 41 to 88%, Hopper 1,156 to 1,656, Square 51 to 58%; predicted and measured steps correlate at 0.90.
-- **Running: Y9** (H11), PPO with the simulator steps of the rounds, since 22:38 UTC, about 4.5 hours. The second computation of the law (`scripts/recheck_law.py`) runs beside it at the lowest priority.
-- The paper is drafted completely; its texts are not in `paper/` yet, because the sections on rounds wait for Y7 to Y9. A draft was sent to the owner on 26 Dec, 13:00 UTC.
+- **Y9 is complete, H11 passes** (`results/y9_long_ppo.json`): six rounds end 12.8 points (standard error 1.1) above the better of two PPO settings with as many simulator steps, averaged over Lift e5000, Can ph and Can mh. PPO is 1.3 points better on Lift.
+- **The paper is complete in `paper/`** (`make -C paper figures`, `make -C paper`): 8 pages, every number in `claim_manifest.json`. A copy went to the owner on 27 Dec. One sentence in the AI statement is for the owner. `docs/phase3/GUIDE.md` helps to explain and defend it.
+- **Running** (D-061): Y10, the rounds on the first group with a second seed (H12). Beside it Y8, second group, and the second computation of the law (12 of 14 policies done; Transport is left).
 
 **Next action** (repeat a command until every file exists; all scripts skip what is finished)
 
-1. Y9: `python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4`, then `python scripts/long_ppo.py judge configs/phase3/y7_rounds.json` judges H11.
-2. Y8, second group, when cores are free: `python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 2`.
-3. Log both in `EXPERIMENTS.md`.
-4. `nice -n 19 python scripts/recheck_law.py configs/phase3/y2_law.json` until `results/recheck/y2_law.json` exists.
-5. Numbers, tables and figures (`scripts/paper_numbers.py`, `scripts/figures/`), finish the paper, `README.md` for phase three.
+1. Y10: `python scripts/path.py configs/phase3/y10_repeat.json run --workers 4`, then `python scripts/rounds_judge.py configs/phase3/y10_repeat.json` judges H12.
+2. Y11: `python scripts/train_matrix.py configs/phase3/y11_long_ppo_repeat.json --workers 4`, then `python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json`.
+3. Y8, second group: `python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 1`. Second computation: `python scripts/recheck_law.py configs/phase3/y2_law.json` until `results/recheck/y2_law.json` exists.
+4. Log the outcomes in `EXPERIMENTS.md`; put the second seed into the paper (the averages of both seeds, as D-061 says) and send the updated version.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
 

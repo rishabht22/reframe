@@ -10,8 +10,8 @@ policy itself stays frozen. It works very well on some policies and ruins others
 3. What reinforcement learning *spends* is the number of updates times the KL limit times the decisions per episode, because its updates form a random walk where the outcome cannot be predicted.
 4. A steered policy is a frozen policy again, so one can record, fit, take a small predicted step, and repeat until nothing can be predicted any more.
 
-**Status:** the experiments of this phase are registered one by one with a pass rule before they run. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every run with its outcome, including the predictions that
-failed, `RESEARCH_PLAN.md` (section 10) the protocol, `DECISIONS.md` (from D-055) the reasons, and `docs/phase3/THEORY.md` the theory in plain steps. All results are from simulation, with 18 released policies for RoboMimic
+**Status:** the paper is complete in `paper/`; a repetition with a second seed is running. Every experiment was registered with a pass rule before it ran. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every run with its outcome, including the predictions that
+failed, `RESEARCH_PLAN.md` (section 10) the protocol, `DECISIONS.md` (from D-055) the reasons, `docs/phase3/THEORY.md` the theory in plain steps, and `docs/phase3/GUIDE.md` a guide to explaining it. All results are from simulation, with 18 released policies for RoboMimic
 manipulation and locomotion.
 
 Earlier phases are kept: the second paper, on which noise directions to steer, is in `paper/phase_two/` with its own `README.md`; the first phase is in `docs/legacy/`. `REFRAME_REDESIGN.md` is the owner's specification.

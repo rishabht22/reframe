@@ -136,3 +136,10 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - X18: steering in rounds takes Can e5000 from 41 to 88%, Hopper from 1,156 to 1,656 and Square td100 from 51 to 58%, every step predicted beforehand (correlation 0.90, slope 0.90).
 - D-060 registers rounds on nine held-back policies (Y7), a control with one big step (Y8) and PPO with equally many simulator steps (Y9). Y7 started at 12:58 UTC, hung in a worker pool at 13:05 and went on at 13:17.
 - A complete draft of the new paper went to the owner.
+- Y7 finished at 22:19 UTC: H9 and H10 pass. Six held-back policies gain 0.55 standard deviations in six rounds, 0.34 more than in one. Y8: rounds beat one large step on all six.
+- D-061 registers a second seed for the rounds and the long PPO runs, before any result of Y9.
+
+### 2026-12-27
+
+- Y9 finished at 01:30 UTC: H11 passes. Rounds end 12.8 points above PPO with the same simulator steps, averaged over three policies; PPO is 1.3 points better on Lift e5000 and far behind on both Can policies.
+- The paper of phase three is complete in `paper/`, and `docs/phase3/GUIDE.md` explains it for its author.
