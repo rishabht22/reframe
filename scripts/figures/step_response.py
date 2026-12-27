@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gain of one step as a function of its size, measured and predicted by the law (results of scripts/step_response.py).
 
-    python scripts/figures/step_response.py [--per-r2 2000] [--out paper/figures/step_response.pdf] [--png]
+    python scripts/figures/step_response.py [--per-r2 5000] [--out paper/figures/step_response.pdf] [--png]
 """
 import argparse
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[2]), str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parent)]
 import numpy as np  # noqa: E402
-from style import INK, MUTED, PAGE, plt  # noqa: E402
+from style import MUTED, PAGE, plt  # noqa: E402
 
 from reframe.luck.law import predicted, predicted_score  # noqa: E402
 from reframe.paths import REPO  # noqa: E402
@@ -27,9 +27,9 @@ def chosen(d, per_r2):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--per-r2", type=float, default=2000); ap.add_argument("--results", default="results/x40_step_response"); ap.add_argument("--out", default="paper/figures/step_response.pdf"); ap.add_argument("--png", action="store_true")
+    ap.add_argument("--per-r2", type=float, default=5000); ap.add_argument("--results", default="results/x40_step_response"); ap.add_argument("--out", default="paper/figures/step_response.pdf"); ap.add_argument("--png", action="store_true")
     a = ap.parse_args()
-    fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.75), gridspec_kw=dict(wspace=0.28))
+    fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.75), gridspec_kw=dict(wspace=0.36))
     pos = np.log1p
     for ax, (p, title) in zip(axes, PANELS):
         D = sorted((json.loads(f.read_text()) for f in (REPO / a.results).glob(f"{p}__q*.json")), key=lambda d: d["iteration"])
@@ -44,8 +44,8 @@ def main():
             ax.errorbar(pos(x), y, e, color=c, marker="os"[d["iteration"] > 0], markeredgecolor="white", markeredgewidth=0.5, elinewidth=0.8)
             b = chosen(d, a.per_r2)
             ax.annotate("", (pos(b), np.interp(pos(b), pos(x), y)), xytext=(0, -13), textcoords="offset points", arrowprops=dict(arrowstyle="-|>", color=c, linewidth=0.9, shrinkA=0, shrinkB=3, mutation_scale=6))
-            j = len(x) - 1
-            ax.annotate(f"iteration {d['iteration'] + 1}", (pos(x[j]), y[j]), xytext=(4, 0), textcoords="offset points", va="center", fontsize=6, color=INK, annotation_clip=False)
+        ax.legend([plt.Line2D([], [], color=c, marker="os"[d["iteration"] > 0], markeredgecolor="white", markeredgewidth=0.5) for d, c in zip(D, COLOR)][::-1], [f"iteration {d['iteration'] + 1}" for d in D][::-1],
+                  loc="lower left" if p != "hopper" else "upper left", frameon=False, fontsize=6.5, borderaxespad=0.2)
         ax.set_title(title); ax.set_xticks(pos(np.array([0, 3, 12, 50, 200]))); ax.set_xticklabels(["0", "3", "12", "50", "200"]); ax.set_xlabel("Step size (nats)")
         ax.set_ylabel("Success (%)" if p != "hopper" else "Return")
         if p != "hopper":
