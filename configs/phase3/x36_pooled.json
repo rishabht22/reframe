@@ -1,0 +1,41 @@
+{
+ "name": "x36_pooled",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "square_dsrl_td100_e3000",
+  "hopper",
+  "can_dppo_e5000",
+  "can_dppo_e8000"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 16,
+  "folds": 4,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "pooled": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 12,
+   "per_r2": 480,
+   "pool": 4
+  },
+  "fixed3": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 3
+  }
+ }
+}

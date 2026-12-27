@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from iterate import budget  # noqa: E402
+from iterate import budget, pooled_efficiency  # noqa: E402
 
 MANY = 10 ** 9
 
@@ -38,3 +38,23 @@ def test_average_step_without_a_signal():
     s = dict(nats=1e9, per_r2=480)
     assert np.mean([budget(s, np.sign(q) * q * q, MANY, 1) for q in r]) == pytest.approx(480 / (2 * N), rel=0.05)
     assert np.mean([budget(s, np.sign(q) * q * q, N, 1) for q in r]) == pytest.approx(0.242 * 480 / N, rel=0.05)
+
+
+def test_pooled_efficiency():
+    F = [0.5, 0.8, 0.95]
+    assert pooled_efficiency([], 0.04, 200, 0.8, F) == (pytest.approx(0.04), 200) and pooled_efficiency([], -0.04, 200, 0.8, F)[0] == pytest.approx(-0.04)
+    hist = [dict(r2=0.09, r2s=[0.0, 0.01, 0.09], rollouts=100), dict(r2=-0.04, r2s=[-0.04], rollouts=300)]      # correlations of the estimate 0.8: 0.1 and -0.2
+    r2, n = pooled_efficiency(hist, 0.09, 400, 0.8, F)
+    assert n == 800 and r2 == pytest.approx(((0.1 * 100 - 0.2 * 300 + 0.3 * 400) / 800) ** 2)
+
+
+def test_pooling_finds_a_weak_signal():
+    """A correlation of 0.08 with 220 rollouts per iteration: one iteration often gives no step at all, four rarely do."""
+    g, N, m = np.random.default_rng(1), 220, 4
+    s = dict(nats=12, per_r2=480)
+    r = 0.08 + g.normal(size=(4000, m)) / N ** 0.5
+    sq = lambda v: float(np.sign(v) * v * v)  # noqa: E731
+    one = np.array([budget(s, sq(q[-1]), N, 1) for q in r])
+    four = np.array([budget(s, *pooled_efficiency([dict(r2=sq(v), r2s=[sq(v)], rollouts=N) for v in q[:-1]], sq(q[-1]), N, 0.8, [0.5, 0.8, 0.95]), 1) for q in r])
+    best = 480 * 0.08 ** 2
+    assert (one == 0).mean() > 0.35 and (four == 0).mean() < 0.12 and np.abs(four - best).mean() < 0.65 * np.abs(one - best).mean()

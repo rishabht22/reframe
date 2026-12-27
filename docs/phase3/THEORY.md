@@ -147,6 +147,9 @@ smaller and so is the step: there is almost nothing left to gain. For returns th
 `R2` is estimated by cross-validation on the newest `N` rollouts and counts as zero when the correlation is negative. Without any signal, the squared correlation of `N` rollouts is `1/N` on average. We subtract it. The average step
 without a signal is then `0.24 k / N`: 0.6 nats for 200 rollouts, instead of 12 with a fixed step.
 
+**Pooling.** A weak signal cannot be seen in one iteration: with 220 rollouts the standard error of a correlation is 0.07, and an efficiency of 0.005 is a correlation of 0.07. We therefore average the correlation over the newest four
+iterations and square the average; `N` is then the number of all their rollouts. The controller changes little from one iteration to the next, so the four correlations estimate almost the same quantity.
+
 **The cost of the step itself.** The shift `lam g` costs exactly `lam^2 |g|^2 / 2`. It must not be estimated from the candidates: once earlier changes make the selection prefer one candidate strongly, the others no longer show how far a
 shift moves the noise, and the estimate is too low (by a factor of two in late iterations on Can and Hopper). Only the cost of the new selection is computed from them.
 
