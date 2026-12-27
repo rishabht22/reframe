@@ -178,6 +178,24 @@ In the step rule, `E[estimate^2] = r^2 + e^2`, so `e^2` replaces `1/N`.
 ones only wastes data. We give the networks one more input: the average score of the controller that made the rollout. They learn from all rollouts how values rise with it, and are then asked for the newest controller. In iteration 3 of
 X38 on Hopper this explains 82% instead of 63% of the variance of the return still to come.
 
+## 12. Every nat of distance must pay (X42, X43)
+
+The step rule of section 10 charges the distance from the current controller. But a controller is the sum of the critics of all iterations. Each critic starts from the previous one, so their errors point in the same direction and add up.
+On Square td100 in X39, steps of 64 nats in total moved the controller 222 nats away from the frozen policy, and success fell from 78% to 64%. Halving all weights afterwards (53 nats) brought it back to 82%.
+
+So the distance from the frozen policy gets the same charge `b` per nat. Let `Phi = log(pi_k / pi_0)` be the log-ratio of the current controller and the frozen policy, and `A` the critic. The next controller maximises, in every state,
+
+`E_new[A] - b' KL(new, pi_k) - b KL(new, pi_0)`.
+
+This is a standard problem: the maximum of `E_new[f] - (b + b') KL(new, pi)`-type objectives is an exponential reweighting. Its solution is
+
+`log(new / pi_0) = (b' Phi + A) / (b' + b) = (1 - lam b) Phi + lam A`, with `lam = 1 / (b' + b)`.
+
+*Check:* the objective is `E_new[A + b' Phi] - (b + b') KL(new, pi_0)`, because `KL(new, pi_k) = KL(new, pi_0) - E_new[Phi]`. Its maximum is `new = pi_0 exp((A + b' Phi) / (b + b'))` up to a constant.
+
+What this means: old critics fade by the factor `1 - lam b`, and the process stops moving when `A = b Phi`, which is when no further nat pays. `b` is the constant of section 10. We do not choose `b'` but the size of the step, `c = k R2 Var(y) / Var_0(y)`
+nats, and that fixes `lam`. Without evidence (`R2 = 0`) nothing changes at all.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.
