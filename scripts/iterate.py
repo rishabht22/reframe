@@ -27,6 +27,11 @@ import numpy as np  # noqa: E402
 from path import spread, table  # noqa: E402
 
 
+def certain(p, r2):
+    """The budget at which the law predicts success in every rollout: p + sqrt(2 c r2 p (1 - p)) = 1.  A larger step cannot be justified by the law."""
+    return (1 - p) / (2 * p * r2) if r2 > 0 and p > 0 else float("inf")
+
+
 def budget(s, r2, n, variance, noise=None):
     """Nats of the next change, from its cross-validated efficiency with ``n`` rollouts and the variance of their outcome relative to that of the frozen policy.  ``noise``: average of the estimate without any signal, 1 / n for the
     squared correlation over n rollouts."""

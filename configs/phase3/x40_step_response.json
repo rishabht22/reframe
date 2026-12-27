@@ -1,0 +1,9 @@
+{
+ "name": "x40_step_response",
+ "stage": "exploratory",
+ "seed": 352,
+ "run": "artifacts/phase3/x39_knows/{policy}__k2000__s351",
+ "points": [["can_dppo_e5000", 0], ["hopper", 2], ["square_dsrl_td100_e3000", 0], ["can_dppo_e5000", 1], ["hopper", 0], ["square_dsrl_td100_e3000", 2]],
+ "nats": [0, 3, 12, 50, 200],
+ "rollouts": {"can_dppo_e5000": 400, "square_dsrl_td100_e3000": 400, "hopper": 200}
+}
