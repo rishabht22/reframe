@@ -792,4 +792,5 @@ Entries above this line belong to the first phase and are not edited. They bind 
 
 - Date: 2026-12-27, 03:51 UTC. The owner asked for a title like those of most ICML papers.
 - **"An Efficiency Law for Noise Steering of Pretrained Diffusion Policies"** replaces the working title "You Can Only Steer What You Can Predict" of D-056. It names the main result (the law) and what it is about. The old title stays in the text as the short form of the idea.
+- 03:52 UTC, on the owner's advice: **"An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies"**, because all policies control (simulated) robots and the title should not promise more.
 - Status: active

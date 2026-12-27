@@ -7,11 +7,11 @@
 \input{numbers}                                         % every number of the text, written by scripts/paper_numbers.py
 % Marks text that waits for the authors. The paper is not finished while any of these remain.
 \newcommand{\pending}[1]{\textcolor{red}{[Pending: #1]}}
-\icmltitlerunning{An Efficiency Law for Noise Steering of Pretrained Diffusion Policies}
+\icmltitlerunning{An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies}
 
 \begin{document}
 \twocolumn[
-\icmltitle{An Efficiency Law for Noise Steering of Pretrained Diffusion Policies}
+\icmltitle{An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies}
 \begin{icmlauthorlist}
 \icmlauthor{Anonymous Author}{anon}
 \end{icmlauthorlist}
@@ -23,7 +23,7 @@
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-A pretrained diffusion policy can succeed or fail from exactly the same start, depending on the random noise it draws. Controllers that choose this noise improve some frozen policies a lot and ruin others, and so far one has to train them to find out. We show that two quantities decide this, and that both are known before training: what a nat of change \emph{buys}, the efficiency of a controller, is the squared correlation between
+A robot that runs a pretrained diffusion policy can succeed or fail from exactly the same start, depending on the random noise that the policy draws. Controllers that choose this noise improve some frozen policies a lot and ruin others, and so far one has to train them to find out. We show that two quantities decide this, and that both are known before training: what a nat of change \emph{buys}, the efficiency of a controller, is the squared correlation between
 the controller's score and the outcome on recorded episodes of the frozen policy, and what reinforcement learning \emph{spends} is the number of updates times the KL limit times the decisions per episode, because its updates form a random walk where the outcome cannot be predicted. On 14 policies kept back for a preregistered test, the gains predicted for \LawHeldOneN{} controllers correlate with the measured
 ones at \LawHeldOneCorrelation, and PPO, which improves one of eight policies and damages others, pays the predicted cost. A steered policy is a frozen policy again, so the measurement can be repeated: with six rounds of recording, fitting and a small predicted step, six held-back policies gain \PathGain{} standard deviations on average, for example from \PathCanMhFrom{} to \PathCanMhTo{} percent success on a policy on which PPO with as many simulator steps ends at \LongCanMhBest.
 

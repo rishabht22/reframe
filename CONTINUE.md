@@ -4,7 +4,7 @@ Updated 2026-12-27, 01:35 UTC. Read this first after an interruption, then act o
 
 ## Phase three (since 2026-12-25, D-055 to D-061) - read this part first
 
-**Idea (D-056), title "An Efficiency Law for Noise Steering of Pretrained Diffusion Policies" (D-062; before: "You Can Only Steer What You Can Predict").** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
+**Idea (D-056), title "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062; before: "You Can Only Steer What You Can Predict").** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
 change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. PPO spends updates x limit x decisions nats, whether it gains or not. A steered policy is a
 frozen policy again, so measuring and small predicted steps can be repeated (rounds). Proofs in plain steps: `docs/phase3/THEORY.md`. The finished paper of phase two is in `paper/phase_two/`.
 
