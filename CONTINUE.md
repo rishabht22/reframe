@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-27, 11:50 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 15:25 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-068) - read this part first
 
@@ -17,18 +17,21 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - **Version 3, "select" (D-068): in every decision the frozen policy proposes 32 action chunks and a critic chooses.** X27 had a flaw (inputs of the value networks not standardised) and was stopped. X29 is the corrected version:
   Can e5000 43% to 98% after 0.85 million simulator steps, Can e8000 79% to 99% after 0.55 million, Square td100 49% to 72% after 0.90 million (still rising), Hopper 1,174 to 2,100 after 2.8 million. All four paused, they resume.
 - X28: the DSRL variant that its authors use for these tasks (DSRL-NA, `reframe/luck/dsrl_na.py`) on Hopper and Can e5000. **On Hopper it is much faster than our method: 2,593 after 0.2 million steps** (ours: about 2,080 after 0.6 million).
-- X30 (iterations of 64,000 steps, critic trained further) and X31 (12 or 40 instead of 3 nats per iteration) try to close this gap. An offline test compares the critic with one learned by temporal differences.
+- **Version 4 (candidate for the final algorithm):** as version 3, and the 32 noise vectors are drawn around a learned mean (`shift`), iterations of 64,000 simulator steps, the critic is trained further, and **the efficiency sets the size of
+  every step** (`per_r2`, THEORY.md section 10). X32 (always 12 nats) rises fast and then loses. X33 (first version of the step rule) had three flaws and was stopped. **X35 is the corrected version and is running** (seed 350).
+- The DSRL baseline on Can was unfair: its training episodes ended at success, those of its authors do not. Corrected (`to_limit`); X34 repeats it on Can e5000 (seed 349, running). On Hopper nothing changes (X28, resumes as job `x28_hopper_b`).
 - X22 (SAC variant of DSRL on Can e5000) paused: it stays below the frozen policy so far. X24 was stopped (reuse with a mean shift levels off at 84 to 86%).
 - Paused, all with version 1: Y10 (second seed, H12), Y11 (long PPO, second seed, stopped at 05:13 UTC), Y12 (PPO on three more policies, H13), Y13 (camera policies, H14 and H15; nothing has run).
 
 **Next action**
 
-1. Finish the algorithm on the development policies only (Can e5000, Can e8000, Square td100, Hopper): X30 and X31, then the kind of critic for robots with many decisions per rollout.
-2. Freeze it, register it (H16 onwards, D-069, stage Y14, new seeds) and run it on the held-out policies, with PPO and the DSRL-style baseline at equal simulator steps. Version 1 becomes an ablation.
+1. Let X35 finish on the four development policies and X34 on Can. Choose the step rule by the registered criterion in `EXPERIMENTS.md`.
+2. Freeze the algorithm (D-069) and register H16 onwards and stage Y14: nine held-out policies, new seeds, equal simulator steps for our method, PPO (two variants) and the DSRL-style baseline. Version 1 becomes an ablation.
 3. Then the camera policies with the final algorithm (record the change of Y13 before it runs), Y11 and Y12 as far as they are needed for the PPO columns.
-4. Log every outcome in `EXPERIMENTS.md`, rewrite the paper around the final algorithm (`make -C paper figures`, `make -C paper`), run all tests, and send the new version.
+4. Log every outcome in `EXPERIMENTS.md`. Rewrite the paper around the final algorithm: `paper/method.tex` is the draft of the new method section, `scripts/curves.py` draws the learning curves. Then `make -C paper figures`, `make -C paper`,
+   all tests, and send the new version.
 
-Commands: `python scripts/iterate.py configs/phase3/x30_select.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x28_dsrl_na.json --settings S`; for the paused
+Commands: `python scripts/iterate.py configs/phase3/x35_step_rule.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
 stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
