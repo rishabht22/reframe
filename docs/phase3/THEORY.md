@@ -120,6 +120,28 @@ later states (the value function is therefore fitted to the newest rollouts) and
 **Which advantage estimate?** Generalised advantage estimation has a factor between 0 (look one decision ahead and trust the value function) and 1 (use the outcome of the rollout). The best factor is 0.5 on Can and 0.95 on Hopper.
 The efficiency on held-out rollouts compares them without any new rollout, and by section 3 the one with the highest efficiency has the largest expected gain.
 
+**The limit of `log n`, and how to remove it for the linear part.** With 32 candidates a decision can change by at most 3.5 nats. In the runs on Hopper this limit was reached: with steps of 12 nats the score stopped near 2,100. Split
+the critic into a part on the action and a part that is linear in the noise, `Q = q(s, a) + g(s) . x`. The controller we want has the density `N(x; 0, I) exp(sum lam_k q_k + G . x)` with `G = sum lam_k g_k`. Because
+
+`N(x; 0, I) exp(G . x) = N(x; G, I) exp(|G|^2 / 2)`,
+
+drawing the proposals from `N(G, I)` instead of `N(0, I)` applies the linear part exactly, for any number of candidates, at the cost `|G|^2 / 2`. The selection then only has to apply `q`. A mean shift (all of `q` is zero) and selection
+(`g` is zero) are the two special cases. Tested in `tests/luck/test_select.py`.
+
+## 10. How large should a step be?
+
+By section 3 a step of `c` nats gains `sd sqrt(2 c R2)`, where `sd` is the standard deviation of the outcome. The first nats of a step gain the most, and without evidence (`R2 = 0`) a step gains nothing. But it is not free: the
+controller moves away from the frozen policy in a random direction (section 8), and far away the frozen policy produces bad actions.
+
+Suppose every nat must bring at least a gain of `b`. Then the best step maximises `sd sqrt(2 c R2) - b c`. Setting the derivative to zero, `sd sqrt(R2 / (2 c)) = b`, gives
+
+`c = k R2` with `k = sd^2 / (2 b^2)`.
+
+So **the best step is proportional to the efficiency.** We use `k = 480` and at most 12 nats. This means `b = sd / 31`: for a policy that succeeds half of the time, a nat must bring at least 1.6 percentage points.
+
+`R2` is estimated by cross-validation on the newest `N` rollouts and counts as zero when the correlation is negative. Without any signal, the squared correlation of `N` rollouts is `1/N` on average, and half of the time the sign is
+negative. The average step without a signal is therefore `k / (2 N)`: 1.2 nats for 200 rollouts, instead of 12 with a fixed step.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.

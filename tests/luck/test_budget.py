@@ -23,3 +23,12 @@ def test_the_step_maximises_gain_minus_cost(r2):
 
 def test_limits():
     assert budget(dict(nats=12, per_r2=480), 0.5) == 12 and budget(dict(nats=12, per_r2=480), -0.02) == 0
+
+
+def test_average_step_without_a_signal():
+    """Outcome and critic are independent: the average step is k / (2 N)."""
+    g, N = np.random.default_rng(0), 200
+    y, z = g.normal(size=(20000, N)), g.normal(size=(20000, N))
+    y, z = y - y.mean(1, keepdims=True), z - z.mean(1, keepdims=True)
+    r = (y * z).sum(1) / np.sqrt((y ** 2).sum(1) * (z ** 2).sum(1))
+    assert np.mean([budget(dict(nats=1e9, per_r2=480), np.sign(q) * q * q) for q in r]) == pytest.approx(480 / (2 * N), rel=0.05)
