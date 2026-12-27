@@ -1,0 +1,1974 @@
+{
+ "schema": "Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status.",
+ "phase_two_manifest": "paper/phase_two/claim_manifest.json",
+ "claims": [
+  {
+   "id": "NPolicies",
+   "text": "Number of released policies",
+   "value": "18",
+   "source": "reframe/generators/registry.py",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DimLow",
+   "text": "Smallest noise dimension",
+   "value": "7",
+   "source": "reframe/generators/registry.py",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DimHigh",
+   "text": "Largest noise dimension",
+   "value": "224",
+   "source": "reframe/generators/registry.py",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NStarts",
+   "text": "Recordings: starts or repeats",
+   "value": "128",
+   "source": "configs/phase3/y1_recordings.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NRepeats",
+   "text": "Recordings: starts or repeats",
+   "value": "24",
+   "source": "configs/phase3/y1_recordings.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NRepeatsTransport",
+   "text": "Recordings: starts or repeats",
+   "value": "10",
+   "source": "configs/phase3/y1_recordings.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NRepeatsLoco",
+   "text": "Recordings: starts or repeats",
+   "value": "32",
+   "source": "configs/phase3/y1_recordings.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DataAllEta",
+   "text": "Fitted efficiency with unlimited data, Can e5000, all",
+   "value": "0.37",
+   "source": "results/x9_data/can_dppo_e5000.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DataAllSize",
+   "text": "Fitted number of parameters, Can e5000, all",
+   "value": "5,339",
+   "source": "results/x9_data/can_dppo_e5000.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DataFourEta",
+   "text": "Fitted efficiency with unlimited data, Can e5000, balanced4",
+   "value": "0.07",
+   "source": "results/x9_data/can_dppo_e5000.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DataFourSize",
+   "text": "Fitted number of parameters, Can e5000, balanced4",
+   "value": "51",
+   "source": "results/x9_data/can_dppo_e5000.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevOneCorrelation",
+   "text": "Law, Dev, 1 nat: correlation",
+   "value": "0.96",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevOneSlope",
+   "text": "Law, Dev, 1 nat: slope",
+   "value": "0.91",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevOneRmsError",
+   "text": "Law, Dev, 1 nat: rms_error",
+   "value": "0.036",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevOneChance",
+   "text": "Law, Dev, 1 nat: chance",
+   "value": "0.048",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevOneN",
+   "text": "Law, Dev, 1 nat: n",
+   "value": "23",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevThreeCorrelation",
+   "text": "Law, Dev, 3 nat: correlation",
+   "value": "0.95",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevThreeSlope",
+   "text": "Law, Dev, 3 nat: slope",
+   "value": "0.74",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevThreeRmsError",
+   "text": "Law, Dev, 3 nat: rms_error",
+   "value": "0.106",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevThreeChance",
+   "text": "Law, Dev, 3 nat: chance",
+   "value": "0.051",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawDevThreeN",
+   "text": "Law, Dev, 3 nat: n",
+   "value": "23",
+   "source": "results/x10_deploy, results/x12_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldOneCorrelation",
+   "text": "Law, Held, 1 nat: correlation",
+   "value": "0.76",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldOneSlope",
+   "text": "Law, Held, 1 nat: slope",
+   "value": "0.76",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldOneRmsError",
+   "text": "Law, Held, 1 nat: rms_error",
+   "value": "0.068",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldOneChance",
+   "text": "Law, Held, 1 nat: chance",
+   "value": "0.061",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldOneN",
+   "text": "Law, Held, 1 nat: n",
+   "value": "82",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldThreeCorrelation",
+   "text": "Law, Held, 3 nat: correlation",
+   "value": "0.83",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldThreeSlope",
+   "text": "Law, Held, 3 nat: slope",
+   "value": "0.75",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldThreeRmsError",
+   "text": "Law, Held, 3 nat: rms_error",
+   "value": "0.081",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldThreeChance",
+   "text": "Law, Held, 3 nat: chance",
+   "value": "0.063",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawHeldThreeN",
+   "text": "Law, Held, 3 nat: n",
+   "value": "82",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawOneNoLiftCorrelation",
+   "text": "Law, held back without Lift e5000, 1 nat: correlation (post hoc)",
+   "value": "0.57",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawOneNoLiftSlope",
+   "text": "Law, held back without Lift e5000, 1 nat: slope (post hoc)",
+   "value": "0.77",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawOneCeiling",
+   "text": "Average correlation at 1 nat if the law were exact and only the test episodes were noisy (82 controllers, post hoc)",
+   "value": "0.86",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawOneCeilingNoLift",
+   "text": "Average correlation at 1 nat if the law were exact and only the test episodes were noisy (76 controllers, post hoc)",
+   "value": "0.71",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawThreeNoLiftCorrelation",
+   "text": "Law, held back without Lift e5000, 3 nat: correlation (post hoc)",
+   "value": "0.69",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawThreeNoLiftSlope",
+   "text": "Law, held back without Lift e5000, 3 nat: slope (post hoc)",
+   "value": "0.68",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawThreeCeiling",
+   "text": "Average correlation at 3 nat if the law were exact and only the test episodes were noisy (82 controllers, post hoc)",
+   "value": "0.90",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LawThreeCeilingNoLift",
+   "text": "Average correlation at 3 nat if the law were exact and only the test episodes were noisy (76 controllers, post hoc)",
+   "value": "0.84",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FrozenLow",
+   "text": "Lowest frozen success",
+   "value": "2\\%",
+   "source": "results/y2_law, results/x10_rehearsal",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "FrozenHigh",
+   "text": "Highest frozen success",
+   "value": "93\\%",
+   "source": "results/y2_law, results/x10_rehearsal",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "StartBelowHalf",
+   "text": "Held-back policies whose start share is below one half",
+   "value": "12",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "StartOf",
+   "text": "Held-back policies with a success rate",
+   "value": "12",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "StartMedian",
+   "text": "Start share, percent",
+   "value": "22",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "StartLow",
+   "text": "Start share, percent",
+   "value": "1",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "StartHigh",
+   "text": "Start share, percent",
+   "value": "46",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PriceMedian",
+   "text": "Median over held-back policies of the average price",
+   "value": "1.0",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PriceHigh",
+   "text": "Highest average price",
+   "value": "2.2",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NeverMedian",
+   "text": "Median share of starts without a success, percent",
+   "value": "6",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "NeverHigh",
+   "text": "Largest share of starts without a success, percent",
+   "value": "83",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EffLow",
+   "text": "Lowest best efficiency, percent",
+   "value": "0.0",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "EffHigh",
+   "text": "Highest best efficiency, percent",
+   "value": "21.0",
+   "source": "results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainRho",
+   "text": "Rank correlation of efficiency and gain of PPO",
+   "value": "0.06",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainRhoFrozen",
+   "text": "Rank correlation of frozen success and gain of PPO",
+   "value": "0.14",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainRhoRoom",
+   "text": "Rank correlation of room for improvement and gain of PPO",
+   "value": "-0.14",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainRhoStart",
+   "text": "Rank correlation of start share and gain of PPO",
+   "value": "-0.55",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainRuns",
+   "text": "Training runs",
+   "value": "32",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainNats",
+   "text": "Median cost of a trained controller, nats per episode",
+   "value": "137",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainUsed",
+   "text": "Median share of these nats that its success needs, percent",
+   "value": "0.0",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainUsedHigh",
+   "text": "Highest such share, percent",
+   "value": "0.5",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainLiftStart",
+   "text": "PPO on Lift e5000, start, percent",
+   "value": "76",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainCanStart",
+   "text": "PPO on Can mh, start, percent",
+   "value": "54",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainLiftFinal",
+   "text": "PPO on Lift e5000, final, percent",
+   "value": "97",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainCanFinal",
+   "text": "PPO on Can mh, final, percent",
+   "value": "26",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainOthersBest",
+   "text": "Largest change of success on the seven other policies, percentage points",
+   "value": "1",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "TrainLost",
+   "text": "Policies that lose more than three percentage points on average",
+   "value": "3",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickGain",
+   "text": "Gain of the judge with the highest efficiency at 3 nats, standard deviations",
+   "value": "0.12",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickGainLow",
+   "text": "Gain of the judge with the highest efficiency at 3 nats, standard deviations",
+   "value": "0.04",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickGainHigh",
+   "text": "Gain of the judge with the highest efficiency at 3 nats, standard deviations",
+   "value": "0.20",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickWorst",
+   "text": "Gain of the judge with the highest efficiency at 3 nats, standard deviations",
+   "value": "-0.11",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickAlwaysShift",
+   "text": "Mean gain at 3 nats if the judge were always: shift",
+   "value": "0.12",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickAlwaysAction",
+   "text": "Mean gain at 3 nats if the judge were always: action",
+   "value": "0.10",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickAlwaysFour",
+   "text": "Mean gain at 3 nats if the judge were always: shift_balanced4",
+   "value": "0.06",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickAlwaysConstant",
+   "text": "Mean gain at 3 nats if the judge were always: constant",
+   "value": "0.05",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickFirstSix",
+   "text": "Mean gain of the six policies with the highest efficiency (post hoc)",
+   "value": "0.26",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickOthers",
+   "text": "Mean gain of the other eight (post hoc)",
+   "value": "0.01",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PickRho",
+   "text": "Rank correlation over policies of highest efficiency and gain at 3 nats (post hoc)",
+   "value": "0.77",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfBest",
+   "text": "Largest gain of half noise, standard deviations (HalfCheetah)",
+   "value": "1.4",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfWorst",
+   "text": "Largest loss of half noise, standard deviations (Lift e5000)",
+   "value": "0.9",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfWorstFrozen",
+   "text": "Lift e5000, frozen, percent",
+   "value": "79",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfWorstScore",
+   "text": "Lift e5000, half noise, percent",
+   "value": "40",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfMean",
+   "text": "Mean gain of half noise, standard deviations",
+   "value": "0.13",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfClear",
+   "text": "Policies on which half noise has a clear effect",
+   "value": "6",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "HalfAgree",
+   "text": "of these, sign given by the noise energy",
+   "value": "3",
+   "source": "results/stage_y.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpN",
+   "text": "Controllers that shift the noise, held back",
+   "value": "68",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpOneLawCorrelation",
+   "text": "1 nat, law: correlation with the measured gain (post hoc)",
+   "value": "0.78",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpOneLawRmsError",
+   "text": "1 nat, law: rms error (post hoc)",
+   "value": "0.062",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpOneWeightsCorrelation",
+   "text": "1 nat, replayed: correlation with the measured gain (post hoc)",
+   "value": "0.68",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpOneWeightsRmsError",
+   "text": "1 nat, replayed: rms error (post hoc)",
+   "value": "0.078",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpOneShare",
+   "text": "1 nat: median effective share of the recorded episodes, percent",
+   "value": "16",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpThreeLawCorrelation",
+   "text": "3 nat, law: correlation with the measured gain (post hoc)",
+   "value": "0.84",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpThreeLawRmsError",
+   "text": "3 nat, law: rms error (post hoc)",
+   "value": "0.073",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpThreeWeightsCorrelation",
+   "text": "3 nat, replayed: correlation with the measured gain (post hoc)",
+   "value": "0.48",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpThreeWeightsRmsError",
+   "text": "3 nat, replayed: rms error (post hoc)",
+   "value": "0.180",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "ImpThreeShare",
+   "text": "3 nat: median effective share of the recorded episodes, percent",
+   "value": "2.5",
+   "source": "results/x17_importance.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimEpisodes",
+   "text": "Episodes run in both simulators",
+   "value": "600",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimSame",
+   "text": "Episodes with the same outcome in both, percent",
+   "value": "98",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimDiff",
+   "text": "Pooled difference of success, percentage points",
+   "value": "0.2",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimSe",
+   "text": "its standard error",
+   "value": "0.6",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimFastLow",
+   "text": "Speed-up per robot step, lowest",
+   "value": "4",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SimFastHigh",
+   "text": "Speed-up per robot step, highest",
+   "value": "5",
+   "source": "results/x14_simulators",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkN",
+   "text": "PPO runs whose cost was predicted before they ran",
+   "value": "18",
+   "source": "results/y5_walk/outcome.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkCorrelation",
+   "text": "Correlation of the logarithms of predicted and measured cost",
+   "value": "0.96",
+   "source": "results/y5_walk/outcome.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkRatio",
+   "text": "Median ratio of measured and predicted cost, without Lift e5000",
+   "value": "1.1",
+   "source": "results/y5_walk/outcome.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkGrowth",
+   "text": "Growth exponent of the distance from the frozen noise, without Lift e5000",
+   "value": "1.00",
+   "source": "results/y5_walk/outcome.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkGrowthLift",
+   "text": "Growth exponent, Lift e5000",
+   "value": "1.50",
+   "source": "results/y5_walk/outcome.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkLow",
+   "text": "Lowest cost of a trained controller, nats",
+   "value": "21",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "WalkHigh",
+   "text": "Highest cost of a trained controller, nats",
+   "value": "1,737",
+   "source": "results/y3_training",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetN",
+   "text": "Pairs of PPO runs with the usual limit and with a limit per episode",
+   "value": "16",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetUsual",
+   "text": "Mean difference of success, percentage points: limited_minus_usual",
+   "value": "9.4",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetUsualLow",
+   "text": "limited_minus_usual: lower end of the 95% interval",
+   "value": "2.7",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetUsualHigh",
+   "text": "limited_minus_usual: upper end",
+   "value": "18.1",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetFrozen",
+   "text": "Mean difference of success, percentage points: limited_minus_frozen",
+   "value": "-0.9",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetFrozenLow",
+   "text": "limited_minus_frozen: lower end of the 95% interval",
+   "value": "-4.2",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetFrozenHigh",
+   "text": "limited_minus_frozen: upper end",
+   "value": "2.0",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetHarm",
+   "text": "Mean difference of success, percentage points: usual_minus_frozen",
+   "value": "-10.3",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetHarmLow",
+   "text": "usual_minus_frozen: lower end of the 95% interval",
+   "value": "-17.4",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetHarmHigh",
+   "text": "usual_minus_frozen: upper end",
+   "value": "-4.7",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetNats",
+   "text": "Median cost with the limit per episode, nats",
+   "value": "108",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetNatsUsual",
+   "text": "Median cost with the usual limit, nats",
+   "value": "704",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetNatsLow",
+   "text": "Lowest cost with the limit per episode, nats",
+   "value": "50",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetWorse",
+   "text": "Pairs in which the limit per episode ends lower",
+   "value": "4",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanMhFrozen",
+   "text": "can_mh_h1, success, percent: frozen",
+   "value": "54",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanMhUsual",
+   "text": "can_mh_h1, success, percent: usual",
+   "value": "26",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanMhLimited",
+   "text": "can_mh_h1, success, percent: limited",
+   "value": "54",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanPhFrozen",
+   "text": "can_ph_h1, success, percent: frozen",
+   "value": "79",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanPhUsual",
+   "text": "can_ph_h1, success, percent: usual",
+   "value": "72",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "BudgetCanPhLimited",
+   "text": "can_ph_h1, success, percent: limited",
+   "value": "75",
+   "source": "results/y6_budget.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacRuns",
+   "text": "Earlier runs with soft actor-critic on Can e5000",
+   "value": "8",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacBelow",
+   "text": "of these, runs that ended below the frozen policy",
+   "value": "8",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacSettings",
+   "text": "settings",
+   "value": "4",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacFrom",
+   "text": "Success before training, percent",
+   "value": "49",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SacTo",
+   "text": "Success after training, percent",
+   "value": "23",
+   "source": "results/b2_can_learner/table.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevN",
+   "text": "Rounds on the policies used for development: steps",
+   "value": "18",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevCorrelation",
+   "text": "Law for these steps: correlation",
+   "value": "0.90",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevSlope",
+   "text": "Law for these steps: slope",
+   "value": "0.90",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevCanFrom",
+   "text": "can_dppo_e5000: frozen",
+   "value": "41",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevCanTo",
+   "text": "can_dppo_e5000: after six rounds",
+   "value": "88",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevHopperFrom",
+   "text": "hopper: frozen",
+   "value": "1,156",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevHopperTo",
+   "text": "hopper: after six rounds",
+   "value": "1,656",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevSquareFrom",
+   "text": "square_dsrl_td100_e3000: frozen",
+   "value": "51",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathDevSquareTo",
+   "text": "square_dsrl_td100_e3000: after six rounds",
+   "value": "58",
+   "source": "results/x18_path.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathPolicies",
+   "text": "Policies steered in rounds",
+   "value": "nine",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathSteerN",
+   "text": "of these with an efficiency above zero",
+   "value": "six",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLeaveN",
+   "text": "of these without",
+   "value": "three",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathN",
+   "text": "Steps",
+   "value": "54",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCorrelation",
+   "text": "Law for single steps: correlation",
+   "value": "0.77",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLaterCorrelation",
+   "text": "Law for steps after the first: correlation",
+   "value": "0.55",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathSlope",
+   "text": "Law for single steps: slope",
+   "value": "0.69",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLaterSlope",
+   "text": "Law for steps after the first: slope",
+   "value": "0.61",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathRmsError",
+   "text": "Law for single steps: rms_error",
+   "value": "0.074",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLaterRmsError",
+   "text": "Law for steps after the first: rms_error",
+   "value": "0.075",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathChance",
+   "text": "Law for single steps: chance",
+   "value": "0.031",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLaterChance",
+   "text": "Law for steps after the first: chance",
+   "value": "0.031",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathGain",
+   "text": "Rounds, mean gain in standard deviations: steer",
+   "value": "0.55",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathGainLow",
+   "text": "steer: lower end",
+   "value": "0.35",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathGainHigh",
+   "text": "steer: upper end",
+   "value": "0.81",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBeyond",
+   "text": "Rounds, mean gain in standard deviations: beyond_first",
+   "value": "0.34",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBeyondLow",
+   "text": "beyond_first: lower end",
+   "value": "0.14",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBeyondHigh",
+   "text": "beyond_first: upper end",
+   "value": "0.57",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathStop",
+   "text": "Rounds, mean gain in standard deviations: at_stop",
+   "value": "0.22",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathStopLow",
+   "text": "at_stop: lower end",
+   "value": "0.04",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathStopHigh",
+   "text": "at_stop: upper end",
+   "value": "0.48",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLeave",
+   "text": "Rounds, mean gain in standard deviations: leave",
+   "value": "0.09",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLeaveLow",
+   "text": "leave: lower end",
+   "value": "0.00",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLeaveHigh",
+   "text": "leave: upper end",
+   "value": "0.17",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathFirst",
+   "text": "Mean gain after the first round",
+   "value": "0.21",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathWorst",
+   "text": "Smallest gain after six rounds",
+   "value": "0.00",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLiftFrom",
+   "text": "lift_dppo_e5000: frozen",
+   "value": "77",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLiftTo",
+   "text": "lift_dppo_e5000: after six rounds",
+   "value": "98",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCanMhFrom",
+   "text": "can_mh_h1: frozen",
+   "value": "57",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCanMhTo",
+   "text": "can_mh_h1: after six rounds",
+   "value": "78",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCanPhFrom",
+   "text": "can_ph_h1: frozen",
+   "value": "78",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCanPhTo",
+   "text": "can_ph_h1: after six rounds",
+   "value": "92",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathWalkerFrom",
+   "text": "walker2d: frozen",
+   "value": "2,100",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathWalkerTo",
+   "text": "walker2d: after six rounds",
+   "value": "3,342",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCheetahFrom",
+   "text": "halfcheetah: frozen",
+   "value": "3,714",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathCheetahTo",
+   "text": "halfcheetah: after six rounds",
+   "value": "4,036",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBoth",
+   "text": "rms error expected from the finite episodes behind the measurements and behind the predictions (post hoc)",
+   "value": "0.062",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBothPrediction",
+   "text": "Standard error of a predicted gain at three nats from 2,048 episodes, standard deviations",
+   "value": "0.054",
+   "source": "configs/phase3/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathHalf",
+   "text": "Half noise on the first group, mean gain in standard deviations (post hoc)",
+   "value": "0.21",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathHalfWins",
+   "text": "Policies of the first group on which six rounds gain more than half noise (post hoc)",
+   "value": "5",
+   "source": "results/y2_deploy",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathStopEarly",
+   "text": "Policies of the first group on which an efficiency interval includes zero before the last round",
+   "value": "5",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLate",
+   "text": "Steps of the first group taken after an efficiency interval had included zero",
+   "value": "26",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLateUp",
+   "text": "of these, steps that raised the score",
+   "value": "24",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathLateGain",
+   "text": "their mean gain in standard deviations",
+   "value": "0.06",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBig",
+   "text": "First judge alone at 18 nats: mean gain",
+   "value": "0.34",
+   "source": "results/y7_rounds_big",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBigWins",
+   "text": "Policies on which rounds are better than one large step",
+   "value": "six",
+   "source": "results/y7_rounds_big",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathBigRatio",
+   "text": "One step of 18 nats: gain relative to the step of three nats",
+   "value": "1.6",
+   "source": "results/y7_rounds_big",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PathGainRatio",
+   "text": "Six rounds: gain relative to the first round",
+   "value": "2.6",
+   "source": "results/y7_rounds.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongGain",
+   "text": "Rounds minus the better PPO setting with as many simulator steps, percentage points",
+   "value": "12.8",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongSe",
+   "text": "its standard error",
+   "value": "1.1",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftRounds",
+   "text": "lift_dppo_e5000, success, percent: rounds",
+   "value": "98",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftUsual",
+   "text": "lift_dppo_e5000, success, percent: usual",
+   "value": "99",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftLarge",
+   "text": "lift_dppo_e5000, success, percent: large",
+   "value": "99",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftUsualNats",
+   "text": "lift_dppo_e5000, cost in nats: usual",
+   "value": "179",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftLargeNats",
+   "text": "lift_dppo_e5000, cost in nats: large",
+   "value": "81",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftPeak",
+   "text": "lift_dppo_e5000, success, percent: best evaluation of either PPO run at any time (post hoc)",
+   "value": "100",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftBest",
+   "text": "lift_dppo_e5000, success, percent: the better PPO setting",
+   "value": "99",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongLiftSteps",
+   "text": "lift_dppo_e5000, simulator steps of PPO in millions",
+   "value": "1.3",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhRounds",
+   "text": "can_ph_h1, success, percent: rounds",
+   "value": "92",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhUsual",
+   "text": "can_ph_h1, success, percent: usual",
+   "value": "82",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhLarge",
+   "text": "can_ph_h1, success, percent: large",
+   "value": "80",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhUsualNats",
+   "text": "can_ph_h1, cost in nats: usual",
+   "value": "1,452",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhLargeNats",
+   "text": "can_ph_h1, cost in nats: large",
+   "value": "228",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhPeak",
+   "text": "can_ph_h1, success, percent: best evaluation of either PPO run at any time (post hoc)",
+   "value": "84",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhBest",
+   "text": "can_ph_h1, success, percent: the better PPO setting",
+   "value": "82",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanPhSteps",
+   "text": "can_ph_h1, simulator steps of PPO in millions",
+   "value": "1.6",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhRounds",
+   "text": "can_mh_h1, success, percent: rounds",
+   "value": "78",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhUsual",
+   "text": "can_mh_h1, success, percent: usual",
+   "value": "0",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhLarge",
+   "text": "can_mh_h1, success, percent: large",
+   "value": "49",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhUsualNats",
+   "text": "can_mh_h1, cost in nats: usual",
+   "value": "25,167",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhLargeNats",
+   "text": "can_mh_h1, cost in nats: large",
+   "value": "505",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhPeak",
+   "text": "can_mh_h1, success, percent: best evaluation of either PPO run at any time (post hoc)",
+   "value": "63",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhBest",
+   "text": "can_mh_h1, success, percent: the better PPO setting",
+   "value": "49",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhSteps",
+   "text": "can_mh_h1, simulator steps of PPO in millions",
+   "value": "2.5",
+   "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongBatchLow",
+   "text": "Long PPO runs, large setting: batch relative to the usual one, smallest",
+   "value": "1.6",
+   "source": "configs/phase3/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongBatchHigh",
+   "text": "the same, largest",
+   "value": "12.2",
+   "source": "configs/phase3/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkN",
+   "text": "Runs in which the direction of every update was measured",
+   "value": "8",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualMomentum",
+   "text": "Direction shared by successive updates, percent, limit 0.01, momentum 0.9",
+   "value": "37",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualMomentumSteps",
+   "text": "Gradient steps per update, limit 0.01, momentum 0.9",
+   "value": "13",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualMomentumRatio",
+   "text": "Cost over K delta T, limit 0.01, momentum 0.9",
+   "value": "1.9",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualWithout",
+   "text": "Direction shared by successive updates, percent, limit 0.01, momentum 0.0",
+   "value": "1",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualWithoutSteps",
+   "text": "Gradient steps per update, limit 0.01, momentum 0.0",
+   "value": "10",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkUsualWithoutRatio",
+   "text": "Cost over K delta T, limit 0.01, momentum 0.0",
+   "value": "1.5",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallMomentum",
+   "text": "Direction shared by successive updates, percent, limit 0.001, momentum 0.9",
+   "value": "74",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallMomentumSteps",
+   "text": "Gradient steps per update, limit 0.001, momentum 0.9",
+   "value": "5",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallMomentumRatio",
+   "text": "Cost over K delta T, limit 0.001, momentum 0.9",
+   "value": "4.1",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallWithout",
+   "text": "Direction shared by successive updates, percent, limit 0.001, momentum 0.0",
+   "value": "-1",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallWithoutSteps",
+   "text": "Gradient steps per update, limit 0.001, momentum 0.0",
+   "value": "2",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkSmallWithoutRatio",
+   "text": "Cost over K delta T, limit 0.001, momentum 0.0",
+   "value": "0.8",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LinkWorst",
+   "text": "Largest relative error of the formula with the measured memory, percent",
+   "value": "21",
+   "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoN",
+   "text": "Controllers trained by PPO, scaled to one nat",
+   "value": "32",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoCorrelation",
+   "text": "Law for controllers trained by PPO, 1 nat: correlation",
+   "value": "0.91",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoSlope",
+   "text": "Law for controllers trained by PPO, 1 nat: slope",
+   "value": "0.85",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoRmsError",
+   "text": "Law for controllers trained by PPO, 1 nat: rms_error",
+   "value": "0.049",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoChance",
+   "text": "Law for controllers trained by PPO, 1 nat: chance",
+   "value": "0.045",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoOthersN",
+   "text": "The same without Lift e5000: controllers",
+   "value": "28",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoOthersRms",
+   "text": "rms error (post hoc)",
+   "value": "0.048",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoOthersChance",
+   "text": "rms error expected from the test episodes alone",
+   "value": "0.045",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoOthersCorrelation",
+   "text": "correlation (post hoc)",
+   "value": "0.29",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoOthersMost",
+   "text": "largest predicted gain",
+   "value": "0.07",
+   "source": "results/y4_trained.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoWorstFull",
+   "text": "Can mh, four directions, seed 410: success as trained, percent",
+   "value": "2.5",
+   "source": "results/y3_training/can_mh_h1__balanced4__s410.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoWorstNats",
+   "text": "its cost, nats",
+   "value": "732",
+   "source": "results/y3_training/can_mh_h1__balanced4__s410.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoWorstOne",
+   "text": "the same controller at one nat, percent",
+   "value": "52.5",
+   "source": "results/y4_deploy/can_mh_h1__balanced4__s410.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "PpoWorstFrozen",
+   "text": "the frozen policy on the same episodes, percent",
+   "value": "52.8",
+   "source": "results/y4_deploy/can_mh_h1__frozen.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  }
+ ]
+}

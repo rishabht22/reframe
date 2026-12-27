@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{Nats} & \multicolumn{2}{c}{Success} & \multicolumn{2}{c}{Limit/episode} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Policy & $T$ & $K\delta T$ & paid & frozen & PPO & paid & PPO \\
+\midrule
+Square ph & 388 & 760 & 722 & 11 & 10 & 119 & 11 \\
+Square mh & 372 & 728 & 1,014 & 19 & 13 & 150 & 18 \\
+Can mh & 227 & 446 & 712 & 54 & 26 & 156 & 54 \\
+Can ph & 148 & 290 & 300 & 79 & 72 & 81 & 75 \\
+Square U-Net & 89 & 44 & 53 & 31 & 29 & -- & -- \\
+Square td20 & 85 & 42 & 64 & 36 & 35 & -- & -- \\
+Can U-Net & 56 & 28 & 36 & 58 & 59 & -- & -- \\
+Lift e5000 & 46 & 23 & 39 & 76 & 97 & -- & -- \\
+\bottomrule
+\end{tabular}

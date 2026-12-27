@@ -53,7 +53,7 @@ def main():
     for q in P:
         ax.errorbar(q["predicted_gain"], q["gain"], yerr=q["se"], fmt="o", color=group(q["policy"]), markersize=2.6, elinewidth=0.6, alpha=0.85)
     ax.set_title(f"All {len(P)} steps\nr = {np.corrcoef([q['predicted_gain'] for q in P], [q['gain'] for q in P])[0, 1]:.2f}", loc="left")
-    ax.set_xlabel("Predicted gain (s.d.)"); ax.set_ylabel("Measured", labelpad=1)
+    ax.set_xlabel("Predicted gain (s.d.)"); ax.set_ylabel("Measured", labelpad=0); ax.set_yticks([0, 0.5]); ax.set_xticks([0, 0.5])
     fig.tight_layout(rect=(0, 0, 1, 1 - 0.2 / H), w_pad=0.6, h_pad=0.6)
     mark = lambda c, **k: plt.Line2D([], [], color=c, marker="o", markersize=3.5, **k)  # noqa: E731
     L = [("Measured", mark(BLUE))] if not cfg.get("leave") else [("Measured, efficiency was above zero", mark(BLUE)), ("Measured, efficiency was not above zero", mark(ORANGE))]

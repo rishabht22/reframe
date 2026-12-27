@@ -55,6 +55,11 @@ def ceiling(R, draws=20000):
     return float((yc @ xc / np.sqrt((xc ** 2).sum() * (yc ** 2).sum(1))).mean())
 
 
+def three(v):
+    """Three digits, a real minus sign in LaTeX, and no negative zero."""
+    return f"{v:.3f}".replace("-0.000", "0.000").replace("-", "$-$")
+
+
 def table_policies(M, spec):
     L = []
     for p, opened, m, cfg in M:
@@ -66,7 +71,7 @@ def table_policies(M, spec):
         f = (lambda v: f"{100 * v:.1f}") if m["binary"] else (lambda v: f"{v:,.0f}")
         w = m.get("price") or (read(f"results/x12_check/{p}.json") or {}).get("price")                                     # the opened policies got it later
         price, never = (f"{w['mean']:.2f}", pct(w["starts_never"])) if w and w["mean"] is not None else ("--", "--")
-        L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, never, f"{e['r2']:.3f} [{e['ci'][0]:.3f}, {e['ci'][1]:.3f}]", FAMILY[b]]
+        L.append(" & ".join([spec["names"][p] + ("$^*$" if opened else ""), f(m["score"]), f"{max(m['start_share'], 0):.2f}", price, never, f"{three(e['r2'])} [{three(e['ci'][0])}, {three(e['ci'][1])}]", FAMILY[b]]
                             + [f(q["score"]) if q else "--" for q in (froz, best, half)]) + r" \\")
     return "\n".join([r"\begin{tabular}{lrrrrllrrr}", r"\toprule", r"Policy & Score & Start & Price & Never & Best efficiency & Judge & Frozen & Judge, 3 nats & Half noise \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
@@ -90,7 +95,7 @@ def table_rounds(spec):
 
 def table_families(M, spec):
     F = [f for f in FAMILY if any(f in m["families"] for _, _, m, _ in M)]
-    L = [" & ".join([spec["names"][p] + ("$^*$" if o else "")] + [f"{m['families'][f]['r2']:.3f}".replace("-0.000", "0.000") if f in m["families"] else "--" for f in F]) + r" \\" for p, o, m, _ in M]
+    L = [" & ".join([spec["names"][p] + ("$^*$" if o else "")] + [three(m['families'][f]['r2']) if f in m["families"] else "--" for f in F]) + r" \\" for p, o, m, _ in M]
     return "\n".join([r"\begin{tabular}{l" + "r" * len(F) + "}", r"\toprule", "Policy & " + " & ".join(FAMILY[f] for f in F) + r" \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"])
 
 

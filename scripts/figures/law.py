@@ -56,9 +56,9 @@ def main():
         q = [r for r, _, h in P if h] or [r for r, _, _ in P]
         if len(q) > 2:
             z = summary(q)
-            ax.text(0.04, 0.97, f"r = {z['correlation']:.2f}\nslope {z['slope']:.2f}", transform=ax.transAxes, va="top", color=INK, fontsize=6.5)
+            ax.text(0.97, 0.05, f"r = {z['correlation']:.2f}\nslope {z['slope']:.2f}", transform=ax.transAxes, va="bottom", ha="right", color=INK, fontsize=6.5)
         ax.set_title({1: "Fitted to recordings, 1 nat", 3: "Fitted to recordings, 3 nats"}.get(dose, "Trained by PPO, 1 nat"), loc="left"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect("equal")
-    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the score)", fontsize=7, y=0.02)
+    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the score)", fontsize=7, y=-0.04)
     h = [plt.Line2D([], [], color=c, marker=m, linestyle="", markeredgecolor="white") for _, c, m in [*KIND.values(), *(TRAINED.values() if T else ())]]
     fig.legend(h, [n for n, _, _ in [*KIND.values(), *(TRAINED.values() if T else ())]], loc="upper center", ncol=5, frameon=False, handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.5, 1.05))
     out = REPO / spec["out"] / "law.pdf"
