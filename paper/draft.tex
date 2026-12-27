@@ -144,7 +144,7 @@ $G$ and $\Phi$ are zero at the start, which gives the frozen policy. Selection a
 \mathcal N(x;0,I)\,e^{g(s)^\top x}\propto\mathcal N(x;g(s),I),
 \label{eq:tilt}
 \end{equation}
-a step of size $\lambda$ along $Q$ is exactly $G\leftarrow G+\lambda g$ and $\Phi\leftarrow\Phi+\lambda q$. Selecting among $n$ candidates preserves a fraction $1-1/n$ of the efficiency (Appendix~\ref{app:selection}). The targets are generalized advantage estimates \citep{schulman2015gae} from a value function $\hat V$. Neither the robot nor the frozen policy changes during training, so a recorded decision remains valid data for $q$ and $g$, and the critic is trained on the rollouts of all iterations. The value of a state, in contrast, depends on the controller that acts from there on, and old rollouts come from weaker controllers. We therefore give $\hat V$ the average score of the controller that produced a rollout as an additional input. It learns from all rollouts how values change with the controller, and we evaluate it for the newest one.
+adding $\lambda Q$ to the log-density of a controller is exactly $G\leftarrow G+\lambda g$ and $\Phi\leftarrow\Phi+\lambda q$. Selecting among $n$ candidates preserves a fraction $1-1/n$ of the efficiency (Appendix~\ref{app:selection}). The targets are generalized advantage estimates \citep{schulman2015gae} from a value function $\hat V$. Neither the robot nor the frozen policy changes during training, so a recorded decision remains valid data for $q$ and $g$, and the critic is trained on the rollouts of all iterations. The value of a state, in contrast, depends on the controller that acts from there on, and old rollouts come from weaker controllers. We therefore give $\hat V$ the average score of the controller that produced a rollout as an additional input. It learns from all rollouts how values change with the controller, and we evaluate it for the newest one.
 
 \textbf{Measuring the efficiency.} With a few hundred rollouts per iteration, the correlation between the summed score $Z$ and the outcome $y$ is known only roughly: its standard error is $1/\sqrt N$ for $N$ rollouts. We use every decision separately. Since $A(s_t,x_t)$ has zero mean given the past,
 \begin{equation}
@@ -160,7 +160,19 @@ for every function $b$ of the state, where $y_{\ge t}$ is the part of the outcom
 c^*=\frac{R^2\,\mathrm{Var}(y)}{2b^2}.
 \label{eq:step}
 \end{equation}
-The step is large when the critic predicts the outcome, and it vanishes when the critic finds no signal or when the robot already succeeds almost always. In both cases the controller stays as it is and only collects more data. We fix $b$ once for all robots, to \pending{1/63} of the standard deviation of the frozen policy's outcome. For tasks with a success rate, \pending{we also never take a larger step than the one for which Equation~\ref{eq:gain} predicts certain success; beyond it, the law cannot justify the additional change}. The estimate of $R^2$ is the square of a noisy correlation, so we average the correlation over the newest four iterations and subtract its squared standard error.
+The step is large when the critic predicts the outcome, and it vanishes when the critic finds no signal or when the robot already succeeds almost always. In both cases the controller stays as it is and only collects more data. We fix $b$ once for all robots, to 1/63 of the standard deviation of the frozen policy's outcome. For tasks with a success rate, \pending{we also never take a larger step than the one for which Equation~\ref{eq:gain} predicts certain success; beyond it, the law cannot justify the additional change}. The estimate of $R^2$ is the square of a noisy correlation, so we average the correlation over the newest four iterations and subtract its squared standard error.
+
+\textbf{Direction of a step.} Equation~\ref{eq:step} limits a single step, but many small steps can still carry the robot far away. Every critic is trained further from the previous one, so their errors agree and add up over the iterations. We therefore charge the total distance from the frozen policy with the same $b$ per nat. Let $L_k=\log(p_k/p_0)$ be the log-ratio of the current controller and the frozen policy. In every state, the next controller $p$ maximizes
+\begin{equation}
+\mathbb E_{p}[Q]-b'\,\mathrm{KL}(p\,\|\,p_k)-b\,\mathrm{KL}(p\,\|\,p_0).
+\label{eq:objective}
+\end{equation}
+The solution is $\log(p/p_0)=(1-\lambda b)L_k+\lambda Q$ up to a constant, with $\lambda=1/(b+b')$ (Appendix~\ref{app:selection}). We do not choose $b'$; the budget $c^*$ determines $\lambda$. The update is thus
+\begin{equation}
+G\leftarrow(1-\lambda b)\,G+\lambda g,\qquad \Phi\leftarrow(1-\lambda b)\,\Phi+\lambda q .
+\label{eq:update}
+\end{equation}
+Old critics fade, and the controller stops moving once the critic asks for no more than what it already does.
 
 \begin{algorithm}[t]
 \caption{Iterative noise steering}
@@ -174,8 +186,8 @@ The step is large when the critic predicts the outcome, and it vanishes when the
 \STATE Estimate $R^2$ of every critic on the left-out rollouts; keep the best estimate
 \STATE Set the KL budget $c^*$ from $R^2$ (Equation~\ref{eq:step}); if it is zero, continue collecting
 \STATE Predict the next score with Equation~\ref{eq:gain}
-\STATE Refit $q,g$ to all of $\mathcal D$ and set $\lambda$ so that the step costs $c^*$ nats
-\STATE $G\leftarrow G+\lambda g$, \quad $\Phi\leftarrow\Phi+\lambda q$
+\STATE Refit $q,g$ to all of $\mathcal D$ and set $\lambda\le1/b$ so that the step costs $c^*$ nats
+\STATE $G\leftarrow(1-\lambda b)G+\lambda g$, \quad $\Phi\leftarrow(1-\lambda b)\Phi+\lambda q$
 \UNTIL{the simulator budget is used}
 \end{algorithmic}
 \end{algorithm}
@@ -306,7 +318,9 @@ the references were checked against arXiv where they are listed there. \pending{
 
 \textbf{Efficiency from single decisions (Equation~\ref{eq:cov}).} Write $y=y_{<t}+y_{\ge t}$. The part $y_{<t}$ earned before decision $t$ and the baseline $b(s_t)$ are determined before the noise of decision $t$ is drawn, and $A(s_t,x_t)$ has zero mean given this past. Hence $\mathbb E[A(s_t,x_t)\,y_{<t}]=\mathbb E[A(s_t,x_t)\,b(s_t)]=0$ and $\mathbb E[A(s_t,x_t)\,y]=\mathbb E[A(s_t,x_t)(y_{\ge t}-b(s_t))]$. Summing over $t$ gives the claim, because $\mathbb E Z=0$. The identity holds for every baseline; $b=V$ removes the variance that the initial state and earlier decisions contribute. The generalized advantage estimate with parameter $0.95$ weights the effect of a decision on the outcome $m$ decisions later by $0.95^m$. This is exact if $\hat V$ is exact, and otherwise trades a small bias for a much smaller variance.
 
-\textbf{Step size.} The gain $\sqrt{2R^2c\,\mathrm{Var}(y)}-b\,c$ is concave in $c$. Setting its derivative to zero gives $\sqrt{R^2\,\mathrm{Var}(y)/(2c)}=b$, hence $c^*=R^2\,\mathrm{Var}(y)/(2b^2)$. With $b=\mathrm{sd}_0/\sqrt{2k}$, where $\mathrm{sd}_0$ is the standard deviation of the frozen policy's outcome, this is $c^*=k\,R^2\,\mathrm{Var}(y)/\mathrm{sd}_0^2$; we use $k=480$. If the critic is independent of the outcome, the squared sample correlation of $N$ rollouts has mean $1/N$, which we subtract.
+\textbf{Step size.} The gain $\sqrt{2R^2c\,\mathrm{Var}(y)}-b\,c$ is concave in $c$. Setting its derivative to zero gives $\sqrt{R^2\,\mathrm{Var}(y)/(2c)}=b$, hence $c^*=R^2\,\mathrm{Var}(y)/(2b^2)$. With $b=\mathrm{sd}_0/\sqrt{2k}$, where $\mathrm{sd}_0$ is the standard deviation of the frozen policy's outcome, this is $c^*=k\,R^2\,\mathrm{Var}(y)/\mathrm{sd}_0^2$; we use $k=2000$. If the critic is independent of the outcome, the square of the estimated correlation has the squared standard error of the estimate as its mean, which we subtract. For a binary outcome with success rate $p$, $\mathrm{Var}(y)=p(1-p)$, and the predicted success $p+\sqrt{2R^2c\,p(1-p)}$ reaches one at $c=(1-p)/(2pR^2)$. We never take a larger step.
+
+\textbf{Direction (Equation~\ref{eq:update}).} Since $\log(p/p_k)=\log(p/p_0)-L_k$, we have $\mathrm{KL}(p\,\|\,p_k)=\mathrm{KL}(p\,\|\,p_0)-\mathbb E_p[L_k]$, and Equation~\ref{eq:objective} equals $\mathbb E_p[Q+b'L_k]-(b+b')\,\mathrm{KL}(p\,\|\,p_0)$. By the Gibbs variational principle, its maximum is $p\propto p_0\exp\big((Q+b'L_k)/(b+b')\big)$. With $\lambda=1/(b+b')$ and $b'\lambda=1-\lambda b$ this is Equation~\ref{eq:update}. The controller is a fixed point if and only if $Q=bL_k$ up to a function of the state, that is, if $p_k\propto p_0e^{Q/b}$, the policy for which no further nat is worth its cost.
 
 \section{Steps and Predictions of the Earlier Version}
 \begin{figure}[h]
