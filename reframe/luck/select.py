@@ -17,15 +17,16 @@ import numpy as np
 import torch
 from torch import nn
 
-from .critic import SuccessCritic
+from .iterate import advantage
+from .value import Networks
 
 
 @dataclasses.dataclass
 class Settings:
     candidates: int = 32
-    ahead: int = 16                    # simulator steps between the two values whose difference is the target of the critic
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
-    value_epochs: int = 6
+    value_steps: int = 1500
+    gae: float = 0.9
     members: int = 3                   # networks per critic, averaged
     hidden: int = 128
     epochs: int = 5
@@ -33,23 +34,6 @@ class Settings:
     batch: int = 512
     lr: float = 1e-3
     decay: float = 1e-2
-
-
-class Networks(nn.Module):
-    """Many small networks [B, d] -> [n, B] evaluated together."""
-
-    def __init__(self, n, d, h):
-        super().__init__()
-        s = [d, h, h, 1]
-        self.w = nn.ParameterList([nn.Parameter(torch.empty(n, a, b).uniform_(-1, 1) / a ** 0.5) for a, b in zip(s[:-1], s[1:])])
-        self.b = nn.ParameterList([nn.Parameter(torch.empty(n, 1, b).uniform_(-1, 1) / a ** 0.5) for a, b in zip(s[:-1], s[1:])])
-
-    def forward(self, x):                                        # [B, d] for all, or [n, B, d] for each network its own
-        x = x.expand(len(self.w[0]), *x.shape) if x.dim() == 2 else x
-        for i, (w, b) in enumerate(zip(self.w, self.b)):
-            x = torch.baddbmm(b, x, w)
-            x = nn.functional.silu(x) if i < 2 else x
-        return x[..., 0]
 
 
 class Selector:
@@ -77,7 +61,7 @@ class Selector:
         if self.nets is None:
             return np.zeros(len(S), np.float32)
         X, w = torch.as_tensor(self.inputs(S, a)), torch.as_tensor(self.weights)
-        return torch.cat([w @ self.nets(X[i:i + batch]) for i in range(0, len(X), batch)]).numpy()
+        return torch.cat([w @ self.nets(X[i:i + batch])[..., 0] for i in range(0, len(X), batch)]).numpy()
 
     def add(self, nets, lam):
         """One more change: lam times the average of these networks."""
@@ -132,41 +116,22 @@ class Rollouts:
         last = np.r_[np.flatnonzero(np.diff(self.row)), len(self.row) - 1]
         self.end = last[np.searchsorted(last, np.arange(len(self.row)))]
         self.unit = 1.0 if np.isin(self.score, (0, 1)).all() else float(self.score[: self.sizes[0]].std())
-        r = (cat("reward") / self.unit).astype(np.float64)
-        c = np.cumsum(r)
-        self.y, self.before = (c[self.end] - c + r).astype(np.float32), c - r
+        self.reward = (cat("reward") / self.unit).astype(np.float64)
+        c = np.cumsum(self.reward)
+        self.y = (c[self.end] - c + self.reward).astype(np.float32)
 
 
-def advantage(d: Rollouts, rows, c: Settings, he, seed):
-    """Estimated value ``ahead`` steps later minus value now, for the decisions ``rows``; the value of a rollout is estimated by networks that did not see it."""
-    k, need = d.new, c.value_window
-    while need > 0 and k >= 0:
-        need -= d.sizes[k]; k -= 1
-    fit = rows[d.iteration[rows] > k]
-    V = SuccessCritic(seed=seed).fit(d.obs[fit], d.t[fit], d.row[fit], d.y[fit], horizon=d.horizon, epochs=c.value_epochs)
-    v = np.full(len(d.row), np.nan)
-    v[rows] = V(d.obs[rows], d.t[rows], d.row[rows])
-    j, r = rows + max(1, round(c.ahead / he)), d.y[rows].astype(float)
-    alive = j <= d.end[rows]
-    r[alive] = d.before[j[alive]] - d.before[rows[alive]] + v[j[alive]]
-    return (r - v[rows]).astype(np.float32)
-
-
-def fit(d: Rollouts, selector: Selector, c: Settings, he, seed, out=None) -> Networks:
+def fit(d: Rollouts, selector: Selector, c: Settings, seed, out=None) -> Networks:
     """The critic of the next change, from all rollouts except those in ``out``."""
-    rows = np.arange(len(d.row)) if out is None else np.flatnonzero(~np.isin(d.row, out))
-    r = advantage(d, rows, c, he, seed)
+    keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
+    rows, r = np.flatnonzero(keep), advantage(d, keep, c, seed)
     X, T = torch.as_tensor(selector.inputs(d.S[rows], d.a[rows])), torch.as_tensor(r / r.std())
     torch.manual_seed(seed)
     net, g = Networks(c.members, X.shape[1], c.hidden), np.random.default_rng(seed)
     opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
-    steps = min(c.most_steps, c.epochs * (len(rows) // c.batch))
-    for k in range(steps):
-        if k % (len(rows) // c.batch) == 0:                      # every network sees the data in its own order
-            order = torch.as_tensor(np.stack([g.permutation(len(rows)) for _ in range(c.members)]))
-            i = 0
-        b = order[:, i:i + c.batch]; i += c.batch
-        loss = ((net(X[b]) - T[b]) ** 2).mean(1).sum()
+    for _ in range(min(c.most_steps, c.epochs * len(rows) // c.batch)):
+        b = torch.as_tensor(g.integers(len(rows), size=(c.members, c.batch)))
+        loss = ((net(X[b])[..., 0] - T[b]) ** 2).mean(1).sum()
         opt.zero_grad(); loss.backward(); opt.step()
     return net.eval().requires_grad_(False)
 
@@ -175,7 +140,7 @@ def fit(d: Rollouts, selector: Selector, c: Settings, he, seed, out=None) -> Net
 def judged(net, selector, S, a, p, batch=512):
     """Q of every candidate, centred with the current probabilities.  S [m, .], a [m, n, .], p [m, n] -> A [m, n]"""
     m, n = p.shape
-    q = np.concatenate([net(torch.as_tensor(selector.inputs(np.repeat(S[i:i + batch], n, 0), a[i:i + batch].reshape(-1, a.shape[2]).astype(np.float32)))).mean(0).view(-1, n).numpy() for i in range(0, m, batch)])
+    q = np.concatenate([net(torch.as_tensor(selector.inputs(np.repeat(S[i:i + batch], n, 0), a[i:i + batch].reshape(-1, a.shape[2]).astype(np.float32))))[..., 0].mean(0).view(-1, n).numpy() for i in range(0, m, batch)])
     return q - (p * q).sum(1, keepdims=True)
 
 

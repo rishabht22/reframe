@@ -51,7 +51,7 @@ def test_choice_probabilities_and_cost():
     obs, eps, x, a, p, i = draw(s, 500)
     w, _ = s.candidates(obs, eps)
     S = s.state(obs, np.zeros(500))
-    q = s.nets(torch.as_tensor(s.inputs(np.repeat(S, N, 0), w.reshape(-1, D)))).mean(0).view(500, N).numpy()
+    q = s.nets(torch.as_tensor(s.inputs(np.repeat(S, N, 0), w.reshape(-1, D))))[..., 0].mean(0).view(500, N).numpy()
     e = np.exp(3 * q); e /= e.sum(1, keepdims=True)
     assert np.allclose(p, e, atol=1e-4) and np.isclose(s.spent, (e * np.log(e * N)).sum(), rtol=1e-3)
     assert (x == w[np.arange(500), i]).all()
@@ -86,7 +86,7 @@ def test_learns_from_rollouts_of_another_controller():
     y = (x[:, 0] + 0.5 * np.random.default_rng(1).normal(size=n) > 0).astype(float)
     T = dict(obs=obs, action=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)
     d = se.Rollouts([T], s, 1)
-    net = se.fit(d, s, se.Settings(epochs=20, value_epochs=2, hidden=32), 1, 0)
+    net = se.fit(d, s, se.Settings(epochs=40, value_steps=100, hidden=32), 0)
     A = se.judged(net, s, d.S[:500], a[:500], p[:500])
     assert np.abs((p[:500] * A).sum(1)).max() < 1e-4
     assert np.mean([np.corrcoef(A[k], a[k, :, 0])[0, 1] for k in range(500)]) > 0.8

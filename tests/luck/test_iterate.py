@@ -10,7 +10,8 @@ D, DS = 3, 2
 
 def linear(seed, scale):
     torch.manual_seed(seed)
-    return nn.Linear(DS + 1, 2 * D if scale else D)
+    net = nn.Linear(DS + 1, 2 * D if scale else D)
+    return lambda S: net(S)[None]                                    # one "ensemble" member
 
 
 def steering(*parts):
@@ -64,13 +65,13 @@ def test_old_rollouts_point_the_way_for_the_current_controller():
             self.v = torch.tensor(v, dtype=torch.float32)
 
         def forward(self, S):
-            return self.v.expand(len(S), -1)
+            return self.v.expand(1, len(S), -1)
     outcome = lambda o, x, g: -((x - np.array([1.0, 0, 0])) ** 2).sum(1)  # noqa: E731
     start, past = steering(), steering((Constant([2.0, 0, 0]), 1.0))
-    c = it.Settings(scale=False, epochs=30, value_epochs=2, clip=50.0, value_window=10 ** 9)
+    c = it.Settings(clip=50.0, value_window=10 ** 9, value_steps=100)
     for now, sign in ((start, 1), (past, -1)):
         d = rollouts([start, now], outcome, n=6000)
-        net = it.fit(d, now, c, 4, 0, out=np.arange(6000, 12000))      # nothing from the current controller
+        net = it.fit(d, now, c, 0, out=np.arange(6000, 12000))      # nothing from the current controller
         g, _ = it.change(net, d.S[:500], D)
         assert sign * g[:, 0].mean() > 3 * np.abs(g[:, 1:].mean(0)).max()
 

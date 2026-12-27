@@ -58,11 +58,11 @@ def fitted(a):
     d.behaviour(states)
     new = np.arange(d.episodes - d.sizes[-1], d.episodes)
     if k is None:
-        net = it.fit(d, states[-1], c, he, seed)
+        net = it.fit(d, states[-1], c, seed)
         w = d.current(states[-1], c)[1]
         return net, it.scores(d, net, c, new)[1], float(w.sum() ** 2 / (w ** 2).sum() / (d.iteration == d.new).sum())
     out = new[np.arange(len(new)) % K == k]
-    Z, var = it.scores(d, it.fit(d, states[-1], c, he, seed, out=out), c, out)
+    Z, var = it.scores(d, it.fit(d, states[-1], c, seed, out=out), c, out)
     return Z / np.sqrt(var)
 
 
@@ -80,7 +80,7 @@ def selected(a):
     d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, he)
     new = np.arange(d.episodes - d.sizes[-1], d.episodes)
     out = None if k is None else new[np.arange(len(new)) % K == k]
-    net = se.fit(d, now, c, he, seed, out=out)
+    net = se.fit(d, now, c, seed, out=out)
     f, i = np.load(f"{folder}/candidates.npz"), np.flatnonzero(d.iteration == q)
     use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
     p, choice = f["p"][use], f["choice"][use]

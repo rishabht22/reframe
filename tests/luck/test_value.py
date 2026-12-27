@@ -1,0 +1,31 @@
+import numpy as np
+
+from reframe.luck.value import gae, value
+
+
+def test_gae_sums_to_the_outcome_minus_the_first_value():
+    V, reward, last = np.array([.5, .6, .2, .4, .7]), np.array([0, 0, 1., 0, 0]), np.array([0, 0, 1, 0, 1], bool)
+    A = gae(V, reward, last, 1.0)
+    assert np.allclose(A, [.5, .4, .8, -.4, -.7])                    # outcome minus value
+    assert np.allclose(gae(V, reward, last, 0.0), [.1, -.4, .8, .3, -.7])      # change of the value in one decision
+    assert np.isclose(gae(V, reward, last, 0.5)[0], .1 - .4 / 2 + .8 / 4)
+
+
+def test_values_come_from_networks_that_did_not_see_the_rollout():
+    """Outcomes are pure chance but constant within a rollout, and every rollout has its own state: a network that saw a rollout can memorise it, the others cannot."""
+    g = np.random.default_rng(0)
+    n = 60
+    row = np.repeat(np.arange(n), 5)
+    S, y = g.normal(size=(n, 20))[row].astype(np.float32), g.integers(0, 2, n)[row].astype(np.float32)
+    V = value(S, row, y, np.ones(len(y), bool), steps=400, batch=64)
+    assert abs(np.corrcoef(V, y)[0, 1]) < 0.45
+    everything = value(S, row, y, row < n // 2, steps=400, batch=64)
+    assert np.isfinite(everything).all() and abs(np.corrcoef(everything[row >= n // 2], y[row >= n // 2])[0, 1]) < 0.6
+
+
+def test_value_learns_a_signal():
+    g = np.random.default_rng(0)
+    S = g.normal(size=(4000, 3)).astype(np.float32)
+    y = (S[:, 0] + g.normal(size=4000) > 0).astype(np.float32)
+    V = value(S, np.arange(4000), y, np.ones(4000, bool), steps=300)
+    assert np.corrcoef(V, S[:, 0])[0, 1] > 0.85 and 0 <= V.min() and V.max() <= 1

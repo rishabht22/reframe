@@ -14,24 +14,24 @@ import dataclasses
 
 import numpy as np
 import torch
-from torch import nn
 
-from .critic import SuccessCritic
+from .value import Networks, gae, value
 
 
 @dataclasses.dataclass
 class Settings:
-    scale: bool = True                 # learn the noise scale, not only its mean
+    scale: bool = False                # learn the noise scale, not only its mean
     reuse: bool = True                 # learn from the rollouts of all iterations, not only from the last one
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
-    ahead: int = 16                    # simulator steps between the two values whose difference is the advantage estimate
+    value_steps: int = 1500
+    gae: float = 0.9
     clip: float = 10.0                 # largest weight of an old decision
+    members: int = 4                   # networks, averaged
     hidden: int = 128
-    epochs: int = 4
+    epochs: int = 4                    # passes over the data, but between 600 and 2400 gradient steps
     lr: float = 3e-4
     batch: int = 1024
     c: float = 10.0
-    value_epochs: int = 6
 
 
 class Steering:
@@ -68,8 +68,8 @@ class Steering:
 
 @torch.no_grad()
 def change(net, S, D, batch=65536):
-    """(g, h) of a network; h is zero if the network only has a mean."""
-    o = np.concatenate([net(torch.as_tensor(S[i:i + batch])).numpy() for i in range(0, len(S), batch)])
+    """(g, h), averaged over the networks; h is zero if they only have a mean."""
+    o = np.concatenate([net(torch.as_tensor(S[i:i + batch])).mean(0).numpy() for i in range(0, len(S), batch)])
     return o[:, :D], (o[:, D:] if o.shape[1] > D else np.zeros((len(S), D), np.float32))
 
 
@@ -89,9 +89,9 @@ class Rollouts:
         last = np.r_[np.flatnonzero(np.diff(self.row)), len(self.row) - 1]
         self.end = last[np.searchsorted(last, np.arange(len(self.row)))]
         self.unit = 1.0 if np.isin(self.score, (0, 1)).all() else float(self.score[: self.sizes[0]].std())
-        r = (cat("reward") / self.unit).astype(np.float64)
-        c = np.cumsum(r)
-        self.y, self.before = (c[self.end] - c + r).astype(np.float32), c - r
+        self.reward = (cat("reward") / self.unit).astype(np.float64)
+        c = np.cumsum(self.reward)
+        self.y = (c[self.end] - c + self.reward).astype(np.float32)
 
     def current(self, steering, c: Settings):
         """Noise of every decision in the units of the current controller, and its weight."""
@@ -116,42 +116,38 @@ def features(e, scale):
     return np.concatenate([e, (e ** 2 - 1) / np.sqrt(2)], 1).astype(np.float32) if scale else e
 
 
-def advantage(d: Rollouts, rows, c: Settings, he, seed):
-    """Estimated value ``ahead`` steps later minus value now, for the decisions ``rows``; the value of a rollout is estimated by networks that did not see it."""
-    k, need = d.new, c.value_window
+def window(d, need):
+    """Decisions of the last iterations that together have at least ``need`` rollouts."""
+    k = d.new
     while need > 0 and k >= 0:
         need -= d.sizes[k]; k -= 1
-    fit = rows[d.iteration[rows] > k]
-    V = SuccessCritic(seed=seed).fit(d.obs[fit], d.t[fit], d.row[fit], d.y[fit], horizon=d.horizon, epochs=c.value_epochs)
-    v = np.full(len(d.row), np.nan)
-    v[rows] = V(d.obs[rows], d.t[rows], d.row[rows])               # rollouts outside the window were seen by no network
-    j, r = rows + max(1, round(c.ahead / he)), d.y[rows].astype(float)
-    alive = j <= d.end[rows]
-    r[alive] = d.before[j[alive]] - d.before[rows[alive]] + v[j[alive]]
-    return (r - v[rows]).astype(np.float32)
+    return d.iteration > k
 
 
-def fit(d: Rollouts, steering, c: Settings, he, seed, out=None):
-    """Network of the next change.  ``out``: rollouts that must not be used, by index."""
+def advantage(d, keep, c, seed):
+    """Advantage of the decisions in ``keep`` (bool); rollouts outside ``keep`` are not used in any way."""
+    i = np.flatnonzero(keep)
+    row = np.unique(d.row[i], return_inverse=True)[1]
+    V = value(d.S[i], row, d.y[i], window(d, c.value_window)[i], steps=c.value_steps, seed=seed)
+    return gae(V, d.reward[i], d.end[i] == i, c.gae)
+
+
+def fit(d: Rollouts, steering, c: Settings, seed, out=None):
+    """Networks of the next change.  ``out``: rollouts that must not be used, by index."""
     keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
     if not c.reuse:
         keep &= d.iteration == d.new
-    rows = np.flatnonzero(keep)
-    e, w = d.current(steering, c)
-    r = advantage(d, rows, c, he, seed)
-    F, S, R = torch.as_tensor(features(e[rows], c.scale)), torch.as_tensor(d.S[rows]), torch.as_tensor(r * w[rows])
+    rows, (e, w) = np.flatnonzero(keep), d.current(steering, c)
+    F, S, R = torch.as_tensor(features(e[rows], c.scale)), torch.as_tensor(d.S[rows]), torch.as_tensor(advantage(d, keep, c, seed) * w[rows])
     torch.manual_seed(seed)
-    net = nn.Sequential(nn.Linear(S.shape[1], c.hidden), nn.Tanh(), nn.Linear(c.hidden, c.hidden), nn.Tanh(), nn.Linear(c.hidden, F.shape[1]))
-    nn.init.zeros_(net[-1].weight); nn.init.zeros_(net[-1].bias)
-    opt, g = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=1e-2), np.random.default_rng(seed)
-    for _ in range(c.epochs):
-        p = torch.as_tensor(g.permutation(len(rows)))
-        for i in range(0, len(p) - c.batch + 1, c.batch):
-            b = p[i:i + c.batch]
-            a = net(S[b])
-            loss = (0.5 * (a ** 2).sum(1) - c.c * R[b] * (F[b] * a).sum(1)).mean()
-            opt.zero_grad(); loss.backward(); opt.step()
-    return net.eval()
+    net, g = Networks(c.members, S.shape[1], c.hidden, F.shape[1], act=torch.tanh, zero=True), np.random.default_rng(seed)
+    opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=1e-2)
+    for _ in range(int(np.clip(c.epochs * len(rows) // c.batch, 600, 2400))):
+        b = torch.as_tensor(g.integers(len(rows), size=(c.members, c.batch)))
+        a = net(S[b])
+        loss = (0.5 * (a ** 2).sum(-1) - c.c * R[b] * (F[b] * a).sum(-1)).mean(1).sum()
+        opt.zero_grad(); loss.backward(); opt.step()
+    return net.eval().requires_grad_(False)
 
 
 def scores(d: Rollouts, net, c: Settings, episodes):
