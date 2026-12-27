@@ -5,7 +5,8 @@
     python scripts/iterate.py configs/phase3/<name>.json test [--workers 4]        # the final controllers on new initial states
 
 Iteration k: collect ``rollouts`` rollouts with the current controller (or, with ``steps``, as many as give about that number of simulator steps; ``rollouts`` is then the number for the first iteration), estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
-write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  With ``guard``, the controller stays as it is when the cross-validated efficiency is not positive; the rollouts are kept.  Every iteration is saved, so a stopped run continues where it was.
+write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  With ``guard``, the controller stays as it is when the cross-validated efficiency is not positive; the rollouts are kept.  With ``per_r2`` = k the change has
+min(nats, k R2) nats, R2 being that efficiency: this maximises the gain of the law, sd sqrt(2 c R2), minus sd / sqrt(2 k) per nat c.  Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
 import argparse
@@ -20,6 +21,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import numpy as np  # noqa: E402
 from path import spread, table  # noqa: E402
+
+
+def budget(s, r2):
+    """Nats of the next change, from the cross-validated efficiency."""
+    if "per_r2" in s:
+        return min(s["nats"], s["per_r2"] * max(r2, 0.0))
+    return 0.0 if s.get("guard") and r2 <= 0 else s["nats"]
 
 
 def block(a):
@@ -147,7 +155,8 @@ def run(cfg, policy, setting, seed, workers):
                 pooled = np.mean([g["r2s"] for g in hist[: c.choose]] + [r2s], 0) if q < c.choose else r2s
                 best = int(np.argmax(pooled))
                 Z, h["factor"], h["r2s"] = Zs[best], factors[best], r2s
-                net, var = (None, 0.0) if s.get("guard") and r2s[best] <= 0 else spread(selected, [job(None, nats, [factors[best]])], 1)[0]
+                nats = h["budget"] = budget(s, r2s[best])
+                net, var = spread(selected, [job(None, nats, [factors[best]])], 1)[0] if nats > 0 else (None, 0.0)
                 h["step"] = float(var)
             else:
                 res = spread(fitted, [job(k) for k in [None, *range(K)]], workers)
@@ -171,7 +180,7 @@ def run(cfg, policy, setting, seed, workers):
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist))
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
-        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (", no step" if h.get("step") == 0 else "")
+        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (f", next change {h['budget']:.1f} nats" if "budget" in h else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))
