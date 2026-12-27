@@ -62,9 +62,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("config")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--settings", nargs="*"); ap.add_argument("--methods", nargs="*")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
-    jobs = [(s, m, seed, cfg) for seed in range(*cfg["seeds"]) for s in cfg["settings"] for m in cfg["methods"] if m not in cfg["settings"][s].get("skip", [])]
+    jobs = [(s, m, seed, cfg) for seed in range(*cfg["seeds"]) for s in a.settings or cfg["settings"] for m in a.methods or cfg["methods"] if m not in cfg["settings"][s].get("skip", [])]
     t = time.time()
     with ThreadPoolExecutor(a.workers) as pool:
         for f in as_completed([pool.submit(alone, j) for j in jobs]):

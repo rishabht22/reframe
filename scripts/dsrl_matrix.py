@@ -40,12 +40,12 @@ def alone(job):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("config")
-    ap.add_argument("--workers", type=int, default=1)
+    ap.add_argument("--workers", type=int, default=1); ap.add_argument("--settings", nargs="*")
     a = ap.parse_args()
     cfg = json.loads(Path(a.config).read_text())
     t = time.time()
     with ThreadPoolExecutor(a.workers) as pool:
-        for f in as_completed([pool.submit(alone, (s, seed, cfg)) for seed in cfg["seeds"] for s in cfg["settings"]]):
+        for f in as_completed([pool.submit(alone, (s, seed, cfg)) for seed in cfg["seeds"] for s in a.settings or cfg["settings"]]):
             if r := f.result():
                 print(f"[{(time.time() - t) / 60:.0f} min] {r}", flush=True)
 
