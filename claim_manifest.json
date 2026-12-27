@@ -1587,6 +1587,14 @@
    "status": "verified"
   },
   {
+   "id": "LongLiftUsualExpected",
+   "text": "lift_dppo_e5000, cost of the usual setting expected from updates x limit x decisions",
+   "value": "152",
+   "source": "results/y9_long_ppo.json, results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "LongLiftBest",
    "text": "lift_dppo_e5000, success, percent: the better PPO setting",
    "value": "99",
@@ -1651,6 +1659,14 @@
    "status": "verified"
   },
   {
+   "id": "LongCanPhUsualExpected",
+   "text": "can_ph_h1, cost of the usual setting expected from updates x limit x decisions",
+   "value": "2,289",
+   "source": "results/y9_long_ppo.json, results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "LongCanPhBest",
    "text": "can_ph_h1, success, percent: the better PPO setting",
    "value": "82",
@@ -1711,6 +1727,22 @@
    "text": "can_mh_h1, success, percent: best evaluation of either PPO run at any time (post hoc)",
    "value": "63",
    "source": "results/y9_long_ppo.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongCanMhUsualExpected",
+   "text": "can_mh_h1, cost of the usual setting expected from updates x limit x decisions",
+   "value": "5,554",
+   "source": "results/y9_long_ppo.json, results/y2_law",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "LongWorstRatio",
+   "text": "Long PPO run on Can mh, usual limit: measured cost over expected cost",
+   "value": "4.5",
+   "source": "results/y9_long_ppo.json, results/y2_law",
    "command": "python scripts/paper_numbers.py",
    "status": "verified"
   },
