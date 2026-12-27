@@ -1,0 +1,45 @@
+{
+ "name": "x38_larger",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "hopper",
+  "can_dppo_e5000",
+  "square_dsrl_td100_e3000"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 16,
+  "folds": 4,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "k2000": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 1000,
+   "per_r2": 2000,
+   "pool": 4
+  },
+  "k2000_short": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 1000,
+   "per_r2": 2000,
+   "pool": 8,
+   "rollouts": 128,
+   "steps": 32000,
+   "iterations": 32
+  }
+ }
+}
