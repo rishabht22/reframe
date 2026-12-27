@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Configurations of stage Y14: every method on the nine held-out policies with the same number of simulator steps.
 
+    python scripts/stage_y14.py ours --per-r2 2000 [--certain]     # configs/phase3/y14_ours.json: the final algorithm (scripts/iterate.py)
     python scripts/stage_y14.py ppo      # configs/phase3/y14_ppo.json: PPO in its two variants (scripts/train_matrix.py)
     python scripts/stage_y14.py dsrl     # configs/phase3/y14_dsrl.json: DSRL-style baseline (scripts/dsrl_matrix.py)
 
 The two PPO variants are those of scripts/long_ppo.py: "usual" settings, and "large" batches with 200 updates and a KL limit of 30 / (updates x decisions per episode).
 """
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -21,6 +23,12 @@ DSRL_STEPS, DSRL_EVERY = 500_000, 50_000
 def names():
     """The nine held-out policies of the earlier iterative runs."""
     return json.loads((ROOT / "configs/phase3/y7_rounds.json").read_text())["policies"]
+
+
+def ours(per_r2, certain):
+    """The final algorithm.  The first iteration uses 256 rollouts, but at most as many as fit into 102,400 steps if every episode takes the full time limit (102 for walking robots); the run ends after one million steps."""
+    s = dict(method="select", rollouts=256, first_steps=102_400, steps=64_000, iterations=40, total=STEPS, folds=4, nats=1000, per_r2=per_r2, pool=4, precise=True, learner=dict(shift=True, value_knows=True))
+    return dict(name="y14_ours", stage="confirmatory", seeds=list(SEEDS), policies=names(), common=s | (dict(certain=True) if certain else {}), reference=dict(seed=44000, rollouts=1024), settings=dict(ours={}))
 
 
 def ppo():
@@ -45,6 +53,8 @@ def dsrl():
 
 
 if __name__ == "__main__":
-    c = dict(ppo=ppo, dsrl=dsrl)[sys.argv[1]]()
+    ap = argparse.ArgumentParser(); ap.add_argument("part", choices=("ours", "ppo", "dsrl")); ap.add_argument("--per-r2", type=float); ap.add_argument("--certain", action="store_true")
+    a = ap.parse_args()
+    c = ours(a.per_r2, a.certain) if a.part == "ours" else dict(ppo=ppo, dsrl=dsrl)[a.part]()
     (ROOT / f"configs/phase3/{c['name']}.json").write_text(json.dumps(c, indent=1) + "\n")
     print(json.dumps(c["settings"], indent=0)[:6000])
