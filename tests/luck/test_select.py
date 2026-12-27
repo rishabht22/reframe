@@ -202,3 +202,32 @@ def test_the_step_costs_what_it_should_also_when_the_selection_is_concentrated()
     lam, naive = se.step_size(B, p, 4000, 2.0, shift), se.step_size(se.judged(net, s, S, a, w, p), p, 4000, 2.0)
     cost_of = lambda lam: (lam * net.g(torch.as_tensor(S)).mean(0)).pow(2).sum(1).mean().item() / 2  # noqa: E731
     assert np.isclose(cost_of(lam), 2.0, rtol=1e-3) and cost_of(naive) > 3.0        # the estimate from the candidates alone takes too large a step
+
+
+def test_pull_back_to_the_frozen_policy():
+    """The change A - b Phi: its two parts match the controller that results, and it is zero when the critic asks for no more than b per nat of what the controller already does."""
+    g, m, b, lam = np.random.default_rng(3), 200, 0.2, 0.7
+    s = se.Selector(10, N, np.zeros(D, np.float32), np.ones(D, np.float32), shift=True)
+    s.gen = Policy
+    s.add(critic(0), 0.5)
+    S = s.state(g.normal(size=(m, DS)).astype(np.float32), np.zeros(m))
+    x = s.candidates(g.normal(size=(m, D)).astype(np.float32), S)[0]
+    a = s.actions(np.zeros((m * N, DS), np.float32), x.reshape(m * N, -1)).reshape(m, N, -1)
+    p = np.exp(s.phi(s.nets, s.weights, S, a, x, linear=False)); p /= p.sum(1, keepdims=True)
+    centred = lambda v: v - (p * v).sum(1, keepdims=True)  # noqa: E731
+    net = critic(1)
+    net.scale = 0.6
+    B, shift = se.pulled(net, s, S, a, x, p, b)
+    before, G = centred(s.phi(s.nets, s.weights, S, a, x, linear=False)), s.mean(S)
+    s.limit = 100.0
+    s.add(net, lam * net.scale, 1 - lam * b)
+    assert len(s.weights) == 6 and np.allclose(s.weights[:3], (1 - lam * b) * 0.5 / 3)
+    assert np.allclose(centred(s.phi(s.nets, s.weights, S, a, x, linear=False)) - before, lam * B, atol=1e-4)
+    assert np.allclose(((s.mean(S) - G) ** 2).sum(1) / 2, lam ** 2 * shift, atol=1e-4)
+
+    same = critic(0)
+    same.scale, t = 0.5 * b, se.Selector(10, N, np.zeros(D, np.float32), np.ones(D, np.float32), shift=True)
+    t.gen, t.limit = Policy, 100.0
+    t.add(critic(0), 0.5)
+    B, shift = se.pulled(same, t, S, a, x, p, b)
+    assert np.abs(B).max() < 1e-5 and shift.max() < 1e-9

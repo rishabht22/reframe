@@ -111,8 +111,9 @@ class Selector:
             return 0.0
         return torch.einsum("k,kmd->md", torch.as_tensor(self.weights), self.nets.g(torch.as_tensor(S))).numpy().clip(-self.limit, self.limit)
 
-    def add(self, nets, lam):
-        """One more change: lam times the average of these critics."""
+    def add(self, nets, lam, keep=1.0):
+        """One more change: lam times the average of these critics.  ``keep``: factor for the weights of all earlier critics."""
+        self.weights = self.weights * np.float32(keep)
         k = len(nets.q.w[0])
         if self.nets is None:
             self.nets = nets
@@ -214,6 +215,7 @@ def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None, i
             b = torch.as_tensor(g.integers(len(i), size=(c.members, c.batch)))
             loss = ((net(S[b], a[b], x[b]) - T[b]) ** 2).mean(1).sum()
             opt.zero_grad(); loss.backward(); opt.step()
+        net.scale = float(r.std())                                  # Q is learned in this unit
         nets.append(net.requires_grad_(False))
     return nets
 
@@ -243,6 +245,21 @@ def parts(net, selector, S, a, x, p):
     k = len(net.q.w[0])
     q = selector.phi(net, np.full(k, 1 / k, np.float32), S, a.astype(np.float32), x, linear=False)
     return q - (p * q).sum(1, keepdims=True), (net.g(torch.as_tensor(S)).mean(0) ** 2).sum(1).numpy() / 2
+
+
+@torch.no_grad()
+def pulled(net, selector, S, a, x, p, b):
+    """The direction A - b Phi in the two parts of ``parts``: the critic in units of the score, minus b times the log-ratio of the current controller and the frozen policy.
+
+    Every iteration maximises: expected gain by the critic - b' KL(new, current) - b KL(new, frozen).  The solution is log-ratio_new = (b' log-ratio + A) / (b' + b) = (1 - lam b) log-ratio + lam A with lam = 1 / (b' + b).
+    So each nat of distance from the frozen policy has to bring at least b, and the critics of old iterations fade instead of adding up.  Instead of b', the size of the step is given, which determines lam."""
+    k = len(net.q.w[0])
+    q = net.scale * selector.phi(net, np.full(k, 1 / k, np.float32), S, a.astype(np.float32), x, linear=False)
+    g = net.scale * net.g(torch.as_tensor(S)).mean(0).numpy()
+    if selector.nets is not None:
+        q = q - b * selector.phi(selector.nets, selector.weights, S, a.astype(np.float32), x, linear=False)
+        g = g - b * selector.mean(S)
+    return q - (p * q).sum(1, keepdims=True), (g ** 2).sum(1) / 2
 
 
 def step_size(A, p, episodes, nats, shift=0.0):

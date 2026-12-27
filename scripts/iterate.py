@@ -10,7 +10,8 @@ c = k (R2 - 1 / N) v nats, at least 0 and at most ``nats``: R2 is that efficienc
 the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  With ``precise``, the correlation of critic and outcome is estimated decision by decision: E sum_t A_t (what the rollout still earned after decision t, minus the value of its state) = Cov(y, sum_t A_t), because A_t has mean
 zero given everything before it.  The advantage estimate with the factor 0.95 takes the place of the bracket.  This has a much smaller standard error e than the correlation over whole rollouts, and e^2 takes the place of 1 / N.
 With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.  With ``certain``, a step on a task with a success rate is never larger than the budget at which the law predicts
-success in every rollout.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
+success in every rollout.  With ``fade``, a nat of distance from the frozen policy must bring the same smallest gain b = sd / sqrt(2 k): the change is lambda (A - b Phi), where Phi is the log-ratio of the current controller and the frozen policy, so the
+critics of earlier iterations fade by the factor 1 - lambda b.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
 episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
 Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
@@ -137,14 +138,14 @@ def valued(a):
 
 
 def selected(a):
-    """The same for the method "select".  With fold ``k``: for every factor of the advantage estimate the standardised scores of the fold's rollouts, and with ``precise`` the sums of score times advantage; without a fold: critic and step
-    size for the given factor."""
+    """The same for the method "select".  With fold ``k``: for every factor of the advantage estimate the standardised scores of the fold's rollouts, and with ``precise`` the sums of score times advantage; without a fold: critic for the
+    given factor, its weight in the controller, and the factor for the weights of all earlier critics (below one only with ``pull``: the smallest gain per nat of distance from the frozen policy)."""
     import torch
 
     from reframe.generators.registry import load_generator
     from reframe.luck import select as se
     torch.set_num_threads(1)
-    policy, folder, q, settings, seed, k, K, nats, factors, precise = a
+    policy, folder, q, settings, seed, k, K, nats, factors, precise, pull = a
     c, gen = se.Settings(**settings), load_generator(policy)
     he, now = gen.spec.execute, torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
     now.gen = gen
@@ -160,10 +161,14 @@ def selected(a):
     for net in nets:
         A = se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
         if k is None:
+            if pull:
+                B, shift = se.pulled(net, now, d.S[i], f["a"], x, p, pull)
+                lam = min(se.step_size(B, p, len(new), nats, shift), 1 / pull)
+                return net, lam * net.scale, 1 - lam * pull
             if now.shift:
                 B, shift = se.parts(net, now, d.S[i], f["a"], x, p)
-                return net, se.step_size(B, p, len(new), nats, shift)
-            return net, se.step_size(A, p, len(new), nats)
+                return net, se.step_size(B, p, len(new), nats, shift), 1.0
+            return net, se.step_size(A, p, len(new), nats), 1.0
         r, s, A = np.searchsorted(out, d.row[i[use]]), np.sqrt((p * A ** 2).sum() / len(out)), A[np.arange(len(A)), choice]
         Zs.append(np.bincount(r, A, minlength=len(out)) / s)
         Cs.append(np.bincount(r, A * adv, minlength=len(out)) / s if precise else np.zeros(len(out)))
@@ -218,7 +223,7 @@ def run(cfg, policy, setting, seed, workers):
                 precise, start = bool(s.get("precise")), (hist or [h])[0]
                 if precise:
                     spread(valued, [(policy, str(folder), q, s["learner"], seed * 1000 + q)], 1)
-                res = spread(selected, [job(k, nats, factors, precise) for k in range(K)], workers)
+                res = spread(selected, [job(k, nats, factors, precise, 0.0) for k in range(K)], workers)
                 Zs, Cs = np.empty((2, len(factors), N))
                 for k in range(K):
                     Zs[:, np.arange(N) % K == k], Cs[:, np.arange(N) % K == k] = res[k]
@@ -235,8 +240,9 @@ def run(cfg, policy, setting, seed, workers):
                 else:
                     h["used"], n_used = pooled_efficiency(past, r2s[best], N, factors[best], list(c.gae))
                     nats = h["budget"] = budget(s, h["used"], n_used, variance, score=h["score"] if binary else None)
-                net, var = spread(selected, [job(None, nats, [factors[best]], False)], 1)[0] if nats > 0 else (None, 0.0)
-                h["step"] = float(var)
+                pull = (start["sd"] if binary else 1.0) / (2 * s["per_r2"]) ** 0.5 if s.get("fade") else 0.0       # in the unit of the critic
+                net, var, keep = spread(selected, [job(None, nats, [factors[best]], False, pull)], 1)[0] if nats > 0 else (None, 0.0, 1.0)
+                h["step"], h["keep"] = float(var), float(keep)
             else:
                 res = spread(fitted, [job(k) for k in [None, *range(K)]], workers)
                 net, var, h["usable"] = res[0]
@@ -249,7 +255,7 @@ def run(cfg, policy, setting, seed, workers):
             st = torch.load(state, weights_only=False)
             if select:
                 if net is not None:
-                    st.add(net, var)                                # here "var" is the step size
+                    st.add(net, var, keep)                          # here "var" is the step size
             else:
                 st.parts.append((net, float(np.sqrt(2 * nats / var))))
             st.spent = 0.0
