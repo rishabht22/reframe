@@ -9,13 +9,16 @@ write down the predicted score, fit the change on everything, and scale it to ``
 c = k (R2 - 1 / N) v nats, at least 0 and at most ``nats``: R2 is that efficiency, measured with N rollouts, 1 / N its average without any signal, and v = Var(y) / Var(y of the frozen policy), at most 1.  This maximises
 the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  With ``precise``, the correlation of critic and outcome is estimated decision by decision: E sum_t A_t (what the rollout still earned after decision t, minus the value of its state) = Cov(y, sum_t A_t), because A_t has mean
 zero given everything before it.  The advantage estimate with the factor 0.95 takes the place of the bracket.  This has a much smaller standard error e than the correlation over whole rollouts, and e^2 takes the place of 1 / N.
-With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.
+With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.  With ``certain``, a step on a task with a success rate is never larger than the budget at which the law predicts
+success in every rollout.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
+episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
 Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
 import argparse
 import json
 import os
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -32,11 +35,25 @@ def certain(p, r2):
     return (1 - p) / (2 * p * r2) if r2 > 0 and p > 0 else float("inf")
 
 
-def budget(s, r2, n, variance, noise=None):
+def rollouts(s, policy, hist, limit):
+    """Number of rollouts of the next iteration."""
+    if not hist:
+        return min(s["rollouts"], int(s["first_steps"] // limit)) if "first_steps" in s else s["rollouts"]
+    return int(np.ceil(s["steps"] * hist[-1]["rollouts"] / hist[-1]["steps"])) if "steps" in s else s["rollouts"]
+
+
+def finished(s, hist):
+    """Whether the next iteration is the last one, which only evaluates."""
+    return len(hist) >= s["iterations"] or ("total" in s and sum(h["steps"] for h in hist) >= s["total"])
+
+
+def budget(s, r2, n, variance, noise=None, score=None):
     """Nats of the next change, from its cross-validated efficiency with ``n`` rollouts and the variance of their outcome relative to that of the frozen policy.  ``noise``: average of the estimate without any signal, 1 / n for the
-    squared correlation over n rollouts."""
+    squared correlation over n rollouts.  ``score``: success rate, None for returns."""
     if "per_r2" in s:
-        return min(s["nats"], s["per_r2"] * max(r2 - (1 / n if noise is None else noise), 0.0) * min(variance, 1.0))
+        r2 = max(r2 - (1 / n if noise is None else noise), 0.0)
+        limit = certain(score, r2) if s.get("certain") and score is not None else float("inf")
+        return min(s["nats"], s["per_r2"] * r2 * min(variance, 1.0), limit)
     return 0.0 if s.get("guard") and r2 <= 0 else s["nats"]
 
 
@@ -175,14 +192,14 @@ def run(cfg, policy, setting, seed, workers):
         c = Selection(**s["learner"]) if select else None
         torch.save(Selector(T, c.candidates, shift=c.shift) if select else Steering(T), folder / "controller_00.pt")
     for q in range(len(hist), Q + 1):
-        state = folder / f"controller_{q:02d}.pt"
-        N = s["rollouts"] if not hist or "steps" not in s else int(np.ceil(s["steps"] * hist[-1]["rollouts"] / hist[-1]["steps"]))
-        res = spread(block, [(policy, seed * 100 + q, b, str(state), select and q < Q) for b in np.array_split(np.arange(N), 4 * workers)], workers)
+        state, last = folder / f"controller_{q:02d}.pt", finished(s, hist)
+        N = rollouts(s, policy, hist, max_episode_steps(policy))
+        res = spread(block, [(policy, seed * 100 + q, b, str(state), select and not last) for b in np.array_split(np.arange(N), 4 * workers)], workers)
         rows = [r for part, _ in res for r in part]
         y = np.array([r["score"] for r in rows], float)
         binary = bool(np.isin(y, (0, 1)).all())
         h = dict(iteration=q, rollouts=N, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=binary)
-        if q < Q:
+        if not last:
             d = table(rows) | dict(noise=np.concatenate([r["noise"] for r in rows]).astype(np.float32), fresh=np.concatenate([r["fresh"] for r in rows]).astype(np.float32))
             if select:
                 c = {k: np.concatenate([r[j] for r in rows]) for k, j in (("a", "candidates"), ("p", "p"), ("choice", "choice"))}
@@ -214,10 +231,10 @@ def run(cfg, policy, setting, seed, workers):
                 Z, h["factor"], h["r2s"], variance = Zs[best], factors[best], r2s, (h["sd"] / start["sd"]) ** 2
                 if precise:
                     h["used"], h["noise"] = pooled_correlation(past, h["r"][best], h["r_se"][best], N, factors[best], list(c.gae))
-                    nats = h["budget"] = budget(s, h["used"], N, variance, h["noise"])
+                    nats = h["budget"] = budget(s, h["used"], N, variance, h["noise"], h["score"] if binary else None)
                 else:
                     h["used"], n_used = pooled_efficiency(past, r2s[best], N, factors[best], list(c.gae))
-                    nats = h["budget"] = budget(s, h["used"], n_used, variance)
+                    nats = h["budget"] = budget(s, h["used"], n_used, variance, score=h["score"] if binary else None)
                 net, var = spread(selected, [job(None, nats, [factors[best]], False)], 1)[0] if nats > 0 else (None, 0.0)
                 h["step"] = float(var)
             else:
@@ -245,6 +262,9 @@ def run(cfg, policy, setting, seed, workers):
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
         print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (f", next change {h['budget']:.1f} nats" if "budget" in h else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
+        if last:
+            shutil.copy(state, folder / "controller_final.pt")
+            break
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))
 
@@ -255,8 +275,8 @@ def test(cfg, policy, setting, seed, workers):
     out = ROOT / "results" / f"{cfg['name']}_test" / f"{name}.json"
     if out.exists() or not (ROOT / "results" / cfg["name"] / f"{name}.json").exists():
         return
-    Q = {**cfg["common"], **cfg["settings"][setting]}["iterations"]
-    state = ROOT / "artifacts/phase3" / cfg["name"] / name / f"controller_{Q:02d}.pt"
+    folder = ROOT / "artifacts/phase3" / cfg["name"] / name
+    state = max(folder.glob("controller_[0-9][0-9].pt"))
     res = spread(block, [(policy, ref["seed"], b, str(state), False) for b in np.array_split(np.arange(ref["rollouts"]), 4 * workers)], workers)
     y = np.array([r["score"] for part, _ in res for r in part], float)
     out.parent.mkdir(parents=True, exist_ok=True)

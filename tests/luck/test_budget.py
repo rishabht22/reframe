@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from iterate import budget, pooled_correlation, pooled_efficiency  # noqa: E402
+from iterate import budget, finished, pooled_correlation, pooled_efficiency, rollouts  # noqa: E402
 
 MANY = 10 ** 9
 
@@ -85,3 +85,19 @@ def test_correlation_from_single_decisions(signal):
     for v in (plain, fine):
         assert abs(np.mean(v) - truth) < 4 * np.std(v) / runs ** 0.5
     assert np.std(fine) < 0.8 * np.std(plain)
+
+
+def test_limit_of_certain_success():
+    s = dict(nats=1000, per_r2=2000, certain=True)
+    assert budget(s, 0.05, 200, 1.0, 0.006, 0.45) == pytest.approx(0.55 / (0.9 * 0.044))
+    assert budget(s, 0.05, 200, 1.0, 0.006) == pytest.approx(88.0)                 # returns have no such limit
+    assert budget(s, 0.007, 200, 1.0, 0.002, 0.45) == pytest.approx(10.0)          # a weak critic is limited by the constant
+    assert budget(s, 0.05, 200, 1.0, 0.006, 1.0) == 0.0
+
+
+def test_number_of_rollouts_and_end():
+    s = dict(rollouts=256, steps=64000, first_steps=102400, iterations=30, total=200000)
+    assert rollouts(s, "", [], 1000) == 102 and rollouts(s, "", [], 400) == 256 and rollouts(s, "", [], 300) == 256
+    h = [dict(rollouts=102, steps=51000)]
+    assert rollouts(s, "", h, 1000) == 128
+    assert not finished(s, h) and finished(s, h * 4) and finished(dict(iterations=1), h) and not finished(dict(iterations=2), h)
