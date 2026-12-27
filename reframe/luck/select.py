@@ -15,6 +15,7 @@ valid training data without any weights.
 """
 from __future__ import annotations
 
+import copy
 import dataclasses
 
 import numpy as np
@@ -29,6 +30,7 @@ from .value import Networks, gae, value
 @dataclasses.dataclass
 class Settings:
     candidates: int = 32
+    reuse: bool = True                 # learn from the rollouts of all iterations, not only from the last one
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
     value_steps: int = 1500
     gae: tuple = (0.5, 0.8, 0.95)      # factors to choose from
@@ -150,9 +152,11 @@ class Rollouts:
         self.y = (c[self.end] - c + self.reward).astype(np.float32)
 
 
-def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None) -> list:
-    """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``."""
+def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None, init=None) -> list:
+    """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``.  ``init``: a critic to start from."""
     keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
+    if not c.reuse:
+        keep &= d.iteration == d.new
     i = np.flatnonzero(keep)
     V = value(d.S[i], np.unique(d.row[i], return_inverse=True)[1], d.y[i], window(d, c.value_window)[i], steps=c.value_steps, seed=seed)
     S, a, x, nets = torch.as_tensor(d.S[i]), torch.as_tensor(((d.a[i] - selector.a_mean) / selector.a_std).astype(np.float32)), torch.as_tensor(d.x[i]), []
@@ -160,7 +164,7 @@ def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None) -
         r = gae(V, d.reward[i], d.end[i] == i, f)
         T, g = torch.as_tensor(r / r.std()), np.random.default_rng(seed)
         torch.manual_seed(seed)
-        net = Critic(c.members, S.shape[1], a.shape[1], x.shape[1], c.hidden)
+        net = Critic(c.members, S.shape[1], a.shape[1], x.shape[1], c.hidden) if init is None else copy.deepcopy(init).requires_grad_(True)
         opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
         for _ in range(min(c.most_steps, c.epochs * len(i) // c.batch)):
             b = torch.as_tensor(g.integers(len(i), size=(c.members, c.batch)))

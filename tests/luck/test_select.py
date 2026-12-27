@@ -112,3 +112,25 @@ def test_n_candidates_keep_the_share_one_minus_one_over_n_of_the_efficiency():
         y = A[k, i] + g.normal(size=m)
         limited, free = np.corrcoef(y, Q[k, i] - Q.mean(1))[0, 1] ** 2, np.corrcoef(y, Q[k, i])[0, 1] ** 2
         assert abs(limited / free - (1 - 1 / n)) < 0.04
+
+
+def test_without_reuse_old_rollouts_do_not_matter():
+    s, g = selector(), np.random.default_rng(0)
+    def table(n, flip):
+        x = g.normal(size=(n, D)).astype(np.float32)
+        y = (flip * x[:, 0] > 0).astype(float)
+        return dict(obs=np.zeros((n, DS), np.float32), action=x, noise=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)
+    old, other, new = table(500, 1), table(500, -1), table(500, 1)
+    c = se.Settings(value_steps=30, hidden=16, reuse=False)
+    a, b = (se.fit(se.Rollouts([first, new], s, 1), s, c, 0, (0.5,))[0] for first in (old, other))
+    assert all(torch.equal(u, v) for u, v in zip(a.state_dict().values(), b.state_dict().values()))
+    c = se.Settings(value_steps=30, hidden=16)
+    a, b = (se.fit(se.Rollouts([first, new], s, 1), s, c, 0, (0.5,))[0] for first in (old, other))
+    assert not torch.equal(a.q.w[-1], b.q.w[-1])
+
+
+def test_a_huge_budget_means_the_best_candidate():
+    g = np.random.default_rng(0)
+    q, p = g.normal(size=(300, N)), np.full((300, N), 1 / N)
+    lam = se.step_size(q - q.mean(1, keepdims=True), p, 300, 1000.0)
+    assert np.isfinite(lam) and np.allclose(se.cost(q, p, lam), np.log(N), rtol=1e-6)
