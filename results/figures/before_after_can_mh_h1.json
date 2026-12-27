@@ -585,5 +585,23 @@
   1,
   1
  ],
- "steered_nats": 35.47798696196534
+ "steered_nats": 35.47798696196534,
+ "shown": 11,
+ "steps": [
+  0,
+  46,
+  93
+ ],
+ "replay": {
+  "frozen": {
+   "decisions": 300,
+   "success": false,
+   "largest_difference": 0.05481719197377943
+  },
+  "steered": {
+   "decisions": 140,
+   "success": true,
+   "largest_difference": 0.00017479001237468567
+  }
+ }
 }
