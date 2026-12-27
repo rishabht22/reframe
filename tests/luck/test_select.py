@@ -1,0 +1,92 @@
+"""Iterative steering by selection among action candidates: probabilities, reproducibility, KL divergence, step size, and learning from another controller's rollouts."""
+import numpy as np
+import torch
+
+from reframe.luck import select as se
+
+D, DS, N = 4, 2, 16
+
+
+class Policy:
+    """A "frozen policy" whose action is the noise itself."""
+    spec = type("S", (), dict(execute=1, noise_dim=D))
+
+    @staticmethod
+    def normalize_obs(o):
+        return o
+
+    @staticmethod
+    def decode(obs, x):
+        return torch.as_tensor(x).view(-1, 1, D)
+
+
+def selector(seed=None, lam=1.0):
+    s = se.Selector(10, N, np.zeros(D, np.float32), np.ones(D, np.float32))
+    s.gen = Policy
+    if seed is not None:
+        torch.manual_seed(seed)
+        s.add(se.Networks(3, DS + 1 + D, 8).requires_grad_(False), lam)
+    return s
+
+
+def draw(s, n, seed=0):
+    g = np.random.default_rng(seed)
+    obs, eps = g.normal(size=(n, DS)).astype(np.float32), g.normal(size=(n, D)).astype(np.float32)
+    s.kept = {}
+    x = s(obs, eps, None, np.zeros(n))
+    q = [s.kept[e.tobytes()] for e in eps]
+    return obs, eps, x, *(np.stack([v[i] for v in q]) for i in range(3))
+
+
+def test_without_a_critic_it_is_the_frozen_policy():
+    s = selector()
+    _, eps, x, a, p, i = draw(s, 4000)
+    assert np.allclose(p, 1 / N) and s.spent < 1e-3
+    assert abs(x.mean()) < 0.03 and abs(x.std() - 1) < 0.03
+    assert abs((i == 0).mean() - 1 / N) < 0.02 and np.allclose(a[:, 0], eps, atol=1e-2)
+
+
+def test_choice_probabilities_and_cost():
+    s = selector(0, 3.0)
+    obs, eps, x, a, p, i = draw(s, 500)
+    w, _ = s.candidates(obs, eps)
+    S = s.state(obs, np.zeros(500))
+    q = s.nets(torch.as_tensor(s.inputs(np.repeat(S, N, 0), w.reshape(-1, D)))).mean(0).view(500, N).numpy()
+    e = np.exp(3 * q); e /= e.sum(1, keepdims=True)
+    assert np.allclose(p, e, atol=1e-4) and np.isclose(s.spent, (e * np.log(e * N)).sum(), rtol=1e-3)
+    assert (x == w[np.arange(500), i]).all()
+    t = selector(0, 3.0)                                             # the same noise gives the same rollout, whatever else is in the batch
+    assert (t(obs[7:9], eps[7:9], None, np.zeros(2)) == x[7:9]).all()
+
+
+def test_changes_add_up():
+    a, b = selector(0, 1.0), selector(1, 0.5)
+    both = selector(0, 1.0)
+    torch.manual_seed(1)
+    both.add(se.Networks(3, DS + 1 + D, 8).requires_grad_(False), 0.5)
+    S, x = np.random.default_rng(0).normal(size=(20, DS + 1)).astype(np.float32), np.random.default_rng(1).normal(size=(20, D)).astype(np.float32)
+    assert np.allclose(both.logit(S, x), a.logit(S, x) + b.logit(S, x), atol=1e-5)
+
+
+def test_step_size_and_its_cost():
+    g = np.random.default_rng(0)
+    q, p = g.normal(size=(300, N)), g.dirichlet(np.ones(N), size=300)
+    A = q - (p * q).sum(1, keepdims=True)
+    lam = se.step_size(A, p, 30, 2.0)
+    new = p * np.exp(lam * A); new /= new.sum(1, keepdims=True)
+    assert np.isclose((new * np.log(new / p)).sum() / 30, 2.0, rtol=1e-3)
+    assert np.isclose(se.cost(A, p, 1e-3).sum(), 0.5e-6 * (p * A ** 2).sum(), rtol=1e-2)      # half the variance for a small step
+
+
+def test_learns_from_rollouts_of_another_controller():
+    """Outcome: larger first action component is better.  All data comes from a controller with random preferences; the critic must still rank candidates correctly."""
+    s = selector(0, 2.0)
+    n = 6000
+    obs, eps, x, a, p, i = draw(s, n)
+    y = (x[:, 0] + 0.5 * np.random.default_rng(1).normal(size=n) > 0).astype(float)
+    T = dict(obs=obs, action=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)
+    d = se.Rollouts([T], s, 1)
+    net = se.fit(d, s, se.Settings(epochs=20, value_epochs=2, hidden=32), 1, 0)
+    A = se.judged(net, s, d.S[:500], a[:500], p[:500])
+    assert np.abs((p[:500] * A).sum(1)).max() < 1e-4
+    assert np.mean([np.corrcoef(A[k], a[k, :, 0])[0, 1] for k in range(500)]) > 0.8

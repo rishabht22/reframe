@@ -852,3 +852,15 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Y10 to Y13 wait. They were planned with the first version of the algorithm. Their results stay registered; runs that have started will be finished or reported as unfinished. If the new version is better on the
   development policies, it is registered for the held-out policies with new seeds, and the first version is reported as an ablation.
 - Status: active
+
+## D-068: the critic chooses among action candidates
+
+- Date: 2026-12-27, 06:31 UTC.
+- What was known: critics on actions have two to six times the efficiency of a mean shift in noise space on all Can and Lift policies (Table 5 of the paper; 0.111 against 0.050 on Can e5000 in X25). Distilling such a critic into a
+  Gaussian controller loses the difference. X24: with reuse of old rollouts the mean shift levels off at 83 to 86% on Can e5000.
+- Decision: test the controller that keeps the whole critic. The frozen policy proposes 32 action chunks, and candidate i is executed with probability proportional to exp(sum of lam_k Q_k(s, a_i)).
+- Reasons: (1) The step with the highest efficiency has the largest predicted gain. (2) Q(s, a) is learned by plain regression on all recorded decisions; no importance weights are needed, because neither robot nor frozen policy change.
+  (3) The robot only executes actions that the pretrained policy proposes. (4) The efficiency law holds as before; the noise of a decision is the candidate set together with the choice.
+- Price: 32 instead of one action chunk are computed per decision, in one batch.
+- Related: choosing among samples of a diffusion policy with a Q-function is known (IDQL; V-GPS). New are the small steps with a predicted gain, and that the critic improves with the rollouts of the improving policy.
+- Status: active

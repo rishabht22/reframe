@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Iterative noise steering with reuse of all rollouts (reframe/luck/iterate.py).
+"""Iterative noise steering with reuse of all rollouts.  Method "shift": a Gaussian controller (reframe/luck/iterate.py); method "select": a critic chooses among action candidates (reframe/luck/select.py).
 
     python scripts/iterate.py configs/phase3/<name>.json run [--workers 4] [--policies ...] [--settings ...]
     python scripts/iterate.py configs/phase3/<name>.json test [--workers 4]        # the final controllers on new initial states
@@ -27,11 +27,16 @@ def block(a):
     import torch
 
     from reframe.fastsim import rollout as ro
-    policy, seed, episodes, state = a
+    policy, seed, episodes, state, keep = a
     gen, sim = ro.make(policy, 8)
     rule = torch.load(state, weights_only=False)
-    rule.gen, rule.spent = gen, 0.0
+    rule.gen, rule.spent, rule.kept = gen, 0.0, {}
     rows = ro.run_episodes(gen, sim, seed, episodes, rule, record=True)
+    if keep:
+        for r in rows:
+            q = [rule.kept[e.astype(np.float32).tobytes()] for e in r["fresh"]]
+            r["candidates"], r["p"], r["choice"] = (np.stack([v[i] for v in q]) for i in range(3))
+        return [{k: r[k] for k in ("episode", "score", "success", "length", "obs", "noise", "reward", "fresh", "candidates", "p", "choice")} for r in rows], rule.spent
     return [{k: r[k] for k in ("episode", "score", "success", "length", "obs", "noise", "reward", "fresh")} for r in rows], rule.spent
 
 
@@ -61,11 +66,38 @@ def fitted(a):
     return Z / np.sqrt(var)
 
 
+def selected(a):
+    """The same for the method "select": critic, step size and efficiency score."""
+    import torch
+
+    from reframe.generators.registry import load_generator
+    from reframe.luck import select as se
+    torch.set_num_threads(1)
+    policy, folder, q, settings, seed, k, K, nats = a
+    c, gen = se.Settings(**settings), load_generator(policy)
+    he, now = gen.spec.execute, torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
+    now.gen = gen
+    d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, he)
+    new = np.arange(d.episodes - d.sizes[-1], d.episodes)
+    out = None if k is None else new[np.arange(len(new)) % K == k]
+    net = se.fit(d, now, c, he, seed, out=out)
+    f, i = np.load(f"{folder}/candidates.npz"), np.flatnonzero(d.iteration == q)
+    use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
+    p, choice = f["p"][use], f["choice"][use]
+    A = se.judged(net, now, d.S[i[use]], f["a"][use], p)
+    if k is None:
+        return net, se.step_size(A, p, len(new), nats), 0.0
+    Z = np.bincount(np.searchsorted(out, d.row[i[use]]), A[np.arange(len(A)), choice], minlength=len(out))
+    return Z / np.sqrt((p * A ** 2).sum() / len(out))
+
+
 def run(cfg, policy, setting, seed, workers):
     import torch
 
     from reframe.generators.registry import max_episode_steps
     from reframe.luck.iterate import Steering
+    from reframe.luck.select import Selector
+    from reframe.luck.select import Settings as Selection
     from reframe.luck.law import efficiency, predicted, predicted_score
     s = {**cfg["common"], **cfg["settings"][setting]}
     name = f"{policy}__{setting}__s{seed}"
@@ -73,22 +105,31 @@ def run(cfg, policy, setting, seed, workers):
     if out.exists():
         return
     folder.mkdir(parents=True, exist_ok=True)
-    N, K, Q, nats, t0 = s["rollouts"], s["folds"], s["iterations"], s["nats"], time.time()
+    N, K, Q, nats, t0, select = s["rollouts"], s["folds"], s["iterations"], s["nats"], time.time(), s.get("method") == "select"
     log = folder / "history.json"
     hist = json.loads(log.read_text()) if log.exists() else []
     if not hist:
-        torch.save(Steering(max_episode_steps(policy)), folder / "controller_00.pt")
+        T = max_episode_steps(policy)
+        torch.save(Selector(T, Selection(**s["learner"]).candidates) if select else Steering(T), folder / "controller_00.pt")
     for q in range(len(hist), Q + 1):
         state = folder / f"controller_{q:02d}.pt"
-        res = spread(block, [(policy, seed * 100 + q, b, str(state)) for b in np.array_split(np.arange(N), 4 * workers)], workers)
+        res = spread(block, [(policy, seed * 100 + q, b, str(state), select and q < Q) for b in np.array_split(np.arange(N), 4 * workers)], workers)
         rows = [r for part, _ in res for r in part]
         y = np.array([r["score"] for r in rows], float)
         binary = bool(np.isin(y, (0, 1)).all())
         h = dict(iteration=q, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=binary)
         if q < Q:
             d = table(rows) | dict(noise=np.concatenate([r["noise"] for r in rows]).astype(np.float32), fresh=np.concatenate([r["fresh"] for r in rows]).astype(np.float32))
+            if select:
+                c = {k: np.concatenate([r[j] for r in rows]) for k, j in (("a", "candidates"), ("p", "p"), ("choice", "choice"))}
+                d["action"] = c["a"][np.arange(len(c["a"])), c["choice"]]
+                np.savez(folder / "candidates.npz", **c)
+                if q == 0:
+                    st = torch.load(state, weights_only=False)
+                    st.a_mean, st.a_std = d["action"].astype(np.float32).mean(0), d["action"].astype(np.float32).std(0).clip(1e-3)
+                    torch.save(st, state)
             np.savez(folder / f"rollouts_{q:02d}.npz", **d)
-            res = spread(fitted, [(policy, str(folder), q, s["learner"], seed * 1000 + q, k, K) for k in [None, *range(K)]], workers)
+            res = spread(selected if select else fitted, [(policy, str(folder), q, s["learner"], seed * 1000 + q, k, K, *((nats,) if select else ())) for k in [None, *range(K)]], workers)
             net, var, ess = res[0]
             Z = np.empty(N)
             for k in range(K):
@@ -96,7 +137,10 @@ def run(cfg, policy, setting, seed, workers):
             r2, ci = efficiency(y, Z)
             h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), r2, nats) if binary else predicted_score(y.mean(), y.var(), r2, nats), usable=ess)
             st = torch.load(state, weights_only=False)
-            st.parts.append((net, float(np.sqrt(2 * nats / var))))
+            if select:
+                st.add(net, var)                                    # here "var" is the step size
+            else:
+                st.parts.append((net, float(np.sqrt(2 * nats / var))))
             st.spent = 0.0
             tmp = folder / f"next.{os.getpid()}.tmp"
             torch.save(st, tmp)
@@ -105,7 +149,7 @@ def run(cfg, policy, setting, seed, workers):
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist))
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
-        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}, data worth {h['usable']:.1f} iterations" if "r2" in h else "")
+        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))
@@ -119,7 +163,7 @@ def test(cfg, policy, setting, seed, workers):
         return
     Q = {**cfg["common"], **cfg["settings"][setting]}["iterations"]
     state = ROOT / "artifacts/phase3" / cfg["name"] / name / f"controller_{Q:02d}.pt"
-    res = spread(block, [(policy, ref["seed"], b, str(state)) for b in np.array_split(np.arange(ref["rollouts"]), 4 * workers)], workers)
+    res = spread(block, [(policy, ref["seed"], b, str(state), False) for b in np.array_split(np.arange(ref["rollouts"]), 4 * workers)], workers)
     y = np.array([r["score"] for part, _ in res for r in part], float)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, rollouts=len(y), score=float(y.mean()), se=float(y.std(ddof=1) / len(y) ** 0.5), nats=sum(z for _, z in res) / len(y)), indent=1))
