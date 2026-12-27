@@ -1,29 +1,32 @@
 # Where the work stands
 
-Updated 2026-12-27, 01:35 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 05:02 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-061) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-066) - read this part first
 
-**Idea (D-056), title "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062; before: "You Can Only Steer What You Can Predict").** A frozen policy's success is part luck of the start, part luck of the noise. A noise controller can only use the second part, and per nat of
-change it gains as much as its *efficiency*: the share of the outcome's variance that its score predicts on recorded episodes. PPO spends updates x limit x decisions nats, whether it gains or not. A steered policy is a
-frozen policy again, so measuring and small predicted steps can be repeated (rounds). Proofs in plain steps: `docs/phase3/THEORY.md`. The finished paper of phase two is in `paper/phase_two/`.
+**Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
+use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
+measuring and small predicted steps can be repeated (iterative noise steering). Proofs in plain steps: `docs/phase3/THEORY.md`. How to explain it: `docs/phase3/GUIDE.md`. The paper of phase two is in `paper/phase_two/`.
+
+**Rules for the text (owner, 27 Dec):** only robot policies, no metaphors, standard terms (critic, variance, KL budget, iteration, held-out), experiments presented as in a robotics paper; AI tools are mentioned only in the statement at the end.
 
 **State** (outcomes and caveats of every run: `EXPERIMENTS.md`)
 
-- Stage X (exploratory, seeds 300 to 399): X14, X16, X17, X18 and X20 are done; X13 and X19 have not started and are optional.
-- **Y7 is complete, H9 and H10 pass** (`results/y7_rounds.json`): nine held-back policies in rounds; the first group of six gains 0.55 standard deviations. Y8, first group: six rounds beat one large step on all six.
-- H1 to H5 were judged from the frozen git worktree `/home/user/reframe_y` (commit 0165eee; do not edit it). **H1, H2, H4, H6, H7 and H8 pass, H3 and H5 fail.**
-- X18, rounds on three opened policies: Can 41 to 88%, Hopper 1,156 to 1,656, Square 51 to 58%; predicted and measured steps correlate at 0.90.
-- **Y9 is complete, H11 passes** (`results/y9_long_ppo.json`): six rounds end 12.8 points (standard error 1.1) above the better of two PPO settings with as many simulator steps, averaged over Lift e5000, Can ph and Can mh. PPO is 1.3 points better on Lift.
-- **The paper is complete in `paper/`** (`make -C paper figures`, `make -C paper`): 8 pages, every number in `claim_manifest.json`. A copy went to the owner on 27 Dec. One sentence in the AI statement is for the owner. `docs/phase3/GUIDE.md` helps to explain and defend it.
-- **Running** (D-061): Y10, the rounds on the first group with a second seed (H12). Beside it Y8, second group, and the second computation of the law (12 of 14 policies done; Transport is left).
+- H1, H2, H4, H6 to H11 pass; H3 and H5 fail. Main results in `results/y7_rounds.json`, `results/y9_long_ppo.json`, `results/y2_law.json`.
+- Running or waiting: Y10 (second seed, H12), Y11 (long PPO, second seed), X21 (few rollouts), the before/after figure, X22 (DSRL-style baseline on Can e5000, D-064), Y12 (long PPO on three more policies, H13, D-065),
+  **Y13 (policies that see through a camera, H14 and H15, D-066)**.
+- Frozen success of the camera policies on 48 episodes: Lift 81%, Can 88%, Square 12% (X23).
 
-**Next action** (repeat a command until every file exists; all scripts skip what is finished)
+**Next action** (repeat a command until every file exists; all scripts skip what is finished; run from a frozen git worktree, so that the main copy can be edited)
 
-1. Y10: `python scripts/path.py configs/phase3/y10_repeat.json run --workers 4`, then `python scripts/rounds_judge.py configs/phase3/y10_repeat.json` judges H12.
-2. Y11: `python scripts/train_matrix.py configs/phase3/y11_long_ppo_repeat.json --workers 4`, then `python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json`.
-3. Y8, second group: `python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 1`. Second computation: `python scripts/recheck_law.py configs/phase3/y2_law.json` until `results/recheck/y2_law.json` exists.
-4. Log the outcomes in `EXPERIMENTS.md`; put the second seed into the paper (the averages of both seeds, as D-061 says) and send the updated version.
+1. Y10: `python scripts/path.py configs/phase3/y10_repeat.json run --workers N`, then `python scripts/rounds_judge.py configs/phase3/y10_repeat.json` judges H12.
+2. Y11: `python scripts/train_matrix.py configs/phase3/y11_long_ppo_repeat.json --workers N`, then `python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json` and `python scripts/long_ppo.py both`.
+3. X21: `python scripts/test_rounds.py configs/phase3/x21_rounds_e128.json --workers 1`.
+4. Y13: `python scripts/fetch_checkpoints.py --images` once, then `LP_NUM_THREADS=1 python scripts/path.py configs/phase3/y13_camera.json run --workers N`.
+5. Before/after figure: `python scripts/figures/before_after.py record`, then `render`, then `plot`.
+6. X22: `python scripts/dsrl_matrix.py configs/phase3/x22_dsrl_can.json --workers N`. Then register the comparison on the held-out arm policies (seed 412, as many simulator steps as the iterations) before it starts.
+7. Y12: `python scripts/train_matrix.py configs/phase3/y12_ppo_more.json --workers N`, then `python scripts/long_ppo.py judge_more`.
+8. Log every outcome in `EXPERIMENTS.md`, then update the tables of the paper (`make -C paper figures`, `make -C paper`) and send the new version.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
 
@@ -76,8 +79,8 @@ If results change: `python scripts/make_numbers.py`, `python scripts/make_tables
 
 ## Care while training runs
 
-Creating a camera context changes the physics in the last digit, so never render inside a run that is measured. Replay first, save the
-states, render afterwards (`scripts/figures/episode.py`). The training driver stops after two hours; start it again to resume.
+Creating a camera context changes the physics in the last digit, so never render inside a run of a policy without a camera. Replay first, save the
+states, render afterwards (`scripts/figures/episode.py`). Policies with a camera (`*_img`) always run with the context, so this does not concern them. The training driver stops after two hours; start it again to resume.
 
 Four training runs use all cores and about 2.5 GB. Run other heavy work with `nice` and a memory cap, for example
 `(ulimit -v 9000000; nice -n 15 python -m pytest -q tests/transforms)`. No extra simulator processes. Do not use the memory cap for tests that
