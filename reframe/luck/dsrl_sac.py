@@ -2,7 +2,8 @@
 
 The class SAC follows the SAC variant of DSRL (Wagenmaker et al., arXiv 2506.15799; code github.com/ajwagen/dsrl, cfg/robomimic/dsrl_transport.yaml): actor and two critics with three layers of 128 units, layer
 normalisation and tanh; reward -1 per simulator step until success; four parallel simulators; five gradient steps per decision; target entropy 0; noise limited to [-1, 1] per dimension; an episode ends for the
-learner when its time is up.  Differences: our simulators end a decision at success; policies that execute he steps per decision use the discount 0.99 ** (he / 4) and 5 he / 4 gradient steps per
+learner when its time is up.  With ``to_limit``, training episodes on manipulation tasks go on after success until the time limit, with reward 0 for every step in which the task is solved, as in the original (its
+environment never reports the end of an episode at success); without it they end at success, which leaves the critic with a single solved state per episode.  ``half``: matrix products in bfloat16.  Difference: policies that execute he steps per decision use the discount 0.99 ** (he / 4) and 5 he / 4 gradient steps per
 decision, so that both are the same per simulator step as for the chunks of four steps that the authors used on Lift, Can and Square.
 """
 from __future__ import annotations
@@ -42,6 +43,8 @@ class Config:
     variant: str = "sac"
     block: int = 20                    # variant "na": after so many gradient steps ...
     noise_critic_steps: int = 10       # ... follow so many steps of the critic on the noise
+    to_limit: bool = False             # training episodes go on after success
+    half: bool = False
 
 
 class Net(nn.Module):
@@ -138,6 +141,18 @@ def evaluate(gen, sim, rule, c: Config):
     return dict(score=float(np.mean(y)), outcomes="".join("1" if x else "0" for x in y) if np.isin(y, (0, 1)).all() else [round(float(x), 1) for x in y], length=float(np.mean([r["length"] for r in rows])), cost=rule.spent / len(rows), decisions=rule.decisions / len(rows))
 
 
+def execute(sim, i, actions, to_limit):
+    """Execute one action chunk in slot i -> (observation, simulator steps, solved steps, end of the episode, reward of a dense task)."""
+    r = sim.step_chunk(i, actions)
+    if not to_limit:
+        return r.obs, r.steps, int(r.success), r.done, getattr(r, "reward", None)
+    steps, solved = r.steps, int(r.success)
+    while steps < len(actions) and sim.t(i) < sim.max_steps:                   # the simulator stops after every solved step
+        r = sim.step_chunk(i, actions[steps:])
+        steps, solved = steps + r.steps, solved + int(r.success)
+    return r.obs, steps, solved, sim.t(i) >= sim.max_steps, None
+
+
 def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_every=600) -> dict:
     """With ``resume``, the state is written after every evaluation and every ``save_every`` seconds, and a stopped run continues to exactly the result of an uninterrupted one."""
     D, he, N, t0 = gen.spec.noise_dim, gen.spec.execute, c.n_envs, time.time()
@@ -164,7 +179,7 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
 
     def record():
         snaps = [sim.save(i) for i in range(N)]
-        v["evals"].append(dict(steps=v["steps"], **evaluate(gen, sim, rule if v["updates"] else FROZEN, c)))
+        v["evals"].append(dict(steps=v["steps"], needed=v.get("needed", 0), **evaluate(gen, sim, rule if v["updates"] else FROZEN, c)))
         for i in range(N):
             sim.load(i, snaps[i])
         log(f"{v['steps']} {v['evals'][-1]['score']:.3f}")
@@ -172,12 +187,12 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
     def rebuild(i):
         o = sim.reset(i, start_seed(c.seed, v["ids"][i], "train_start"))
         for a in v["taken"][i]:
-            o = sim.step_chunk(i, a).obs
+            o = execute(sim, i, a, c.to_limit)[0]
         return o
 
     if resume and Path(resume).exists():
         z = torch.load(resume, weights_only=False)
-        assert z["config"] == dataclasses.asdict(c), "the file belongs to another run"
+        assert Config(**z["config"]) == c, "the file belongs to another run"
         sac.load_state_dict(z["sac"]); v = z["v"]; pick.set_state(z["pick"]); t0 -= z["seconds"]
         for g, s in zip(noise, z["noise"]):
             g.bit_generator.state = s
@@ -200,11 +215,12 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
         act = gen.unnormalize_action(chunk).numpy()
         a = chunk[:, :he].reshape(N, -1) if na else a
         for i in range(N):
-            r = sim.step_chunk(i, act[i, :he])
+            o, k, solved, done, reward = execute(sim, i, act[i, :he], c.to_limit)
             v["taken"][i].append(act[i, :he].copy())
-            nobs.append(r.obs); R.append(float(r.reward) if dense else -float(r.steps - r.success)); end.append(r.done); v["steps"] += r.steps
-            v["total"][i] += float(r.reward) if dense else float(r.success)
-            if r.done:
+            nobs.append(o); R.append(float(reward) if dense else -float(k - solved)); end.append(done); v["steps"] += k
+            v["needed"] = v.get("needed", 0) + (k if dense or not v["total"][i] else 0)      # without the steps after success
+            v["total"][i] = v["total"][i] + float(reward) if dense else max(v["total"][i], float(solved > 0))
+            if done:
                 v["ok"] = (v["ok"] + [v["total"][i]])[-100:]
         nobs = np.stack(nobs)
         x2, n = norm(torch.as_tensor(nobs, dtype=torch.float32)), v["n"]
@@ -217,11 +233,13 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_
             v["owed"] += c.updates_per_step * he * N                           # per decision, as in the original, also when a decision ends early
             while v["owed"] >= 1:
                 j = torch.randint(n, (c.batch,), generator=pick)
-                st = sac.update(*(B[k][j] for k in B))
+                with torch.autocast("cpu", torch.bfloat16, enabled=c.half):
+                    st = sac.update(*(B[k][j] for k in B))
                 v["owed"] -= 1; v["updates"] += 1
                 if na and v["updates"] % c.block == 0:
                     for _ in range(c.noise_critic_steps):
-                        sac.distil(B["x"][torch.randint(n, (c.batch,), generator=pick)])
+                        with torch.autocast("cpu", torch.bfloat16, enabled=c.half):
+                            sac.distil(B["x"][torch.randint(n, (c.batch,), generator=pick)])
                 if v["updates"] % 5000 == 0:
                     v["logs"].append(dict(steps=v["steps"], updates=v["updates"], train_success=float(np.mean(v["ok"])) if v["ok"] else None, q=st[0], entropy=st[1], alpha=st[2]))
         if v["steps"] // c.eval_every > before // c.eval_every or v["steps"] >= c.budget:

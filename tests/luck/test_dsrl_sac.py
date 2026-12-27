@@ -68,14 +68,14 @@ def test_cost_of_a_controller_is_the_divergence():
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("policy,variant,save_every", [("lift_dppo_e5000", "sac", 600), ("lift_dppo_e5000", "sac", 0), ("lift_dppo_e5000", "na", 0), ("hopper", "na", 0)])     # 0: saved after every decision
+@pytest.mark.parametrize("policy,variant,save_every", [("lift_dppo_e5000", "sac", 600), ("lift_dppo_e5000", "sac", 0), ("lift_dppo_e5000", "na", 0), ("lift_dppo_e5000", "na_limit", 0), ("hopper", "na", 0)])     # 0: saved after every decision
 def test_resumed_training_is_identical(tmp_path, monkeypatch, policy, variant, save_every):
     from reframe.fastsim.rollout import make
     try:
         gen, sim = make(policy, 4)
     except (FileNotFoundError, OSError) as e:
         pytest.skip(f"released checkpoint is not here: {e}")
-    c = ds.Config(policy=policy, seed=399, budget=5000, eval_every=2000, eval_episodes=8, first_steps=1500, updates_per_step=0.1, variant=variant, magnitude=1.5)
+    c = ds.Config(policy=policy, seed=399, budget=5000, eval_every=2000, eval_episodes=8, first_steps=1500, updates_per_step=0.1, variant=variant.split("_")[0], magnitude=1.5, to_limit="limit" in variant, half="limit" in variant)
     whole, f, calls, evaluate = ds.train(gen, sim, c), tmp_path / "run.pt", [], ds.evaluate
 
     class Stop(Exception):
@@ -93,3 +93,23 @@ def test_resumed_training_is_identical(tmp_path, monkeypatch, policy, variant, s
     gen, sim = make(policy, 4)
     again = ds.train(gen, sim, c, resume=f, save_every=save_every)
     assert again["evals"] == whole["evals"] and again["episodes"] == whole["episodes"] and again["updates"] == whole["updates"] > 0
+
+
+def test_episodes_go_on_after_success():
+    """A simulator that solves the task from its fifth step on, until its limit of ten steps."""
+    class Sim:
+        max_steps, now = 10, 0
+
+        def t(self, i):
+            return self.now
+
+        def step_chunk(self, i, a):
+            for k in range(len(a)):
+                self.now += 1
+                if self.now >= 5 or self.now == self.max_steps:
+                    return type("R", (), dict(obs=self.now, steps=k + 1, success=self.now >= 5, done=True))
+            return type("R", (), dict(obs=self.now, steps=len(a), success=False, done=False))
+    s = Sim()
+    assert [ds.execute(s, 0, np.zeros((4, 1)), True)[:4] for _ in range(3)] == [(4, 4, 0, False), (8, 4, 4, False), (10, 2, 2, True)]
+    s = Sim()
+    assert [ds.execute(s, 0, np.zeros((4, 1)), False)[:4] for _ in range(2)] == [(4, 4, 0, False), (5, 1, 1, True)]

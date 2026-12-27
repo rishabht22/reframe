@@ -1,0 +1,24 @@
+{
+ "name": "x34_dsrl_na",
+ "stage": "exploratory",
+ "seeds": [
+  349
+ ],
+ "train": {
+  "variant": "na",
+  "magnitude": 1.5,
+  "eval_episodes": 200,
+  "to_limit": true,
+  "half": true
+ },
+ "settings": {
+  "can_dppo_e5000": {
+   "policy": "can_dppo_e5000",
+   "budget": 600000,
+   "eval_every": 50000,
+   "first_steps": 24000,
+   "updates_per_step": 1.25,
+   "hidden": 256
+  }
+ }
+}
