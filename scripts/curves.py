@@ -56,8 +56,8 @@ def draw(spec, C, out):
     from style import INK, MUTED, PAGE, plt
     cols = min(5, len(C))
     lines = -(-len(C) // cols)
-    H = 0.35 + 1.35 * lines
-    fig, axes = plt.subplots(lines, cols, figsize=(PAGE, H), squeeze=False)
+    H = 0.35 + 1.35 * lines                                          # inches
+    fig, axes = plt.subplots(lines, cols, figsize=(spec.get("width", PAGE), H), squeeze=False)
     for n, (ax, (p, methods)) in enumerate(zip(axes.flat, C.items())):
         top = max(float(y.max()) for runs in methods.values() for _, y, _ in runs)
         unit = 1 if top > 1.5 else 100
@@ -85,7 +85,7 @@ def draw(spec, C, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out)
     if spec.get("png"):
-        fig.savefig(out.with_suffix(".png"), dpi=200)
+        fig.savefig(ROOT / "artifacts/figures" / (out.stem + ".png"), dpi=200)
 
 
 def main():
