@@ -8,7 +8,7 @@ All gains are in standard deviations of the frozen policy's outcome, so that suc
 
 H16  the final score of our algorithm minus that of the better PPO variant (better on average over its seeds, chosen per policy, in favor of PPO), averaged over the policies: interval above zero
 H17  no policy ends below the frozen policy by more than two standard errors, and at least seven of nine end above it by more than two
-H18  over all steps of all runs, predicted and measured gains correlate at 0.6 or more, with a slope (through the origin, as in the rest of the paper) between 0.3 and 1.0
+H18  over all steps of all runs (iterations after which the controller changed), predicted and measured gains correlate at 0.6 or more, with a slope (through the origin, as in the rest of the paper) between 0.3 and 1.0
 H19  stable: on at least eight of nine policies the mean of the last four iterations is within 5 points of success or 5% of return of the best four in a row (seeds averaged)
 """
 import json
@@ -44,7 +44,7 @@ def compare(final):
 def steps(runs):
     """Predicted and measured gain of every step, in standard deviations of the frozen policy's outcome."""
     return [dict(policy=r["policy"], seed=r["seed"], step=a["iteration"] + 1, budget=a["budget"], predicted=(a["predicted"] - a["score"]) / r["history"][0]["sd"], measured=(b["score"] - a["score"]) / r["history"][0]["sd"])
-            for r in runs for a, b in zip(r["history"], r["history"][1:])]
+            for r in runs for a, b in zip(r["history"], r["history"][1:]) if a["budget"] > 0]
 
 
 def stable(scores, binary, n=4):
