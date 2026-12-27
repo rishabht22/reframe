@@ -5,7 +5,7 @@
     python scripts/iterate.py configs/phase3/<name>.json test [--workers 4]        # the final controllers on new initial states
 
 Iteration k: collect ``rollouts`` rollouts with the current controller (or, with ``steps``, as many as give about that number of simulator steps; ``rollouts`` is then the number for the first iteration), estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
-write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  Every iteration is saved, so a stopped run continues where it was.
+write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  With ``guard``, the controller stays as it is when the cross-validated efficiency is not positive; the rollouts are kept.  Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
 import argparse
@@ -147,7 +147,8 @@ def run(cfg, policy, setting, seed, workers):
                 pooled = np.mean([g["r2s"] for g in hist[: c.choose]] + [r2s], 0) if q < c.choose else r2s
                 best = int(np.argmax(pooled))
                 Z, h["factor"], h["r2s"] = Zs[best], factors[best], r2s
-                net, var = spread(selected, [job(None, nats, [factors[best]])], 1)[0]
+                net, var = (None, 0.0) if s.get("guard") and r2s[best] <= 0 else spread(selected, [job(None, nats, [factors[best]])], 1)[0]
+                h["step"] = float(var)
             else:
                 res = spread(fitted, [job(k) for k in [None, *range(K)]], workers)
                 net, var, h["usable"] = res[0]
@@ -158,7 +159,8 @@ def run(cfg, policy, setting, seed, workers):
             h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), r2, nats) if binary else predicted_score(y.mean(), y.var(), r2, nats))
             st = torch.load(state, weights_only=False)
             if select:
-                st.add(net, var)                                    # here "var" is the step size
+                if net is not None:
+                    st.add(net, var)                                # here "var" is the step size
             else:
                 st.parts.append((net, float(np.sqrt(2 * nats / var))))
             st.spent = 0.0
@@ -169,7 +171,7 @@ def run(cfg, policy, setting, seed, workers):
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist))
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
-        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "")
+        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (", no step" if h.get("step") == 0 else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))
