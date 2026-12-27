@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from iterate import budget, finished, pooled_correlation, pooled_efficiency, rollouts, worse  # noqa: E402
+from iterate import budget, earlier, finished, pooled_correlation, pooled_efficiency, rollouts, worse  # noqa: E402
 
 MANY = 10 ** 9
 
@@ -111,3 +111,11 @@ def test_undo():
     assert worse([q(0, .5), q(1, .8), q(2, .75)], q(3, .7)) == 1 and worse([q(0, .5), q(1, .8), q(2, .75)], q(3, .72)) is None
     # the best controller was run twice: its two scores count together, so a lucky first score does not stay
     assert worse([q(1, .8), q(2, .6), q(1, .66)], q(3, .7)) is None
+
+
+def test_which_iterations_are_averaged():
+    h = [dict(id=i, r2s=[0.0], n=n) for n, i in enumerate((0, 1, 1, 3, 3))]
+    h[2].pop("r2s")                                                  # this iteration was undone: nothing was measured
+    n = lambda q: [g["n"] for g in q]  # noqa: E731
+    assert n(earlier(dict(pool=4), h, 3)) == [3, 4] and n(earlier({}, h, 3)) == [] and n(earlier(dict(pool=3), h[:2], 2)) == [0, 1]
+    assert n(earlier(dict(pool="controller"), h, 3)) == [3, 4] and n(earlier(dict(pool="controller"), h, 1)) == [1] and n(earlier(dict(pool="controller"), h, 5)) == []

@@ -9,7 +9,8 @@ write down the predicted score, fit the change on everything, and scale it to ``
 c = k (R2 - 1 / N) v nats, at least 0 and at most ``nats``: R2 is that efficiency, measured with N rollouts, 1 / N its average without any signal, and v = Var(y) / Var(y of the frozen policy), at most 1.  This maximises
 the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  With ``precise``, the correlation of critic and outcome is estimated decision by decision: E sum_t A_t (what the rollout still earned after decision t, minus the value of its state) = Cov(y, sum_t A_t), because A_t has mean
 zero given everything before it.  The advantage estimate with the factor 0.95 takes the place of the bracket.  This has a much smaller standard error e than the correlation over whole rollouts, and e^2 takes the place of 1 / N.
-With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.  With ``certain``, a step on a task with a success rate is never larger than the budget at which the law predicts
+With ``pool`` = m, R2 is the square of the average correlation of the newest m iterations and N the number of their rollouts.  With ``pool`` = "controller", only iterations of the
+same controller are averaged: as long as the evidence does not justify a step, the controller stays and its evidence adds up.  With ``certain``, a step on a task with a success rate is never larger than the budget at which the law predicts
 success in every rollout.  With ``fade``, a nat of distance from the frozen policy must bring the same smallest gain b = sd / sqrt(2 k): the change is lambda (A - b Phi), where Phi is the log-ratio of the current controller and the frozen policy, so the
 critics of earlier iterations fade by the factor 1 - lambda b.  With ``along``, the efficiency is measured for this direction, A - b Phi, and not for the critic A alone.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
 episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
@@ -50,6 +51,13 @@ def rollouts(s, policy, hist, limit):
 def finished(s, hist):
     """Whether the next iteration is the last one, which only evaluates."""
     return len(hist) >= s["iterations"] or ("total" in s and sum(h["steps"] for h in hist) >= s["total"] - s.get("deploy", {}).get("steps", 0))
+
+
+def earlier(s, hist, controller):
+    """The earlier iterations whose efficiency is averaged with the newest one: the last ``pool`` - 1, or with ``pool`` = "controller" all that ran the same controller."""
+    if s.get("pool") == "controller":
+        return [g for g in hist if g["id"] == controller and "r2s" in g]
+    return [g for g in hist[len(hist) + 1 - s.get("pool", 1):] if "r2s" in g]
 
 
 def worse(hist, h):
@@ -263,7 +271,7 @@ def run(cfg, policy, setting, seed, workers):
                 Zs, Cs = np.empty((2, len(factors), N))
                 for k in range(K):
                     Zs[:, np.arange(N) % K == k], Cs[:, np.arange(N) % K == k] = res[k]
-                r2s, past = [efficiency(y, Z)[0] for Z in Zs], [g for g in hist[len(hist) + 1 - s.get("pool", 1):] if "r2s" in g]
+                r2s, past = [efficiency(y, Z)[0] for Z in Zs], earlier(s, hist, h["id"])
                 if precise:
                     sd = max(h["sd"], 1e-9) / (1.0 if binary else start["sd"])          # the advantages are in units of the first standard deviation
                     h["r"], h["r_se"] = [(v / sd).tolist() for v in (Cs.mean(1), Cs.std(1) / N ** 0.5)]
