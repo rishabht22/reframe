@@ -67,28 +67,31 @@ def fitted(a):
 
 
 def selected(a):
-    """The same for the method "select": critic, step size and efficiency score."""
+    """The same for the method "select".  With fold ``k``: standardised scores of the fold's rollouts for every factor of the advantage estimate; without: critic and step size for the given factor."""
     import torch
 
     from reframe.generators.registry import load_generator
     from reframe.luck import select as se
     torch.set_num_threads(1)
-    policy, folder, q, settings, seed, k, K, nats = a
+    policy, folder, q, settings, seed, k, K, nats, factors = a
     c, gen = se.Settings(**settings), load_generator(policy)
     he, now = gen.spec.execute, torch.load(f"{folder}/controller_{q:02d}.pt", weights_only=False)
     now.gen = gen
     d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, he)
     new = np.arange(d.episodes - d.sizes[-1], d.episodes)
     out = None if k is None else new[np.arange(len(new)) % K == k]
-    net = se.fit(d, now, c, seed, out=out)
+    nets = se.fit(d, now, c, seed, factors, out=out)
     f, i = np.load(f"{folder}/candidates.npz"), np.flatnonzero(d.iteration == q)
     use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
-    p, choice = f["p"][use], f["choice"][use]
-    A = se.judged(net, now, d.S[i[use]], f["a"][use], p)
-    if k is None:
-        return net, se.step_size(A, p, len(new), nats), 0.0
-    Z = np.bincount(np.searchsorted(out, d.row[i[use]]), A[np.arange(len(A)), choice], minlength=len(out))
-    return Z / np.sqrt((p * A ** 2).sum() / len(out))
+    p, choice, x = f["p"][use], f["choice"][use], now.candidates(np.load(f"{folder}/rollouts_{q:02d}.npz")["fresh"][use])[0]
+    assert np.abs(x[np.arange(len(x)), choice] - d.x[i[use]]).max() < 1e-4, "the candidates do not belong to these rollouts"
+    Zs = []
+    for net in nets:
+        A = se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
+        if k is None:
+            return net, se.step_size(A, p, len(new), nats)
+        Zs.append(np.bincount(np.searchsorted(out, d.row[i[use]]), A[np.arange(len(A)), choice], minlength=len(out)) / np.sqrt((p * A ** 2).sum() / len(out)))
+    return np.stack(Zs)
 
 
 def run(cfg, policy, setting, seed, workers):
@@ -129,13 +132,27 @@ def run(cfg, policy, setting, seed, workers):
                     st.a_mean, st.a_std = d["action"].astype(np.float32).mean(0), d["action"].astype(np.float32).std(0).clip(1e-3)
                     torch.save(st, state)
             np.savez(folder / f"rollouts_{q:02d}.npz", **d)
-            res = spread(selected if select else fitted, [(policy, str(folder), q, s["learner"], seed * 1000 + q, k, K, *((nats,) if select else ())) for k in [None, *range(K)]], workers)
-            net, var, ess = res[0]
-            Z = np.empty(N)
-            for k in range(K):
-                Z[np.arange(N) % K == k] = res[1 + k]
+            job = lambda k, *more: (policy, str(folder), q, s["learner"], seed * 1000 + q, k, K, *more)  # noqa: E731
+            if select:
+                c = Selection(**s["learner"])
+                factors = [hist[-1]["factor"]] if q >= c.choose else list(c.gae)
+                res = spread(selected, [job(k, nats, factors) for k in range(K)], workers)
+                Zs = np.empty((len(factors), N))
+                for k in range(K):
+                    Zs[:, np.arange(N) % K == k] = res[k]
+                r2s = [efficiency(y, Z)[0] for Z in Zs]
+                pooled = np.mean([g["r2s"] for g in hist[: c.choose]] + [r2s], 0) if q < c.choose else r2s
+                best = int(np.argmax(pooled))
+                Z, h["factor"], h["r2s"] = Zs[best], factors[best], r2s
+                net, var = spread(selected, [job(None, nats, [factors[best]])], 1)[0]
+            else:
+                res = spread(fitted, [job(k) for k in [None, *range(K)]], workers)
+                net, var, h["usable"] = res[0]
+                Z = np.empty(N)
+                for k in range(K):
+                    Z[np.arange(N) % K == k] = res[1 + k]
             r2, ci = efficiency(y, Z)
-            h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), r2, nats) if binary else predicted_score(y.mean(), y.var(), r2, nats), usable=ess)
+            h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), r2, nats) if binary else predicted_score(y.mean(), y.var(), r2, nats))
             st = torch.load(state, weights_only=False)
             if select:
                 st.add(net, var)                                    # here "var" is the step size
@@ -149,7 +166,7 @@ def run(cfg, policy, setting, seed, workers):
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist))
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
-        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "")
+        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(dict(policy=policy, setting=setting, seed=seed, **s, history=hist), indent=1))

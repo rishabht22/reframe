@@ -6,7 +6,11 @@ frozen policy; every iteration adds lam_k Q_k(s, a) to Phi.  The robot therefore
 For the efficiency law the "noise" of a decision is the candidate set and the choice.  The critic of a change is A = Q - sum_i p_i Q(s, a_i) with the current probabilities p, which has mean zero exactly, and the
 KL divergence of a change is known exactly for every candidate set.
 
-Reuse of old rollouts: Q(s, a) is the expected change of the value after action a in state s.  Neither the robot nor the frozen policy changes, and Q does not depend on how a was chosen, so all recorded decisions are
+Critic: Q(s, a, x) = q(s, a) + g(s) . x, a network on the action chunk plus a term that is linear in the noise x behind it.  Both start at zero.
+
+Which advantage estimate is best (the factor of generalised advantage estimation) depends on the robot.  Several are tried, and the one with the highest cross-validated efficiency is used (scripts/iterate.py).
+
+Reuse of old rollouts: Q is the expected change of the value after action a in state s.  Neither the robot nor the frozen policy changes, and Q does not depend on how a was chosen, so all recorded decisions are
 valid training data without any weights.
 """
 from __future__ import annotations
@@ -17,8 +21,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from .iterate import advantage
-from .value import Networks
+from .iterate import window
+from .value import Networks, gae, value
 
 
 @dataclasses.dataclass
@@ -26,14 +30,37 @@ class Settings:
     candidates: int = 32
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
     value_steps: int = 1500
-    gae: float = 0.9
+    gae: tuple = (0.5, 0.8, 0.95)      # factors to choose from
+    choose: int = 4                    # the choice is made anew in the first iterations, from the efficiencies averaged over the iterations so far, and then kept
     members: int = 3                   # networks per critic, averaged
     hidden: int = 128
-    epochs: int = 5
-    most_steps: int = 2000             # limit on the gradient steps per network
+    epochs: int = 10
+    most_steps: int = 3000             # limit on the gradient steps per network
     batch: int = 512
     lr: float = 1e-3
     decay: float = 1e-2
+
+
+class Critic(nn.Module):
+    """An ensemble of critics Q(s, a, x) = q(s, a) + g(s) . x.  [B, .] or [n, B, .] -> [n, B]"""
+
+    def __init__(self, n, ds, da, dx, hidden):
+        super().__init__()
+        self.q, self.g = Networks(n, ds + da, hidden, 1, zero=True), Networks(n, ds, hidden, dx, zero=True)
+
+    def forward(self, S, a, x):
+        return self.q(torch.cat([S, a], -1))[..., 0] + (self.g(S) * x).sum(-1)
+
+    def candidates(self, w, S, a, x):
+        """Weighted sum over the ensemble for n candidates per state: S [m, ds], a [m, n, da], x [m, n, dx] -> [m, n]"""
+        m, n, _ = a.shape
+        q = w @ self.q(torch.cat([S.repeat_interleave(n, 0), a.reshape(m * n, -1)], -1))[..., 0]
+        return q.view(m, n) + torch.einsum("k,kmd,mnd->mn", w, self.g(S), x)
+
+    def extend(self, other):
+        for a, b in ((self.q, other.q), (self.g, other.g)):
+            for name in ("w", "b"):
+                setattr(a, name, nn.ParameterList([nn.Parameter(torch.cat([u.data, v.data]), requires_grad=False) for u, v in zip(getattr(a, name), getattr(b, name))]))
 
 
 class Selector:
@@ -52,29 +79,22 @@ class Selector:
         he = self.gen.spec.execute
         return np.concatenate([self.gen.decode(obs[i:i + batch], x[i:i + batch]).numpy()[:, :he].reshape(len(x[i:i + batch]), -1) for i in range(0, len(x), batch)]).astype(np.float32)
 
-    def inputs(self, S, a):
-        return np.c_[S, (a - self.a_mean) / self.a_std].astype(np.float32)
-
     @torch.no_grad()
-    def logit(self, S, a, batch=32768):
-        """Phi [B] for states [B, .] and actions [B, .]."""
-        if self.nets is None:
-            return np.zeros(len(S), np.float32)
-        X, w = torch.as_tensor(self.inputs(S, a)), torch.as_tensor(self.weights)
-        return torch.cat([w @ self.nets(X[i:i + batch])[..., 0] for i in range(0, len(X), batch)]).numpy()
+    def phi(self, nets, weights, S, a, x, batch=1024):
+        """Weighted sum of the critics for every candidate.  S [m, .], a [m, n, .], x [m, n, .] -> [m, n]"""
+        w, A = torch.as_tensor(weights), torch.as_tensor(((a - self.a_mean) / self.a_std).astype(np.float32))
+        return torch.cat([nets.candidates(w, torch.as_tensor(S[i:i + batch]), A[i:i + batch], torch.as_tensor(x[i:i + batch])) for i in range(0, len(S), batch)]).numpy()
 
     def add(self, nets, lam):
-        """One more change: lam times the average of these networks."""
-        k = len(nets.w[0])
+        """One more change: lam times the average of these critics."""
+        k = len(nets.q.w[0])
         if self.nets is None:
             self.nets = nets
         else:
-            for name in ("w", "b"):
-                old, new = getattr(self.nets, name), getattr(nets, name)
-                setattr(self.nets, name, nn.ParameterList([nn.Parameter(torch.cat([a.data, b.data])) for a, b in zip(old, new)]))
+            self.nets.extend(nets)
         self.weights = np.r_[self.weights, np.full(k, lam / k, np.float32)].astype(np.float32)
 
-    def candidates(self, obs, eps):
+    def candidates(self, eps):
         """The episode's own noise and n - 1 more vectors, and the uniform number for the choice; all follow from ``eps``, so a rollout can be repeated."""
         m, D = eps.shape
         w, u = np.empty((m, self.n, D), np.float32), np.empty(m)
@@ -85,14 +105,14 @@ class Selector:
 
     def __call__(self, obs, eps, first, t):
         m, n = len(eps), self.n
-        w, u = self.candidates(obs, eps)
-        a = self.actions(np.repeat(obs, n, 0), w.reshape(m * n, -1))
-        phi = self.logit(np.repeat(self.state(obs, t), n, 0), a).reshape(m, n)
+        w, u = self.candidates(eps)
+        a = self.actions(np.repeat(obs, n, 0), w.reshape(m * n, -1)).reshape(m, n, -1)
+        phi = np.zeros((m, n)) if self.nets is None else self.phi(self.nets, self.weights, self.state(obs, t), a, w)
         p = np.exp(phi - phi.max(1, keepdims=True)); p /= p.sum(1, keepdims=True)
         i = np.minimum((np.cumsum(p, 1) < u[:, None]).sum(1), n - 1)
         self.spent += float((p * np.log(np.maximum(p, 1e-30) * n)).sum())
         if self.kept is not None:
-            a = a.reshape(m, n, -1).astype(np.float16)
+            a = a.astype(np.float16)
             for j in range(m):
                 self.kept[eps[j].astype(np.float32).tobytes()] = (a[j], p[j].astype(np.float32), int(i[j]))
         return w[np.arange(m), i]
@@ -102,7 +122,7 @@ class Selector:
 
 
 class Rollouts:
-    """All recorded decisions, one table per iteration: obs, action, reward, row, step, score."""
+    """All recorded decisions, one table per iteration: obs, action, noise, reward, row, step, score."""
 
     def __init__(self, tables, selector, he):
         T, n = tables, np.cumsum([0] + [len(t["score"]) for t in tables])
@@ -111,7 +131,7 @@ class Rollouts:
         self.episodes, self.new, self.sizes = int(n[-1]), len(T) - 1, np.diff(n)
         self.score = np.concatenate([t["score"] for t in T]).astype(float)
         cat = lambda k: np.concatenate([t[k] for t in T])  # noqa: E731
-        self.obs, self.a, self.t, self.horizon = cat("obs"), cat("action").astype(np.float32), cat("step") * he, selector.horizon
+        self.obs, self.a, self.x, self.t = cat("obs"), cat("action").astype(np.float32), cat("noise").astype(np.float32), cat("step") * he
         self.S = selector.state(self.obs, self.t)
         last = np.r_[np.flatnonzero(np.diff(self.row)), len(self.row) - 1]
         self.end = last[np.searchsorted(last, np.arange(len(self.row)))]
@@ -121,26 +141,30 @@ class Rollouts:
         self.y = (c[self.end] - c + self.reward).astype(np.float32)
 
 
-def fit(d: Rollouts, selector: Selector, c: Settings, seed, out=None) -> Networks:
-    """The critic of the next change, from all rollouts except those in ``out``."""
+def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None) -> list:
+    """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``."""
     keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
-    rows, r = np.flatnonzero(keep), advantage(d, keep, c, seed)
-    X, T = torch.as_tensor(selector.inputs(d.S[rows], d.a[rows])), torch.as_tensor(r / r.std())
-    torch.manual_seed(seed)
-    net, g = Networks(c.members, X.shape[1], c.hidden), np.random.default_rng(seed)
-    opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
-    for _ in range(min(c.most_steps, c.epochs * len(rows) // c.batch)):
-        b = torch.as_tensor(g.integers(len(rows), size=(c.members, c.batch)))
-        loss = ((net(X[b])[..., 0] - T[b]) ** 2).mean(1).sum()
-        opt.zero_grad(); loss.backward(); opt.step()
-    return net.eval().requires_grad_(False)
+    i = np.flatnonzero(keep)
+    V = value(d.S[i], np.unique(d.row[i], return_inverse=True)[1], d.y[i], window(d, c.value_window)[i], steps=c.value_steps, seed=seed)
+    S, a, x, nets = torch.as_tensor(d.S[i]), torch.as_tensor(((d.a[i] - selector.a_mean) / selector.a_std).astype(np.float32)), torch.as_tensor(d.x[i]), []
+    for f in factors:
+        r = gae(V, d.reward[i], d.end[i] == i, f)
+        T, g = torch.as_tensor(r / r.std()), np.random.default_rng(seed)
+        torch.manual_seed(seed)
+        net = Critic(c.members, S.shape[1], a.shape[1], x.shape[1], c.hidden)
+        opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
+        for _ in range(min(c.most_steps, c.epochs * len(i) // c.batch)):
+            b = torch.as_tensor(g.integers(len(i), size=(c.members, c.batch)))
+            loss = ((net(S[b], a[b], x[b]) - T[b]) ** 2).mean(1).sum()
+            opt.zero_grad(); loss.backward(); opt.step()
+        nets.append(net.requires_grad_(False))
+    return nets
 
 
-@torch.no_grad()
-def judged(net, selector, S, a, p, batch=512):
-    """Q of every candidate, centred with the current probabilities.  S [m, .], a [m, n, .], p [m, n] -> A [m, n]"""
-    m, n = p.shape
-    q = np.concatenate([net(torch.as_tensor(selector.inputs(np.repeat(S[i:i + batch], n, 0), a[i:i + batch].reshape(-1, a.shape[2]).astype(np.float32))))[..., 0].mean(0).view(-1, n).numpy() for i in range(0, m, batch)])
+def judged(net, selector, S, a, x, p):
+    """The critic's value of every candidate, centred with the current probabilities.  S [m, .], a, x [m, n, .], p [m, n] -> [m, n]"""
+    k = len(net.q.w[0])
+    q = selector.phi(net, np.full(k, 1 / k, np.float32), S, a.astype(np.float32), x)
     return q - (p * q).sum(1, keepdims=True)
 
 

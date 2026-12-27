@@ -20,12 +20,19 @@ class Policy:
         return torch.as_tensor(x).view(-1, 1, D)
 
 
+def critic(seed, n=3):
+    torch.manual_seed(seed)
+    c = se.Critic(n, DS + 1, D, D, 8).requires_grad_(False)
+    for q in (c.q, c.g):
+        q.w[-1].normal_(0, 0.5)                                      # critics start at zero; these should have preferences
+    return c
+
+
 def selector(seed=None, lam=1.0):
     s = se.Selector(10, N, np.zeros(D, np.float32), np.ones(D, np.float32))
     s.gen = Policy
     if seed is not None:
-        torch.manual_seed(seed)
-        s.add(se.Networks(3, DS + 1 + D, 8).requires_grad_(False), lam)
+        s.add(critic(seed), lam)
     return s
 
 
@@ -49,9 +56,11 @@ def test_without_a_critic_it_is_the_frozen_policy():
 def test_choice_probabilities_and_cost():
     s = selector(0, 3.0)
     obs, eps, x, a, p, i = draw(s, 500)
-    w, _ = s.candidates(obs, eps)
+    w, _ = s.candidates(eps)
     S = s.state(obs, np.zeros(500))
-    q = s.nets(torch.as_tensor(s.inputs(np.repeat(S, N, 0), w.reshape(-1, D))))[..., 0].mean(0).view(500, N).numpy()
+    rows = torch.as_tensor(w.reshape(-1, D))                         # here the action is the noise
+    q = critic(0)(torch.as_tensor(np.repeat(S, N, 0)), rows, rows).mean(0).view(500, N).numpy()
+    assert q.std() > 0.1
     e = np.exp(3 * q); e /= e.sum(1, keepdims=True)
     assert np.allclose(p, e, atol=1e-4) and np.isclose(s.spent, (e * np.log(e * N)).sum(), rtol=1e-3)
     assert (x == w[np.arange(500), i]).all()
@@ -60,12 +69,12 @@ def test_choice_probabilities_and_cost():
 
 
 def test_changes_add_up():
-    a, b = selector(0, 1.0), selector(1, 0.5)
-    both = selector(0, 1.0)
-    torch.manual_seed(1)
-    both.add(se.Networks(3, DS + 1 + D, 8).requires_grad_(False), 0.5)
-    S, x = np.random.default_rng(0).normal(size=(20, DS + 1)).astype(np.float32), np.random.default_rng(1).normal(size=(20, D)).astype(np.float32)
-    assert np.allclose(both.logit(S, x), a.logit(S, x) + b.logit(S, x), atol=1e-5)
+    both, w = selector(0, 1.0), np.array([1 / 3] * 3, np.float32)
+    both.add(critic(1, n=2), 0.5)
+    g = np.random.default_rng(0)
+    S, a, x = g.normal(size=(20, DS + 1)).astype(np.float32), g.normal(size=(20, N, D)).astype(np.float32), g.normal(size=(20, N, D)).astype(np.float32)
+    one, two = both.phi(critic(0), w, S, a, x), both.phi(critic(1, n=2), np.array([.5, .5], np.float32), S, a, x)
+    assert np.allclose(both.phi(both.nets, both.weights, S, a, x), one + 0.5 * two, atol=1e-5)
 
 
 def test_step_size_and_its_cost():
@@ -84,9 +93,10 @@ def test_learns_from_rollouts_of_another_controller():
     n = 6000
     obs, eps, x, a, p, i = draw(s, n)
     y = (x[:, 0] + 0.5 * np.random.default_rng(1).normal(size=n) > 0).astype(float)
-    T = dict(obs=obs, action=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)
+    T = dict(obs=obs, action=x, noise=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)
     d = se.Rollouts([T], s, 1)
-    net = se.fit(d, s, se.Settings(epochs=40, value_steps=100, hidden=32), 0)
-    A = se.judged(net, s, d.S[:500], a[:500], p[:500])
+    nets = se.fit(d, s, se.Settings(epochs=40, value_steps=100, hidden=32), 0, (0.5, 0.9))
+    A, B = (se.judged(net, s, d.S[:500], a[:500], a[:500].astype(np.float32), p[:500]) for net in nets)
+    assert np.allclose(A, B)                                         # with one decision per rollout the factor does not matter
     assert np.abs((p[:500] * A).sum(1)).max() < 1e-4
     assert np.mean([np.corrcoef(A[k], a[k, :, 0])[0, 1] for k in range(500)]) > 0.8
