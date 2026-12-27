@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-27, 05:02 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 08:15 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-066) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-068) - read this part first
 
 **Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
 use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
@@ -12,21 +12,21 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **State** (outcomes and caveats of every run: `EXPERIMENTS.md`)
 
-- H1, H2, H4, H6 to H11 pass; H3 and H5 fail. Main results in `results/y7_rounds.json`, `results/y9_long_ppo.json`, `results/y2_law.json`.
-- Running or waiting: Y10 (second seed, H12), Y11 (long PPO, second seed), X21 (few rollouts), the before/after figure, X22 (DSRL-style baseline on Can e5000, D-064), Y12 (long PPO on three more policies, H13, D-065),
-  **Y13 (policies that see through a camera, H14 and H15, D-066)**.
-- Frozen success of the camera policies on 48 episodes: Lift 81%, Can 88%, Square 12% (X23).
+- H1, H2, H4, H6 to H11 pass; H3 and H5 fail. They were tested with version 1 of the algorithm (mean shift, 2,048 rollouts per iteration, no reuse), which the paper of 05:00 UTC describes.
+- **Problem (D-067):** DSRL's published curves end higher than version 1 on the three policies that both use (Can e5000 about 96% at 1.3 million steps, Square td100 97% at 3 million, Hopper about 3,000 at 1 million).
+- **Version 3, "select" (D-068, X26): in every decision the frozen policy proposes 32 action chunks and a critic chooses.** On Can e5000 it reached 94.5% after 3,072 rollouts, about 0.4 million steps (version 1: 88% after 12,288).
+- X22: DSRL-style baseline on Can e5000, two noise ranges, running. X21, X23 and X25 are finished. X24 was stopped (reuse with a mean shift levels off at 84 to 86%).
+- Paused, all with version 1: Y10 (second seed, H12), Y11 (long PPO, second seed, stopped at 05:13 UTC), Y12 (PPO on three more policies, H13), Y13 (camera policies, H14 and H15; nothing has run).
 
-**Next action** (repeat a command until every file exists; all scripts skip what is finished; run from a frozen git worktree, so that the main copy can be edited)
+**Next action**
 
-1. Y10: `python scripts/path.py configs/phase3/y10_repeat.json run --workers N`, then `python scripts/rounds_judge.py configs/phase3/y10_repeat.json` judges H12.
-2. Y11: `python scripts/train_matrix.py configs/phase3/y11_long_ppo_repeat.json --workers N`, then `python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json` and `python scripts/long_ppo.py both`.
-3. X21: `python scripts/test_rounds.py configs/phase3/x21_rounds_e128.json --workers 1`.
-4. Y13: `python scripts/fetch_checkpoints.py --images` once, then `LP_NUM_THREADS=1 python scripts/path.py configs/phase3/y13_camera.json run --workers N`.
-5. Before/after figure: `python scripts/figures/before_after.py record`, then `render`, then `plot`.
-6. X22: `python scripts/dsrl_matrix.py configs/phase3/x22_dsrl_can.json --workers N`. Then register the comparison on the held-out arm policies (seed 412, as many simulator steps as the iterations) before it starts.
-7. Y12: `python scripts/train_matrix.py configs/phase3/y12_ppo_more.json --workers N`, then `python scripts/long_ppo.py judge_more`.
-8. Log every outcome in `EXPERIMENTS.md`, then update the tables of the paper (`make -C paper figures`, `make -C paper`) and send the new version.
+1. Finish the algorithm on the development policies only (Can e5000, Can e8000, Square td100, Hopper): X26, then the form of the critic, because on Hopper a critic on the noise is much better than one on the action.
+2. Freeze it, register it (H16 onwards, D-069, stage Y14, new seeds) and run it on the held-out policies, with PPO and the DSRL-style baseline at equal simulator steps. Version 1 becomes an ablation.
+3. Then the camera policies with the final algorithm (record the change of Y13 before it runs), Y11 and Y12 as far as they are needed for the PPO columns.
+4. Log every outcome in `EXPERIMENTS.md`, rewrite the paper around the final algorithm (`make -C paper figures`, `make -C paper`), run all tests, and send the new version.
+
+Commands: `python scripts/iterate.py configs/phase3/x26_select.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x22_dsrl_can.json --settings S`; for the paused
+stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
 
