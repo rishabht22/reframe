@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-27, 17:50 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 23:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-068) - read this part first
 
@@ -19,8 +19,12 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - X28: the DSRL variant that its authors use for these tasks (DSRL-NA, `reframe/luck/dsrl_na.py`) on Hopper and Can e5000. **On Hopper it is much faster than our method: 2,593 after 0.2 million steps** (ours: about 2,080 after 0.6 million).
 - **Version 4 (candidate for the final algorithm):** as version 3, and the 32 noise vectors are drawn around a learned mean (`shift`), iterations of 64,000 simulator steps, the critic is trained further, and **the efficiency sets the size of
   every step** (`per_r2`, THEORY.md section 10). X32 (always 12 nats) rises fast and then loses. X33 had three flaws and was stopped. X35 (seed 350): Can 96.6% after 0.30 million steps, Hopper 2,444 after 0.60 million, Square stuck near 54%.
-- X36 (seed 351, efficiency averaged over four iterations): Can 98.0% at 0.56 million, Square 78.5% at 0.52 million. X38 (steps four times as large) on Hopper: 2,418 at 0.26 million, then level at about 2,400.
-- **X39 (seed 351, running): (1) `precise`, the efficiency is estimated decision by decision, with a clearly smaller error; (2) `value_knows`, the value function is told which controller made a rollout.** Constants 2,000 and 480.
+- X36 to X44, all seed 351, in one line each. X36 (constant 480, average over four iterations): Square 88.9%, Can 98%. X39 (decision-wise efficiency `precise`, value function that knows the controller `value_knows`, constant 2,000): Can 98.3%,
+  Hopper 2,791 then 2,536, Square 78.0 then 63.6%. X40 (gain against step size): a larger constant with the limit at certain success (`certain`) is best. X42: too far from the frozen policy hurts, halving the controller helps. X43 (`fade`): too
+  strong a pull back, not chosen. X44: starting from the frozen policy with half noise leaves the critic nothing to learn on Hopper.
+- **X46 to X48 (running) are the last development step.** X46 `along5`: constant 5,000 (a nat must bring 1% of a standard deviation). X47: only the newest efficiency counts, one factor of the advantage estimate per network (`mix`), a step that
+  measurably lowers the score is undone (`undo`); `law` without and `pull` with the pull back. **`law` on Hopper: 2,863 after 0.35 million steps, then 2,832 to 2,901 until 1.0 million.** X48 `same`: as `law`, and the evidence of iterations
+  with the same controller is averaged. X45 (less noise for the finished controller) waits.
 - Published curves of DSRL, DPPO and four more methods for six checkpoints that are identical to ours: `results/published/dsrl.json` (`scripts/published_curves.py`). They count 300 or 400 steps for every episode, so ours are counted the
   same way in comparisons (`limit` in `scripts/curves.py`).
 - Working draft of the new paper: `paper/draft.tex` (sent to the owner on 27 Dec, 15:47 UTC). `paper/main.tex` still describes version 1.
@@ -30,13 +34,14 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **Next action**
 
-1. Let X39 and `pooled` of X36 finish on Hopper, Square td100 and Can e5000. Choose the step rule by the criterion registered with X38 in `EXPERIMENTS.md` (area under the curve over 1.0 million steps).
-2. Freeze the algorithm (D-069) and register H16 onwards and stage Y14: nine held-out policies, new seeds, equal simulator steps for our method, PPO (two variants) and the DSRL-style baseline. Version 1 becomes an ablation.
+1. Let X46 to X48 finish on Square td100, Hopper and Can e5000 and choose by the rule registered with X47 and X48 in `EXPERIMENTS.md`. Run X45 with the final controllers of the choice (record that change first).
+2. Freeze the algorithm (D-069), register H16 to H19 and stage Y14 (`scripts/stage_y14.py` writes the configurations, `scripts/judge_y14.py` contains the rules): nine held-out policies, seeds 430 to 432, 1.0 million simulator steps, our method and PPO
+   in two variants, published curves of DSRL for Lift e5000, Walker2d and HalfCheetah. All final controllers on 1,024 new initial states (`scripts/final.py`, seed 44000). Version 1 becomes an ablation.
 3. Then the camera policies with the final algorithm (record the change of Y13 before it runs), Y11 and Y12 as far as they are needed for the PPO columns.
-4. Log every outcome in `EXPERIMENTS.md`. Rewrite the paper around the final algorithm: `paper/method.tex` is the draft of the new method section, `scripts/curves.py` draws the learning curves. Then `make -C paper figures`, `make -C paper`,
-   all tests, and send the new version.
+4. Log every outcome in `EXPERIMENTS.md`. Finish `paper/draft.tex` around the final algorithm. Figures: `scripts/figures/step_response.py`, `scripts/figures/trace.py`, `scripts/curves.py` (with the published curves), `scripts/figures/before_after.py`.
+   Then `make -C paper figures`, `make -C paper`, all tests, and send the new version.
 
-Commands: `python scripts/iterate.py configs/phase3/x39_knows.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
+Commands: `python scripts/iterate.py configs/phase3/x48_same.json run --workers 1 --policies P --settings S --seeds N`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
 stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
