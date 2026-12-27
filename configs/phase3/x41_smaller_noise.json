@@ -1,0 +1,11 @@
+{
+ "name": "x41_smaller_noise",
+ "stage": "exploratory",
+ "seed": 353,
+ "controllers": [["hopper", "artifacts/phase3/x39_knows/hopper__k2000__s351/controller_05.pt"],
+                 ["hopper", "artifacts/phase3/x39_knows/hopper__k2000__s351/controller_16.pt"],
+                 ["square_dsrl_td100_e3000", "artifacts/phase3/x39_knows/square_dsrl_td100_e3000__k2000__s351/controller_07.pt"],
+                 ["can_dppo_e5000", "artifacts/phase3/x39_knows/can_dppo_e5000__k2000__s351/controller_02.pt"]],
+ "scales": [1.0, 0.7, 0.4, 0.0],
+ "rollouts": {"hopper": 200, "square_dsrl_td100_e3000": 300, "can_dppo_e5000": 300}
+}
