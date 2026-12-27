@@ -1779,6 +1779,14 @@
    "status": "verified"
   },
   {
+   "id": "AgainMost",
+   "text": "Second computation: largest difference of an efficiency, action judges",
+   "value": "0.021",
+   "source": "results/recheck/y2_law.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "LinkN",
    "text": "Runs in which the direction of every update was measured",
    "value": "8",
@@ -1887,6 +1895,38 @@
    "text": "Largest relative error of the formula with the measured memory, percent",
    "value": "21",
    "source": "results/x20_persistence",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AgainOneCorrelation",
+   "text": "Law computed a second time with separate code, 1 nat: correlation",
+   "value": "0.78",
+   "source": "results/recheck/y2_law.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AgainOneSlope",
+   "text": "Law computed a second time with separate code, 1 nat: slope",
+   "value": "0.77",
+   "source": "results/recheck/y2_law.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AgainThreeCorrelation",
+   "text": "Law computed a second time with separate code, 3 nat: correlation",
+   "value": "0.86",
+   "source": "results/recheck/y2_law.json",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "AgainThreeSlope",
+   "text": "Law computed a second time with separate code, 3 nat: slope",
+   "value": "0.77",
+   "source": "results/recheck/y2_law.json",
    "command": "python scripts/paper_numbers.py",
    "status": "verified"
   },

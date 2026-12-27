@@ -414,4 +414,6 @@ $3\cdot10^{-4}$. Gradient steps are taken until the KL divergence from the contr
 \textbf{Simulators.} The compiled control loop starts from RoboSuite's own initial states and issues the same sequence of MuJoCo calls without repeated ones. Over 40 steps of gentle motion its states stay within $2\cdot10^{-4}$ of RoboSuite's on all four tasks. Once objects touch, rounding decides which way a contact goes, so single episodes can end differently. We ran \SimEpisodes{} episodes of
 three policies (Can e5000, Lift e5000, Square td100) in both versions with the same starts and noise: \SimSame\% end the same way, and success differs by \SimDiff{} points with a standard error of \SimSe. Locomotion was tested against Gymnasium.
 
+\textbf{A second computation.} We computed the test of the efficiency law again with separate code, from the raw recordings, the saved controllers and the single test episodes. It gives a correlation of \AgainOneCorrelation{} and a slope of \AgainOneSlope{} at one nat, and \AgainThreeCorrelation{} and \AgainThreeSlope{} at three. All efficiencies of the shifts are the same; those of the action judges differ by up to \AgainMost, because the second computation uses all recorded episodes and other noise draws.
+
 \end{document}

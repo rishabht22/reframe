@@ -1,0 +1,120 @@
+{
+ "policy": "transport_mlp",
+ "draws": 4,
+ "efficiency": {
+  "action": {
+   "again": -0.0010419535370097134,
+   "committed": 0.00012475843427160792
+  },
+  "shift": {
+   "again": -0.001740473475353401,
+   "committed": -0.0017404736934977024
+  },
+  "shift_raw4": {
+   "again": -0.0020735327695827893,
+   "committed": -0.002073532447964668
+  },
+  "shift_balanced4": {
+   "again": -0.012154552875403403,
+   "committed": -0.01215455224655124
+  },
+  "shift_gripper4": {
+   "again": -0.006029025866119453,
+   "committed": -0.006029026355303764
+  },
+  "shift_random4": {
+   "again": -0.0021959269566840783,
+   "committed": -0.0021959268328522186
+  },
+  "constant": {
+   "again": -0.0005097916536855003,
+   "committed": -0.0005097914158622411
+  }
+ },
+ "points": [
+  {
+   "policy": "transport_mlp",
+   "family": "action",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.03613167596400873
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "action",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": -0.10839502789202626
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": -0.07226335192801751
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.07226335192801746
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_raw4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": -0.10839502789202626
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_raw4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": -0.07226335192801751
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_balanced4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.07226335192801746
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_balanced4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": 0.07226335192801746
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_random4",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": -0.036131675964008785
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "shift_random4",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": -0.036131675964008785
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "constant",
+   "dose": 1,
+   "predicted": 0.0,
+   "measured": 0.03613167596400873
+  },
+  {
+   "policy": "transport_mlp",
+   "family": "constant",
+   "dose": 3,
+   "predicted": 0.0,
+   "measured": -0.036131675964008785
+  }
+ ]
+}

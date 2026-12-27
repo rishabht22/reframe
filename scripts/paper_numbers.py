@@ -318,6 +318,9 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
             claim(f"Long{n}Steps", f"{b['usual_steps'] / 1e6:.1f}", f"{p}, simulator steps of PPO in millions", src)
     c9 = [v["train"].get("decisions_per_update", 1024) / 1024 for k, v in read("configs/phase3/y9_long_ppo.json")["settings"].items() if k.endswith("large")]
     claim("LongBatchLow", f"{min(c9):.1f}", "Long PPO runs, large setting: batch relative to the usual one, smallest", "configs/phase3/y9_long_ppo.json"); claim("LongBatchHigh", f"{max(c9):.1f}", "the same, largest", "configs/phase3/y9_long_ppo.json")
+    if q := read("results/recheck/y2_law.json"):
+        src = "results/recheck/y2_law.json"
+        claim("AgainMost", f"{max(abs(v['again'] - v['committed']) for t in q['efficiency'].values() for f, v in t.items() if f == 'action'):.3f}", "Second computation: largest difference of an efficiency, action judges", src)
     X = [read(f"results/x20_persistence/{f.name}") for f in sorted((ROOT / "results/x20_persistence").glob("*.json"))]
     if len(X) == 8:
         src = "results/x20_persistence"

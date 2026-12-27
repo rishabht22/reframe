@@ -767,3 +767,10 @@ Computed by the frozen `scripts/stage_y.py` from the worktree; all values are in
 - With the usual setting PPO destroys Can mh completely: no success in any evaluation after the first 416,768 steps, and a cost of 25,167 nats where K delta T predicts 5,553. K delta T holds for a walk whose updates stay
   within the limit; here it is far too low (factor 4.5).
 - The expected costs were 149 / 2,288 / 5,553 nats (usual) and 30 (large batches). Measured with large batches: 81 / 228 / 505. As in H8, the small limit per update is not kept in the sum, because successive updates share their direction.
+
+### Second computation of H2 (27 December, 02:29 UTC)
+
+- `scripts/recheck_law.py` computed the test of the law again on all 14 held-back policies, from the raw recordings, the saved controllers and the single test episodes, with separate code (`results/recheck/y2_law.json`).
+- One nat: correlation 0.78 and slope 0.77 (registered analysis: 0.76 and 0.76). Three nats: 0.86 and 0.77 (0.83 and 0.75). H2 passes both ways. The registered analysis counts.
+- The efficiencies of all shift and constant judges are equal to nine digits. Those of the action judges differ by up to 0.021, because the second computation uses all recorded episodes, where the registered one uses at most 160,000
+  decisions per policy, and draws other noise for the average.
