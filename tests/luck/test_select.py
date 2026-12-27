@@ -186,3 +186,19 @@ def test_with_many_candidates_the_shift_changes_nothing():
     x, y = draw(a, 6000)[2], draw(b, 6000, 0)[2]
     assert np.abs(x.mean(0) - y.mean(0)).max() < 0.06 and np.abs(x.std(0) - y.std(0)).max() < 0.05 and np.abs(y.mean(0)).max() > 0.1
     assert np.isclose(a.spent, b.spent, rtol=0.1)
+
+
+def test_the_step_costs_what_it_should_also_when_the_selection_is_concentrated():
+    """A shift of 2 nats, for a controller that already prefers one candidate strongly."""
+    first, net = critic(0), critic(1)
+    first.g.w[-1].zero_(); first.g.b[-1].zero_()                       # selection only
+    net.q.w[-1].zero_(); net.q.b[-1].zero_()                           # shift only
+    s = shifted(first, 500.0, N)
+    obs, eps, x, a, p, i = draw(s, 4000)
+    assert (p.max(1) > 0.8).mean() > 0.5
+    S = s.state(obs, np.zeros(4000))
+    w = s.candidates(eps, S)[0]
+    B, shift = se.parts(net, s, S, a, w, p)
+    lam, naive = se.step_size(B, p, 4000, 2.0, shift), se.step_size(se.judged(net, s, S, a, w, p), p, 4000, 2.0)
+    cost_of = lambda lam: (lam * net.g(torch.as_tensor(S)).mean(0)).pow(2).sum(1).mean().item() / 2  # noqa: E731
+    assert np.isclose(cost_of(lam), 2.0, rtol=1e-3) and cost_of(naive) > 3.0        # the estimate from the candidates alone takes too large a step

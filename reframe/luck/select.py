@@ -213,19 +213,30 @@ def judged(net, selector, S, a, x, p):
 def cost(A, p, lam):
     """KL divergence of p_i exp(lam A_i) / Z from p, for every decision."""
     f = lam * A
-    f = f - f.max(1, keepdims=True)
-    q = p * np.exp(f)
+    q = np.log(np.maximum(p.astype(np.float64), 1e-300)) + f
+    top = q.max(1, keepdims=True)
+    q = np.exp(q - top)
     z = q.sum(1, keepdims=True)
-    q = q / z
-    return (q * (f - np.log(z))).sum(1)
+    return (q / z * (f - top - np.log(z))).sum(1)
 
 
-def step_size(A, p, episodes, nats):
-    """lam at which a rollout costs ``nats`` on average."""
+@torch.no_grad()
+def parts(net, selector, S, a, x, p):
+    """The two parts of a new critic for the calculation of its cost: q(s, a) for every candidate, centred, and |g(s)|^2 / 2, the cost of the shift by g(s).
+
+    The cost of the shift cannot be read from the candidates: once the selection prefers one candidate strongly, the others no longer show how far a shift moves the noise."""
+    k = len(net.q.w[0])
+    q = selector.phi(net, np.full(k, 1 / k, np.float32), S, a.astype(np.float32), x, linear=False)
+    return q - (p * q).sum(1, keepdims=True), (net.g(torch.as_tensor(S)).mean(0) ** 2).sum(1).numpy() / 2
+
+
+def step_size(A, p, episodes, nats, shift=0.0):
+    """lam at which a rollout costs ``nats`` on average.  ``shift``: |g|^2 / 2 of every decision, if the linear part is applied by moving the proposals; A is then the rest of the critic."""
+    total = lambda lam: (cost(A, p, lam) + lam ** 2 * shift).sum() / episodes  # noqa: E731
     lo, hi = 0.0, 1.0
-    while cost(A, p, hi).sum() / episodes < nats and hi < 1e6:
+    while total(hi) < nats and hi < 1e6:
         lo, hi = hi, 2 * hi
     for _ in range(40):
         mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if cost(A, p, mid).sum() / episodes < nats else (lo, mid)
+        lo, hi = (mid, hi) if total(mid) < nats else (lo, mid)
     return (lo + hi) / 2

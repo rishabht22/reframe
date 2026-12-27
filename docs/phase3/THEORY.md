@@ -135,12 +135,20 @@ controller moves away from the frozen policy in a random direction (section 8), 
 
 Suppose every nat must bring at least a gain of `b`. Then the best step maximises `sd sqrt(2 c R2) - b c`. Setting the derivative to zero, `sd sqrt(R2 / (2 c)) = b`, gives
 
-`c = k R2` with `k = sd^2 / (2 b^2)`.
+`c = R2 sd^2 / (2 b^2)`.
 
-So **the best step is proportional to the efficiency.** We use `k = 480` and at most 12 nats. This means `b = sd / 31`: for a policy that succeeds half of the time, a nat must bring at least 1.6 percentage points.
+So **the best step is proportional to the efficiency and to the variance that is left.** We fix `b` once, as a share of the standard deviation `sd_0` of the frozen policy: `b = sd_0 / sqrt(2 k)`. Then
 
-`R2` is estimated by cross-validation on the newest `N` rollouts and counts as zero when the correlation is negative. Without any signal, the squared correlation of `N` rollouts is `1/N` on average, and half of the time the sign is
-negative. The average step without a signal is therefore `k / (2 N)`: 1.2 nats for 200 rollouts, instead of 12 with a fixed step.
+`c = k R2 Var(y) / Var_0(y)`.
+
+We use `k = 480` and at most 12 nats. This means `b = sd_0 / 31`: for a policy that succeeds half of the time, a nat must bring at least 1.6 percentage points. When the controller succeeds in 99% of the rollouts, `Var(y)` is 25 times
+smaller and so is the step: there is almost nothing left to gain. For returns the variance can grow; the ratio then counts as one.
+
+`R2` is estimated by cross-validation on the newest `N` rollouts and counts as zero when the correlation is negative. Without any signal, the squared correlation of `N` rollouts is `1/N` on average. We subtract it. The average step
+without a signal is then `0.24 k / N`: 0.6 nats for 200 rollouts, instead of 12 with a fixed step.
+
+**The cost of the step itself.** The shift `lam g` costs exactly `lam^2 |g|^2 / 2`. It must not be estimated from the candidates: once earlier changes make the selection prefer one candidate strongly, the others no longer show how far a
+shift moves the noise, and the estimate is too low (by a factor of two in late iterations on Can and Hopper). Only the cost of the new selection is computed from them.
 
 ## What is known already
 

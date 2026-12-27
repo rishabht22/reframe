@@ -1,0 +1,40 @@
+{
+ "name": "x35_step_rule",
+ "stage": "exploratory",
+ "seeds": [
+  350
+ ],
+ "policies": [
+  "can_dppo_e5000",
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e8000"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 24,
+  "folds": 4,
+  "nats": 3
+ },
+ "reference": {
+  "seed": 33000,
+  "rollouts": 2048
+ },
+ "settings": {
+  "law": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 12,
+   "per_r2": 480
+  },
+  "fixed3": {
+   "learner": {
+    "shift": true
+   },
+   "nats": 3
+  }
+ }
+}

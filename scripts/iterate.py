@@ -6,7 +6,8 @@
 
 Iteration k: collect ``rollouts`` rollouts with the current controller (or, with ``steps``, as many as give about that number of simulator steps; ``rollouts`` is then the number for the first iteration), estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
 write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  With ``guard``, the controller stays as it is when the cross-validated efficiency is not positive; the rollouts are kept.  With ``per_r2`` = k the change has
-min(nats, k R2) nats, R2 being that efficiency: this maximises the gain of the law, sd sqrt(2 c R2), minus sd / sqrt(2 k) per nat c.  Every iteration is saved, so a stopped run continues where it was.
+c = k (R2 - 1 / N) v nats, at least 0 and at most ``nats``: R2 is that efficiency, measured with N rollouts, 1 / N its average without any signal, and v = Var(y) / Var(y of the frozen policy), at most 1.  This maximises
+the gain of the law, sqrt(2 c R2 Var(y)), minus a fixed amount per nat, sd / sqrt(2 k) with the standard deviation sd of the frozen policy's outcome.  Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
 import argparse
@@ -23,10 +24,10 @@ import numpy as np  # noqa: E402
 from path import spread, table  # noqa: E402
 
 
-def budget(s, r2):
-    """Nats of the next change, from the cross-validated efficiency."""
+def budget(s, r2, n, variance):
+    """Nats of the next change, from its cross-validated efficiency with ``n`` rollouts and the variance of their outcome relative to that of the frozen policy."""
     if "per_r2" in s:
-        return min(s["nats"], s["per_r2"] * max(r2, 0.0))
+        return min(s["nats"], s["per_r2"] * max(r2 - 1 / n, 0.0) * min(variance, 1.0))
     return 0.0 if s.get("guard") and r2 <= 0 else s["nats"]
 
 
@@ -97,6 +98,9 @@ def selected(a):
     for net in nets:
         A = se.judged(net, now, d.S[i[use]], f["a"][use], x, p)
         if k is None:
+            if now.shift:
+                B, shift = se.parts(net, now, d.S[i], f["a"], x, p)
+                return net, se.step_size(B, p, len(new), nats, shift)
             return net, se.step_size(A, p, len(new), nats)
         Zs.append(np.bincount(np.searchsorted(out, d.row[i[use]]), A[np.arange(len(A)), choice], minlength=len(out)) / np.sqrt((p * A ** 2).sum() / len(out)))
     return np.stack(Zs)
@@ -155,7 +159,7 @@ def run(cfg, policy, setting, seed, workers):
                 pooled = np.mean([g["r2s"] for g in hist[: c.choose]] + [r2s], 0) if q < c.choose else r2s
                 best = int(np.argmax(pooled))
                 Z, h["factor"], h["r2s"] = Zs[best], factors[best], r2s
-                nats = h["budget"] = budget(s, r2s[best])
+                nats = h["budget"] = budget(s, r2s[best], N, (h["sd"] / (hist or [h])[0]["sd"]) ** 2)
                 net, var = spread(selected, [job(None, nats, [factors[best]])], 1)[0] if nats > 0 else (None, 0.0)
                 h["step"] = float(var)
             else:

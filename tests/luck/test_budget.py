@@ -8,27 +8,33 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from iterate import budget  # noqa: E402
 
+MANY = 10 ** 9
+
 
 def test_fixed_and_guarded():
-    assert budget(dict(nats=3), -0.1) == 3 and budget(dict(nats=3, guard=True), -0.1) == 0 and budget(dict(nats=3, guard=True), 0.1) == 3
+    assert budget(dict(nats=3), -0.1, 100, 1) == 3 and budget(dict(nats=3, guard=True), -0.1, 100, 1) == 0 and budget(dict(nats=3, guard=True), 0.1, 100, 1) == 3
 
 
-@pytest.mark.parametrize("r2", [0.001, 0.01, 0.02])
-def test_the_step_maximises_gain_minus_cost(r2):
-    k, sd = 480, 0.4
+@pytest.mark.parametrize("r2,p", [(0.001, 0.5), (0.01, 0.5), (0.02, 0.9), (0.02, 0.99)])
+def test_the_step_maximises_gain_minus_cost(r2, p):
+    """The frozen policy succeeds half of the time, the present controller with probability p."""
+    k, sd0, sd = 480, 0.5, (p * (1 - p)) ** 0.5
     c = np.linspace(0, 60, 600001)
-    best = c[np.argmax(sd * np.sqrt(2 * c * r2) - sd / np.sqrt(2 * k) * c)]
-    assert budget(dict(nats=100, per_r2=k), r2) == pytest.approx(best, rel=1e-2)
+    best = c[np.argmax(sd * np.sqrt(2 * c * r2) - sd0 / np.sqrt(2 * k) * c)]
+    assert budget(dict(nats=100, per_r2=k), r2, MANY, (sd / sd0) ** 2) == pytest.approx(best, abs=2e-3, rel=1e-2)
 
 
 def test_limits():
-    assert budget(dict(nats=12, per_r2=480), 0.5) == 12 and budget(dict(nats=12, per_r2=480), -0.02) == 0
+    s = dict(nats=12, per_r2=480)
+    assert budget(s, 0.5, 100, 1) == 12 and budget(s, -0.02, 100, 1) == 0 and budget(s, 0.01, 100, 1) == 0 and budget(s, 0.02, MANY, 5) == budget(s, 0.02, MANY, 1)
 
 
 def test_average_step_without_a_signal():
-    """Outcome and critic are independent: the average step is k / (2 N)."""
+    """Outcome and critic are independent: subtracting 1 / N halves the average step, from k / (2 N) to 0.24 k / N."""
     g, N = np.random.default_rng(0), 200
     y, z = g.normal(size=(20000, N)), g.normal(size=(20000, N))
     y, z = y - y.mean(1, keepdims=True), z - z.mean(1, keepdims=True)
     r = (y * z).sum(1) / np.sqrt((y ** 2).sum(1) * (z ** 2).sum(1))
-    assert np.mean([budget(dict(nats=1e9, per_r2=480), np.sign(q) * q * q) for q in r]) == pytest.approx(480 / (2 * N), rel=0.05)
+    s = dict(nats=1e9, per_r2=480)
+    assert np.mean([budget(s, np.sign(q) * q * q, MANY, 1) for q in r]) == pytest.approx(480 / (2 * N), rel=0.05)
+    assert np.mean([budget(s, np.sign(q) * q * q, N, 1) for q in r]) == pytest.approx(0.242 * 480 / N, rel=0.05)
