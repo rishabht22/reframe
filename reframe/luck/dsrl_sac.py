@@ -135,9 +135,10 @@ def evaluate(gen, sim, rule, c: Config):
     return dict(score=float(np.mean(ok)), outcomes="".join("1" if x else "0" for x in ok), length=float(np.mean([r["length"] for r in rows])), cost=rule.spent / len(rows), decisions=rule.decisions / len(rows))
 
 
-def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None) -> dict:
-    """With ``resume``, the state is written after every evaluation, and a stopped run continues to exactly the result of an uninterrupted one."""
+def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None, save_every=600) -> dict:
+    """With ``resume``, the state is written after every evaluation and every ``save_every`` seconds, and a stopped run continues to exactly the result of an uninterrupted one."""
     D, he, N, t0 = gen.spec.noise_dim, gen.spec.execute, c.n_envs, time.time()
+    saved = time.time()
     norm = gen.normalize_obs
     sac = SAC(gen.spec.obs_dim, D, c, c.discount ** (he / 4), int(rng(c.seed, "network").integers(2 ** 31)))
     rule = Rule(sac.actor, norm, c.magnitude)
@@ -211,11 +212,14 @@ def train(gen, sim, c: Config, save=None, log=lambda m: None, resume=None) -> di
                     v["logs"].append(dict(steps=v["steps"], updates=v["updates"], train_success=float(np.mean(v["ok"])) if v["ok"] else None, q=st[0], entropy=st[1], alpha=st[2]))
         if v["steps"] // c.eval_every > before // c.eval_every or v["steps"] >= c.budget:
             record()
-            if resume:
-                resume = Path(resume); resume.parent.mkdir(parents=True, exist_ok=True)
-                tmp = resume.with_suffix(f".{os.getpid()}.tmp")
-                torch.save(dict(config=dataclasses.asdict(c), sac=sac.state_dict(), v=v, pick=pick.get_state(), noise=[g.bit_generator.state for g in noise], B={k: q[:n].clone() for k, q in B.items()}, seconds=time.time() - t0), tmp)
-                os.replace(tmp, resume)
+            saved = -float("inf")
+        if resume and time.time() - saved > save_every:
+            resume, saved = Path(resume), time.time()
+            resume.parent.mkdir(parents=True, exist_ok=True)
+            tmp = resume.with_suffix(f".{os.getpid()}.tmp")
+            torch.save(dict(config=dataclasses.asdict(c), sac=sac.state_dict(), v=v, pick=pick.get_state(), noise=[g.bit_generator.state for g in noise], B={k: q[:n].clone() for k, q in B.items()}, seconds=time.time() - t0), tmp)
+            os.replace(tmp, resume)
+            log(f"{v['steps']} steps, {v['updates']} updates, last 100 episodes of training: {np.mean(v['ok']) if v['ok'] else float('nan'):.2f}")
     if save:
         Path(save).parent.mkdir(parents=True, exist_ok=True)
         torch.save(dict(actor=sac.actor.state_dict(), config=dataclasses.asdict(c)), save)

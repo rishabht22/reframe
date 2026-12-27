@@ -43,7 +43,8 @@ def test_cost_of_a_controller_is_the_divergence():
 
 
 @pytest.mark.slow
-def test_resumed_training_is_identical(tmp_path, monkeypatch):
+@pytest.mark.parametrize("save_every", [600, 0])                     # 0: after every decision, so the run also stops in the middle of an interval
+def test_resumed_training_is_identical(tmp_path, monkeypatch, save_every):
     from reframe.fastsim.rollout import make
     try:
         gen, sim = make("lift_dppo_e5000", 4)
@@ -62,8 +63,8 @@ def test_resumed_training_is_identical(tmp_path, monkeypatch):
         return evaluate(*a)
     monkeypatch.setattr(ds, "evaluate", dies)
     with pytest.raises(Stop):
-        ds.train(gen, sim, c, resume=f)
+        ds.train(gen, sim, c, resume=f, save_every=save_every)
     monkeypatch.setattr(ds, "evaluate", evaluate)
     gen, sim = make("lift_dppo_e5000", 4)
-    again = ds.train(gen, sim, c, resume=f)
+    again = ds.train(gen, sim, c, resume=f, save_every=save_every)
     assert again["evals"] == whole["evals"] and again["episodes"] == whole["episodes"] and again["updates"] == whole["updates"] > 0
