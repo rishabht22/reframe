@@ -3,6 +3,7 @@
 
     python scripts/stage_y14.py ours [--deploy v]     # configs/phase3/y14_ours.json: the final algorithm (scripts/iterate.py)
     python scripts/stage_y14.py ppo      # configs/phase3/y14_ppo.json: PPO in its two variants (scripts/train_matrix.py)
+    python scripts/stage_y14.py final    # configs/phase3/y14_final.json: evaluation of all final controllers on the same new initial states (scripts/final.py)
     python scripts/stage_y14.py dsrl     # configs/phase3/y14_dsrl.json: DSRL-style baseline (scripts/dsrl_matrix.py)
 
 The two PPO variants are those of scripts/long_ppo.py: "usual" settings, and "large" batches with 200 updates and a KL limit of 30 / (updates x decisions per episode).
@@ -28,7 +29,7 @@ def names():
 def ours(deploy=None):
     """The final algorithm.  The first iteration uses 256 rollouts, but at most as many as fit into 102,400 steps if every episode takes the full time limit (102 for walking robots); the run ends after one million steps.
     ``deploy``: at the end the noise scales 1 and ``deploy`` are compared with 64,000 of these steps."""
-    s = dict(method="select", rollouts=256, first_steps=102_400, steps=64_000, iterations=40, total=STEPS, folds=4, nats=1000, per_r2=2000, pool=4, precise=True, certain=True, fade=True, learner=dict(shift=True, value_knows=True))
+    s = dict(method="select", rollouts=256, first_steps=102_400, steps=64_000, iterations=40, total=STEPS, folds=4, nats=1000, per_r2=5000, pool=1, precise=True, certain=True, undo=True, learner=dict(shift=True, value_knows=True, mix=True))
     return dict(name="y14_ours", stage="confirmatory", seeds=list(SEEDS), policies=names(), common=s | (dict(deploy=dict(noise=[1.0, deploy], steps=64_000)) if deploy else {}), reference=dict(seed=44000, rollouts=1024), settings=dict(ours={}))
 
 
@@ -44,6 +45,14 @@ def ppo():
     return dict(name="y14_ppo", stage="confirmatory", seeds=[SEEDS[0], SEEDS[-1] + 1], frozen="x1_noise_treatments", resume=True, train=dict(eval_episodes=200), settings=S, methods=dict(full=dict(basis="full")))
 
 
+def final():
+    """1,024 new initial states.  The noise scales 0.7 and 0.5 are baselines without learning."""
+    A, S = "artifacts/phase3/", list(SEEDS)
+    M = dict(frozen=dict(kind="frozen"), ours=dict(kind="steering", file=A + "y14_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=S))
+    M |= {k: dict(kind="ppo", file=A + "y14_ppo/{policy}__" + k + "__full__s{seed}.pt", seeds=S) for k in ("usual", "large")}
+    return dict(name="y14_final", stage="confirmatory", reference=dict(seed=44000, rollouts=1024), policies=names(), methods=M | {f"noise{v}": dict(kind="scaled", scale=v) for v in (0.7, 0.5)})
+
+
 def dsrl():
     """The authors' settings: 1.25 updates per simulator step for the arms (1.875 on Lift), 0.625 for walking; noise limited to 1.5 (2.5 on Walker2d); 24,000 or 32,000 steps with the frozen policy first."""
     S = {}
@@ -54,8 +63,8 @@ def dsrl():
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("part", choices=("ours", "ppo", "dsrl")); ap.add_argument("--deploy", type=float)
+    ap = argparse.ArgumentParser(); ap.add_argument("part", choices=("ours", "ppo", "final", "dsrl")); ap.add_argument("--deploy", type=float)
     a = ap.parse_args()
-    c = ours(a.deploy) if a.part == "ours" else dict(ppo=ppo, dsrl=dsrl)[a.part]()
+    c = ours(a.deploy) if a.part == "ours" else dict(ppo=ppo, final=final, dsrl=dsrl)[a.part]()
     (ROOT / f"configs/phase3/{c['name']}.json").write_text(json.dumps(c, indent=1) + "\n")
-    print(json.dumps(c["settings"], indent=0)[:6000])
+    print(json.dumps(c.get("settings", c), indent=0)[:6000])
