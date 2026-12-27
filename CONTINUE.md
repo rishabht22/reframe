@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-27, 08:15 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-27, 11:50 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-068) - read this part first
 
@@ -14,18 +14,21 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 - H1, H2, H4, H6 to H11 pass; H3 and H5 fail. They were tested with version 1 of the algorithm (mean shift, 2,048 rollouts per iteration, no reuse), which the paper of 05:00 UTC describes.
 - **Problem (D-067):** DSRL's published curves end higher than version 1 on the three policies that both use (Can e5000 about 96% at 1.3 million steps, Square td100 97% at 3 million, Hopper about 3,000 at 1 million).
-- **Version 3, "select" (D-068, X26): in every decision the frozen policy proposes 32 action chunks and a critic chooses.** On Can e5000 it reached 94.5% after 3,072 rollouts, about 0.4 million steps (version 1: 88% after 12,288).
-- X22: DSRL-style baseline on Can e5000, two noise ranges, running. X21, X23 and X25 are finished. X24 was stopped (reuse with a mean shift levels off at 84 to 86%).
+- **Version 3, "select" (D-068): in every decision the frozen policy proposes 32 action chunks and a critic chooses.** X27 had a flaw (inputs of the value networks not standardised) and was stopped. X29 is the corrected version:
+  Can e5000 43% to 98% after 0.85 million simulator steps, Can e8000 79% to 99% after 0.55 million, Square td100 49% to 72% after 0.90 million (still rising), Hopper 1,174 to 2,100 after 2.8 million. All four paused, they resume.
+- X28: the DSRL variant that its authors use for these tasks (DSRL-NA, `reframe/luck/dsrl_na.py`) on Hopper and Can e5000. **On Hopper it is much faster than our method: 2,593 after 0.2 million steps** (ours: about 2,080 after 0.6 million).
+- X30 (iterations of 64,000 steps, critic trained further) and X31 (12 or 40 instead of 3 nats per iteration) try to close this gap. An offline test compares the critic with one learned by temporal differences.
+- X22 (SAC variant of DSRL on Can e5000) paused: it stays below the frozen policy so far. X24 was stopped (reuse with a mean shift levels off at 84 to 86%).
 - Paused, all with version 1: Y10 (second seed, H12), Y11 (long PPO, second seed, stopped at 05:13 UTC), Y12 (PPO on three more policies, H13), Y13 (camera policies, H14 and H15; nothing has run).
 
 **Next action**
 
-1. Finish the algorithm on the development policies only (Can e5000, Can e8000, Square td100, Hopper): X26, then the form of the critic, because on Hopper a critic on the noise is much better than one on the action.
+1. Finish the algorithm on the development policies only (Can e5000, Can e8000, Square td100, Hopper): X30 and X31, then the kind of critic for robots with many decisions per rollout.
 2. Freeze it, register it (H16 onwards, D-069, stage Y14, new seeds) and run it on the held-out policies, with PPO and the DSRL-style baseline at equal simulator steps. Version 1 becomes an ablation.
 3. Then the camera policies with the final algorithm (record the change of Y13 before it runs), Y11 and Y12 as far as they are needed for the PPO columns.
 4. Log every outcome in `EXPERIMENTS.md`, rewrite the paper around the final algorithm (`make -C paper figures`, `make -C paper`), run all tests, and send the new version.
 
-Commands: `python scripts/iterate.py configs/phase3/x26_select.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x22_dsrl_can.json --settings S`; for the paused
+Commands: `python scripts/iterate.py configs/phase3/x30_select.json run --workers 1 --policies P --settings S`, then `test`; `python scripts/dsrl_matrix.py configs/phase3/x28_dsrl_na.json --settings S`; for the paused
 stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
