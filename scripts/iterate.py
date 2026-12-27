@@ -13,6 +13,8 @@ With ``pool`` = m, R2 is the square of the average correlation of the newest m i
 success in every rollout.  With ``fade``, a nat of distance from the frozen policy must bring the same smallest gain b = sd / sqrt(2 k): the change is lambda (A - b Phi), where Phi is the log-ratio of the current controller and the frozen policy, so the
 critics of earlier iterations fade by the factor 1 - lambda b.  With ``along``, the efficiency is measured for this direction, A - b Phi, and not for the critic A alone.  ``total``: the run ends when its rollouts for training have used this many simulator steps (``iterations`` is then only an upper limit).  ``first_steps``: at most this many steps for the first iteration, if every
 episode took the full time limit.  The controller at the end is also saved as controller_final.pt.
+With ``mix`` in ``learner``, nothing is chosen: every network of the critic learns from its own factor of the advantage estimate.
+``undo``: the rollouts of an iteration also measure its controller.  If its score is lower than that of the best controller so far by more than two standard errors of the difference, the run goes back to that controller.  The rollouts are kept.
 ``deploy``: {"noise": [1.0, 0.7], "steps": m}: the rollouts for training need the full noise to explore, the finished controller does not.  Both noise scales are tried on the same initial states with about m simulator steps in total,
 which count as part of ``total``, and the better one is saved in controller_final.pt.
 Every iteration is saved, so a stopped run continues where it was.
@@ -48,6 +50,18 @@ def rollouts(s, policy, hist, limit):
 def finished(s, hist):
     """Whether the next iteration is the last one, which only evaluates."""
     return len(hist) >= s["iterations"] or ("total" in s and sum(h["steps"] for h in hist) >= s["total"] - s.get("deploy", {}).get("steps", 0))
+
+
+def worse(hist, h):
+    """With ``undo``: the controller to go back to, or None.  ``h["id"]`` is the iteration in which a controller was used first; all rollouts of the same controller count together."""
+    n, y, v = ({} for _ in range(3))
+    for q in [*hist, h]:
+        k = q["id"]
+        n[k], y[k], v[k] = n.get(k, 0) + q["rollouts"], y.get(k, 0.0) + q["rollouts"] * q["score"], v.get(k, 0.0) + (q["rollouts"] * q["se"]) ** 2
+    best = max(n, key=lambda k: y[k] / n[k])
+    drop = lambda k: y[best] / n[best] - y[k] / n[k]  # noqa: E731
+    k = h["id"]
+    return best if drop(k) > 2 * (v[k] / n[k] ** 2 + v[best] / n[best] ** 2) ** 0.5 else None
 
 
 def deployment(s, policy, seed, state, h, workers):
@@ -218,6 +232,10 @@ def run(cfg, policy, setting, seed, workers):
         y = np.array([r["score"] for r in rows], float)
         binary = bool(np.isin(y, (0, 1)).all())
         h = dict(iteration=q, rollouts=N, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=binary)
+        h["id"] = 0 if not hist else hist[-1].get("next", q)
+        back = worse(hist, h) if s.get("undo") else None
+        if back is not None:
+            h["undone"] = True
         if not last:
             d = table(rows) | dict(noise=np.concatenate([r["noise"] for r in rows]).astype(np.float32), fresh=np.concatenate([r["fresh"] for r in rows]).astype(np.float32))
             if select:
@@ -230,10 +248,13 @@ def run(cfg, policy, setting, seed, workers):
                     st.standardise(d["obs"], d["step"] * st.gen.spec.execute, d["action"].astype(np.float32))
                     torch.save(st, state)
             np.savez(folder / f"rollouts_{q:02d}.npz", **d)
+            if back is not None:
+                h |= dict(next=back, predicted=float(np.average([g["score"] for g in hist if g["id"] == back], weights=[g["rollouts"] for g in hist if g["id"] == back])), budget=0.0)
+        if not last and back is None:
             job = lambda k, *more: (policy, str(folder), q, s["learner"], seed * 1000 + q, k, K, *more)  # noqa: E731
             if select:
                 c = Selection(**s["learner"])
-                factors = [hist[-1]["factor"]] if q >= c.choose else list(c.gae)
+                factors = ["mix"] if c.mix else [hist[-1]["factor"]] if q >= c.choose else list(c.gae)
                 precise, start = bool(s.get("precise")), (hist or [h])[0]
                 if precise:
                     spread(valued, [(policy, str(folder), q, s["learner"], seed * 1000 + q)], 1)
@@ -242,11 +263,11 @@ def run(cfg, policy, setting, seed, workers):
                 Zs, Cs = np.empty((2, len(factors), N))
                 for k in range(K):
                     Zs[:, np.arange(N) % K == k], Cs[:, np.arange(N) % K == k] = res[k]
-                r2s, past = [efficiency(y, Z)[0] for Z in Zs], hist[len(hist) + 1 - s.get("pool", 1):]
+                r2s, past = [efficiency(y, Z)[0] for Z in Zs], [g for g in hist[len(hist) + 1 - s.get("pool", 1):] if "r2s" in g]
                 if precise:
                     sd = max(h["sd"], 1e-9) / (1.0 if binary else start["sd"])          # the advantages are in units of the first standard deviation
                     h["r"], h["r_se"] = [(v / sd).tolist() for v in (Cs.mean(1), Cs.std(1) / N ** 0.5)]
-                pooled = np.mean([g["r" if precise else "r2s"] for g in hist[: c.choose]] + [h["r"] if precise else r2s], 0) if q < c.choose else r2s
+                pooled = np.mean([g["r" if precise else "r2s"] for g in hist[: c.choose]] + [h["r"] if precise else r2s], 0) if q < c.choose and not c.mix else r2s
                 best = int(np.argmax(pooled))
                 Z, h["factor"], h["r2s"], variance = Zs[best], factors[best], r2s, (h["sd"] / start["sd"]) ** 2
                 if precise:
@@ -267,6 +288,7 @@ def run(cfg, policy, setting, seed, workers):
             told = h.get("used", r2)
             h |= dict(r2=r2, ci=ci, predicted=predicted(y.mean(), told, nats) if binary else predicted_score(y.mean(), y.var(), told, nats))
             st = torch.load(state, weights_only=False)
+            h["next"] = h["id"] if select and net is None else q + 1
             if select:
                 if net is not None:
                     st.add(net, var, keep)                          # here "var" is the step size
@@ -276,13 +298,16 @@ def run(cfg, policy, setting, seed, workers):
             tmp = folder / f"next.{os.getpid()}.tmp"
             torch.save(st, tmp)
             os.replace(tmp, folder / f"controller_{q + 1:02d}.pt")
+        elif not last:
+            shutil.copy(folder / f"controller_{back:02d}.pt", folder / f"controller_{q + 1:02d}.pt")
         hist.append(h)
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist))
         os.replace(tmp, log)                                        # last, because it marks the iteration as finished
-        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (f", next change {h['budget']:.1f} nats" if "budget" in h else "")
+        print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", efficiency {h['r2']:.4f}, predicts {h['predicted']:.3f}" if "r2" in h else "") + (f", factor {h['factor']}" if "factor" in h else "") + (f", next change {h['budget']:.1f} nats" if "budget" in h else "") + (f", back to controller {back}" if back is not None else "")
               + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
         if last:
+            state = state if back is None else folder / f"controller_{back:02d}.pt"
             shutil.copy(state, folder / "controller_final.pt")
             break
     choice = {}

@@ -98,6 +98,8 @@ def test_learns_from_rollouts_of_another_controller():
     nets = se.fit(d, s, se.Settings(epochs=40, value_steps=100, hidden=32), 0, (0.5, 0.9))
     A, B = (se.judged(net, s, d.S[:500], a[:500], a[:500].astype(np.float32), p[:500]) for net in nets)
     assert np.allclose(A, B)                                         # with one decision per rollout the factor does not matter
+    mixed = se.fit(d, s, se.Settings(epochs=40, value_steps=100, hidden=32, mix=True), 0, ["mix"])
+    assert len(mixed) == 1 and np.allclose(A, se.judged(mixed[0], s, d.S[:500], a[:500], a[:500].astype(np.float32), p[:500]))
     assert np.abs((p[:500] * A).sum(1)).max() < 1e-4
     assert np.mean([np.corrcoef(A[k], a[k, :, 0])[0, 1] for k in range(500)]) > 0.8
 

@@ -39,6 +39,7 @@ class Settings:
     value_steps: int = 1500
     value_knows: bool = False          # the value function learns from all rollouts and is told which controller made them (``controllers``); value_window is then not used
     gae: tuple = (0.5, 0.8, 0.95)      # factors to choose from
+    mix: bool = False                  # no choice: every network of the ensemble learns from its own factor (as many networks as factors)
     choose: int = 4                    # the choice is made anew in the first iterations, from the efficiencies averaged over the iterations so far, and then kept
     members: int = 3                   # networks per critic, averaged
     hidden: int = 128
@@ -200,22 +201,23 @@ def values(d: Rollouts, c: Settings, seed, keep=None):
 
 
 def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None, init=None) -> list:
-    """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``.  ``init``: a critic to start from."""
+    """The critic of the next change, one for every factor of the advantage estimate, from all rollouts except those in ``out``.  ``init``: a critic to start from.  With ``c.mix``, one critic whose networks use different factors."""
     keep = np.ones(len(d.row), bool) if out is None else ~np.isin(d.row, out)
     if not c.reuse:
         keep &= d.iteration == d.new
     i = np.flatnonzero(keep)
     V = values(d, c, seed, keep)
     S, a, x, nets = torch.as_tensor(d.S[i]), torch.as_tensor(((d.a[i] - selector.a_mean) / selector.a_std).astype(np.float32)), torch.as_tensor(d.x[i]), []
-    for f in factors:
-        r = gae(V, d.reward[i], d.end[i] == i, f)
+    for f in [c.gae] if c.mix else [(f,) * c.members for f in factors]:
+        assert len(f) == c.members
+        r = np.stack([gae(V, d.reward[i], d.end[i] == i, v) for v in f])               # one row for every network
         T, g = torch.as_tensor(r / r.std()), np.random.default_rng(seed)
         torch.manual_seed(seed)
         net = Critic(c.members, S.shape[1], a.shape[1], x.shape[1], c.hidden) if init is None else copy.deepcopy(init).requires_grad_(True)
         opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
         for _ in range(min(c.most_steps, c.epochs * len(i) // c.batch)):
             b = torch.as_tensor(g.integers(len(i), size=(c.members, c.batch)))
-            loss = ((net(S[b], a[b], x[b]) - T[b]) ** 2).mean(1).sum()
+            loss = ((net(S[b], a[b], x[b]) - T.gather(1, b)) ** 2).mean(1).sum()
             opt.zero_grad(); loss.backward(); opt.step()
         net.scale = float(r.std())                                  # Q is learned in this unit
         nets.append(net.requires_grad_(False))

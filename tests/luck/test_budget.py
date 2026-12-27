@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-from iterate import budget, finished, pooled_correlation, pooled_efficiency, rollouts  # noqa: E402
+from iterate import budget, finished, pooled_correlation, pooled_efficiency, rollouts, worse  # noqa: E402
 
 MANY = 10 ** 9
 
@@ -102,3 +102,12 @@ def test_number_of_rollouts_and_end():
     assert rollouts(s, "", h, 1000) == 128
     assert not finished(s, h) and finished(s, h * 4) and finished(dict(iterations=1), h) and not finished(dict(iterations=2), h)
     assert finished(s | dict(deploy=dict(steps=60000)), h * 3) and not finished(s, h * 3)
+
+
+def test_undo():
+    q = lambda k, y, se=0.03, n=200: dict(id=k, score=y, se=se, rollouts=n)  # noqa: E731
+    assert worse([], q(0, .5)) is None and worse([q(0, .5)], q(1, .43)) is None        # within two standard errors of the difference
+    assert worse([q(0, .5)], q(1, .4)) == 0
+    assert worse([q(0, .5), q(1, .8), q(2, .75)], q(3, .7)) == 1 and worse([q(0, .5), q(1, .8), q(2, .75)], q(3, .72)) is None
+    # the best controller was run twice: its two scores count together, so a lucky first score does not stay
+    assert worse([q(1, .8), q(2, .6), q(1, .66)], q(3, .7)) is None
