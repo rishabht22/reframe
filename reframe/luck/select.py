@@ -21,6 +21,7 @@ import numpy as np
 import torch
 from torch import nn
 
+from ..generators.fast import fast
 from .iterate import window
 from .value import Networks, gae, value
 
@@ -69,15 +70,17 @@ class Selector:
 
     def __init__(self, horizon, n, a_mean=None, a_std=None):
         self.horizon, self.n, self.a_mean, self.a_std = horizon, n, a_mean, a_std
-        self.nets, self.weights, self.gen, self.spent, self.kept = None, np.zeros(0, np.float32), None, 0.0, None
+        self.nets, self.weights, self.gen, self.quick, self.spent, self.kept = None, np.zeros(0, np.float32), None, None, 0.0, None
 
     def state(self, obs, t):
         o = self.gen.normalize_obs(torch.as_tensor(np.asarray(obs), dtype=torch.float32)).numpy()
         return np.c_[o, np.minimum(np.asarray(t) / self.horizon, 1.0) * 2 - 1].astype(np.float32)
 
     def actions(self, obs, x, batch=4096):
+        if self.quick is None:
+            self.quick = fast(self.gen)
         he = self.gen.spec.execute
-        return np.concatenate([self.gen.decode(obs[i:i + batch], x[i:i + batch]).numpy()[:, :he].reshape(len(x[i:i + batch]), -1) for i in range(0, len(x), batch)]).astype(np.float32)
+        return np.concatenate([self.quick.decode(obs[i:i + batch], x[i:i + batch]).numpy()[:, :he].reshape(len(x[i:i + batch]), -1) for i in range(0, len(x), batch)]).astype(np.float32)
 
     @torch.no_grad()
     def phi(self, nets, weights, S, a, x, batch=1024):
@@ -118,7 +121,7 @@ class Selector:
         return w[np.arange(m), i]
 
     def __getstate__(self):
-        return self.__dict__ | dict(gen=None, kept=None)
+        return self.__dict__ | dict(gen=None, quick=None, kept=None)
 
 
 class Rollouts:
