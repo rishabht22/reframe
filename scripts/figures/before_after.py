@@ -1,10 +1,10 @@
 """Figure: the frozen and the steered policy from the same initial states with the same noise samples.
 
-    python scripts/figures/before_after.py record --policy can_mh_h1 --state artifacts/phase3/y7_rounds/can_mh_h1__s420__r6.pt
+    python scripts/figures/before_after.py record --policy can_mh_h1 --state artifacts/phase3/y14_ours/can_mh_h1__ours__s430/controller_final.pt
     python scripts/figures/before_after.py render --policy can_mh_h1
     python scripts/figures/before_after.py plot --policy can_mh_h1
 
-Twelve new initial states with 24 rollouts each.  Rollout k from a state uses the same Gaussian samples with and without the learned shift.  The rollouts shown are the first pair, in the order of
+Twelve new initial states with 24 rollouts each.  Rollout k from a state uses the same Gaussian samples with and without steering.  The rollouts shown are the first pair, in the order of
 recording, in which the frozen policy fails and the steered policy succeeds.  Every frame is a replay of a recorded episode, and the replay must agree with the recording.
 """
 import argparse
@@ -25,12 +25,15 @@ STARTS, REPEATS, SEED = 12, 24, 336
 
 
 def record(policy, state, npz, meta):
-    from rounds import run_block
+    from final import load
+    from reframe.fastsim import rollout as ro
     out, info = {}, dict(policy=policy, controller=state, seed=SEED, starts=STARTS, repeats=REPEATS)
     for name, f in (("frozen", None), ("steered", str(REPO / state))):
-        rows, spent = run_block((policy, SEED, np.arange(STARTS * REPEATS), f, REPEATS))
+        gen, sim = ro.make(policy, 8)
+        rule = load(gen, "steering" if f else "frozen", f)
+        rows = ro.run_episodes(gen, sim, SEED, range(STARTS * REPEATS), rule, record=True, repeats=REPEATS)
         info[name] = [int(r["success"]) for r in rows]
-        info[name + "_nats"] = spent / len(rows)
+        info[name + "_nats"] = getattr(rule, "spent", 0.0) / len(rows)
         out |= {f"{name}_{k}": np.concatenate([r[k] for r in rows]) for k in ("obs", "noise")} | {f"{name}_episode": np.repeat([r["episode"] for r in rows], [len(r["obs"]) for r in rows])}
         print(name, np.mean(info[name]), info[name + "_nats"], flush=True)
     npz.parent.mkdir(parents=True, exist_ok=True)
@@ -116,7 +119,7 @@ def plot(meta, frames_file, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=("record", "render", "plot")); ap.add_argument("--policy", default="can_mh_h1"); ap.add_argument("--state", default="artifacts/phase3/y7_rounds/can_mh_h1__s420__r6.pt")
+    ap.add_argument("stage", choices=("record", "render", "plot")); ap.add_argument("--policy", default="can_mh_h1"); ap.add_argument("--state", default="artifacts/phase3/y14_ours/can_mh_h1__ours__s430/controller_final.pt")
     ap.add_argument("--camera", default="agentview"); ap.add_argument("--out", default=str(REPO / "paper/figures/before_after.pdf"))
     a = ap.parse_args()
     npz, meta, fr = REPO / f"artifacts/figures/before_after_{a.policy}.npz", REPO / f"results/figures/before_after_{a.policy}.json", REPO / f"artifacts/figures/before_after_{a.policy}_frames.npz"
