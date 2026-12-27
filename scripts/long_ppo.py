@@ -5,6 +5,7 @@
     python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4
     python scripts/long_ppo.py judge configs/phase3/y7_rounds.json      # writes results/y9_long_ppo.json
     python scripts/long_ppo.py judge configs/phase3/y10_repeat.json configs/phase3/y11_long_ppo_repeat.json      # the same for the second seed (D-061)
+    python scripts/long_ppo.py both     # the rule on the averages of both seeds, results/y11_both_seeds.json
 
 The budget of a policy is what its rounds recorded before the last evaluation; evaluations count for neither side.  "usual" is PPO as before, trained for longer.  "large" makes 200 updates with
 larger batches (four minibatches per batch, as in the usual setting) and a limit of 30 / (updates x decisions per episode).
@@ -34,7 +35,16 @@ def compare(pairs):
     return dict(value=float(np.mean(d)), se=se, passed=bool(np.mean(d) > 2 * se), by_policy=by)
 
 
-def main(stage, rounds, ppo="configs/phase3/y9_long_ppo.json"):
+def average(runs):
+    """Scores of several seeds of the same comparison, averaged for every policy and method; the better PPO setting is the one that is better on average."""
+    return {p: {k: (float(np.mean([r[p][k][0] for r in runs])), float(np.sqrt(sum(r[p][k][1] ** 2 for r in runs)) / len(runs))) for k in ("rounds", "usual", "large")} for p in runs[0]}
+
+
+def main(stage, rounds=None, ppo="configs/phase3/y9_long_ppo.json"):
+    if stage == "both":
+        out = compare(average([json.loads((ROOT / f"results/{n}.json").read_text())["by_policy"] for n in ("y9_long_ppo", "y11_long_ppo_repeat")]))
+        (ROOT / "results/y11_both_seeds.json").write_text(json.dumps(out, indent=1))
+        return print(json.dumps(out, indent=1))
     c = json.loads(Path(rounds).read_text())
     R = {p: json.loads((ROOT / f"results/{c['name']}/{p}__s{c['seeds'][0]}.json").read_text())["rounds"] for p in POLICIES}
     if stage == "config":
