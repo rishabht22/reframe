@@ -37,8 +37,9 @@ class Settings:
     choose: int = 4                    # the choice is made anew in the first iterations, from the efficiencies averaged over the iterations so far, and then kept
     members: int = 3                   # networks per critic, averaged
     hidden: int = 128
-    epochs: int = 10
-    most_steps: int = 3000             # limit on the gradient steps per network
+    epochs: int = 20
+    most_steps: int = 2000             # limit on the gradient steps per network and iteration
+    keep_critic: bool = True           # training goes on from the critic of the previous iteration
     batch: int = 512
     lr: float = 1e-3
     decay: float = 1e-2
@@ -104,6 +105,16 @@ class Selector:
         else:
             self.nets.extend(nets)
         self.weights = np.r_[self.weights, np.full(k, lam / k, np.float32)].astype(np.float32)
+
+    def newest(self, n):
+        """The critic of the last change (n members), or None."""
+        if self.nets is None:
+            return None
+        c = copy.deepcopy(self.nets)
+        for part in (c.q, c.g):
+            for name in ("w", "b"):
+                setattr(part, name, nn.ParameterList([nn.Parameter(u.data[-n:].clone()) for u in getattr(part, name)]))
+        return c
 
     def candidates(self, eps):
         """The episode's own noise and n - 1 more vectors, and the uniform number for the choice; all follow from ``eps``, so a rollout can be repeated."""

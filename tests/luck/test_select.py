@@ -134,3 +134,18 @@ def test_a_huge_budget_means_the_best_candidate():
     q, p = g.normal(size=(300, N)), np.full((300, N), 1 / N)
     lam = se.step_size(q - q.mean(1, keepdims=True), p, 300, 1000.0)
     assert np.isfinite(lam) and np.allclose(se.cost(q, p, lam), np.log(N), rtol=1e-6)
+
+
+def test_the_newest_critic_can_be_trained_further():
+    s = selector(0, 1.0)
+    s.add(critic(1, n=2), 0.5)
+    last = s.newest(2)
+    g = np.random.default_rng(0)
+    S, a = torch.as_tensor(g.normal(size=(20, DS + 1)).astype(np.float32)), torch.as_tensor(g.normal(size=(20, D)).astype(np.float32))
+    want = critic(1, n=2)(S, a, a)
+    assert torch.allclose(last(S, a, a), want) and selector().newest(2) is None
+    x = g.normal(size=(300, D)).astype(np.float32)
+    y = (x[:, 0] > 0).astype(float)
+    d = se.Rollouts([dict(obs=np.zeros((300, DS), np.float32), action=x, noise=x, reward=y, row=np.arange(300), step=np.zeros(300, int), score=y)], s, 1)
+    net = se.fit(d, s, se.Settings(value_steps=30, members=2), 0, (0.5,), init=last)[0]
+    assert not torch.allclose(net(S, a, a), want) and torch.allclose(s.newest(2)(S, a, a), want)       # the controller itself is not changed

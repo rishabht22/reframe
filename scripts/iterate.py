@@ -4,7 +4,7 @@
     python scripts/iterate.py configs/phase3/<name>.json run [--workers 4] [--policies ...] [--settings ...]
     python scripts/iterate.py configs/phase3/<name>.json test [--workers 4]        # the final controllers on new initial states
 
-Iteration k: collect ``rollouts`` rollouts with the current controller, estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
+Iteration k: collect ``rollouts`` rollouts with the current controller (or, with ``steps``, as many as give about that number of simulator steps; ``rollouts`` is then the number for the first iteration), estimate the efficiency of the next change by cross-validation over these rollouts (all older ones are always used for fitting),
 write down the predicted score, fit the change on everything, and scale it to ``nats`` (at most).  Every iteration is saved, so a stopped run continues where it was.
 Results: results/<name>/<policy>__<setting>__s<seed>.json, and results/<name>_test/ for the test.
 """
@@ -80,7 +80,7 @@ def selected(a):
     d = se.Rollouts([dict(np.load(f"{folder}/rollouts_{j:02d}.npz")) for j in range(q + 1)], now, he)
     new = np.arange(d.episodes - d.sizes[-1], d.episodes)
     out = None if k is None else new[np.arange(len(new)) % K == k]
-    nets = se.fit(d, now, c, seed, factors, out=out)
+    nets = se.fit(d, now, c, seed, factors, out=out, init=now.newest(c.members) if c.keep_critic else None)          # that critic has not seen the new rollouts
     f, i = np.load(f"{folder}/candidates.npz"), np.flatnonzero(d.iteration == q)
     use = np.ones(len(i), bool) if k is None else np.isin(d.row[i], out)
     p, choice, x = f["p"][use], f["choice"][use], now.candidates(np.load(f"{folder}/rollouts_{q:02d}.npz")["fresh"][use])[0]
@@ -108,7 +108,7 @@ def run(cfg, policy, setting, seed, workers):
     if out.exists():
         return
     folder.mkdir(parents=True, exist_ok=True)
-    N, K, Q, nats, t0, select = s["rollouts"], s["folds"], s["iterations"], s["nats"], time.time(), s.get("method") == "select"
+    K, Q, nats, t0, select = s["folds"], s["iterations"], s["nats"], time.time(), s.get("method") == "select"
     log = folder / "history.json"
     hist = json.loads(log.read_text()) if log.exists() else []
     if not hist:
@@ -116,11 +116,12 @@ def run(cfg, policy, setting, seed, workers):
         torch.save(Selector(T, Selection(**s["learner"]).candidates) if select else Steering(T), folder / "controller_00.pt")
     for q in range(len(hist), Q + 1):
         state = folder / f"controller_{q:02d}.pt"
+        N = s["rollouts"] if not hist or "steps" not in s else int(np.ceil(s["steps"] * hist[-1]["rollouts"] / hist[-1]["steps"]))
         res = spread(block, [(policy, seed * 100 + q, b, str(state), select and q < Q) for b in np.array_split(np.arange(N), 4 * workers)], workers)
         rows = [r for part, _ in res for r in part]
         y = np.array([r["score"] for r in rows], float)
         binary = bool(np.isin(y, (0, 1)).all())
-        h = dict(iteration=q, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=binary)
+        h = dict(iteration=q, rollouts=N, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=binary)
         if q < Q:
             d = table(rows) | dict(noise=np.concatenate([r["noise"] for r in rows]).astype(np.float32), fresh=np.concatenate([r["fresh"] for r in rows]).astype(np.float32))
             if select:

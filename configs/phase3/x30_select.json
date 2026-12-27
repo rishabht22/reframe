@@ -1,0 +1,11 @@
+{
+ "name": "x30_select",
+ "stage": "exploratory",
+ "seeds": [345],
+ "policies": ["hopper", "can_dppo_e5000", "square_dsrl_td100_e3000", "can_dppo_e8000"],
+ "common": {"method": "select", "rollouts": 256, "steps": 64000, "iterations": 24, "folds": 4, "nats": 3},
+ "reference": {"seed": 33000, "rollouts": 2048},
+ "settings": {
+  "select": {"learner": {}}
+ }
+}
