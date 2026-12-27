@@ -94,6 +94,32 @@ what to expect. Its price grows with `T`: a limit per decision does not protect 
 
 Example: Can mh decides 227 times per episode. With `delta = 0.01` and 196 updates the walk costs about 446 nats; the PPO runs paid 712 on average and success fell from 54% to 26%.
 
+## 9. Choosing among candidates (D-068)
+
+In every decision the frozen policy draws `n` noise vectors, which give `n` action chunks. A controller executes candidate `i` with probability proportional to `exp(lam Q(s, x_i))`.
+
+**It is a noise controller, so sections 2 and 3 apply.** Call the candidate set together with the choice "the noise of the decision". The frozen policy chooses uniformly, which is the same as drawing one noise vector.
+The critic of this controller is `A_i = Q(s, x_i) - average of Q over the candidates`; its mean is exactly zero in every candidate set, and the KL divergence of the choice is known exactly. The KL divergence between the
+executed noise and the frozen noise is at most as large, because forgetting the other candidates never increases it. One decision costs at most `log n`.
+
+**What does restricting to n candidates lose?** A share of `1/n` of the efficiency. *Why:* let `q_i` be the centred values `Q(s, x_i) - E Q`. Subtracting the average of `n` independent numbers leaves the
+share `1 - 1/n` of their variance: `E (q_i - mean q)^2 = (1 - 1/n) Var Q`. In the same way `E (q_i - mean q) A*(s, x_i) = (1 - 1/n) Cov(Q, A*)`, because the other candidates say nothing about the executed one. So
+
+`efficiency with n candidates = [(1 - 1/n) Cov]^2 / [(1 - 1/n) Var Q  Var y] = (1 - 1/n) x efficiency without the restriction.`
+
+32 candidates keep 97%, 4 keep 75%, 2 keep half. The gain at a fixed small cost is proportional to the square root: 98%, 87%, 71%.
+
+**What does a mean shift lose?** Everything about `Q` that is not linear in the noise. A shift by `mu(s)` is the critic `mu(s) . x`, so its efficiency is that of the linear part of `A*`. On Can e5000 the shift finds 0.05 where a
+critic on actions, chosen among candidates, finds 0.11 to 0.14.
+
+**Many steps.** Each step multiplies the probabilities by `exp(lam_k Q_k)`, so the controller after `K` steps chooses with `exp(sum_k lam_k Q_k)`. This is a frozen policy again, and section 6 applies.
+
+**Why old rollouts stay useful.** `Q(s, a)` asks what happens after action `a` in state `s`. The robot does not change, so a decision recorded under an earlier controller answers the same question. Two things do change: the value of the
+later states (the value function is therefore fitted to the newest rollouts) and, when the advantage looks more than one decision ahead, the later decisions of that rollout.
+
+**Which advantage estimate?** Generalised advantage estimation has a factor between 0 (look one decision ahead and trust the value function) and 1 (use the outcome of the rollout). The best factor is 0.5 on Can and 0.95 on Hopper.
+The efficiency on held-out rollouts compares them without any new rollout, and by section 3 the one with the highest efficiency has the largest expected gain.
+
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.

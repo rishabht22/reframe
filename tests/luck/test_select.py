@@ -100,3 +100,15 @@ def test_learns_from_rollouts_of_another_controller():
     assert np.allclose(A, B)                                         # with one decision per rollout the factor does not matter
     assert np.abs((p[:500] * A).sum(1)).max() < 1e-4
     assert np.mean([np.corrcoef(A[k], a[k, :, 0])[0, 1] for k in range(500)]) > 0.8
+
+
+def test_n_candidates_keep_the_share_one_minus_one_over_n_of_the_efficiency():
+    """One decision per rollout; the outcome depends on a quadratic function of the executed noise and on chance, the critic knows this function only partly."""
+    g, m = np.random.default_rng(0), 200_000
+    for n in (2, 4, 16):
+        x, i = g.normal(size=(m, n)), g.integers(n, size=m)
+        k = np.arange(m)
+        A, Q = 0.5 * x + 0.3 * (x ** 2 - 1), 0.2 * x + 0.5 * (x ** 2 - 1)
+        y = A[k, i] + g.normal(size=m)
+        limited, free = np.corrcoef(y, Q[k, i] - Q.mean(1))[0, 1] ** 2, np.corrcoef(y, Q[k, i])[0, 1] ** 2
+        assert abs(limited / free - (1 - 1 / n)) < 0.04
