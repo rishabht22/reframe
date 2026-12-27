@@ -100,6 +100,15 @@ R^2_N\approx\frac{\eta^2}{\eta+d/N}.
 \end{equation}
 Few directions are better when data is scarce, all directions when it is plentiful. Figure~\ref{fig:data} agrees on Can e5000, where four well chosen directions are better at every size but the gap closes; a fit gives $\eta=\DataAllEta$ and $d={}$\DataAllSize{} for all directions, and $\eta=\DataFourEta$ and $d={}$\DataFourSize{} for four. On Hopper all directions are better from 500 rollouts on. On Square no shift finds a signal. For Hopper and Square, $\eta$ and $d$ cannot be identified separately, so Equation~\ref{eq:data} is supported by one policy only.
 
+\begin{table}[h]
+\centering
+\caption{Iterative steering with fewer rollouts per iteration, on two development policies: success rate (\%) or return after six iterations, for two training seeds, tested on 2{,}048 rollouts. The first row of each policy is a single run. Expected before the runs: 35 to 75\% of the full gain with 512 rollouts and less than 35\% with 128; Can e5000 exceeded the second range.}
+\label{tab:fewer}
+\footnotesize
+\input{tables/fewer}
+\end{table}
+\textbf{Iterative steering with fewer rollouts.} Table~\ref{tab:fewer} shows the effect of the number of rollouts per iteration on the complete algorithm. By Equation~\ref{eq:data} the efficiency falls with fewer rollouts, and the gain with its square root. With 128 rollouts the result depends on the policy and on the seed.
+
 \section{Implementation Details}
 \label{app:details}
 \textbf{Critics.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.

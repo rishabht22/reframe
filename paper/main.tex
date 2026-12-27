@@ -215,6 +215,8 @@ We apply Algorithm~\ref{alg:main} to \PathPolicies{} held-out policies: the \Pat
 
 \textbf{New rollouts are needed.} Spending the total budget of 18 nats in a single step with the first critic is worse on all \PathBigWinsAll{} policies. On the first group it gains \PathBigRatio{} times as much as a step of three nats, iterative steering \PathGainRatio{} times as much.
 
+\textbf{Fewer rollouts still help.} On two development policies we reduce the number of rollouts per iteration (Appendix~\ref{app:data}). With 512 instead of 2{,}048, six iterations retain \SmallQuarterCanShare\% (Can e5000) and \SmallQuarterHopperShare\% (Hopper) of the gain. With 128, a total of 768 rollouts still raises Can e5000 from \SmallSixteenthCanFrom\% to \SmallSixteenthCanTo\% success, while Hopper no longer improves.
+
 \textbf{Every step is predicted.} Over all \PathN{} steps, predicted and measured gains correlate at \PathCorrelation{} with a slope of \PathSlope. After the first iteration, when gains are smaller, the correlation is \PathLaterCorrelation.
 
 \textbf{Comparison with PPO.} On Lift e5000, Can ph and Can mh we train PPO with the \LongLiftSteps M to \LongCanMhSteps M simulator steps that iterative steering uses, in two variants: standard settings, and larger batches with a KL limit scaled to the episode length (Section~\ref{sec:cost}). Taking the better variant for each policy, iterative steering is \LongGain{} percentage points better on average (standard error \LongSe). PPO is slightly better on Lift e5000 (\LongLiftBest\% against \LongLiftRounds\%), where the critic is most predictive. On Can mh it ends at \LongCanMhBest\%, below the frozen policy, and even its best checkpoint, selected in hindsight, reaches only \LongCanMhPeak\%.

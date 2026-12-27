@@ -1803,6 +1803,14 @@
    "status": "verified"
   },
   {
+   "id": "SmallQuarterCanFrom",
+   "text": "frozen policy on the same starts",
+   "value": "41",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "SmallQuarterCanTo",
    "text": "mean final score",
    "value": "73",
@@ -1827,10 +1835,82 @@
    "status": "verified"
   },
   {
+   "id": "SmallQuarterHopperFrom",
+   "text": "frozen policy on the same starts",
+   "value": "1,156",
+   "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "SmallQuarterHopperTo",
    "text": "mean final score",
    "value": "1,529",
    "source": "results/x21_rounds_e512_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthCanGain",
+   "text": "Six rounds of 128 episodes, can_dppo_e5000: mean gain of two seeds",
+   "value": "0.41",
+   "source": "results/x21_rounds_e128_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthCanShare",
+   "text": "as a percentage of the gain with 2,048 episodes per round",
+   "value": "43",
+   "source": "results/x21_rounds_e128_test, results/x18_path",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthCanFrom",
+   "text": "frozen policy on the same starts",
+   "value": "41",
+   "source": "results/x21_rounds_e128_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthCanTo",
+   "text": "mean final score",
+   "value": "61",
+   "source": "results/x21_rounds_e128_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthHopperGain",
+   "text": "Six rounds of 128 episodes, hopper: mean gain of two seeds",
+   "value": "0.00",
+   "source": "results/x21_rounds_e128_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthHopperShare",
+   "text": "as a percentage of the gain with 2,048 episodes per round",
+   "value": "0",
+   "source": "results/x21_rounds_e128_test, results/x18_path",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthHopperFrom",
+   "text": "frozen policy on the same starts",
+   "value": "1,156",
+   "source": "results/x21_rounds_e128_test",
+   "command": "python scripts/paper_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "SmallSixteenthHopperTo",
+   "text": "mean final score",
+   "value": "1,156",
+   "source": "results/x21_rounds_e128_test",
    "command": "python scripts/paper_numbers.py",
    "status": "verified"
   },

@@ -112,6 +112,24 @@ def table_main(spec):
                       r"Policy & Frozen & Half noise & 3 nats & 18 nats & 0.2M steps & equal steps & (ours) \\", r"\midrule", *L, r"\end{tabular}"])
 
 
+def fewer(spec):
+    """Iterative steering with fewer rollouts per iteration on two development policies: one row per policy and number of rollouts."""
+    L, share = [], {}
+    for p in ("can_dppo_e5000", "hopper"):
+        full = read(f"results/x18_path/{p}__s330.json")["rounds"]
+        g = (full[-1]["score"] - full[0]["score"]) / full[0]["sd"]
+        f = (lambda v: f"{100 * v:.1f}") if full[0]["binary"] else (lambda v: f"{v:,.0f}")
+        L.append(" & ".join([spec["names"][p], "2{,}048", f"{6 * 2048:,}", f(full[0]["score"]), f(full[-1]["score"]), "--", f"{g:.2f}"]) + r" \\")
+        for n in (512, 128):
+            R = [json.loads(q.read_text()) for q in sorted((ROOT / f"results/x21_rounds_e{n}_test").glob(f"{p}__*.json"))]
+            assert len(R) == 2
+            m = float(np.mean([r["gain"] for r in R]))
+            share[p, n] = m / g
+            L.append(" & ".join(["", str(n), f"{6 * n:,}", f(R[0]["frozen"]), *(f(r["score"]) for r in R), f"{m:.2f}".replace("-0.00", "0.00")]) + r" \\")
+    T = [r"\begin{tabular}{lrrrrrr}", r"\toprule", r"Policy & Rollouts per iteration & Total & Frozen & Seed 1 & Seed 2 & Mean gain (s.d.) \\", r"\midrule", *L, r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(T), share
+
+
 def table_seeds(spec):
     """Final scores of both seeds: rounds on the first group, and PPO with as many simulator steps on three policies."""
     P = read("configs/phase3/y10_repeat.json")["policies"]
@@ -382,6 +400,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
                 R, src = read(f"results/x18_path/{p}__s330.json")["rounds"], f"results/x21_rounds_e{E}_test"
                 g, full = np.mean([t["gain"] for t in T]), (R[-1]["score"] - R[0]["score"]) / R[0]["sd"]
                 claim(f"Small{n}{m}Gain", f"{g:.2f}", f"Six rounds of {E} episodes, {p}: mean gain of two seeds", src); claim(f"Small{n}{m}Share", f"{100 * g / full:.0f}", "as a percentage of the gain with 2,048 episodes per round", src + ", results/x18_path")
+                claim(f"Small{n}{m}From", (lambda v: f"{v:,.0f}" if p == "hopper" else pct(v))(T[0]["frozen"]), "frozen policy on the same starts", src)
                 claim(f"Small{n}{m}To", (lambda v: f"{v:,.0f}" if p == "hopper" else pct(v))(np.mean([t["score"] for t in T])), "mean final score", src)
     if q := read("results/recheck/y2_law.json"):
         src = "results/recheck/y2_law.json"
@@ -424,6 +443,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
     (o / "tables" / "families.tex").write_text(table_families(M, spec) + "\n")
     (o / "tables" / "rounds.tex").write_text(table_rounds(spec) + "\n")
     (o / "tables" / "main.tex").write_text(table_main(spec) + "\n")
+    (o / "tables" / "fewer.tex").write_text(fewer(spec)[0] + "\n")
     if t := table_seeds(spec):
         (o / "tables" / "seeds.tex").write_text(t + "\n")
     if len(list((ROOT / "results/y3_training").glob("*.json"))) == 32:
