@@ -30,26 +30,37 @@ The steered policy is again a policy that draws Gaussian noise. So the same meas
    variance of the score.
 3. **KL cost of PPO:** c ≈ K · δ · T: number of updates times KL limit per update times decisions per episode. *Why:* updates that are mostly estimation error are unrelated to each other, so their squared lengths add.
 
-## The final algorithm, step by step (D-069)
+## The final algorithm, step by step (D-075)
 
 One iteration, on every robot with the same settings:
 
-1. **Act.** In every decision the frozen policy proposes 32 action chunks. The robot executes one of them; chunks with a higher score Φ(s, a) are chosen more often. The noise from which the 32 chunks are made is also moved by a learned amount G(s).
-   At the start Φ and G are zero, and this is the frozen policy.
+1. **Act.** In every decision the frozen policy turns 32 noise vectors into 32 action chunks. The robot executes one of them; chunks with a higher score L(s, a) are chosen more often. The 32 noise vectors are drawn around a learned mean G(s), and the
+   choice corrects for that, so G only makes the candidates better, it does not change what the controller prefers. At the start L and G are zero, and this is the frozen policy.
 2. **Collect** about 64,000 simulator steps (a few hundred rollouts) and keep all rollouts of the past.
 3. **Undo, if needed.** The rollouts also show how good the present controller is. If it is clearly worse than the best one so far (by more than two standard errors), go back to the best one.
-4. **Learn the critic** Q: which actions and which noise lead to a better outcome. All rollouts are used, because neither the robot nor the frozen policy ever changes.
-5. **Measure the efficiency** on rollouts that the critic did not see. This tells how much a step will bring.
+4. **Train the critic** Q(s, a): how well will this episode end if the robot executes chunk a now and follows the present controller afterwards? It is trained by *temporal differences*: the value now should equal the reward plus the value at the next decision.
+   Half of the training happens before the critic sees the newest rollouts.
+5. **Measure the efficiency** of the step on those newest rollouts. The critic has not learned from them, so the number is honest. Then finish the training with all rollouts.
 6. **Choose the size of the step.** Every nat must bring at least 1% of a standard deviation of the outcome. For a square-root gain this has a closed solution: size = R² · Var(y) / (2 b²). No signal means no step.
-7. **Predict** the next score, then change Φ and G. The old Φ and G lose a little weight in every step, because the distance from the frozen policy also has to pay for itself.
+7. **Predict** the next score, then change L: the new L is a mixture of the old L and the critic Q. The bigger the step, the more of Q.
 
-*Why 32 candidates and a moved mean?* Choosing among candidates handles any kind of preference between actions, but cannot go further than the best of 32. Moving the mean can go further, but only in one direction per state. Together they do both.
+*Why temporal differences?* The earlier version compared whole rollouts with each other: a rollout with a good end made all its actions look a bit better. That is noisy, because one rollout has a hundred decisions and only one outcome. With temporal differences
+the critic learns decision by decision, and it can also learn from old rollouts of weaker controllers. In every recorded decision we stored all 32 candidates. So we can ask: which one would the *present* controller choose there? The critic then learns the
+value of the present controller, although the data came from an older one.
+
+*How do you know that this critic is better?* We measured it before running the robot: 21 critic designs, five controllers, the same new rollouts for all. The efficiency tells which design predicts the outcome best. The old critic reaches a correlation of 0.06, the new ones up to 0.18.
+This is the use of our measure for people who build such methods: compare critics on recorded rollouts instead of by whole training runs.
+
+*Why 32 candidates and a moved mean?* Choosing among candidates handles any kind of preference between actions, but cannot go further than the best of 32. With a moved mean, the 32 candidates already lie where good actions are.
 
 *Why does it stop by itself?* When the robot succeeds almost always, or when the critic no longer predicts the outcome on unseen rollouts, the measured efficiency is zero and the controller stays as it is. Before this rule our runs improved
 quickly and then got worse again (X32 and X39 in `EXPERIMENTS.md`).
 
-*How were the settings chosen?* On three development policies (Can e5000, Square td100, Hopper) with rules that were written down before the runs (X43 to X48). The nine held-out policies were not used, with one exception that the paper states: the idea of a critic
-on actions came from a measurement on frozen policies that included held-out ones.
+*Is this not soft actor-critic?* With the largest possible step in every iteration it would be soft policy iteration, the scheme behind soft actor-critic, with the frozen policy as the starting point. Ours goes only as far as the measured efficiency allows. The ablation `full` in X59
+tests what this is worth.
+
+*How were the settings chosen?* On three development policies (Can e5000, Square td100, Hopper) with rules that were written down before the runs (X43 to X58). The held-out policies were not used, with two exceptions that the paper states: the idea of a critic
+on actions came from a measurement on frozen policies that included held-out ones, and we looked for a better critic after the first held-out runs of the earlier version were behind the published results of DSRL.
 
 ## The figures
 
@@ -80,7 +91,7 @@ and the test that it predicts 82 controllers and 54 steps before they run.
 
 **Is that not a lot of rollouts for a real robot?** One iteration takes 200 to 500 rollouts for the arm tasks. The first one or two iterations bring most of the gain, but it is still a lot, and the paper is about simulation. On a robot one would use the measurement first: recorded rollouts show whether steering is worth trying.
 
-**How does it compare with DSRL?** DSRL's paper has curves for six policies that we also use. We draw them beside ours, counted in the same way. On the development policies ours is faster on Can, about level on Hopper and lower on Square at one million steps. The held-out ones follow with Y14.
+**How does it compare with DSRL?** DSRL's paper has curves for six policies that we also use. We draw them beside ours, counted in the same way. On the development policies ours is faster on Can and about level on Hopper and Square at one million steps. The held-out ones follow with Y16.
 
 **Was PPO treated fairly?** Same number of simulator steps, two settings, and for every policy the better one counts. The second setting (large batches, KL limit per episode) follows our own analysis of what goes wrong. We did not search over many settings.
 

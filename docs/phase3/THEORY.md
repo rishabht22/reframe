@@ -222,3 +222,24 @@ least this value, and `J(m) >= J(m) - b c(m)`, because a KL cost is never negati
 
 **What this does not say.** It is a statement about the best possible controller, not about ours. Our controllers spend far more nats than the minimum, because a learned critic points only roughly in the right direction. For them the requirement matters, and that is
 its purpose. The update also ignores that a decision changes the KL cost of later decisions.
+
+## 14. Version 5: one score, better proposals, a critic trained by temporal differences (D-074, D-075)
+
+**The controller has a density that we can write down.** `p(x | s)` is proportional to `N(x; 0, I) exp(L(s, a(x)))`, where `a(x)` are the actions that the frozen policy makes from the noise `x`. `L = 0` is the frozen policy.
+
+**Proposals from another place do not change it.** We cannot draw from `p` directly. We draw 32 vectors from `N(G, I)` instead and choose among them with weights. The right weight is the ratio of the density we want and the density we drew from:
+
+`N(x; 0, I) exp(L) / N(x; G, I) = exp(L - G.x + |G|^2 / 2)`.
+
+The last term is the same for all 32 vectors, so it cancels. What remains is `exp(L - G.x)`. Any `G` is allowed. A good `G` puts the 32 vectors where `p` has its mass, so the choice among them is less of a lottery. We train `G` as the average noise that the
+controller chooses in each state.
+
+**The target of the critic.** `Q(s, a)` is the score still to come if chunk `a` is executed now and the present controller acts afterwards. So `Q(s, a) = reward + discount * average of Q(s', a')`, where `a'` is what the present controller would choose in the next state `s'`.
+We recorded all 32 candidates in `s'` and can compute the probability that the present controller gives to each of them. Drawing `a'` with these probabilities gives the average that we need, although the rollout came from an older controller. The robot
+does not have to run again, and the frozen policy does not have to decode again.
+
+**Why measure before learning.** The efficiency is a correlation on rollouts. A critic that has already learned from these rollouts would look better than it is. So half of the gradient steps come first, on older rollouts; then the correlation is measured on the new
+ones; then the other half follows, on all. The critic that makes the step has therefore learned a little more than the one that was measured, which makes the prediction slightly pessimistic.
+
+**The relation to soft policy iteration.** Section 12 gives `L_new = (1 - lam b) L + lam Q`, with `lam` at most `1 / b`. At `lam = 1 / b` this is `L_new = Q / b`: forget the old controller and take the best one for the critic at temperature `b`. That is one step of soft
+policy iteration with the frozen policy as prior. Our step is smaller whenever the measured efficiency does not justify the full one.
