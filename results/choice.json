@@ -120,6 +120,13 @@
  },
  "pull": {
   "policies": {
+   "hopper": {
+    "ratio": 2.2061058335563035,
+    "covered": 1.0,
+    "last": 2852.054791019255,
+    "best": 2856.9500646448546,
+    "stable": true
+   },
    "square_dsrl_td100_e3000": {
     "ratio": 1.5473385146721348,
     "covered": 1.0,
