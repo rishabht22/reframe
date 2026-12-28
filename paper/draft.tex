@@ -238,23 +238,23 @@ Lift e5000, the policy with the highest efficiency, contributes much of the corr
 
 \textbf{Controllers trained by PPO.} Efficiency also applies to controllers obtained by reinforcement learning. We measured it for \PpoN{} PPO controllers on rollouts of the frozen policy and rescaled each controller to one nat. Predicted and measured gains correlate at \PpoCorrelation{} with a slope of \PpoSlope{} (Figure~\ref{fig:law}, right); the four controllers for Lift e5000 account for this correlation, and the other \PpoOthersN{} are correctly predicted to gain almost nothing.
 
-\subsection{Iterative Steering on the Development Policies}
+\subsection{How Large Should a Step Be?}
 \label{sec:dev}
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/dev_curves.pdf}
-\caption{Learning curves on two development policies, one seed each. \emph{Ours}: step size from the efficiency. \emph{Fixed steps}: the same algorithm with a budget of 12 nats in every iteration. \emph{DSRL-style}: our implementation. Curves end where the runs stand today. \pending{longer runs, more seeds}}
-\label{fig:dev}
-\end{figure}
-We first run Algorithm~\ref{alg:main} on the policies that we used to design it, with 64{,}000 simulator steps per iteration (Figure~\ref{fig:dev}). These runs use the efficiency of the newest iteration only; runs that average over four iterations are in progress.
+\includegraphics[width=\textwidth]{figures/step_response.pdf}
+\caption{Gain of one step as a function of its KL budget, for the critic of the first iteration and that of a later one, on three development policies. All step sizes of a panel run from the same initial states with the same noise. Dashed: prediction of Equation~\ref{eq:gain}. Arrows: step size of our rule.}
+\label{fig:step}
+\end{figure*}
+We answer this question on the policies that we used for development. For two iterations on each robot we take the learned critic and apply it with budgets between 0 and 200 nats (Figure~\ref{fig:step}). Small steps follow the predicted square-root curve, at a somewhat smaller gain. Larger steps add little, and on Can a step of 200 nats destroys most of the gain. The best size differs by an order of magnitude between robots: 12 nats for the first step on Can, 200 on Hopper. No fixed step size suits all of them. The rule of Equation~\ref{eq:step} with one common constant reaches \pending{91\%} of the best measured gain on average.
 
-\textbf{Can.} Success rises from \DevCanOursFrom\% to \DevCanOursBest\% within \DevCanOursBestAt{} million simulator steps (\DevCanOursRollouts{} rollouts), without falling below the frozen policy at any point. Our DSRL-style baseline is still in its initial phase, at \DevCanDsrlLast\% after \DevCanDsrlLastAt{} million steps. The learning curve published by the authors of DSRL for the same pretrained policy also starts with a drop and reaches 80.9\% after 0.3 million steps \citep{wagenmaker2025dsrl}; we read this value from the vector graphics of their figure.
-
-\textbf{Hopper.} The return rises from \DevHopperOursFrom{} to \DevHopperOursBest{} within \DevHopperOursBestAt{} million steps. The DSRL-style baseline is faster: it reaches \DevHopperDsrlBest{} after \DevHopperDsrlBestAt{} million steps, close to its published curve. The baseline makes about 40{,}000 gradient updates per 64{,}000 simulator steps and ours 2{,}000, but we have not yet tested which difference between the two methods causes the gap.
-
-\textbf{Square.} The critic finds only a weak signal in the few hundred rollouts of one iteration. The step size is then often zero, and success stays between \DevSquareOursFrom\% and \DevSquareOursBest\% in the first \DevSquareOursLastAt{} million steps. An earlier variant with constant steps of three nats and twice as many rollouts per iteration improved from \DevSquareSmallFrom\% to \DevSquareSmallBest\% within \DevSquareSmallBestAt{} million steps. Averaging the efficiency over four iterations is meant to close this gap. \pending{result}
-
-\textbf{The step size matters.} With a budget of 12 nats in every iteration (these runs underestimated the cost of the shift, so the real steps were up to about twice as large), the robot improves at least as fast at first, but the gain does not last: Can reaches \DevCanFixedBest\% and falls to \DevCanFixedLast\%, and Hopper reaches \DevHopperFixedBest{} and falls to \DevHopperFixedLast{} after \DevHopperFixedLastAt{} million steps. In both cases the losses come after the cross-validated efficiency has dropped to about zero. The critic then has nothing left to predict, and further steps only move the robot away from the behavior of the pretrained policy.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/trace.pdf}
+\caption{Iterative noise steering on three development policies. Top: measured score, and the score predicted before each step. Bottom: size of the step taken after each iteration; without a bar, the controller did not change.}
+\label{fig:trace}
+\end{figure*}
+\textbf{What the algorithm does on a robot.} Figure~\ref{fig:trace} shows complete runs. \pending{three sentences: Can, Square, Hopper with final numbers} On Hopper, the return rises within 0.35M simulator steps from 1{,}168 to about 2{,}860. The critic then no longer predicts the outcome, the rule stops changing the controller, and the return stays at that level for the remaining 0.65M steps. With steps of fixed size, the return falls again after such a phase \pending{ablation}.
 
 \subsection{Held-Out Robot Policies}
 \label{sec:rounds}
