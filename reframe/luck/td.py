@@ -32,6 +32,8 @@ class Settings:
     rate: float = 0.005                # of the slowly following copy
     discount: float = 0.99             # per four simulator steps
     trace: float = 0.95                # factor of the advantage estimate that measures the efficiency, per four simulator steps
+    reach: tuple = (1,)                # decisions until the target uses the critic itself, one number for all networks or one for each
+    returns: int = 0                   # gradient steps at the very beginning in which the target is the score still to come, without bootstrapping
     mean_hidden: int = 128
     mean_steps: int = 2000
     value_steps: int = 1500            # value function for the measurement (select.values)
@@ -97,18 +99,29 @@ class TD:
         self.slow = copy.deepcopy(self.net).requires_grad_(False)
         self.opt = torch.optim.Adam(self.net.parameters(), lr=c.lr)
         self.discount, self.rate, self.batch, self.g = c.discount ** (execute / 4), c.rate, c.batch, np.random.default_rng(seed)
+        self.reach, self.returns = np.broadcast_to(np.array(c.reach), c.members)[:, None], c.returns
 
     def train(self, steps, S, a, reward, last, cand, weights):
         """S [N, .], a [N, .] the executed actions, cand [N, n, .] the candidates and ``weights`` [N, n], their cumulative probabilities under the controller whose value is learned.  The next decision of row i is row i + 1 unless ``last`` [N]."""
+        m, N, still = len(self.net.w[0]), len(S), np.zeros(len(S) + 1)
+        for i in range(N - 1, -1, -1):                              # discounted score still to come
+            still[i] = reward[i] + (0.0 if last[i] else self.discount * still[i + 1])
+        ends = np.flatnonzero(last)
+        end = ends[np.minimum(np.searchsorted(ends, np.arange(N)), len(ends) - 1)]
         S, a, cand = (torch.as_tensor(v) for v in (S, a, cand))
-        r, go = torch.as_tensor(reward.astype(np.float32)), torch.as_tensor(~last)
-        m, N = len(self.net.w[0]), len(S)
         for _ in range(steps):
             i = self.g.integers(N, size=(m, self.batch))
-            j = np.minimum(i + 1, N - 1)
-            k = np.minimum((weights[j] < self.g.random((m, self.batch, 1))).sum(-1), cand.shape[1] - 1)
-            with torch.no_grad():
-                y = r[i] + self.discount * go[i] * self.slow(torch.cat([S[j], cand[j, k].float()], -1))[..., 0]
+            if self.returns > 0:
+                self.returns -= 1
+                y = torch.as_tensor(still[i].astype(np.float32))
+            else:
+                j = i + self.reach                                  # the decision after the ``reach`` next ones, if the rollout is still going on
+                go = j <= end[i]
+                j = np.minimum(j, N - 1)
+                f = self.discount ** self.reach * go
+                k = np.minimum((weights[j] < self.g.random((m, self.batch, 1))).sum(-1), cand.shape[1] - 1)
+                with torch.no_grad():
+                    y = torch.as_tensor((still[i] - f * still[j]).astype(np.float32)) + torch.as_tensor(f.astype(np.float32)) * self.slow(torch.cat([S[j], cand[j, k].float()], -1))[..., 0]
             loss = ((self.net(torch.cat([S[i], a[i]], -1))[..., 0] - y) ** 2).mean(1).sum()
             self.opt.zero_grad(); loss.backward(); self.opt.step()
             with torch.no_grad():
