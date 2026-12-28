@@ -936,3 +936,16 @@ Entries above this line belong to the first phase and are not edited. They bind 
   The controller at the very end of a run is scored on the same states as well (`ours_end`), and its average difference from the first one is reported.
 - The change can only take data away from our method. The runs, the algorithm, the hypotheses, their rules and the scoring seeds stay the same. The same holds for Y15.
 - Status: active
+
+## D-074: a bootstrapped critic is tried on the development policies; Y14 waits, but it will be completed
+
+- Date: 2026-12-28, 07:08 UTC. Known of Y14: seed 430 on Lift e5000 (99.6% at the end), Can ph (97.9%), Can mh (66.7%), Walker2d (3,487) and most of HalfCheetah (about 4,100 of 3,690 at the start), and PPO with seed 430 on the first four. Our algorithm is ahead of
+  PPO on all of them, but DSRL's published curves end higher on Walker2d and HalfCheetah, and on Can mh ten steps were predicted to gain 3.3 standard deviations and gained nothing.
+- What followed from it: X51 (is the measurement biased?) and X52 (does a bootstrapped critic predict more?), both on recorded rollouts of development policies. The answer of X52 so far is clear: the efficiency of a bootstrapped critic is several times as high.
+- Decision: a version with this critic (X53) is developed on the development policies only. If it is chosen by the rule of X47, it gets a registered test of its own on the held-out policies, with new seeds, three seeds per policy and all baselines.
+- **What the paper has to say about it:** the held-out policies are no longer untouched for the new version. The reason to look for a better critic came from comparing the results of Y14 with published curves on held-out policies, and the change of the time unit
+  (discount and trace per simulator step instead of per decision) from the bad predictions on Can mh. No setting is tuned on them.
+- **Y14 is not cancelled.** Its remaining runs of our algorithm go to the end of the queue and are completed before the paper is submitted, and H16 to H20 are judged as registered. The PPO runs of Y14 serve both versions and continue now. Y15 and X49 wait for the
+  choice, because they are about the algorithm that the paper proposes.
+- Status: active
+

@@ -1,0 +1,10 @@
+{
+ "name": "x53_td",
+ "stage": "exploratory",
+ "seeds": [351],
+ "policies": ["hopper", "square_dsrl_td100_e3000", "can_dppo_e5000"],
+ "common": {"rollouts": 256, "steps": 64000, "iterations": 40, "nats": 1000, "total": 1000000, "first_steps": 102400, "per_r2": 5000, "certain": true},
+ "settings": {
+  "td": {"learner": {}}
+ }
+}
