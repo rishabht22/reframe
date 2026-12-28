@@ -4,6 +4,7 @@
     python scripts/fork.py artifacts/phase3/<name>/<run> artifacts/phase3/<other name>/<other run>
 
 Copies everything up to and including that iteration.  A run that has not come to it yet is not copied.
+With a third argument "undone", the copy ends before the first iteration whose controller was given up (for runs without ``undo``); that iteration is then run again, with the same random numbers.
 """
 import json
 import shutil
@@ -16,12 +17,18 @@ def first_pause(hist):
     return next((h["iteration"] for h in hist if h.get("next") == h["id"]), None)
 
 
-def main(source, target):
+def first_undone(hist):
+    """The first iteration that ended with a return to an earlier controller, or None."""
+    return next((h["iteration"] for h in hist if h.get("undone") or h.get("next", h["id"]) < h["id"]), None)
+
+
+def main(source, target, what="pause"):
     source, target = Path(source), Path(target)
     hist = json.loads((source / "history.json").read_text())
-    q = first_pause(hist)
+    q = first_pause(hist) if what == "pause" else first_undone(hist)
     if q is None:
-        raise SystemExit(f"{source.name}: every iteration so far made a step")
+        raise SystemExit(f"{source.name}: no such iteration")
+    q -= what == "undone"                                            # the last iteration to be copied
     target.mkdir(parents=True)
     for k in range(q + 1):
         shutil.copy(source / f"rollouts_{k:02d}.npz", target)
