@@ -1,0 +1,14 @@
+Hypotheses H9 to H11 were tested with an earlier version of iterative noise steering. It only shifts the mean of the noise, collects 2{,}048 new rollouts in every iteration, trains the critic on these rollouts alone, and takes six steps of three nats each. Figure~\ref{fig:path} and Table~\ref{tab:earlier} show its results on nine held-out policies, with one seed and 1.3M to 2.5M simulator steps per policy. The final algorithm uses at most 1.0M steps.
+\begin{table}[h]
+\centering
+\caption{The earlier version on held-out robot policies: success rate (\%) and return (Walker2d, HalfCheetah). Single step: one critic, fitted to the frozen policy. PPO: 0.2M simulator steps, mean of four runs, or as many steps as iterative steering, the better of two variants. Top: policies whose mean-shift critic has an efficiency significantly above zero on the initial rollouts; bottom: policies where it has not. Best result in bold; --: not run.}
+\label{tab:earlier}
+\footnotesize
+\input{tables/main}
+\end{table}
+
+\textbf{Several steps against one.} On the \PathSteerN{} policies whose mean-shift critic has an efficiency significantly above zero, six iterations gain \PathGain{} s.d. (95\% interval \PathGainLow{} to \PathGainHigh), \PathBeyond{} s.d. more than the first step alone. On the other \PathLeaveN{} policies the gain is only \PathLeave{} s.d. (\PathLeaveLow{} to \PathLeaveHigh). Spending the total budget of 18 nats in a single step is worse on all \PathBigWinsAll{} policies.
+
+\textbf{Predictions.} Over all \PathN{} steps, predicted and measured gains correlate at \PathCorrelation{} with a slope of \PathSlope. After the first iteration, when gains are smaller, the correlation is \PathLaterCorrelation.
+
+\textbf{Comparison with PPO.} On Lift e5000, Can ph and Can mh we trained PPO with the same \LongLiftSteps M to \LongCanMhSteps M simulator steps. Taking the better variant for each policy, iterative steering is \LongGain{} percentage points better on average (standard error \LongSe). PPO is slightly better on Lift e5000 (\LongLiftBest\% against \LongLiftRounds\%). On Can mh it ends at \LongCanMhBest\%, below the frozen policy.
