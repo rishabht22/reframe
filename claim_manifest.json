@@ -2433,6 +2433,30 @@
    "source": "results/x54_critics/",
    "command": "python scripts/critic_table.py",
    "status": "verified"
+  },
+  {
+   "id": "SetHidden",
+   "text": "units per layer of the critic",
+   "value": "128",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "SetBatch",
+   "text": "batch size of the critic",
+   "value": "256",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "SetSteps",
+   "text": "gradient steps of the critic per iteration",
+   "value": "40{,}000",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
   }
  ]
 }

@@ -10,7 +10,7 @@ The same expansion holds for any smooth family of controllers $q_\lambda$ with $
 
 \section{Protocol and Registered Hypotheses}
 \label{app:protocol}
-Table~\ref{tab:hypotheses} lists all registered hypotheses. H1 to H5 were fixed together with seeds, configurations and tested analysis code before the first rollout of a held-out policy. The order was: collect rollouts of all held-out policies, fit and score the critics, commit the predicted gains of a policy, deploy its controllers, and train with PPO last. The others were added later, each before the first run that it is judged on (H20: after the first three iterations of one of 27 runs). H9 to H15 concern an earlier version of iterative steering (Appendix~\ref{app:earlier}), H16 to H22 the final algorithm.
+Table~\ref{tab:hypotheses} lists all registered hypotheses. H1 to H5 were fixed together with seeds, configurations and tested analysis code before the first rollout of a held-out policy. The order was: collect rollouts of all held-out policies, fit and score the critics, commit the predicted gains of a policy, deploy its controllers, and train with PPO last. The others were added later, each before the first run that it is judged on (H20: after the first three iterations of one of 27 runs). H9 to H15 concern a first version of iterative steering, which only shifts the noise and takes steps of fixed size (Appendix~\ref{app:earlier}). H16 to H20 concern the final algorithm with a different critic, trained by regression on advantage estimates. H21 to H27 concern the final algorithm.
 
 \begin{table}[h]
 \centering
@@ -35,18 +35,24 @@ H11 & On Lift e5000, Can ph and Can mh, iterative steering ends on average more 
 H12, H13 & Repetitions of H9 to H11 with a second seed and PPO on three more policies, for the earlier version of the algorithm. & stopped for the final algorithm & -- \\
 H14, H15 & The earlier version on policies with camera images. & withdrawn before any run & -- \\
 \midrule
-H16 & Final algorithm on nine policies, three seeds, 1.0M simulator steps: the final score exceeds that of the better of two PPO variants, with an interval over policies above zero. & \pending{Y14} & \\
+H16 & Regression critic, nine policies, three seeds, 1.0M simulator steps: the final score exceeds that of the better of two PPO variants, with an interval over policies above zero. & \pending{Y14} & \\
 H17 & No policy ends more than two standard errors below the frozen policy, and at least seven of nine end more than two above it. & \pending{Y14} & \\
-H18 & Over all steps, predicted and measured gains correlate at 0.6 or more, with a slope through zero between 0.3 and 1.0. & \pending{Y14} & \\
+H18 & Over all steps of these runs, predicted and measured gains correlate at 0.6 or more, with a slope through zero between 0.3 and 1.0. & \pending{Y14} & \\
 H19 & On at least eight of nine policies, the mean of the last four iterations is within 5 points of success or 5\% of return of the best four in a row. & \pending{Y14} & \\
-H20 & Over seven manipulation policies, the efficiency of the frozen policy and the share of failures removed by the final algorithm have a rank correlation of at least 0.7. & \pending{Y14} & \\
+H20 & Over seven manipulation policies, the efficiency of the frozen policy and the share of failures removed in the end have a rank correlation of at least 0.7. & \pending{Y14} & \\
 H21 & On three policies with camera images, the average gain of the final algorithm, and the gain on at least two policies, exceeds two standard errors. & \pending{Y15} & \\
 H22 & The criterion of H18 for the steps on these three policies. & \pending{Y15} & \\
+\midrule
+H23 & Final algorithm on all 14 policies, three seeds, 1.0M simulator steps: the final score exceeds that of the better of two PPO variants, with an interval over policies above zero. & \pending{Y16} & \\
+H24 & No policy ends more than two standard errors below the frozen policy, and at least 10 of 14 end more than two above it. & \pending{Y16} & \\
+H25 & Over all steps, predicted and measured gains correlate at 0.6 or more, with a slope through zero between 0.6 and 1.4. & \pending{Y16} & \\
+H26 & On at least 12 of 14 policies, the mean of the last four iterations is within 5 points of success or 5\% of return of the best four in a row. & \pending{Y16} & \\
+H27 & Over twelve manipulation policies, the efficiency of the frozen policy and the share of failures removed by the final algorithm have a rank correlation of at least 0.503, the one-sided 5\% value. & \pending{Y16} & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Prior knowledge about the held-out policies.} The success rates of the frozen policies were known, since they decide which policies can be trained. Half noise had been tried on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah. An earlier part of the project had evaluated Square td20 and two Lift policies and trained once on Lift e5000. No critic had been fitted to any of the fourteen policies. H6 was registered when most results for H2 were known, H7 and H8 when 14 of the 32 PPO runs were known, of which most of the others are repetitions with a new seed. H9 to H11 were registered after H1 to H8 and after iterative steering on three development policies. When H16 to H20 were registered, the results of the earlier version on the same nine policies were known. All settings of the final algorithm were chosen on Can e5000, Square td100 and Hopper. One design choice was informed by held-out policies: we tried a critic on actions because its efficiency on rollouts of the frozen policies was higher than that of a mean shift, also on held-out ones (Table~\ref{tab:families}). The relation tested by H20 had been seen with the earlier version (rank correlation 0.93).
+\textbf{Prior knowledge about the held-out policies.} The success rates of the frozen policies were known, since they decide which policies can be trained. Half noise had been tried on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah. An earlier part of the project had evaluated Square td20 and two Lift policies and trained once on Lift e5000. No critic had been fitted to any of the fourteen policies. H6 was registered when most results for H2 were known, H7 and H8 when 14 of the 32 PPO runs were known, of which most of the others are repetitions with a new seed. H9 to H11 were registered after H1 to H8 and after iterative steering on three development policies. When H16 to H20 were registered, the results of the first version on the same nine policies were known, and the relation tested by H20 and H27 had been seen there (rank correlation 0.93). The critic trained by temporal differences was developed after the first runs for H16 on five policies: they were ahead of PPO, but behind the published results of DSRL on two of them, and the predictions on Can mh were too high. Nine of the 14 policies of H23 to H27 are therefore not new to us; on the other five, neither iterative steering nor a long PPO run had been tried before. All settings of the final algorithm were chosen on Can e5000, Square td100 and Hopper. One more design choice was informed by held-out policies: we tried a critic on actions because its efficiency on rollouts of the frozen policies was higher than that of a mean shift, also on held-out ones (Table~\ref{tab:families}).
 
 \textbf{Choice of policies for training.} Iterative steering was run on held-out policies with a frozen success rate between 25\% and 90\%, on Lift e8000, and on the two locomotion policies. PPO was trained on the eight manipulation policies between 5\% and 90\%. Lift e8000 and Lift U-Net already succeed in more than 90\% of rollouts, and on Transport 200{,}000 simulator steps are only about 250 episodes.
 
@@ -132,20 +138,21 @@ Candidates per decision $n$ & 32 \\
 Simulator steps per iteration & 64{,}000 \\
 First iteration & 256 rollouts, at most 102{,}400 steps \\
 Smallest gain per nat $b$ & 1/100 of the standard deviation of the frozen policy's outcome \\
-Cross-validation & 4 folds of the newest rollouts \\
 \midrule
-Critic $q$, $g$ & ensemble of 3 networks each, two hidden layers of 128 units, SiLU \\
-Parameters of the advantage estimate & 0.5, 0.8, 0.95 (one per network) \\
-Training per iteration & AdamW, learning rate $10^{-3}$, weight decay $10^{-2}$, batches of 512, \\
- & 20 epochs but at most 2{,}000 gradient steps, starting from the previous critic \\
+Critic $Q$ & ensemble of 3 networks, two hidden layers of \SetHidden{} units, layer normalization, SiLU \\
+Training per iteration & Adam, learning rate $3\cdot10^{-4}$, \SetSteps{} gradient steps with batches of \SetBatch{} per network, \\
+ & continued from the previous iteration; half of the steps before the efficiency is measured \\
+Target & discount 0.99 per four simulator steps; slow copy moves by 1\% per gradient step \\
+Advantage estimate & parameter 0.95 per four simulator steps \\
 Value function $\hat V$ & ensemble of 10 networks, two hidden layers of 64 units, 1{,}500 steps; each network \\
  & sees 60\% of the rollouts, and a rollout is valued by the networks that have not seen it \\
-Limit of the shift $G$ & 3 standard deviations per coordinate \\
+Proposal mean $G$ & one network, two hidden layers of 128 units, 2{,}000 steps per iteration with batches of 512, \\
+ & AdamW, learning rate $10^{-3}$, weight decay $10^{-2}$; at most 3 per coordinate \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Iterative noise steering.} Table~\ref{tab:settings} lists all settings. They were chosen on Can e5000, Square td100 and Hopper. For returns, $\hat V$ is trained with squared errors, for success with the cross-entropy. All inputs are standardized with the first rollouts. The efficiency is measured with the advantage estimate for the parameter 0.95. When a step is undone, no critic is fitted in that iteration; the restored controller collects the next rollouts. Rollouts of different iterations have different initial states. A run on a development policy ends with the first iteration that exceeds 1.0M simulator steps. In the comparisons on held-out policies, we use the controller that the algorithm had chosen before it exceeded 1.0M steps, so that it never has more data than PPO.
+\textbf{Iterative noise steering.} Table~\ref{tab:settings} lists all settings. They were chosen on Can e5000, Square td100 and Hopper. For returns, $\hat V$ is trained with squared errors, for success with the cross-entropy. All inputs are standardized with the first rollouts. When a step is undone, the critic is not trained in that iteration; the restored controller collects the next rollouts, and the next training uses both. Rollouts of different iterations have different initial states. A run on a development policy ends with the first iteration that exceeds 1.0M simulator steps. In the comparisons on held-out policies, we use the controller that the algorithm had chosen before it exceeded 1.0M steps, so that it never has more data than PPO.
 
 \textbf{Critics fitted offline.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.
 
