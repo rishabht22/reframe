@@ -133,11 +133,18 @@
     "last": 0.8176703075333359,
     "best": 0.8176703075333359,
     "stable": true
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.086767232620802,
+    "covered": 1.0,
+    "last": 0.9852622461571381,
+    "best": 0.9873887601216828,
+    "stable": true
    }
   },
-  "complete": false,
-  "criterion": null,
-  "stable": null
+  "complete": true,
+  "criterion": 1.9467371936164135,
+  "stable": true
  },
  "same": {
   "policies": {
@@ -154,10 +161,17 @@
     "last": 0.7505520008562605,
     "best": 0.7623296284428385,
     "stable": true
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.055184387807146,
+    "covered": 1.0,
+    "last": 0.9840597814326041,
+    "best": 0.9840597814326041,
+    "stable": true
    }
   },
-  "complete": false,
-  "criterion": null,
-  "stable": null
+  "complete": true,
+  "criterion": 1.922287841988549,
+  "stable": true
  }
 }

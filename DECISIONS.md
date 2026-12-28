@@ -864,3 +864,25 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Price: 32 instead of one action chunk are computed per decision, in one batch.
 - Related: choosing among samples of a diffusion policy with a Q-function is known (IDQL; V-GPS). New are the small steps with a predicted gain, and that the critic improves with the rollouts of the improving policy.
 - Status: active
+
+## D-069: the final algorithm, and its test on held-out policies (H16 to H19)
+
+- Date: 2026-12-28, 02:34 UTC.
+- **Final algorithm:** the variant `pull` of X47, chosen by the rule registered with X47 and X48 (criterion 1.947, stable on Hopper, Square td100 and Can e5000; `results/choice.json`). In short: 32 action candidates per decision, drawn around a
+  learned mean and chosen by a critic; 64,000 simulator steps per iteration; the critic is three networks with the factors 0.5, 0.8 and 0.95 of the advantage estimate and learns from all rollouts; the efficiency of the direction of the step is
+  measured decision by decision on left-out rollouts of the newest iteration; the budget of a step follows from it so that each nat must bring at least 1% of a standard deviation, also for the distance from the frozen policy; on tasks with a success
+  rate no step is larger than the one that predicts certain success; a step that measurably lowers the score is undone. Less noise for the finished controller did not help (X45) and is not included.
+- **Nothing is changed any more for the held-out policies.** All settings are the same for every robot. If something fails, it is reported as a failure.
+- **Y14:** the nine held-out policies of Y7 (Lift e5000 and e8000, Can ph, Can mh, Can U-Net, Square td20, Square U-Net, Walker2d, HalfCheetah), seeds 430, 431 and 432, 1.0 million simulator steps for each run. PPO in the two variants of Y9
+  (usual; large batches with a limit per episode) with the same number of steps and seeds. The final controllers are scored on 1,024 new initial states that no run has seen. Rules in `scripts/judge_y14.py`, written before any run:
+  - **H16:** our final score minus that of the better PPO variant (chosen per policy, in favor of PPO), in standard deviations of the frozen outcome and averaged over the nine policies: the 95% interval over policies lies above zero. Expected: 85%.
+  - **H17:** no policy ends below the frozen policy by more than two standard errors, and at least seven of nine end above it by more than two. Expected: 85%.
+  - **H18:** over all steps, predicted and measured gains correlate at 0.6 or more, with a slope between 0.3 and 1.0. Expected: 70%. (Seen on the development policies, `law` and `pull` of X47, 23 steps: 0.75 and 0.49.)
+  - **H19:** on at least eight of nine policies the mean of the last four iterations is within 5 points of success or 5% of return of the best four in a row. Expected: 75%.
+- Known about these policies: the frozen scores, the results of version 1 (Y7: for example Can mh 78.2%, Walker2d 3,342), PPO with more steps on three of them (Y9), and the published curves of DSRL and DPPO for three of them. No recording
+  of them was used for a choice of the final algorithm.
+- Expected final scores: Lift e5000 99%, Lift e8000 99.5%, Can ph 96%, Can mh 88%, Can U-Net 80%, Square td20 50%, Square U-Net 40%, Walker2d 3,700, HalfCheetah 4,300. DSRL's published curves end higher on Walker2d (4,066) and HalfCheetah (4,664);
+  we expect to stay below them there and to be level on Lift.
+- The runs go in the order of the seeds, our algorithm and PPO side by side, so that an early end would still leave complete seeds.
+- After Y14: ablations on the development policies, and the camera policies with the final algorithm.
+- Status: active

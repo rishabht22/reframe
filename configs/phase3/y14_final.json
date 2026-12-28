@@ -1,0 +1,59 @@
+{
+ "name": "y14_final",
+ "stage": "confirmatory",
+ "reference": {
+  "seed": 44000,
+  "rollouts": 1024
+ },
+ "policies": [
+  "lift_dppo_e5000",
+  "can_ph_h1",
+  "can_mh_h1",
+  "walker2d",
+  "halfcheetah",
+  "lift_dppo_e8000",
+  "can_unet",
+  "square_dppo_td20_e8000",
+  "square_unet"
+ ],
+ "methods": {
+  "frozen": {
+   "kind": "frozen"
+  },
+  "ours": {
+   "kind": "steering",
+   "file": "artifacts/phase3/y14_ours/{policy}__ours__s{seed}/controller_final.pt",
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "usual": {
+   "kind": "ppo",
+   "file": "artifacts/phase3/y14_ppo/{policy}__usual__full__s{seed}.pt",
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "large": {
+   "kind": "ppo",
+   "file": "artifacts/phase3/y14_ppo/{policy}__large__full__s{seed}.pt",
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "noise0.7": {
+   "kind": "scaled",
+   "scale": 0.7
+  },
+  "noise0.5": {
+   "kind": "scaled",
+   "scale": 0.5
+  }
+ }
+}

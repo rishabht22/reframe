@@ -1,0 +1,177 @@
+{
+ "name": "y14_ppo",
+ "stage": "confirmatory",
+ "seeds": [
+  430,
+  433
+ ],
+ "frozen": "x1_noise_treatments",
+ "resume": true,
+ "train": {
+  "eval_episodes": 200
+ },
+ "settings": {
+  "lift_dppo_e5000__usual": {
+   "policy": "lift_dppo_e5000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "lift_dppo_e5000__large": {
+   "policy": "lift_dppo_e5000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.0033
+   }
+  },
+  "can_ph_h1__usual": {
+   "policy": "can_ph_h1",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "can_ph_h1__large": {
+   "policy": "can_ph_h1",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 4992,
+    "minibatch": 1248,
+    "target_kl": 0.00102
+   }
+  },
+  "can_mh_h1__usual": {
+   "policy": "can_mh_h1",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "can_mh_h1__large": {
+   "policy": "can_mh_h1",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 4992,
+    "minibatch": 1248,
+    "target_kl": 0.00066
+   }
+  },
+  "walker2d__usual": {
+   "policy": "walker2d",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   },
+   "objective": "return"
+  },
+  "walker2d__large": {
+   "policy": "walker2d",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00102
+   },
+   "objective": "return"
+  },
+  "halfcheetah__usual": {
+   "policy": "halfcheetah",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   },
+   "objective": "return"
+  },
+  "halfcheetah__large": {
+   "policy": "halfcheetah",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.0006
+   },
+   "objective": "return"
+  },
+  "lift_dppo_e8000__usual": {
+   "policy": "lift_dppo_e8000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "lift_dppo_e8000__large": {
+   "policy": "lift_dppo_e8000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00455
+   }
+  },
+  "can_unet__usual": {
+   "policy": "can_unet",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "can_unet__large": {
+   "policy": "can_unet",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00267
+   }
+  },
+  "square_dppo_td20_e8000__usual": {
+   "policy": "square_dppo_td20_e8000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "square_dppo_td20_e8000__large": {
+   "policy": "square_dppo_td20_e8000",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00175
+   }
+  },
+  "square_unet__usual": {
+   "policy": "square_unet",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "square_unet__large": {
+   "policy": "square_unet",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00168
+   }
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  }
+ }
+}

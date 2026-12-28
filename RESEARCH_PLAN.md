@@ -219,3 +219,7 @@ Steering in rounds on nine held-back policies: **H9**, the law predicts every st
 ### Addition of 26 December, 22:47 UTC (D-061)
 
 A second seed for the rounds on the first group (Y10, seed 421) and for the long PPO runs (Y11, seed 413). **H12:** the rules of H9 and H10 hold for the second seed alone. Registered after Y7 and before any result of Y9.
+
+### Addition of 28 December, 02:34 UTC (D-069)
+
+The final algorithm is frozen. Its test on the nine held-out policies of Y7 with 1.0 million simulator steps (Y14, seeds 430 to 432, scoring seed 44000) has four hypotheses: **H16**, better than the better of two PPO variants with the same number of steps, averaged over the policies; **H17**, no policy worse than the frozen one, at least seven of nine better; **H18**, the efficiency law predicts the steps; **H19**, the score does not fall again within a run. Rules, expectations and what was known are in D-069, the code of the rules in `scripts/judge_y14.py`.
