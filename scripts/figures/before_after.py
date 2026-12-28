@@ -1,6 +1,6 @@
 """Figure: the frozen and the steered policy from the same initial states with the same noise samples.
 
-    python scripts/figures/before_after.py record --policy can_mh_h1 --state artifacts/phase3/y14_ours/can_mh_h1__ours__s430/controller_final.pt
+    python scripts/figures/before_after.py record --policy can_mh_h1      # the first seed of Y14, the controller within 1.0 million steps
     python scripts/figures/before_after.py render --policy can_mh_h1
     python scripts/figures/before_after.py plot --policy can_mh_h1
 
@@ -119,8 +119,11 @@ def plot(meta, frames_file, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("stage", choices=("record", "render", "plot")); ap.add_argument("--policy", default="can_mh_h1"); ap.add_argument("--state", default="artifacts/phase3/y14_ours/can_mh_h1__ours__s430/controller_final.pt")
+    ap.add_argument("stage", choices=("record", "render", "plot")); ap.add_argument("--policy", default="can_mh_h1"); ap.add_argument("--state", help="controller file; default: seed 430 of Y14 within 1.0 million simulator steps")
     ap.add_argument("--camera", default="agentview"); ap.add_argument("--out", default=str(REPO / "paper/figures/before_after.pdf"))
     a = ap.parse_args()
-    npz, meta, fr = REPO / f"artifacts/figures/before_after_{a.policy}.npz", REPO / f"results/figures/before_after_{a.policy}.json", REPO / f"artifacts/figures/before_after_{a.policy}_frames.npz"
+    if a.stage == "record" and not a.state:
+        from final import within
+        a.state = str(within(REPO / f"artifacts/phase3/y14_ours/{a.policy}__ours__s430", 1_000_000).relative_to(REPO))
+    npz, meta, fr = REPO / f"artifacts/figures/before_after_{a.policy}_final.npz", REPO / f"results/figures/before_after_{a.policy}_final.json", REPO / f"artifacts/figures/before_after_{a.policy}_final_frames.npz"
     dict(record=lambda: record(a.policy, a.state, npz, meta), render=lambda: render(a.policy, npz, meta, a.camera, fr), plot=lambda: plot(meta, fr, a.out))[a.stage]()
