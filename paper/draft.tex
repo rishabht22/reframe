@@ -24,10 +24,10 @@
 ]
 \printAffiliationsAndNotice{}
 
-\noindent\textcolor{red}{\textbf{Working draft, December 27.} Red marks show what is not finished. The new algorithm (Section~\ref{sec:method}) has so far run on three development policies only; Table~\ref{tab:main} still shows its earlier version.}\vspace{0.5em}
+\noindent\textcolor{red}{\textbf{Working draft, December 28.} Red marks show what is not finished. The new algorithm (Section~\ref{sec:method}) has so far run on three development policies only; Table~\ref{tab:main} still shows its earlier version.}\vspace{0.5em}
 
 \begin{abstract}
-Pretrained diffusion policies for robots can be improved without changing their weights, by steering the noise from which they generate actions. How much a given policy can gain is unknown until a steering controller has been trained, and training can leave the robot worse than before. We show that, for small KL budgets, the gain is determined by one measurable quantity: the squared correlation between the controller's score and the task outcome, which we call steering efficiency. On 14 held-out simulated robot policies, the gains predicted from rollouts of the frozen policy and the measured gains of \LawHeldOneN{} controllers correlate at \LawHeldOneCorrelation. We build an algorithm on this result, iterative noise steering, in which the efficiency chooses the critic and sets the size of every step, so that the robot changes its behavior only as far as its own rollouts justify. \pending{one sentence: held-out results against PPO and a DSRL-style baseline with one million simulator steps each}
+Pretrained diffusion policies for robots can be improved without changing their weights, by steering the noise from which they generate actions. How much a given policy can gain is unknown until a steering controller has been trained, and training can leave the robot worse than before. We show that, for small KL budgets, the gain is determined by one measurable quantity: the squared correlation between the controller's score and the task outcome, which we call steering efficiency. On 14 held-out simulated robot policies, the gains predicted from rollouts of the frozen policy and the measured gains of \LawHeldOneN{} controllers correlate at \LawHeldOneCorrelation. We build an algorithm on this result, iterative noise steering, in which the efficiency sets the size of every step, so that the robot changes its behavior only as far as its own rollouts justify. \pending{one sentence: held-out results against PPO and a DSRL-style baseline with one million simulator steps each}
 \end{abstract}
 
 \section{Introduction}
@@ -53,7 +53,7 @@ Our contributions are:
 \vspace{-0.8em}
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item We introduce steering efficiency and prove that it determines the gain of any noise steering controller for small KL budgets (Section~\ref{sec:theory}).
-\item We derive the best step size, which is proportional to the efficiency, and propose iterative noise steering, an algorithm that uses the efficiency to choose its critic and its step size (Section~\ref{sec:method}).
+\item We derive the best step size, which is proportional to the efficiency, and propose iterative noise steering, an algorithm that takes steps of this size and predicts the result of each step (Section~\ref{sec:method}).
 \item We evaluate on \NPolicies{} released policies for manipulation and locomotion, 14 of them held out, with hypotheses and predictions fixed in advance, and compare with PPO and a DSRL-style baseline (Section~\ref{sec:experiments}).
 \end{itemize}
 
@@ -130,7 +130,7 @@ The controller then moves away from the frozen policy without gaining anything. 
 
 \section{Iterative Noise Steering}
 \label{sec:method}
-Our algorithm repeats three operations: run the robot with the current controller, learn a critic from all rollouts, and change the controller by a small step. The efficiency law decides which critic is used and how large the step is.
+Our algorithm repeats three operations: run the robot with the current controller, learn a critic from all rollouts, and change the controller by a small step. The efficiency law decides how large the step is.
 
 \textbf{Controller.} At every decision, the frozen policy proposes $n=32$ action chunks. It decodes noise vectors $x_1,\dots,x_n\sim\mathcal N(G(s),I)$ into actions $a_i=\pi(s,x_i)$, and the robot executes chunk $i$ with probability
 \begin{equation}
@@ -296,7 +296,7 @@ All experiments are in simulation, with low-dimensional observations and determi
 
 \section{Conclusion}
 \label{sec:conclusion}
-We introduced steering efficiency, a quantity measured on rollouts of a frozen robot policy that predicts how much a noise steering controller will improve it. The same quantity controls an algorithm: it chooses the critic, sets the size of every step, and stops the robot from changing when its rollouts give no reason to. Testing the approach on real robots and with image observations is the natural next step.
+We introduced steering efficiency, a quantity measured on rollouts of a frozen robot policy that predicts how much a noise steering controller will improve it. The same quantity controls an algorithm: it sets the size of every step, and it leaves the controller unchanged when the rollouts give no reason to change it. Testing the approach on real robots and with image observations is the natural next step.
 
 \section*{Impact Statement}
 This paper presents work whose goal is to advance the field of machine learning. There are many potential societal consequences of our work, none of which we feel must be specifically highlighted here.
