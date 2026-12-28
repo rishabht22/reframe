@@ -10,7 +10,7 @@ from reframe.paths import REPO
 sys.path.insert(0, str(REPO / "scripts"))
 from claims import register  # noqa: E402
 
-FILES = [f for f in ("numbers.tex", "dev_numbers.tex", "heldout_numbers.tex", "camera_numbers.tex") if (REPO / "paper" / f).exists()]
+FILES = [f for f in ("numbers.tex", "dev_numbers.tex", "heldout_numbers.tex", "camera_numbers.tex", "critic_numbers.tex") if (REPO / "paper" / f).exists()]
 
 
 def macros(f):

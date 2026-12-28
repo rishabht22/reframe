@@ -2353,6 +2353,86 @@
    "source": "results/x40_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "CriticOld",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, Advantage regression",
+   "value": "0.06",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticShort",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, Temporal differences, 10k updates",
+   "value": "0.02",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticFirst",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 20k updates",
+   "value": "0.07",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticLonger",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates",
+   "value": "0.14",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticFast",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates, target rate 0.01",
+   "value": "0.13",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticNorm",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm.",
+   "value": "0.17",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticBest",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm., batch 128, 80k updates",
+   "value": "0.18",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticRatio",
+   "text": "ratio of the last and the first of these",
+   "value": "3.1",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticDesigns",
+   "text": "number of critic designs compared",
+   "value": "21",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticError",
+   "text": "average standard error of a single entry",
+   "value": "0.03",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
   }
  ]
 }
