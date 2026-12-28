@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Main table and numbers of the held-out comparison (stages Y14 and Y15) for the paper.
+"""Main table and numbers of the held-out comparison (stages Y16 and Y15) for the paper.
 
-    python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y14_final and results/y14.json;
-                                         # with results/y15.json also the block of camera policies and paper/camera_numbers.tex
+    python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y16_final and results/y16.json;
+                                         # with results/y15.json also the block of camera policies and paper/camera_numbers.tex;
+                                         # with results/y14.json also paper/tables/versions.tex, which compares both versions of the algorithm on the nine policies of Y14
 
 Every column is the mean score on the same new initial states, averaged over the seeds; the spread behind it is the standard deviation over the seeds.
 """
@@ -17,12 +18,12 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from claims import register  # noqa: E402
 from judge_y14 import outcomes  # noqa: E402
 
-NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", walker2d="Walker2d", halfcheetah="HalfCheetah")
+NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", lift_unet="Lift U-Net", square_mh_h1="Square mh", square_ph_h1="Square ph", transport_unet="Transport U-Net", transport_mlp="Transport", walker2d="Walker2d", halfcheetah="HalfCheetah")
 CAMERA = dict(lift_img="Lift", can_img="Can", square_img="Square")
 METHODS = {"frozen": "Frozen", "noise0.7": r"$0.7\,x$", "noise0.5": r"$0.5\,x$", "usual": "Standard", "large": "Large batch", "ours": "Ours"}
 
 
-TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.d., mean over nine policies", HeldBeyondLow="its 95% interval, lower end", HeldBeyondHigh="its 95% interval, upper end", HeldGain="our final score minus the frozen one, s.d., mean over nine policies",
+TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.d., mean over the held-out policies", HeldBeyondLow="its 95% interval, lower end", HeldBeyondHigh="its 95% interval, upper end", HeldGain="our final score minus the frozen one, s.d., mean over the held-out policies",
             HeldGainLow="its 95% interval, lower end", HeldGainHigh="its 95% interval, upper end", HeldImproved="policies more than two standard errors above the frozen policy", HeldWorse="policies more than two standard errors below the frozen policy",
             HeldStable="policies whose last four iterations are as good as the best four", HeldSteps="steps with a prediction", HeldCorrelation="correlation of predicted and measured gains of these steps", HeldSlope="slope through zero of measured on predicted gains",
             HeldPpoWins="policies on which we are more than two standard errors above PPO", HeldPpoLosses="policies on which we are more than two standard errors below PPO", HeldKnown="rank correlation of the efficiency of the frozen policy and the share of failures removed",
@@ -30,20 +31,23 @@ TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.
             CameraSteps="camera policies: steps with a prediction", CameraCorrelation="camera policies: correlation of predicted and measured gains", CameraSlope="camera policies: slope through zero of measured on predicted gains")
 
 
-def scores(folder, p):
+VERSIONS = {"frozen": "Frozen", "version4": "Regression critic", "ours": "Final"}
+
+
+def scores(folder, p, methods=METHODS):
     """{method: scores of its seeds}"""
     out = {}
-    for m in METHODS:
+    for m in methods:
         files = sorted(folder.glob(f"{p}__{m}.json")) + sorted(folder.glob(f"{p}__{m}__s*.json"))
         if files:
             out[m] = [float(outcomes(json.loads(f.read_text())).mean()) for f in files]
     return out
 
 
-def row(name, R, binary):
+def row(name, R, binary, methods=METHODS):
     f = (lambda v: f"{100 * v:.1f}") if binary else (lambda v: f"{v:,.0f}".replace(",", "{,}"))
     best, cells = max(R, key=lambda m: np.mean(R[m])), []
-    for m in METHODS:
+    for m in methods:
         if m not in R:
             cells.append("--"); continue
         t = f(np.mean(R[m]))
@@ -61,8 +65,15 @@ def table(R, camera=None):
     return "\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Less noise} & \multicolumn{2}{c}{PPO} & \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Policy & " + " & ".join(METHODS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
+def versions(R):
+    """The nine policies of Y14 with both versions of the algorithm."""
+    B = {p: max(np.mean(v) for v in r.values()) <= 1 for p, r in R.items()}
+    lines = [row(NAMES[p], R[p], B[p], VERSIONS) for b in (True, False) for p in NAMES if p in R and B[p] == b]
+    return "\n".join([r"\begin{tabular}{lrrr}", r"\toprule", "Policy & " + " & ".join(VERSIONS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
 def numbers(J):
-    """{macro: value} for the text from the judgement (results/y14.json)."""
+    """{macro: value} for the text from the judgement (results/y16.json)."""
     f, N = (lambda v: f"{v:.2f}".replace("-", "$-$")), {}
     for k, name in (("beyond_ppo", "HeldBeyond"), ("gain", "HeldGain")):
         N |= {name: f(J[k]["value"]), name + "Low": f(J[k]["ci"][0]), name + "High": f(J[k]["ci"][1])}
@@ -87,10 +98,13 @@ def write(name, N, source, command):
 
 def main():
     seen = ROOT / "results/y15.json"
-    policies = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]
-    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y14_final", p) for p in policies}, {p: scores(ROOT / "results/y15_final", p) for p in CAMERA} if seen.exists() else None))
-    N = numbers(json.loads((ROOT / "results/y14.json").read_text()))
-    write("heldout_numbers.tex", N, "results/y14.json", "python scripts/y14_table.py")
+    policies = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["policies"]
+    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y16_final", p) for p in policies}, {p: scores(ROOT / "results/y15_final", p) for p in CAMERA} if seen.exists() else None))
+    N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
+    write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")
+    if (ROOT / "results/y14.json").exists():
+        old = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]
+        (ROOT / "paper/tables/versions.tex").write_text(versions({p: scores(ROOT / "results/y16_final", p, VERSIONS) for p in old}))
     if seen.exists():
         write("camera_numbers.tex", camera_numbers(json.loads(seen.read_text())), "results/y15.json", "python scripts/y14_table.py (camera)")
 
