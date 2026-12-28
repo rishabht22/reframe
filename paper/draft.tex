@@ -132,40 +132,43 @@ The controller then moves away from the frozen policy without gaining anything. 
 \label{sec:method}
 Our algorithm repeats three operations: run the robot with the current controller, learn a critic from all rollouts, and change the controller by a small step. The efficiency law decides how large the step is.
 
-\textbf{Controller.} At every decision, the frozen policy proposes $n=32$ action chunks. It decodes noise vectors $x_1,\dots,x_n\sim\mathcal N(G(s),I)$ into actions $a_i=\pi(s,x_i)$, and the robot executes chunk $i$ with probability
+\textbf{Controller.} The controller is the frozen policy reweighted by a learned function $L(s,a)$ of state and action. In state $s$, it draws noise with density
 \begin{equation}
-p_i\propto\exp\Phi(s,a_i).
+p(x\mid s)\propto\mathcal N(x;0,I)\,\exp L\big(s,\pi(s,x)\big),
 \label{eq:controller}
 \end{equation}
-$G$ and $\Phi$ are zero at the start, which gives the frozen policy. Selection among samples of a pretrained policy is common in offline reinforcement learning \citep{ghasemipour2020emaq,chen2022sfbc,hansen2023idql} and keeps the robot close to demonstrated behavior, but it can change a decision by at most $\log n$ nats. Shifting the mean, as in learned noise policies \citep{wagenmaker2025dsrl}, has no such limit but is linear in the noise. We combine both.
-
-\textbf{Critic.} We learn $Q(s,a,x)=q(s,a)+g(s)^\top x$, the change of the expected outcome caused by a decision. The first part rates actions, the second part is linear in the noise. Since
+where $\pi(s,x)$ is the action chunk that the frozen policy decodes from $x$. $L=0$ gives the frozen policy, and any other $L$ changes only which of the action chunks that the policy can generate are preferred. We sample from this density by importance resampling. At every decision, we draw $n=32$ noise vectors from $\mathcal N(G(s),I)$, decode them in one batch into chunks $a_i$, and execute chunk $i$ with probability proportional to
 \begin{equation}
-\mathcal N(x;0,I)\,e^{g(s)^\top x}\propto\mathcal N(x;g(s),I),
-\label{eq:tilt}
+\exp\big(L(s,a_i)-G(s)^\top x_i\big).
+\label{eq:resample}
 \end{equation}
-adding $\lambda Q$ to the log-density of a controller is exactly $G\leftarrow G+\lambda g$ and $\Phi\leftarrow\Phi+\lambda q$. Selecting among $n$ candidates preserves a fraction $1-1/n$ of the efficiency (Appendix~\ref{app:selection}). The targets are generalized advantage estimates \citep{schulman2015gae} from a value function $\hat V$. Neither the robot nor the frozen policy changes during training, so a recorded decision remains valid data for $q$ and $g$, and the critic is trained on the rollouts of all iterations. The value of a state, in contrast, depends on the controller that acts from there on, and old rollouts come from weaker controllers. We therefore give $\hat V$ the average score of the controller that produced a rollout as an additional input. It learns from all rollouts how values change with the controller, and we evaluate it for the newest one.
+The network $G$ only decides where the proposals are drawn, and the second term corrects for it. Selection among samples of a pretrained policy is common in offline reinforcement learning \citep{ghasemipour2020emaq,chen2022sfbc,hansen2023idql}. With $G=0$, it can change a decision by at most $\log n$ nats. We train $G$ by regression to the noise that the controller chooses on average in each state, so that the proposals follow a controller that has moved away from the frozen policy.
 
-\textbf{Advantage estimates.} The best targets for the critic differ between robots: short horizons work best on Can, long ones on Hopper. The critic is an ensemble of three networks. Each of them learns from its own parameter of the advantage estimate (0.5, 0.8 and 0.95), and the critic is their average. The parameter therefore does not have to be tuned for a robot.
+\textbf{Critic.} The critic $Q(s,a)$ predicts the future score if the robot executes chunk $a$ in state $s$ and follows the current controller afterwards. We train it by temporal differences, as in off-policy actor-critic methods \citep{haarnoja2018sac}, on the rollouts of all iterations. The target for a recorded decision is
+\begin{equation}
+r+\gamma\,\bar Q(s',a'),\qquad a'\sim p(\cdot\mid s'),
+\label{eq:td}
+\end{equation}
+with a slowly updated copy $\bar Q$ and the reward $r$ of the executed chunk. Every recorded decision includes its 32 candidates, so we draw $a'$ from the candidates stored for $s'$, with the probabilities that the \emph{current} controller gives them. Rollouts of earlier and weaker controllers thus teach the critic the value of acting as the current one does, without running the robot or the frozen policy again. $Q$ is the average of three networks with layer normalization \citep{ball2023rlpd}, and their training continues from iteration to iteration.
 
-\textbf{Direction of a step.} Every nat moves the robot away from the behavior of the pretrained policy. We require that each nat improves the outcome by at least $b$. Let $L_k=\log(p_k/p_0)$ be the log-ratio of the current controller $p_k$ and the frozen policy $p_0$. In every state, the next controller $p$ maximizes
+\textbf{Direction of a step.} Every nat moves the robot away from the behavior of the pretrained policy. We require that each nat improves the outcome by at least $b$. Let $L_k$ be the function of the current controller $p_k$, and $p_0$ the frozen policy. In every state, the next controller $p$ maximizes
 \begin{equation}
 \mathbb E_{p}[Q]-b'\,\mathrm{KL}(p\,\|\,p_k)-b\,\mathrm{KL}(p\,\|\,p_0).
 \label{eq:objective}
 \end{equation}
-The first divergence bounds the step, the second the total distance from the frozen policy. The solution moves the controller in the direction $D=Q-b\,L_k$, that is, $\log(p/p_0)=L_k+\lambda D$ up to a constant, with $\lambda=1/(b+b')$ (Appendix~\ref{app:selection}). In terms of the two parts of the controller,
+The first divergence bounds the step, the second the total distance from the frozen policy. The solution moves the controller in the direction $D=Q-b\,L_k$ with a step size $\lambda=1/(b+b')$ (Appendix~\ref{app:selection}),
 \begin{equation}
-G\leftarrow(1-\lambda b)\,G+\lambda g,\qquad \Phi\leftarrow(1-\lambda b)\,\Phi+\lambda q .
+L_{k+1}=L_k+\lambda D=(1-\lambda b)\,L_k+\lambda\,Q .
 \label{eq:update}
 \end{equation}
-The second divergence is needed because every critic is trained further from the previous one, so that their errors agree and would add up over the iterations. With it, the weight of old critics decreases, and the controller stops moving once $Q=bL_k$.
+With $\lambda=1/b$, this is one step of soft policy iteration \citep{haarnoja2018sac} with the frozen policy as prior and temperature $b$. Such a step trusts the critic completely. We instead let the efficiency of $D$ decide how far to go. The controller stops moving once $Q=bL_k$, where no further nat is worth its cost.
 
-\textbf{Measuring the efficiency.} We measure the efficiency $R^2$ of the direction $D$ on the newest rollouts, by cross-validation: a rollout is only scored with critics that were not fitted to it. With a few hundred rollouts, the correlation between the summed score $Z=\sum_tD_t$, where $D_t$ is $D(s_t,x_t)$ minus its mean over the controller, and the outcome $y$ is known only roughly; its standard error is $1/\sqrt N$ for $N$ rollouts. We use every decision separately. Since $D_t$ has zero mean given the past,
+\textbf{Measuring the efficiency.} We measure the efficiency $R^2$ of $D$ on the newest rollouts before the critic has learned from them: half of the gradient steps of an iteration use only the rollouts of earlier iterations, then we measure, and the other half use all of them. In the first iteration, one half of the rollouts takes the place of the earlier ones. With a few hundred rollouts, the correlation between the summed score $Z=\sum_tD_t$, where $D_t$ is $D(s_t,a_t)$ minus its mean over the controller, and the outcome $y$ is known only roughly; its standard error is $1/\sqrt N$ for $N$ rollouts. We use every decision separately. Since $D_t$ has zero mean given the past,
 \begin{equation}
 \mathrm{Cov}(y,Z)=\mathbb E\sum_t D_t\,\big(y_{\ge t}-\beta(s_t)\big)
 \label{eq:cov}
 \end{equation}
-for every function $\beta$ of the state, where $y_{\ge t}$ is the part of the outcome earned from decision $t$ on (Appendix~\ref{app:selection}). We choose $\beta=\hat V$ and replace the bracket by its generalized advantage estimate, which reduces the standard error by a factor of \SharperCan{} (Can), \SharperSquare{} (Square) and \SharperHopper{} (Hopper) in the median iteration. From the square of the estimated correlation we subtract its squared standard error.
+for every function $\beta$ of the state, where $y_{\ge t}$ is the part of the outcome earned from decision $t$ on (Appendix~\ref{app:selection}). We choose a value function $\beta=\hat V$ and replace the bracket by its generalized advantage estimate \citep{schulman2015gae}, which reduces the standard error by a factor of \SharperCan{} (Can), \SharperSquare{} (Square) and \SharperHopper{} (Hopper) in the median iteration. From the square of the estimated correlation we subtract its squared standard error.
 
 \textbf{Step size.} By Proposition~\ref{prop:law}, a step of $c$ nats gains $\sqrt{2R^2c\,\mathrm{Var}(y)}$. We maximize this gain minus $b\,c$, which gives
 \begin{equation}
@@ -181,16 +184,17 @@ This budget determines $\lambda$, so $b'$ never has to be chosen. The step is la
 \label{alg:main}
 \begin{algorithmic}
 \STATE {\bfseries Input:} frozen policy $\pi$, candidates $n$, simulator steps per iteration
-\STATE Initialize $G(s)=0$, $\Phi(s,a)=0$, dataset $\mathcal D=\emptyset$
+\STATE Initialize $L=0$, $G=0$, critic $Q$, dataset $\mathcal D=\emptyset$
 \REPEAT
-\STATE Collect rollouts with the controller of Equation~\ref{eq:controller} and add them to $\mathcal D$
-\STATE If the score is significantly lower than the best one so far, return to that controller and continue
-\STATE Fit $\hat V$ and the critic $Q=q+g^\top x$ to $\mathcal D$, leaving out one fold of the new rollouts at a time
-\STATE Estimate $R^2$ of $D=Q-bL_k$ on the left-out rollouts
-\STATE Set the KL budget $c^*$ from $R^2$ (Equation~\ref{eq:step}); if it is zero, continue collecting
+\STATE Collect rollouts with the controller of Equation~\ref{eq:controller}
+\STATE If the score is significantly lower than the best one so far, return to that controller, add the rollouts to $\mathcal D$ and continue
+\STATE Train $Q$ on $\mathcal D$ (Equation~\ref{eq:td})
+\STATE Estimate $R^2$ of $D=Q-bL$ on the new rollouts
+\STATE Add the new rollouts to $\mathcal D$ and train $Q$ further
+\STATE Set the KL budget $c^*$ from $R^2$ (Equation~\ref{eq:step}); if it is zero, continue
 \STATE Predict the next score with Equation~\ref{eq:gain}
-\STATE Refit $q,g$ to all of $\mathcal D$ and set $\lambda\le1/b$ so that the step costs $c^*$ nats
-\STATE $G\leftarrow(1-\lambda b)G+\lambda g$, \quad $\Phi\leftarrow(1-\lambda b)\Phi+\lambda q$
+\STATE $L\leftarrow(1-\lambda b)L+\lambda Q$, with $\lambda\le1/b$ such that the step costs $c^*$ nats
+\STATE Train $G$ to predict the average noise that the new controller chooses
 \UNTIL{the simulator budget is used}
 \end{algorithmic}
 \end{algorithm}
@@ -309,7 +313,7 @@ the references were checked against arXiv where they are listed there. \pending{
 \label{app:selection}
 \textbf{Selection among $n$ candidates.} The frozen policy draws $n$ independent noise vectors and executes one of them at random, which equals drawing a single vector. For a critic $Q$, the score of candidate $i$ is $A_i=Q(s,x_i)-\frac1n\sum_jQ(s,x_j)$. Its mean over the uniform choice is zero, its variance is $(1-\frac1n)\mathrm{Var}\,Q$, and its covariance with the advantage $A^*(s,x_i)$ is $(1-\frac1n)\mathrm{Cov}(Q,A^*)$, because the other candidates carry no information about the executed one. The squared correlation with the outcome is therefore $(1-\frac1n)^2/(1-\frac1n)=1-\frac1n$ times that of $Q$ without the restriction. With $n=32$, 97\% of the efficiency remains.
 
-\textbf{Shifted proposals.} For $Q=q(s,a)+g(s)^\top x$, a controller with step size $\lambda$ has the density $\mathcal N(x;0,I)\exp(\lambda q+\lambda g^\top x)$ up to normalization. Since $\mathcal N(x;0,I)\exp(G^\top x)=\mathcal N(x;G,I)\exp(\|G\|^2/2)$, drawing the candidates from $\mathcal N(G,I)$ with $G=\lambda g$ applies the linear part exactly, at a KL cost of $\|G\|^2/2$ per decision. Selection then only applies $q$.
+\textbf{Shifted proposals (Equation~\ref{eq:resample}).} The controller has the density $\mathcal N(x;0,I)\,e^{L}$ up to normalization, and the proposals have the density $\mathcal N(x;G,I)=\mathcal N(x;0,I)\,e^{G^\top x-\|G\|^2/2}$. Their ratio is $e^{L-G^\top x}$ up to a factor that does not depend on $x$, which is the weight in Equation~\ref{eq:resample}. As $n\to\infty$, the executed noise follows the controller exactly for every $G$. The KL cost of a decision is estimated from the same weights.
 
 \textbf{Efficiency from single decisions (Equation~\ref{eq:cov}).} Write $y=y_{<t}+y_{\ge t}$. The part $y_{<t}$ earned before decision $t$ and the baseline $\beta(s_t)$ are determined before the noise of decision $t$ is drawn, and $D_t$ has zero mean given this past. Hence $\mathbb E[D_t\,y_{<t}]=\mathbb E[D_t\,\beta(s_t)]=0$ and $\mathbb E[D_t\,y]=\mathbb E[D_t(y_{\ge t}-\beta(s_t))]$. Summing over $t$ gives the claim, because $\mathbb E Z=0$. The identity holds for every baseline; $\beta=V$ removes the variance that the initial state and earlier decisions contribute. The generalized advantage estimate with parameter $0.95$ weights the effect of a decision on the outcome $m$ decisions later by $0.95^m$. This is exact if $\hat V$ is exact, and otherwise trades a small bias for a much smaller variance.
 

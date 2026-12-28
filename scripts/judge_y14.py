@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Registered judgement of stage Y14: the final algorithm against PPO on the nine held-out policies, with the same number of simulator steps for training.
+"""Registered judgement of stages Y14 and Y16: our algorithm against PPO on the nine held-out policies, with the same number of simulator steps for training.
 
-    python scripts/judge_y14.py          # writes results/y14.json
+    python scripts/judge_y14.py          # version 4: writes results/y14.json
+    python scripts/judge_y14.py y16      # version 5 (D-075): writes results/y16.json, from results/y16_final and results/y16_ours; its hypotheses H23 to H27 have the rules of H16 to H20 in this order
 
 Reads results/y14_final (scripts/final.py: every final controller on the same new initial states with the same fresh noise) and results/y14_ours (the runs of the algorithm).
 All gains are in standard deviations of the frozen policy's outcome, so that success rates and returns can be averaged.  The unit of the averages is the robot policy: seeds are averaged first, and the 95% intervals resample the policies.
@@ -24,6 +25,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from rounds_judge import interval  # noqa: E402
 
 PPO = ("usual", "large")
+NAMES = dict(y14={}, y16=dict(H16="H23", H17="H24", H18="H25", H19="H26", H20="H27"))
 
 
 def difference(a, b):
@@ -89,9 +91,9 @@ def outcomes(r):
     return np.array([float(v) for v in r["outcomes"]])
 
 
-def main():
-    folder, final, runs = ROOT / "results/y14_final", {}, [json.loads(f.read_text()) for f in sorted((ROOT / "results/y14_ours").glob("*.json"))]
-    for p in json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]:
+def main(stage="y14"):
+    folder, final, runs = ROOT / f"results/{stage}_final", {}, [json.loads(f.read_text()) for f in sorted((ROOT / f"results/{stage}_ours").glob("*.json"))]
+    for p in json.loads((ROOT / f"configs/phase3/{stage}_ours.json").read_text())["policies"]:
         final[p] = {}
         for m in ("frozen", "ours", *PPO):
             files = sorted(folder.glob(f"{p}__{m}.json")) + sorted(folder.glob(f"{p}__{m}__s*.json"))
@@ -99,9 +101,10 @@ def main():
                 final[p][m] = np.mean([outcomes(json.loads(f.read_text())) for f in files], 0)
     law = {p: json.loads((ROOT / f"results/y2_law/{p}.json").read_text()) for p in final}
     out = judge(final, runs, {p: max(d["families"][f]["r2"] for f in ("action", "shift")) for p, d in law.items() if d["binary"]})
-    (ROOT / "results/y14.json").write_text(json.dumps(out, indent=1))
+    out["passed"] = {NAMES[stage].get(k, k): v for k, v in out["passed"].items()}
+    (ROOT / f"results/{stage}.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "steps"}, indent=1))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])
