@@ -901,3 +901,18 @@ Entries above this line belong to the first phase and are not edited. They bind 
   0.93. So H20 asks whether a relation that was found with version 1 holds for the final algorithm with new seeds; it was not a hypothesis then. H3, the same question for PPO, failed.
 - Expected: 85%.
 - Status: active
+
+## D-071: the camera policies with the final algorithm (H21, H22) instead of version 1 (H14, H15)
+
+- Date: 2026-12-28, 03:05 UTC.
+- Y13 was registered with version 1 of the algorithm (D-066). It never ran. The final algorithm is better in every respect that we measured, so testing version 1 on the camera policies would answer a question that nobody has any more. **Y13, H14 and H15 are withdrawn without a
+  single rollout of a steered camera policy.**
+- **Y15** replaces it: the final algorithm with exactly the settings of Y14 on the same three released image policies (Lift, Can, Square), seeds 440, 441, 442, 1.0 million simulator steps each; PPO in both variants with the same steps and seeds; all final controllers, the
+  frozen policy and the frozen policy with noise scales 0.7 and 0.5 on 1,024 new initial states (seed 45000). The critic sees what the diffusion network of the policy sees, 128 visual features and the arm's own state, never the poses of objects.
+- **H21:** our final score minus the frozen one, in standard deviations and averaged over the three policies, is larger than two standard errors, and so is the gain of at least two of the three. Expected: 90%.
+- **H22:** over all steps, predicted and measured gains correlate at 0.6 or more with a slope between 0.3 and 1.0. Expected: 55%, because there are few steps and Square starts near 12%.
+- The comparison with PPO is reported without a pass rule, because three policies are too few for an interval over policies.
+- Known: the success of the frozen policies on 48 episodes (81, 88 and 12%), and that the program runs: a test with 32 rollouts per iteration on Lift made no step. The number of decisions per episode, which the KL limit of the second PPO variant needs, is measured first on 64 rollouts of
+  the frozen policies (exploratory seed 357, `results/y15_lengths.json`).
+- Expected scores: Lift 97%, Can 96%, Square 20%.
+- Status: active

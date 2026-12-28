@@ -223,3 +223,7 @@ A second seed for the rounds on the first group (Y10, seed 421) and for the long
 ### Addition of 28 December, 02:34 UTC (D-069)
 
 The final algorithm is frozen. Its test on the nine held-out policies of Y7 with 1.0 million simulator steps (Y14, seeds 430 to 432, scoring seed 44000) has four hypotheses: **H16**, better than the better of two PPO variants with the same number of steps, averaged over the policies; **H17**, no policy worse than the frozen one, at least seven of nine better; **H18**, the efficiency law predicts the steps; **H19**, the score does not fall again within a run. Rules, expectations and what was known are in D-069, the code of the rules in `scripts/judge_y14.py`.
+
+### Addition of 28 December, 03:05 UTC (D-070, D-071)
+
+**H20** (D-070): the efficiency of the frozen policy and the share of failures that the final algorithm removes have a rank correlation of at least 0.7 over the seven held-out manipulation policies of Y14. **H21** and **H22** (D-071): the final algorithm improves policies that see through a camera, and the efficiency law predicts its steps there (Y15, seeds 440 to 442, scoring seed 45000). H14 and H15 are withdrawn before any run.

@@ -1,0 +1,46 @@
+{
+ "name": "y15_ours",
+ "stage": "confirmatory",
+ "variant": "pull",
+ "seeds": [
+  440,
+  441,
+  442
+ ],
+ "policies": [
+  "lift_img",
+  "can_img",
+  "square_img"
+ ],
+ "common": {
+  "method": "select",
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 40,
+  "folds": 4,
+  "nats": 3,
+  "total": 1000000,
+  "first_steps": 102400
+ },
+ "reference": {
+  "seed": 45000,
+  "rollouts": 1024
+ },
+ "settings": {
+  "ours": {
+   "learner": {
+    "shift": true,
+    "value_knows": true,
+    "mix": true
+   },
+   "nats": 1000,
+   "per_r2": 5000,
+   "pool": 1,
+   "precise": true,
+   "certain": true,
+   "undo": true,
+   "fade": true,
+   "along": true
+  }
+ }
+}
