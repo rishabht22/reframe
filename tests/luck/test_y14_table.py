@@ -1,0 +1,19 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from rounds_judge import interval
+from y14_table import numbers, table
+
+
+def test_table_marks_the_best_mean_and_shows_the_spread():
+    t = table(dict(can_mh_h1=dict(frozen=[0.57], ours=[0.90, 0.94, 0.92], usual=[0.4, 0.5, 0.6]), walker2d=dict(frozen=[2100.0], ours=[3800.0, 3900.0, 4000.0], usual=[2500.0, 2600.0, 2700.0])))
+    rows = [q for q in t.splitlines() if q.startswith(("Can mh", "Walker2d"))]
+    assert rows[0] == r"Can mh & 57.0 & -- & -- & 50.0{\scriptsize$\,\pm\,$10.0} & -- & \textbf{92.0}{\scriptsize$\,\pm\,$2.0} \\"
+    assert r"\textbf{3{,}900}{\scriptsize$\,\pm\,$100}" in rows[1] and t.index("Can mh") < t.index(r"\midrule" + "\nWalker2d")
+
+
+def test_numbers_of_the_judgement():
+    J = dict(beyond_ppo=interval([0.4, 0.4, 0.4]), gain=interval([-0.1, -0.1]), improved=["a"], worse=[], stable=dict(a=True, b=False), law=dict(n=12, correlation=0.71, slope=0.5), by_policy=dict(a=dict(beyond_ppo=0.5, beyond_ppo_se=0.1), b=dict(beyond_ppo=-0.1, beyond_ppo_se=0.1)))
+    t = numbers(J)
+    assert r"\newcommand{\HeldBeyond}{0.40}" in t and r"\newcommand{\HeldGainLow}{$-$0.10}" in t and r"\newcommand{\HeldPpoWins}{1}" in t and r"\newcommand{\HeldPpoLosses}{0}" in t and r"\newcommand{\HeldStable}{1}" in t
