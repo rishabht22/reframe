@@ -1,7 +1,7 @@
-{"name": "curves", "budget": 1000000, "png": true,
+{"name": "curves", "budget": 1000000, "png": true, "columns": 6,
  "policies": {"lift_dppo_e5000": "Lift e5000", "walker2d": "Walker2d", "halfcheetah": "HalfCheetah", "can_dppo_e5000": "Can e5000", "square_dsrl_td100_e3000": "Square td100", "hopper": "Hopper"},
  "methods": {
   "Ours": {"kind": "iterations", "color": "#257de0", "limit": {"can_dppo_e5000": 300, "square_dsrl_td100_e3000": 400, "lift_dppo_e5000": 300},
-           "runs": ["results/y14_ours/{policy}__ours__s{seed}.json", "results/x47_newest/{policy}__pull__s{seed}.json", "results/x49_ablations/{policy}__final__s{seed}.json"], "seeds": [430, 431, 432, 351, 352]},
+           "runs": ["results/y16_ours/{policy}__ours__s{seed}.json", "results/x56_final/{policy}__final__s{seed}.json"], "seeds": [450, 451, 452, 351, 352]},
   "DSRL (published)": {"kind": "published", "method": "DSRL", "color": "#00b894"},
   "DPPO (published)": {"kind": "published", "method": "DPPO", "color": "#f47230"}}}

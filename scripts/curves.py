@@ -3,7 +3,7 @@
 
     python scripts/curves.py <spec>.json            # writes results/<name>.json and draws paper/figures/<name>.pdf
 
-The specification: {"name", "budget": simulator steps, "policies": {id: title}, "methods": {title: {"kind", "color", "runs": path pattern with {policy} and {seed} (or a list of patterns; those that exist are used), "seeds": [...]}}}.
+The specification: {"name", "budget": simulator steps, "columns": panels in a row (5), "policies": {id: title}, "methods": {title: {"kind", "color", "runs": path pattern with {policy} and {seed} (or a list of patterns; those that exist are used), "seeds": [...]}}}.
 kind "iterations": scripts/iterate.py; the score of iteration k was measured with the rollouts of that iteration, so it belongs to the number of steps before them.
    With "limit": {policy: steps}, every rollout counts with the full time limit, also when the robot succeeded earlier.  This is how the steps of the published curves are counted.
 kind "published": curves of another paper (results/published/dsrl.json, scripts/published_curves.py); "method" is the name there.
@@ -63,7 +63,7 @@ def load(spec):
 
 def draw(spec, C, out):
     from style import INK, MUTED, PAGE, plt
-    cols = min(5, len(C))
+    cols = min(spec.get("columns", 5), len(C))
     lines = -(-len(C) // cols)
     H = 0.35 + 1.35 * lines                                          # inches
     fig, axes = plt.subplots(lines, cols, figsize=(spec.get("width", PAGE), H), squeeze=False)
