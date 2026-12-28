@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-28, 18:21 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-28, 23:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-075) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-077) - read this part first
 
 **Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
 use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
@@ -32,7 +32,9 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - **Y16 (running): version 5 on all 14 held-out policies, seeds 450 to 452; H23 to H27.** `scripts/stage_y16.py`, `scripts/judge_y14.py y16`. PPO on the five additional policies: `configs/phase3/y16_ppo.json`. Then X59 (ablations), X60 (step sizes), version 5 with
   seed 352 on the development policies, Y15 (camera policies, version 5), and the rest of Y14 (version 4). Then `scripts/final.py configs/phase3/y16_final.json`, `scripts/judge_y14.py y16`, `scripts/y14_table.py`, `scripts/dev_numbers.py`, `scripts/figures/heldout.py`.
 - X50: controllers trained in the fast simulator get the same results in the original robosuite (Lift, Can ph, Can mh). D-073: in comparisons with PPO the controller is chosen within a strict limit of 1.0 million steps.
-- **X49 (in between): ablations on the development policies, seeds 351 and 352.** `configs/phase3/x49_ablations.json`; the table is written by `scripts/dev_numbers.py`.
+- Y16, seed 450: finished on Lift e5000 (75 to 100%), Can mh (54 to 91%), Walker2d (2,115 to about 3,770) and HalfCheetah (3,699 to 4,263); no improvement so far on Square U-Net and Square mh. **Two steps of about 200 nats were predicted far too high, so H25 will
+  probably fail; it stays as registered. H28 (D-077) tests the steps of at most 30 nats on seeds 451 and 452.** D-076: no step if all measured outcomes are equal.
+- X49 was dropped (D-075); its place is taken by X59, the ablations of version 5. The table is written by `scripts/dev_numbers.py`.
 - Version 1 is finished: Y10 stopped after two of six policies, Y11 stopped, Y12 withdrawn (D-072); H12 and H13 are undecided.
 - Published curves of DSRL, DPPO and four more methods for six checkpoints that are identical to ours: `results/published/dsrl.json` (`scripts/published_curves.py`). They count 300 or 400 steps for every episode, so ours are counted the
   same way in comparisons (`limit` in `scripts/curves.py`).
@@ -42,11 +44,13 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **Next action**
 
-1. Finish X53 to X55, choose the critic, repeat the development runs with it, decide between versions 4 and 5 (D-074), then register and start Y16. PPO runs of Y14 serve both versions. Y15 (camera) and X49 (ablations) wait for the choice.
-2. When Y14 is complete: `python scripts/final.py configs/phase3/y14_final.json --workers 4`, `python scripts/judge_y14.py`, `python scripts/y14_table.py`, then the figures. Report the outcome of every hypothesis, whatever it is. The same for Y15 (`stage_y15.py judge`).
-3. Finish `paper/draft.tex`, make it `paper/main.tex`, run all tests, check that every number traces to a file (`claim_manifest.json`), and send the PDF to the owner.
+1. Keep the queue running: Y16 seed 450 (scored right after each run with `scripts/final.py configs/phase3/y16_final.json --methods ours ours_end --seeds 450 --policies P`), X60, PPO, version 5 with seed 352, X59, then the seeds 451 and 452, Y15 and the rest of Y14.
+   Every script resumes: start the same command again. Commit `results/` as runs finish.
+2. When Y16 is complete: `python scripts/final.py configs/phase3/y16_final.json --workers 4`, `python scripts/judge_y14.py y16`, `python scripts/y14_table.py`, `python scripts/figures/heldout.py`, `python scripts/curves.py configs/phase3/fig_curves.json` (with the runs of Y16 and
+   X56), `python scripts/dev_numbers.py`. Report the outcome of every hypothesis (H23 to H28), whatever it is. The same for Y15 (`stage_y15.py judge`) and Y14 (`judge_y14.py`).
+3. Finish `paper/draft.tex` (the section on held-out policies is in place and waits for its numbers; the main text has eight pages), make it `paper/main.tex`, run all tests, check that every number traces to a file (`claim_manifest.json`), and send the PDF to the owner.
 
-Commands: `python scripts/iterate.py configs/phase3/y14_ours.json run --workers 1 --policies P --seeds N`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
+Commands: `python scripts/steer.py configs/phase3/y16_ours.json --workers 1 --policies P --seeds N`; version 4: `python scripts/iterate.py configs/phase3/y14_ours.json run --workers 1 --policies P --seeds N`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
 stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
