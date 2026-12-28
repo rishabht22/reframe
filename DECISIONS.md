@@ -879,8 +879,9 @@ Entries above this line belong to the first phase and are not edited. They bind 
   - **H17:** no policy ends below the frozen policy by more than two standard errors, and at least seven of nine end above it by more than two. Expected: 85%.
   - **H18:** over all steps, predicted and measured gains correlate at 0.6 or more, with a slope between 0.3 and 1.0. Expected: 70%. (Seen on the development policies, `law` and `pull` of X47, 23 steps: 0.75 and 0.49.)
   - **H19:** on at least eight of nine policies the mean of the last four iterations is within 5 points of success or 5% of return of the best four in a row. Expected: 75%.
-- Known about these policies: the frozen scores, the results of version 1 (Y7: for example Can mh 78.2%, Walker2d 3,342), PPO with more steps on three of them (Y9), and the published curves of DSRL and DPPO for three of them. No recording
-  of them was used for a choice of the final algorithm.
+- Known about these policies: the frozen scores, the results of version 1 (Y7: for example Can mh 78.2%, Walker2d 3,342), PPO with more steps on three of them (Y9), and the published curves of DSRL and DPPO for three of them. One
+  design choice was informed by them: the critic on actions (D-068) was tried because its efficiency on rollouts of the frozen policy was higher than that of a mean shift on all Can and Lift policies, held-out ones included. That was a measurement on
+  the frozen policies, not a steering result. Every later choice (step size, learner, averaging, undoing, pull) used the development policies only. The paper has to say this.
 - Expected final scores: Lift e5000 99%, Lift e8000 99.5%, Can ph 96%, Can mh 88%, Can U-Net 80%, Square td20 50%, Square U-Net 40%, Walker2d 3,700, HalfCheetah 4,300. DSRL's published curves end higher on Walker2d (4,066) and HalfCheetah (4,664);
   we expect to stay below them there and to be level on Lift.
 - The runs go in the order of the seeds, our algorithm and PPO side by side, so that an early end would still leave complete seeds.
