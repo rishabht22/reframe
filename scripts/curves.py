@@ -3,7 +3,7 @@
 
     python scripts/curves.py <spec>.json            # writes results/<name>.json and draws paper/figures/<name>.pdf
 
-The specification: {"name", "budget": simulator steps, "policies": {id: title}, "methods": {title: {"kind", "color", "runs": path pattern with {policy} and {seed}, "seeds": [...]}}}.
+The specification: {"name", "budget": simulator steps, "policies": {id: title}, "methods": {title: {"kind", "color", "runs": path pattern with {policy} and {seed} (or a list of patterns; those that exist are used), "seeds": [...]}}}.
 kind "iterations": scripts/iterate.py; the score of iteration k was measured with the rollouts of that iteration, so it belongs to the number of steps before them.
    With "limit": {policy: steps}, every rollout counts with the full time limit, also when the robot succeeded earlier.  This is how the steps of the published curves are counted.
 kind "published": curves of another paper (results/published/dsrl.json, scripts/published_curves.py); "method" is the name there.
@@ -54,7 +54,7 @@ def load(spec):
                 if c:
                     out[p][m] = [curve(c, "published")]
                 continue
-            files = [ROOT / s["runs"].format(policy=p, seed=q) for q in s["seeds"]]
+            files = [ROOT / r.format(policy=p, seed=q) for r in ([s["runs"]] if isinstance(s["runs"], str) else s["runs"]) for q in s["seeds"]]
             runs = [curve(json.loads(f.read_text()), s["kind"], s.get("limit", {}).get(p)) for f in files if f.exists()]
             if runs:
                 out[p][m] = runs
