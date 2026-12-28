@@ -24,6 +24,6 @@ def test_two_of_three_policies_have_to_improve():
     assert not y.verdict(F, runs)["passed"]["H21"]
 
 
-def test_the_algorithm_is_that_of_y14():
-    a, b = y.read("configs/phase3/y14_ours.json"), y.ours()
+def test_the_algorithm_is_that_of_y16():
+    a, b = y.read("configs/phase3/y16_ours.json"), y.ours()                      # version 5 since D-075
     assert a["settings"] == b["settings"] and a["common"] == b["common"] and not set(a["seeds"]) & set(b["seeds"])
