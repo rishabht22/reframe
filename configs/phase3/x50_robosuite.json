@@ -1,0 +1,14 @@
+{
+ "name": "x50_robosuite",
+ "stage": "check of a tool",
+ "seed": 358,
+ "episodes": 200,
+ "controller": "artifacts/phase3/y14_ours/{policy}__ours__s430",
+ "within": 1000000,
+ "policies": [
+  "lift_dppo_e5000",
+  "can_ph_h1",
+  "can_mh_h1",
+  "square_unet"
+ ]
+}
