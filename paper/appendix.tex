@@ -121,13 +121,39 @@ Few directions are better when data is scarce, all directions when it is plentif
 
 \section{Implementation Details}
 \label{app:details}
-\textbf{Critics.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.
+\begin{table}[h]
+\centering
+\caption{Settings of iterative noise steering. They are the same for all robots.}
+\label{tab:settings}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Candidates per decision $n$ & 32 \\
+Simulator steps per iteration & 64{,}000 \\
+First iteration & 256 rollouts, at most 102{,}400 steps \\
+Smallest gain per nat $b$ & 1/100 of the standard deviation of the frozen policy's outcome \\
+Cross-validation & 4 folds of the newest rollouts \\
+\midrule
+Critic $q$, $g$ & ensemble of 3 networks each, two hidden layers of 128 units, SiLU \\
+Parameters of the advantage estimate & 0.5, 0.8, 0.95 (one per network) \\
+Training per iteration & AdamW, learning rate $10^{-3}$, weight decay $10^{-2}$, batches of 512, \\
+ & 20 epochs but at most 2{,}000 gradient steps, starting from the previous critic \\
+Value function $\hat V$ & ensemble of 10 networks, two hidden layers of 64 units, 1{,}500 steps; each network \\
+ & sees 60\% of the rollouts, and a rollout is valued by the networks that have not seen it \\
+Limit of the shift $G$ & 3 standard deviations per coordinate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Iterative noise steering.} Table~\ref{tab:settings} lists all settings. They were chosen on Can e5000, Square td100 and Hopper. For returns, $\hat V$ is trained with squared errors, for success with the cross-entropy. All inputs are standardized with the first rollouts. The efficiency is measured with the advantage estimate for the parameter 0.95. When a step is undone, no critic is fitted in that iteration; the restored controller collects the next rollouts. Rollouts of different iterations have different initial states.
+
+\textbf{Critics fitted offline.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.
 
 \textbf{Centering.} Mean-shift critics have zero mean over the frozen noise by construction. For the action critic, we subtract the average score of eight other noise samples and correct the efficiency by the factor $1+1/8$ for the variance this adds. The registered analysis evaluates it on at most 160{,}000 decisions per policy, with the same number of episodes from every initial state.
 
 \textbf{Offline evaluation.} The initial states are split into two halves. The critic and its value function are fitted on one half and scored on the other, in both directions. Intervals resample initial states. In iterative steering, every rollout has its own initial state, and we use five-fold cross-validation over rollouts; the step itself uses a critic fitted to all rollouts of the iteration.
 
-\textbf{PPO.} The controller outputs the noise mean $\mu(s)$ with unit variance. Actor and critic are separate networks with two hidden layers of 128 and 256 units. Each update uses 1{,}024 decisions from eight simulators, minibatches of 256, generalized advantage estimation with $\lambda=0.95$, a discount of 0.99 per simulator step, clipping at 0.2 and Adam with a learning rate of $3\cdot10^{-4}$. Gradient steps are taken until the KL divergence from the previous controller, averaged over the batch, reaches $\delta$; a last step that exceeds it by more than 10\% is shortened. The reward is one for success and zero otherwise. These settings were chosen on Can e5000 and not changed. Success before and after training is measured on 400 rollouts from the same initial states. Soft actor-critic, the learner of DSRL, ended below the frozen policy in \SacBelow{} of \SacRuns{} runs with 100{,}000 simulator steps (\SacTo\% against \SacFrom\% success on average). We did not tune it further and make no claim about DSRL.
+\textbf{PPO.} The controller outputs the noise mean $\mu(s)$ with unit variance. Actor and critic are separate networks with two hidden layers of 128 and 256 units. Each update uses 1{,}024 decisions from eight simulators, minibatches of 256, generalized advantage estimation with $\lambda=0.95$, a discount of 0.99 per simulator step, clipping at 0.2 and Adam with a learning rate of $3\cdot10^{-4}$. Gradient steps are taken until the KL divergence from the previous controller, averaged over the batch, reaches $\delta$; a last step that exceeds it by more than 10\% is shortened. The reward is one for success and zero otherwise. These settings were chosen on Can e5000 and not changed. Success before and after training is measured on 400 rollouts from the same initial states. An earlier test with soft actor-critic as the learner ended below the frozen policy in \SacBelow{} of \SacRuns{} runs with 100{,}000 simulator steps (\SacTo\% against \SacFrom\% success on average). We therefore compare with the published curves of DSRL and not with this test.
 
 \textbf{PPO with equal simulator steps.} The standard variant keeps all settings. The second variant makes 200 updates with batches \LongBatchLow{} to \LongBatchHigh{} times as large, four minibatches per batch, and $\delta=30/(KT)$. With the standard limit the KL cost is \LongLiftUsualNats{} (Lift e5000), \LongCanPhUsualNats{} (Can ph) and \LongCanMhUsualNats{} nats (Can mh), against \LongLiftUsualExpected, \LongCanPhUsualExpected{} and \LongCanMhUsualExpected{} from Equation~\ref{eq:kdt}. On Can mh, the controller stopped succeeding within the first sixth of training and kept moving away from the frozen policy. The second variant costs \LongLiftLargeNats, \LongCanPhLargeNats{} and \LongCanMhLargeNats{} nats.
 
