@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-28, 03:48 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-28, 09:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-072) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-074) - read this part first
 
 **Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
 use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
@@ -27,6 +27,10 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - **Y14 (running): the final algorithm and PPO (two variants) on the nine held-out policies, seeds 430 to 432, 1.0 million steps each; H16 to H20 (D-069, D-070).** Rules in `scripts/judge_y14.py`, table and numbers in `scripts/y14_table.py`, figure in
   `scripts/figures/heldout.py`, learning curves with `scripts/curves.py configs/phase3/fig_curves.json`, text in `paper/heldout.tex` (replaces the content of the section on held-out policies in `paper/draft.tex` when the results are there).
 - **Y15 (after the first seed of Y14): the same on three policies that see through a camera, seeds 440 to 442; H21, H22 (D-071).** `scripts/stage_y15.py`. It replaces Y13, which never ran.
+- **Version 5 in development (D-074, 28 Dec): the same iterative steering with a bootstrapped critic** (`reframe/luck/td.py`, `scripts/steer.py`). Reason: DSRL's published curves end higher than version 4, and on recorded rollouts a bootstrapped critic predicts
+  about twice as much (X52). X53 (seed 351, development policies): Hopper about 3,030 (version 4: 2,860), Square td100 87 to 90% (83%), Can e5000 98% (98%). X54 and X55 compare critic designs on new rollouts of five recorded controllers (`scripts/critic_bench.py`): more
+  gradient steps help everywhere. If version 5 is chosen by the rule of X47, it is frozen and gets its own registered test on the held-out policies (Y16, seeds 450 to 452); Y14 of version 4 is completed at the end of the queue, and both are reported.
+- X50: controllers trained in the fast simulator get the same results in the original robosuite (Lift, Can ph, Can mh). D-073: in comparisons with PPO the controller is chosen within a strict limit of 1.0 million steps.
 - **X49 (in between): ablations on the development policies, seeds 351 and 352.** `configs/phase3/x49_ablations.json`; the table is written by `scripts/dev_numbers.py`.
 - Version 1 is finished: Y10 stopped after two of six policies, Y11 stopped, Y12 withdrawn (D-072); H12 and H13 are undecided.
 - Published curves of DSRL, DPPO and four more methods for six checkpoints that are identical to ours: `results/published/dsrl.json` (`scripts/published_curves.py`). They count 300 or 400 steps for every episode, so ours are counted the
@@ -37,7 +41,7 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **Next action**
 
-1. Let the queue go on: Y14 seed 430, Y15 seed 440, Y14 seed 431, X49 seed 351, Y14 seed 432, Y15 seeds 441 and 442, PPO of Y15, X49 seed 352 (in all about 60 hours on four cores from 28 Dec, 02:35 UTC). Commit the results as they come.
+1. Finish X53 to X55, choose the critic, repeat the development runs with it, decide between versions 4 and 5 (D-074), then register and start Y16. PPO runs of Y14 serve both versions. Y15 (camera) and X49 (ablations) wait for the choice.
 2. When Y14 is complete: `python scripts/final.py configs/phase3/y14_final.json --workers 4`, `python scripts/judge_y14.py`, `python scripts/y14_table.py`, then the figures. Report the outcome of every hypothesis, whatever it is. The same for Y15 (`stage_y15.py judge`).
 3. Finish `paper/draft.tex`, make it `paper/main.tex`, run all tests, check that every number traces to a file (`claim_manifest.json`), and send the PDF to the owner.
 

@@ -91,7 +91,8 @@ def improve(a):
     r = correlations(v["z"], {k: v[k] for k in A}, np.full(n, np.sqrt((p[new] * D ** 2).sum() / n)), d.score[cut:] / d.unit)
     out = dict(r=[r["short"][0]], r_se=[r["short"][1]], r_full=r["full"], r_episode=r["episode"], measured_on=n)
     out["used"], out["noise"] = float(np.sign(out["r"][0]) * out["r"][0] ** 2), out["r_se"][0] ** 2
-    nats = out["budget"] = float(budget(s, out["used"], N, (h["sd"] / start["sd"]) ** 2, out["noise"], h["score"] if binary else None))
+    law = float(budget(s, out["used"], N, (h["sd"] / start["sd"]) ** 2, out["noise"], h["score"] if binary else None))
+    nats = out["budget"] = float(s.get("fixed", law))               # ``fixed``: ablation without the efficiency, the same KL cost in every iteration (a very large one gives the full step, lambda = 1 / b)
     told = max(out["used"] - out["noise"], 0.0)
     out["predicted"] = float(predicted(h["score"], told, nats) if binary else predicted_score(h["score"], h["sd"] ** 2, told, nats)) if nats > 0 else h["score"]
     # 5. the critic with all rollouts
