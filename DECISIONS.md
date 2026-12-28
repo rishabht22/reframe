@@ -987,5 +987,8 @@ Entries above this line belong to the first phase and are not edited. They bind 
   The step that followed had almost no nats, because the limit at certain success catches it, but the prediction written down for it was 100% success.
 - Where it can happen: only in the first iteration, where half of the rollouts measure; later the variance of all rollouts is a factor of the budget and makes it zero. Transport MLP succeeds in 2% of its rollouts and has 128 of them in the first iteration, so the chance is
   about 27% per run. For Transport U-Net it is 0.2%, for all others below 0.01%.
-- Correction (`defined` in `scripts/steer.py`): no variation, no measured efficiency, no step. **Nothing else changes, and no run in which the outcome varied is affected.** Runs that have already started go on with the old copy; they are not Transport runs.
+- Second case, found the same way at 20:59 UTC: if none of the 128 first rollouts succeeds (Transport MLP, about 7% per run), the standard deviation of the frozen policy's outcome is zero, and the program divided by it and stopped. The standard deviation then comes from the first
+  iteration with both outcomes, which still runs the frozen policy because no step was taken before (`frozen_sd`; the same in `scripts/judge_y14.py`).
+- Correction (`defined` in `scripts/steer.py`): no variation, no measured efficiency, no step. **Nothing else changes, and no run in which the outcome varied is affected.** Runs that had already started may go on with either copy; they are not Transport runs.
+- Also changed, without any effect on results: the rollouts of an unfinished iteration are kept, so that a run that is stopped at the two-hour limit does not repeat them (`saved`). A trial with an interruption gave the same history as one without and as the old copy.
 - Status: active

@@ -35,3 +35,12 @@ def test_no_variation_of_the_outcome_means_no_efficiency():
     y = (z > 0).astype(float)
     r = correlations(z, dict(short=c), one, y)
     assert defined(r, y) is r
+
+
+def test_without_any_success_the_next_iteration_gives_the_standard_deviation():
+    from judge_y14 import steps
+    from steer import frozen_sd
+    assert frozen_sd([dict(sd=0.0)]) == 1.0 and frozen_sd([dict(sd=0.0), dict(sd=0.2), dict(sd=0.4)]) == 0.2 and frozen_sd([dict(sd=0.5), dict(sd=0.2)]) == 0.5
+    H = [dict(iteration=0, sd=0.0, score=0.0, budget=0.0, predicted=0.0), dict(iteration=1, sd=0.2, score=0.04, budget=3.0, predicted=0.08), dict(iteration=2, sd=0.3, score=0.1, budget=0.0, predicted=0.1)]
+    q, = steps([dict(policy="transport_mlp", seed=450, history=H)])
+    assert abs(q["predicted"] - 0.2) < 1e-9 and abs(q["measured"] - 0.3) < 1e-9

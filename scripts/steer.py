@@ -16,6 +16,7 @@ Results: results/<name>/<policy>__<setting>__s<seed>.json, as from scripts/itera
 import argparse
 import json
 import os
+import pickle
 import shutil
 import sys
 import time
@@ -39,6 +40,23 @@ def record(folder, q, now, S, noise):
              base=np.zeros(x.shape[:2], np.float32) if np.isscalar(G) else np.einsum("md,mnd->mn", G, x).astype(np.float32))
 
 
+def saved(a):
+    """``block`` with its result kept in a file until the iteration is complete, so that a run which is stopped does not repeat these rollouts."""
+    file, job = a
+    if not file.exists():
+        r = block(job)
+        tmp = file.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_bytes(pickle.dumps(r)); os.replace(tmp, file)
+        return r
+    return pickle.loads(file.read_bytes())
+
+
+def frozen_sd(hist):
+    """Standard deviation of the outcome of the frozen policy: that of the first iteration.  If all of its rollouts ended the same way, no step followed (``defined``), so the next iteration shows the frozen policy as well; the first one with a
+    variation counts.  1 as long as there is none, which has no effect because no step follows then either (D-076)."""
+    return next((h["sd"] for h in hist if h["sd"] > 0), 1.0)
+
+
 def defined(r, y):
     """The correlations ``r`` with the outcomes ``y``.  If all rollouts ended the same way, a correlation is not defined; it counts as zero with the standard error of a correlation without signal, so that no step follows (D-076)."""
     return r if y.std() > 0 else {k: (0.0, len(y) ** -0.5) for k in r}
@@ -55,7 +73,7 @@ def improve(a):
     from reframe.luck.value import gae
     torch.set_num_threads(1)
     policy, folder, q, s, seed, hist = a
-    folder, h, start = Path(folder), hist[-1], hist[0]
+    folder, h, first_sd = Path(folder), hist[-1], frozen_sd(hist)
     c, gen = td.Settings(**s["learner"]), load_generator(policy)
     he, now = gen.spec.execute, torch.load(folder / f"controller_{q:02d}.pt", weights_only=False)
     now.gen = gen
@@ -85,7 +103,7 @@ def improve(a):
     train = lambda n, k: critic.train(n, d.S[k], a_std[k], d.reward[k], last[k], cand[k], cum[k])  # noqa: E731
     train(c.steps // 2, old)
     # 4. its efficiency
-    b, binary = (start["sd"] if h["binary"] else 1.0) / (2 * s["per_r2"]) ** 0.5, h["binary"]
+    b, binary = (first_sd if h["binary"] else 1.0) / (2 * s["per_r2"]) ** 0.5, h["binary"]
     b *= s.get("pull", True)                                       # ablation: without the pull towards the frozen policy
     new, V = np.flatnonzero(~old), se.values(d, c, seed)
     direction = lambda k: critic.score(d.S[k], cand[k]) - b * L[k]  # noqa: E731
@@ -97,7 +115,7 @@ def improve(a):
     r = defined(correlations(v["z"], {k: v[k] for k in A}, np.full(n, np.sqrt((p[new] * D ** 2).sum() / n)), d.score[cut:] / d.unit), d.score[cut:])
     out = dict(r=[r["short"][0]], r_se=[r["short"][1]], r_full=r["full"], r_episode=r["episode"], measured_on=n)
     out["used"], out["noise"] = float(np.sign(out["r"][0]) * out["r"][0] ** 2), out["r_se"][0] ** 2
-    law = float(budget(s, out["used"], N, (h["sd"] / start["sd"]) ** 2, out["noise"], h["score"] if binary else None))
+    law = float(budget(s, out["used"], N, (h["sd"] / first_sd) ** 2, out["noise"], h["score"] if binary else None))
     nats = out["budget"] = float(s.get("fixed", law))               # ``fixed``: ablation without the efficiency, the same KL cost in every iteration (a very large one gives the full step, lambda = 1 / b)
     told = max(out["used"] - out["noise"], 0.0)
     out["predicted"] = float(predicted(h["score"], told, nats) if binary else predicted_score(h["score"], h["sd"] ** 2, told, nats)) if nats > 0 else h["score"]
@@ -142,7 +160,7 @@ def run(cfg, policy, setting, seed, workers):
     for q in range(len(hist), s["iterations"] + 1):
         state, final = folder / f"controller_{q:02d}.pt", finished(s, hist)
         N = rollouts(s, policy, hist, max_episode_steps(policy))
-        res = spread(block, [(policy, seed * 100 + q, e, str(state), not final) for e in np.array_split(np.arange(N), 4 * workers)], workers)
+        res = spread(saved, [(folder / f"part_{q:02d}_{i}.pkl", (policy, seed * 100 + q, e, str(state), not final)) for i, e in enumerate(np.array_split(np.arange(N), 4 * workers))], workers)
         rows = [r for part, _ in res for r in part]
         y = np.array([r["score"] for r in rows], float)
         h = dict(iteration=q, rollouts=N, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=bool(np.isin(y, (0, 1)).all()))
@@ -170,6 +188,8 @@ def run(cfg, policy, setting, seed, workers):
             hist.append(h)
         tmp = folder / f"history.{os.getpid()}.tmp"
         tmp.write_text(json.dumps(hist, indent=1)); os.replace(tmp, log)
+        for f in folder.glob("part_*.pkl"):
+            f.unlink()
         print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", r {h['r'][0]:.3f} ± {h['r_se'][0]:.3f} (full {h['r_full'][0]:.3f}, episode {h['r_episode'][0]:.3f})" if "r" in h else "")
               + (f", next change {h['budget']:.1f} nats, predicts {h['predicted']:.3f}" if "budget" in h else "") + (" UNDONE" if h.get("undone") else "") + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
         if final:

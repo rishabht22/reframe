@@ -48,7 +48,8 @@ def compare(final):
 
 def steps(runs):
     """Predicted and measured gain of every step, in standard deviations of the frozen policy's outcome."""
-    return [dict(policy=r["policy"], seed=r["seed"], step=a["iteration"] + 1, budget=a["budget"], predicted=(a["predicted"] - a["score"]) / r["history"][0]["sd"], measured=(b["score"] - a["score"]) / r["history"][0]["sd"])
+    unit = lambda r: next(h["sd"] for h in r["history"] if h["sd"] > 0)  # noqa: E731      # of the first iteration; the next one if all of its rollouts ended the same way (D-076)
+    return [dict(policy=r["policy"], seed=r["seed"], step=a["iteration"] + 1, budget=a["budget"], predicted=(a["predicted"] - a["score"]) / unit(r), measured=(b["score"] - a["score"]) / unit(r))
             for r in runs for a, b in zip(r["history"], r["history"][1:]) if a["budget"] > 0]
 
 
