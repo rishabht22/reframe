@@ -248,3 +248,19 @@ def test_less_noise_around_the_learned_mean():
     y, v = s.candidates(eps, S)
     G = s.mean(S)[:, None]
     assert np.allclose(y - G, 0.5 * (x - G), atol=1e-5) and np.allclose(u, v)
+
+
+def test_the_ablation_with_a_linear_critic_only_moves_the_mean():
+    s = selector(0, 2.0)
+    n = 4000
+    obs, eps, x, a, p, i = draw(s, n)
+    y = (x[:, 0] + 0.5 * np.random.default_rng(1).normal(size=n) > 0).astype(float)
+    d = se.Rollouts([dict(obs=obs, action=x, noise=x, reward=y, row=np.arange(n), step=np.zeros(n, int), score=y)], s, 1)
+    c = se.Settings(epochs=20, value_steps=100, hidden=32, mix=True, linear=True)
+    first = se.fit(d, s, c, 0, ["mix"])[0]
+    for net in (first, se.fit(d, s, c, 1, ["mix"], init=first)[0]):  # also when training goes on
+        S, A = torch.as_tensor(d.S[:300]), torch.as_tensor(a[:300].astype(np.float32))
+        assert torch.equal(net(S, A[:, 0], A[:, 0]), (net.g(S) * A[:, 0]).sum(-1))
+        g = net.g(S).mean((0, 1))
+        assert g[0] > 5 * g[1:].abs().max()
+    assert not torch.equal(first.g.w[-1], net.g.w[-1])

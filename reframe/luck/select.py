@@ -34,6 +34,7 @@ from .value import Networks, gae, value
 class Settings:
     candidates: int = 32
     shift: bool = False                # apply the linear part of the critic by moving the mean of the proposals
+    linear: bool = False               # ablation: only the linear part g(s) . x is learned, so that with ``shift`` the controller only moves the mean of the noise
     reuse: bool = True                 # learn from the rollouts of all iterations, not only from the last one
     value_window: int = 2048           # the value function is fitted to the last iterations with at least so many rollouts
     value_steps: int = 1500
@@ -214,7 +215,7 @@ def fit(d: Rollouts, selector: Selector, c: Settings, seed, factors, out=None, i
         T, g = torch.as_tensor(r / r.std()), np.random.default_rng(seed)
         torch.manual_seed(seed)
         net = Critic(c.members, S.shape[1], a.shape[1], x.shape[1], c.hidden) if init is None else copy.deepcopy(init).requires_grad_(True)
-        opt = torch.optim.AdamW(net.parameters(), lr=c.lr, weight_decay=c.decay)
+        opt = torch.optim.AdamW((net.g if c.linear else net).parameters(), lr=c.lr, weight_decay=c.decay)
         for _ in range(min(c.most_steps, c.epochs * len(i) // c.batch)):
             b = torch.as_tensor(g.integers(len(i), size=(c.members, c.batch)))
             loss = ((net(S[b], a[b], x[b]) - T.gather(1, b)) ** 2).mean(1).sum()
