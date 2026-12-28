@@ -73,3 +73,4 @@ paper/*.bbl
 paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
+results/x54_critics/done_*
