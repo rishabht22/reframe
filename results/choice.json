@@ -1,0 +1,156 @@
+{
+ "pooled": {
+  "policies": {
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.540775110063754,
+    "covered": 1.0,
+    "last": 0.8527035856648616,
+    "best": 0.8527035856648616,
+    "stable": true
+   }
+  },
+  "complete": false,
+  "criterion": null,
+  "stable": null
+ },
+ "k2000": {
+  "policies": {
+   "hopper": {
+    "ratio": 2.0934083146311857,
+    "covered": 1.0,
+    "last": 2570.946298102824,
+    "best": 2726.5739049157746,
+    "stable": false
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.4469804376232953,
+    "covered": 1.0,
+    "last": 0.6918388590639044,
+    "best": 0.7630459634345359,
+    "stable": false
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.0395037626514023,
+    "covered": 1.0,
+    "last": 0.9774113855749293,
+    "best": 0.9774113855749293,
+    "stable": true
+   }
+  },
+  "complete": true,
+  "criterion": 1.8599641716352944,
+  "stable": false
+ },
+ "fade": {
+  "policies": {
+   "hopper": {
+    "ratio": 2.087368049883298,
+    "covered": 1.0,
+    "last": 2617.864637570402,
+    "best": 2795.339117168459,
+    "stable": false
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.306743070952311,
+    "covered": 1.0,
+    "last": 0.613421888967956,
+    "best": 0.6328853854307582,
+    "stable": true
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.060737154846289,
+    "covered": 1.0,
+    "last": 0.9705858379681636,
+    "best": 0.9825525750574342,
+    "stable": true
+   }
+  },
+  "complete": true,
+  "criterion": 1.8182827585606327,
+  "stable": false
+ },
+ "along5": {
+  "policies": {
+   "hopper": {
+    "ratio": 2.0934442594602505,
+    "covered": 1.0,
+    "last": 2635.363827622661,
+    "best": 2742.9819281013906,
+    "stable": true
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.6404137258200504,
+    "covered": 1.0,
+    "last": 0.8311468132235973,
+    "best": 0.8311468132235973,
+    "stable": true
+   }
+  },
+  "complete": false,
+  "criterion": null,
+  "stable": null
+ },
+ "law": {
+  "policies": {
+   "hopper": {
+    "ratio": 2.230696450173755,
+    "covered": 1.0,
+    "last": 2855.5901812864863,
+    "best": 2890.5218392077245,
+    "stable": true
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.4839199210734297,
+    "covered": 1.0,
+    "last": 0.7119131042947895,
+    "best": 0.7674369896654858,
+    "stable": false
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.0675756995453956,
+    "covered": 1.0,
+    "last": 0.988246840030278,
+    "best": 0.9902445676457594,
+    "stable": true
+   }
+  },
+  "complete": true,
+  "criterion": 1.9273973569308602,
+  "stable": false
+ },
+ "pull": {
+  "policies": {
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.5473385146721348,
+    "covered": 1.0,
+    "last": 0.8176703075333359,
+    "best": 0.8176703075333359,
+    "stable": true
+   }
+  },
+  "complete": false,
+  "criterion": null,
+  "stable": null
+ },
+ "same": {
+  "policies": {
+   "hopper": {
+    "ratio": 2.2156315691920283,
+    "covered": 1.0,
+    "last": 2801.01052095491,
+    "best": 2883.0748442767085,
+    "stable": true
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.4960475689664725,
+    "covered": 1.0,
+    "last": 0.7505520008562605,
+    "best": 0.7623296284428385,
+    "stable": true
+   }
+  },
+  "complete": false,
+  "criterion": null,
+  "stable": null
+ }
+}
