@@ -32,6 +32,8 @@ class Settings:
     rate: float = 0.005                # of the slowly following copy
     discount: float = 0.99             # per four simulator steps
     trace: float = 0.95                # factor of the advantage estimate that measures the efficiency, per four simulator steps
+    norm: bool = False                 # layer normalisation in the critic
+    lowest: bool = False               # target from the lowest of all networks instead of from the same network
     reach: tuple = (1,)                # decisions until the target uses the critic itself, one number for all networks or one for each
     returns: int = 0                   # gradient steps at the very beginning in which the target is the score still to come, without bootstrapping
     mean_hidden: int = 128
@@ -90,15 +92,27 @@ def evaluate(nets, w, S, a, batch=1024):
     return torch.cat(out).numpy()
 
 
+class Critics(Networks):
+    """``Networks`` with layer normalisation before the activation."""
+
+    def forward(self, x):
+        x = x.expand(len(self.w[0]), *x.shape) if x.dim() == 2 else x
+        for i, (w, b) in enumerate(zip(self.w, self.b)):
+            x = torch.baddbmm(b, x, w)
+            x = self.act(nn.functional.layer_norm(x, x.shape[-1:])) if i < 2 else x
+        return x
+
+
 class TD:
     """The critic.  It is trained further in every iteration."""
 
     def __init__(self, inputs, c: Settings, execute, seed=0):
         torch.manual_seed(seed)
-        self.net = Networks(c.members, inputs, c.hidden)
+        self.net = (Critics if c.norm else Networks)(c.members, inputs, c.hidden)
         self.slow = copy.deepcopy(self.net).requires_grad_(False)
         self.opt = torch.optim.Adam(self.net.parameters(), lr=c.lr)
         self.discount, self.rate, self.batch, self.g = c.discount ** (execute / 4), c.rate, c.batch, np.random.default_rng(seed)
+        self.lowest = c.lowest
         self.reach, self.returns = np.broadcast_to(np.array(c.reach), c.members)[:, None], c.returns
 
     def train(self, steps, S, a, reward, last, cand, weights):
@@ -121,7 +135,9 @@ class TD:
                 f = self.discount ** self.reach * go
                 k = np.minimum((weights[j] < self.g.random((m, self.batch, 1))).sum(-1), cand.shape[1] - 1)
                 with torch.no_grad():
-                    y = torch.as_tensor((still[i] - f * still[j]).astype(np.float32)) + torch.as_tensor(f.astype(np.float32)) * self.slow(torch.cat([S[j], cand[j, k].float()], -1))[..., 0]
+                    ask = torch.cat([S[j], cand[j, k].float()], -1)
+                    later = self.slow(ask.view(1, m * self.batch, -1).expand(m, -1, -1))[..., 0].amin(0).view(m, -1) if self.lowest else self.slow(ask)[..., 0]
+                    y = torch.as_tensor((still[i] - f * still[j]).astype(np.float32)) + torch.as_tensor(f.astype(np.float32)) * later
             loss = ((self.net(torch.cat([S[i], a[i]], -1))[..., 0] - y) ** 2).mean(1).sum()
             self.opt.zero_grad(); loss.backward(); self.opt.step()
             with torch.no_grad():

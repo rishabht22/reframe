@@ -58,7 +58,7 @@ def test_a_step_adds_the_critic_and_fades_the_past():
     assert np.allclose(c.level(S, a), 0.45 * mean(A) + 0.3 * mean(B), atol=1e-6)
 
 
-@pytest.mark.parametrize("more", [{}, dict(returns=1000)])
+@pytest.mark.parametrize("more", [{}, dict(returns=1000), dict(norm=True), dict(lowest=True)])
 def test_the_critic_learns_the_value_of_the_newest_controller_from_older_rollouts(more):
     """Two decisions; the reward after the second is its action.  Rollouts come from a policy with mean 0, the newest controller prefers actions around 1: the value of any first decision is then 1 (times the discount), not 0."""
     c = Settings(hidden=32, steps=0, batch=128, rate=0.02, lr=1e-3, **more)
