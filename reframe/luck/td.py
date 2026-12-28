@@ -79,7 +79,7 @@ class Controller(Selector):
         if self.nets is not None:
             for name in ("w", "b"):
                 setattr(nets, name, nn.ParameterList([nn.Parameter(torch.cat([u.data, v.data]), requires_grad=False) for u, v in zip(getattr(self.nets, name), getattr(nets, name))]))
-        self.nets, self.center = nets, copy.deepcopy(center).requires_grad_(False)
+        self.nets, self.center = nets, None if center is None else copy.deepcopy(center).requires_grad_(False)
 
 
 @torch.no_grad()

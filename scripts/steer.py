@@ -81,6 +81,7 @@ def improve(a):
     train(c.steps // 2, old)
     # 4. its efficiency
     b, binary = (start["sd"] if h["binary"] else 1.0) / (2 * s["per_r2"]) ** 0.5, h["binary"]
+    b *= s.get("pull", True)                                       # ablation: without the pull towards the frozen policy
     new, V = np.flatnonzero(~old), se.values(d, c, seed)
     direction = lambda k: critic.score(d.S[k], cand[k]) - b * L[k]  # noqa: E731
     D = direction(new)
@@ -106,12 +107,12 @@ def improve(a):
         return out | dict(next=h["id"], step=0.0, keep=1.0)
     D = direction(part(q))
     D -= (p[part(q)] * D).sum(1, keepdims=True)
-    lam = min(se.step_size(D, p[part(q)], N, nats), 1 / b)
+    lam = min(se.step_size(D, p[part(q)], N, nats), 1 / b if b else np.inf)
     L = (1 - lam * b) * L + lam * critic.score(d.S, cand)
     np.save(folder / f"levels_{q + 1:02d}.npy", L.astype(np.float32))
     p = td.probabilities(L - base)
     aim = np.concatenate([np.einsum("mn,mnd->md", p[part(j)], P[j]["x"].astype(np.float32)) for j in range(q + 1)])
-    now.step(critic.net, lam, 1 - lam * b, td.fit_mean(now.center, d.S, aim, c, seed))
+    now.step(critic.net, lam, 1 - lam * b, td.fit_mean(now.center, d.S, aim, c, seed) if s.get("shift", True) else None)      # ablation without ``shift``: candidates of the frozen policy
     now.spent, now.kept = 0.0, None
     tmp = folder / f"next.{os.getpid()}.tmp"
     torch.save(now, tmp); os.replace(tmp, target)
