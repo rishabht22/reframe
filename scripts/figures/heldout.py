@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Two panels about predictions on held-out policies (results/y14.json): the efficiency of the frozen policy against the share of failures removed by training, and the predicted against the measured gain of every step.
+"""Two panels about predictions on held-out policies (results/y16.json): the efficiency of the frozen policy against the share of failures removed by training, and the predicted against the measured gain of every step.
 
-    python scripts/figures/heldout.py [--results results/y14.json] [--out paper/figures/heldout.pdf] [--png]
+    python scripts/figures/heldout.py [--results results/y16.json] [--out paper/figures/heldout.pdf] [--png]
 """
 import argparse
 import json
@@ -21,7 +21,7 @@ PLACE = {"lift_dppo_e5000": (2, -9, "center"), "lift_dppo_e8000": (-4, 3, "right
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results", default="results/y14.json"); ap.add_argument("--out", default="paper/figures/heldout.pdf"); ap.add_argument("--png", action="store_true")
+    ap.add_argument("--results", default="results/y16.json"); ap.add_argument("--out", default="paper/figures/heldout.pdf"); ap.add_argument("--png", action="store_true")
     a = ap.parse_args()
     d = json.loads((ROOT / a.results).read_text())
     fig, (l, r) = plt.subplots(1, 2, figsize=(3.25, 1.75), gridspec_kw=dict(wspace=0.5))
