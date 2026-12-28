@@ -45,3 +45,14 @@ def test_efficiency_before_training_against_the_share_of_failures_removed():
     q = before_training(C, dict(a=0.2, b=0.03, c=0.001))
     assert abs(q["correlation"] - 1) < 1e-9 and abs(q["policies"]["b"]["share"] - 0.5) < 1e-9
     assert abs(before_training(C, dict(a=0.001, b=0.03, c=0.2))["correlation"] + 1) < 1e-9
+
+
+def test_rules_for_fourteen_policies():
+    from judge_y14 import RULES
+    scores = [.5, .6, .7, .75, .8, .8, .8, .8]
+    final = {str(i): dict(frozen=outcome(.5), ours=outcome(.8 if i < 10 else .5), usual=outcome(.5), large=outcome(.6)) for i in range(14)}
+    runs = [run(str(i), scores) for i in range(14)]
+    out = judge(final, runs, rules=RULES["y16"])
+    assert out["passed"]["H17"] and out["passed"]["H19"] and not out["passed"]["H18"]     # predicted gains are more than twice the measured ones here
+    final["9"]["ours"] = outcome(.5)
+    assert not judge(final, runs, rules=RULES["y16"])["passed"]["H17"]
