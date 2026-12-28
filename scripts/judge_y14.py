@@ -2,7 +2,7 @@
 """Registered judgement of stages Y14 and Y16: our algorithm against PPO on the nine held-out policies, with the same number of simulator steps for training.
 
     python scripts/judge_y14.py          # version 4: writes results/y14.json
-    python scripts/judge_y14.py y16      # version 5 (D-075): writes results/y16.json, from results/y16_final and results/y16_ours; its hypotheses H23 to H27 are H16 to H20 in this order, with the numbers for 14 policies in RULES
+    python scripts/judge_y14.py y16      # version 5 (D-075): writes results/y16.json, from results/y16_final and results/y16_ours; its hypotheses H23 to H27 are H16 to H20 in this order, with the numbers for 14 policies in RULES; H28 in ``small``
 
 Reads results/y14_final (scripts/final.py: every final controller on the same new initial states with the same fresh noise) and results/y14_ours (the runs of the algorithm).
 All gains are in standard deviations of the frozen policy's outcome, so that success rates and returns can be averaged.  The unit of the averages is the robot policy: seeds are averaged first, and the 95% intervals resample the policies.
@@ -53,6 +53,18 @@ def steps(runs):
             for r in runs for a, b in zip(r["history"], r["history"][1:]) if a["budget"] > 0]
 
 
+def fit(P):
+    """Correlation and slope through the origin of the predicted and measured gains."""
+    x, y = np.array([(q["predicted"], q["measured"]) for q in P]).T
+    return dict(n=len(P), correlation=float(np.corrcoef(x, y)[0, 1]), slope=float(x @ y / (x @ x)))
+
+
+def small(P, seeds=(451, 452), nats=30):
+    """H28 (D-077): the steps of at most ``nats`` in the runs with ``seeds``."""
+    law = fit([q for q in P if q["seed"] in seeds and q["budget"] <= nats])
+    return law | dict(passed=bool(law["correlation"] >= 0.6 and 0.6 <= law["slope"] <= 1.4))
+
+
 def stable(scores, binary, n=4):
     """Whether the mean of the last n iterations is within 5 points of success or 5% of return of the best n in a row."""
     m = np.convolve(scores, np.ones(n) / n, "valid")
@@ -73,9 +85,7 @@ def before_training(C, r2):
 
 def judge(final, runs, r2=None, rules=RULES["y14"]):
     C, P = compare(final), steps(runs)
-    x, y = np.array([(q["predicted"], q["measured"]) for q in P]).T
-    law = dict(n=len(P), correlation=float(np.corrcoef(x, y)[0, 1]), slope=float(x @ y / (x @ x)))
-    S = {}
+    law, S = fit(P), {}
     for p in C:
         H = [r["history"] for r in runs if r["policy"] == p]
         n = min(len(h) for h in H)                                   # the runs of a policy may differ by an iteration
@@ -104,6 +114,9 @@ def main(stage="y14"):
     law = {p: json.loads((ROOT / f"results/y2_law/{p}.json").read_text()) for p in final}
     out = judge(final, runs, {p: max(d["families"][f]["r2"] for f in ("action", "shift")) for p, d in law.items() if d["binary"]}, RULES[stage])
     out["passed"] = {NAMES[stage].get(k, k): v for k, v in out["passed"].items()}
+    if stage == "y16":
+        out["small_steps"] = small(out["steps"])
+        out["passed"]["H28"] = out["small_steps"]["passed"]
     (ROOT / f"results/{stage}.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "steps"}, indent=1))
 

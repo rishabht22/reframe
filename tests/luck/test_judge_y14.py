@@ -56,3 +56,12 @@ def test_rules_for_fourteen_policies():
     assert out["passed"]["H17"] and out["passed"]["H19"] and not out["passed"]["H18"]     # predicted gains are more than twice the measured ones here
     final["9"]["ours"] = outcome(.5)
     assert not judge(final, runs, rules=RULES["y16"])["passed"]["H17"]
+
+
+def test_small_steps_of_the_two_later_seeds():
+    from judge_y14 import small
+    P = [dict(seed=s, budget=b, predicted=p, measured=m) for s, b, p, m in ((451, 10, .2, .2), (451, 30, .4, .3), (452, 5, .1, .1), (452, 31, 4.0, 0.1), (450, 5, 3.0, 0.0))]
+    q = small(P)
+    assert q["n"] == 3 and abs(q["slope"] - (.04 + .12 + .01) / (.04 + .16 + .01)) < 1e-9 and q["passed"]
+    P[0]["measured"], P[1]["measured"] = 0.0, 0.0
+    assert not small(P)["passed"]

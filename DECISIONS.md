@@ -992,3 +992,15 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Correction (`defined` in `scripts/steer.py`): no variation, no measured efficiency, no step. **Nothing else changes, and no run in which the outcome varied is affected.** Runs that had already started may go on with either copy; they are not Transport runs.
 - Also changed, without any effect on results: the rollouts of an unfinished iteration are kept, so that a run that is stopped at the two-hour limit does not repeat them (`saved`). A trial with an interruption gave the same history as one without and as the old copy.
 - Status: active
+
+## D-077: do the predictions hold for small steps? (H28, on seeds that have not started)
+
+- Date: 2026-12-28, 22:32 UTC. Known of Y16: seed 450 on Lift e5000, Can mh, Walker2d and HalfCheetah (finished), seven iterations of Square U-Net, five of Square mh, one of Square td20. Nothing of seeds 451 and 452.
+- What was seen: 29 steps so far. The 27 steps of at most 20 nats are predicted well (correlation 0.87, slope 0.83). The two others, 195 nats on Walker2d and 220 on HalfCheetah, were predicted to gain 3.9 and 7.2 standard deviations and gained 1.3 and 0.6. With them the slope is 0.15.
+  **H25 will therefore probably fail its slope criterion. It stays as registered, and its outcome is reported whatever it is.**
+- The law is a statement about small steps, and the paper says so. Whether that is the reason for the bad predictions can be tested on new data.
+- **H28:** over all steps of at most 30 nats in Y16 with seeds 451 and 452, on all 14 policies, predicted and measured gains correlate at 0.6 or more, with a slope through zero between 0.6 and 1.4. The limit of 30 nats was chosen after seeing seed 450, where no step lies between 20 and 194 nats;
+  seed 450 therefore does not count for H28. Code: `small` in `scripts/judge_y14.py`.
+- Expected: 60%. On the development policies (X53, X56, X58) the 49 steps of at most 30 nats have a slope of 0.95 but only a correlation of 0.54, because most of these gains are smaller than the error of a measurement (0.07).
+- The algorithm is not changed. An upper limit for a step would be an obvious idea after these two steps, but it would be a choice made on held-out policies.
+- Status: active
