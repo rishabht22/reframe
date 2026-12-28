@@ -1,0 +1,71 @@
+{
+ "name": "y15_ppo",
+ "stage": "confirmatory",
+ "seeds": [
+  440,
+  443
+ ],
+ "frozen": "x1_noise_treatments",
+ "resume": true,
+ "train": {
+  "eval_episodes": 200
+ },
+ "settings": {
+  "lift_img__usual": {
+   "policy": "lift_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "lift_img__large": {
+   "policy": "lift_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00398
+   }
+  },
+  "can_img__usual": {
+   "policy": "can_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "can_img__large": {
+   "policy": "can_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.0027
+   }
+  },
+  "square_img__usual": {
+   "policy": "square_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000
+   }
+  },
+  "square_img__large": {
+   "policy": "square_img",
+   "train": {
+    "budget": 1000000,
+    "eval_every": 100000,
+    "decisions_per_update": 1248,
+    "minibatch": 312,
+    "target_kl": 0.00169
+   }
+  }
+ },
+ "methods": {
+  "full": {
+   "basis": "full"
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "lift_img": {
+  "rollouts": 64,
+  "decisions": 37.703125,
+  "execute": 4,
+  "score": 0.671875
+ },
+ "can_img": {
+  "rollouts": 64,
+  "decisions": 55.625,
+  "execute": 4,
+  "score": 0.6875
+ },
+ "square_img": {
+  "rollouts": 64,
+  "decisions": 88.65625,
+  "execute": 4,
+  "score": 0.265625
+ }
+}

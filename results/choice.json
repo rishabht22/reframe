@@ -84,11 +84,18 @@
     "last": 0.8311468132235973,
     "best": 0.8311468132235973,
     "stable": true
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.0737319563192047,
+    "covered": 1.0,
+    "last": 0.9834968050272519,
+    "best": 0.9882228604196418,
+    "stable": true
    }
   },
-  "complete": false,
-  "criterion": null,
-  "stable": null
+  "complete": true,
+  "criterion": 1.935863313866502,
+  "stable": true
  },
  "law": {
   "policies": {
