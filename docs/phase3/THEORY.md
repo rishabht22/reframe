@@ -210,3 +210,15 @@ nats, and that fixes `lam`. Without evidence (`R2 = 0`) nothing changes at all.
 - The law is about small doses. At larger doses the curve bends, and a learned judge is asked about noise it has never seen; on Can, 133 nats spent on the best of 16
   candidates lowered success from 0.51 to 0.16.
 - Nats are not robot time. A controller with a poor efficiency can still learn quickly if each update is cheap to estimate. Section 4 is the link, and only a rough one.
+
+## 13. What the requirement "every nat must pay" can cost
+
+**Statement.** Let `J_max` be the share of initial states from which the frozen policy succeeds at least sometimes, and `C` the average of `-log V(s0)` over these states. The controller that maximizes `J - b c` succeeds with a rate of at least `J_max - b C`.
+
+*Why:* by Proposition 1 there is a controller that always succeeds from these states and costs `C` nats on average (it draws noise as the frozen policy does in its successful rollouts). Its value of `J - b c` is `J_max - b C`. The maximizer `m` has at
+least this value, and `J(m) >= J(m) - b c(m)`, because a KL cost is never negative.
+
+**Numbers.** `C` is between 0.1 and 2.2 nats on our manipulation policies, and `b` is 1/100 of the standard deviation of the frozen outcome. So the requirement costs at most 0.022 standard deviations, about one percentage point of success.
+
+**What this does not say.** It is a statement about the best possible controller, not about ours. Our controllers spend far more nats than the minimum, because a learned critic points only roughly in the right direction. For them the requirement matters, and that is
+its purpose. The update also ignores that a decision changes the KL cost of later decisions.
