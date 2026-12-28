@@ -21,3 +21,17 @@ def test_every_policy_gets_ppo_with_the_same_steps():
 def test_an_ablation_changes_one_thing():
     a, dev = y.read("configs/phase3/x59_ablations.json"), y.read("configs/phase3/x56_final.json")["settings"]["final"]
     assert set(a["settings"]) == set(stage_x59.CHANGES) and all({k: v for k, v in s.items() if k not in dev} == stage_x59.CHANGES[n] and s["learner"] == dev["learner"] for n, s in a["settings"].items())
+
+
+def test_no_variation_of_the_outcome_means_no_efficiency():
+    import numpy as np
+    from estimators import correlations
+    from steer import defined
+    g = np.random.default_rng(0)
+    z, c, one = g.normal(size=64), g.normal(size=64) + 1, np.ones(64)
+    for y in (np.zeros(64), one):
+        r = defined(correlations(z, dict(short=c, full=c), one, y), y)
+        assert set(r) == {"short", "full", "episode"} and all(v == (0.0, 0.125) for v in r.values())
+    y = (z > 0).astype(float)
+    r = correlations(z, dict(short=c), one, y)
+    assert defined(r, y) is r

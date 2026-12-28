@@ -39,6 +39,11 @@ def record(folder, q, now, S, noise):
              base=np.zeros(x.shape[:2], np.float32) if np.isscalar(G) else np.einsum("md,mnd->mn", G, x).astype(np.float32))
 
 
+def defined(r, y):
+    """The correlations ``r`` with the outcomes ``y``.  If all rollouts ended the same way, a correlation is not defined; it counts as zero with the standard error of a correlation without signal, so that no step follows (D-076)."""
+    return r if y.std() > 0 else {k: (0.0, len(y) ** -0.5) for k in r}
+
+
 def improve(a):
     """Steps 3 to 6 for iteration ``q``.  Returns what goes into the history."""
     import torch
@@ -89,7 +94,7 @@ def improve(a):
     row, n = d.row[new] - cut, d.episodes - cut
     A = {k: gae(V, d.reward, last, v)[new] for k, v in dict(short=c.trace ** (he / 4), full=1.0).items()}
     v = sums(D[np.arange(len(new)), choice[new]], A, row, n)
-    r = correlations(v["z"], {k: v[k] for k in A}, np.full(n, np.sqrt((p[new] * D ** 2).sum() / n)), d.score[cut:] / d.unit)
+    r = defined(correlations(v["z"], {k: v[k] for k in A}, np.full(n, np.sqrt((p[new] * D ** 2).sum() / n)), d.score[cut:] / d.unit), d.score[cut:])
     out = dict(r=[r["short"][0]], r_se=[r["short"][1]], r_full=r["full"], r_episode=r["episode"], measured_on=n)
     out["used"], out["noise"] = float(np.sign(out["r"][0]) * out["r"][0] ** 2), out["r_se"][0] ** 2
     law = float(budget(s, out["used"], N, (h["sd"] / start["sd"]) ** 2, out["noise"], h["score"] if binary else None))

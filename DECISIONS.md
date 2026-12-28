@@ -979,3 +979,13 @@ Entries above this line belong to the first phase and are not edited. They bind 
   although version 5 has a slope near one on the development policies; a slope above 1.0 would count as a failure of H22.
 - **Y14** is completed as registered with version 4 at the end of the queue. **X49** (ablations of version 4) is dropped: one run had started (`no_undo` on Hopper) and was stopped unfinished; it has no result. The ablations of version 5 are X59.
 - Status: active
+
+## D-076: an undefined correlation counts as zero (a correction in Y16 before any Transport run)
+
+- Date: 2026-12-28, 18:41 UTC. Known of Y16: nothing; Lift e5000 and Can mh (seed 450) are in their first iterations.
+- Found in a trial with five rollouts on a camera policy (`tiny_img`, seed 399, deleted): if all rollouts that measure the efficiency end the same way, the outcome has no variance and the correlation is not defined. The code then divided by a tiny number.
+  The step that followed had almost no nats, because the limit at certain success catches it, but the prediction written down for it was 100% success.
+- Where it can happen: only in the first iteration, where half of the rollouts measure; later the variance of all rollouts is a factor of the budget and makes it zero. Transport MLP succeeds in 2% of its rollouts and has 128 of them in the first iteration, so the chance is
+  about 27% per run. For Transport U-Net it is 0.2%, for all others below 0.01%.
+- Correction (`defined` in `scripts/steer.py`): no variation, no measured efficiency, no step. **Nothing else changes, and no run in which the outcome varied is affected.** Runs that have already started go on with the old copy; they are not Transport runs.
+- Status: active
