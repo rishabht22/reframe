@@ -8,9 +8,10 @@ frozen. It works very well on some policies and makes others worse. This project
 1. The outcome of a frozen policy varies with the initial state and with the noise, and only the second part can be steered.
 2. The gain of a small change is set by a correlation: how well the controller's critic predicts the outcome on held-out rollouts of the frozen policy (its *efficiency*).
 3. The KL divergence that PPO accumulates is the number of updates times the KL limit times the decisions per episode, whether the policy improves or not.
-4. A steered policy is a frozen policy again, so one can roll out, fit a critic, take a small step with a predicted gain, and repeat until nothing can be predicted any more (*iterative noise steering*).
+4. A steered policy is a frozen policy again, so one can roll out, train a critic, take a step whose size follows from the critic's efficiency, and repeat until nothing can be predicted any more (*iterative noise steering*). The same number compares
+   critics on recorded rollouts, before any controller is trained.
 
-**Status:** the paper is in `paper/`; more robot experiments are running (second seeds, policies that see through a camera, a DSRL-style baseline). Every experiment was registered with a pass rule before it ran. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every run with its outcome,
+**Status:** the paper is in `paper/`; the final algorithm is being tested on all 14 held-out policies (stage Y16, D-075), followed by ablations and policies that see through a camera. Every experiment was registered with a pass rule before it ran. `CONTINUE.md` has the current state, `EXPERIMENTS.md` every run with its outcome,
 including the predictions that failed, `RESEARCH_PLAN.md` (section 10) the protocol, `DECISIONS.md` (from D-055) the reasons, `docs/phase3/THEORY.md` the theory in plain steps, and `docs/phase3/GUIDE.md` a guide to explaining it. All results are from simulation, with released policies for
 RoboMimic manipulation and locomotion.
 
@@ -85,15 +86,28 @@ python scripts/one_big_step.py configs/phase3/y7_rounds.json --workers 4
 python scripts/train_matrix.py configs/phase3/y9_long_ppo.json --workers 4
 ```
 
-**Policies that see through a camera** (H14, H15):
+The runs above belong to the first version of the algorithm (mean shift, six steps of three nats). **The final algorithm** (`scripts/steer.py`, `reframe/luck/td.py`) on 14 held-out policies, and PPO with as many simulator steps (H23 to H27):
 
 ```bash
-python scripts/fetch_checkpoints.py --images
+python scripts/steer.py configs/phase3/y16_ours.json --workers 4
 ```
 
 ```bash
-LP_NUM_THREADS=1 python scripts/path.py configs/phase3/y13_camera.json run --workers 4
+python scripts/train_matrix.py configs/phase3/y14_ppo.json --workers 4   # nine policies; y16_ppo.json has the other five
 ```
+
+```bash
+python scripts/final.py configs/phase3/y16_final.json --workers 4   # every final controller on the same new initial states
+```
+
+**Policies that see through a camera** (H21, H22); the checkpoints need `python scripts/fetch_checkpoints.py --images`:
+
+```bash
+python scripts/steer.py configs/phase3/y15_ours.json --workers 4
+```
+
+**Development of the final algorithm:** complete runs with `configs/phase3/x56_final.json` (chosen; rule in `scripts/choose.py`), ablations with `x59_ablations.json`, the comparison of 21 critics on recorded rollouts with `scripts/critic_bench.py`, and the gain of a step
+as a function of its size with `scripts/step_response.py configs/phase3/x60_step_response.json`.
 
 **Apply the registered rules:**
 
@@ -105,6 +119,9 @@ LP_NUM_THREADS=1 python scripts/path.py configs/phase3/y13_camera.json run --wor
 | H8 | `python scripts/budget.py configs/phase3/y6_budget.json configs/phase3/y3_training.json` |
 | H9, H10 | `python scripts/rounds_judge.py configs/phase3/y7_rounds.json` |
 | H11 | `python scripts/long_ppo.py judge configs/phase3/y7_rounds.json` |
+| H16 to H20 (final algorithm with its earlier critic) | `python scripts/judge_y14.py` |
+| H21, H22 | `python scripts/stage_y15.py judge` |
+| H23 to H27 | `python scripts/judge_y14.py y16` |
 
 Checks: `scripts/recheck_law.py` computes the main test a second time with separate code, `scripts/compare_simulators.py` runs the same episodes in the compiled simulator and in RoboSuite, `scripts/persistence.py`
 measures how much successive PPO updates have in common, `scripts/importance.py` compares the law with importance sampling.
@@ -121,7 +138,7 @@ The figures are drawn by `scripts/figures/`; each script names its command in it
 
 | Path | Content |
 |---|---|
-| `reframe/luck` | This phase: critics ("judges" in the code), efficiency, controllers, training with PPO and SAC |
+| `reframe/luck` | This phase: critics ("judges" in the code), efficiency, controllers, training with PPO and temporal differences |
 | `reframe/fastsim` | Compiled control loop for the RoboMimic tasks, 4 to 5 times faster than RoboSuite, locomotion, and the camera (`vision.py`) |
 | `reframe/generators`, `reframe/envs` | The frozen diffusion policies; RoboSuite environments |
 | `reframe/steering` | PPO |
