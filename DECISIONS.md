@@ -916,3 +916,12 @@ Entries above this line belong to the first phase and are not edited. They bind 
   the frozen policies (exploratory seed 357, `results/y15_lengths.json`).
 - Expected scores: Lift 97%, Can 96%, Square 20%.
 - Status: active
+
+## D-072: the repetitions of version 1 are stopped (Y10, Y11, Y12); H12 and H13 stay undecided
+
+- Date: 2026-12-28, 03:10 UTC. Known: two of the six repeated policies of Y10 are finished, Can ph 93.9% (seed 420: 92.5%) and Lift e5000 97.6% (97.9%); Can mh stopped in iteration 6 of 7. Y11 was stopped during its first runs. Y12 never started.
+- Reason: Y10 to Y12 repeat version 1 of the algorithm with a second seed and add PPO runs with its large budgets (up to 12 million steps). The paper now proposes the final algorithm, and Y14 tests it with three seeds and with PPO at an equal budget on all nine
+  policies. The remaining runs would take about two days on the four cores that Y14, Y15 and X49 need.
+- **H12 and H13 are neither passed nor failed. The paper lists them as registered and stopped.** Nothing seen in the finished part speaks against them. The results that exist stay in `results/y10_repeat/`.
+- H9, H10 and H11 stay as judged: they are statements about version 1, which moves to the appendix as the earlier version.
+- Status: active

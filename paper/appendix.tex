@@ -10,7 +10,7 @@ The same expansion holds for any smooth family of controllers $q_\lambda$ with $
 
 \section{Protocol and Registered Hypotheses}
 \label{app:protocol}
-Table~\ref{tab:hypotheses} lists all registered hypotheses. H1 to H5 were fixed together with seeds, configurations and tested analysis code before the first rollout of a held-out policy. The order was: collect rollouts of all held-out policies, fit and score the critics, commit the predicted gains of a policy, deploy its controllers, and train with PPO last. H6 to H11 were added later, each before the first run that it is judged on.
+Table~\ref{tab:hypotheses} lists all registered hypotheses. H1 to H5 were fixed together with seeds, configurations and tested analysis code before the first rollout of a held-out policy. The order was: collect rollouts of all held-out policies, fit and score the critics, commit the predicted gains of a policy, deploy its controllers, and train with PPO last. The others were added later, each before the first run that it is judged on (H20: after the first three iterations of one of 27 runs). H9 to H15 concern an earlier version of iterative steering (Appendix~\ref{app:earlier}), H16 to H22 the final algorithm.
 
 \begin{table}[h]
 \centering
@@ -32,11 +32,21 @@ H8 & On the four policies with $K\delta T>100$ nats, PPO with $\delta=30/(KT)$ e
 H9 & Over all 54 steps of iterative steering, predicted and measured gains correlate at 0.7 or more, with a slope between 0.6 and 1.4. & $r=\PathCorrelation$, slope \PathSlope & yes \\
 H10 & On the six policies with an efficiency significantly above zero, the total gain and the gain beyond the first iteration have intervals above zero. & \PathGain{} [\PathGainLow, \PathGainHigh]; \PathBeyond{} [\PathBeyondLow, \PathBeyondHigh] & yes \\
 H11 & On Lift e5000, Can ph and Can mh, iterative steering ends on average more than two standard errors above the better of two PPO variants with the same number of simulator steps. & \LongGain{} points, standard error \LongSe & yes \\
+H12, H13 & Repetitions of H9 to H11 with a second seed and PPO on three more policies, for the earlier version of the algorithm. & stopped for the final algorithm & -- \\
+H14, H15 & The earlier version on policies with camera images. & withdrawn before any run & -- \\
+\midrule
+H16 & Final algorithm on nine policies, three seeds, 1.0M simulator steps: the final score exceeds that of the better of two PPO variants, with an interval over policies above zero. & \pending{Y14} & \\
+H17 & No policy ends more than two standard errors below the frozen policy, and at least seven of nine end more than two above it. & \pending{Y14} & \\
+H18 & Over all steps, predicted and measured gains correlate at 0.6 or more, with a slope through zero between 0.3 and 1.0. & \pending{Y14} & \\
+H19 & On at least eight of nine policies, the mean of the last four iterations is within 5 points of success or 5\% of return of the best four in a row. & \pending{Y14} & \\
+H20 & Over seven manipulation policies, the efficiency of the frozen policy and the share of failures removed by the final algorithm have a rank correlation of at least 0.7. & \pending{Y14} & \\
+H21 & On three policies with camera images, the average gain of the final algorithm, and the gain on at least two policies, exceeds two standard errors. & \pending{Y15} & \\
+H22 & The criterion of H18 for the steps on these three policies. & \pending{Y15} & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Prior knowledge about the held-out policies.} The success rates of the frozen policies were known, since they decide which policies can be trained. Half noise had been tried on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah. An earlier part of the project had evaluated Square td20 and two Lift policies and trained once on Lift e5000. No critic had been fitted to any of the fourteen policies. H6 was registered when most results for H2 were known, H7 and H8 when 14 of the 32 PPO runs were known, of which most of the others are repetitions with a new seed. H9 to H11 were registered after H1 to H8 and after iterative steering on three development policies.
+\textbf{Prior knowledge about the held-out policies.} The success rates of the frozen policies were known, since they decide which policies can be trained. Half noise had been tried on the three Lift policies, Can mh, Can ph, Can U-Net, Walker2d and HalfCheetah. An earlier part of the project had evaluated Square td20 and two Lift policies and trained once on Lift e5000. No critic had been fitted to any of the fourteen policies. H6 was registered when most results for H2 were known, H7 and H8 when 14 of the 32 PPO runs were known, of which most of the others are repetitions with a new seed. H9 to H11 were registered after H1 to H8 and after iterative steering on three development policies. When H16 to H20 were registered, the results of the earlier version on the same nine policies were known. All settings of the final algorithm were chosen on Can e5000, Square td100 and Hopper. One design choice was informed by held-out policies: we tried a critic on actions because its efficiency on rollouts of the frozen policies was higher than that of a mean shift, also on held-out ones (Table~\ref{tab:families}). The relation tested by H20 had been seen with the earlier version (rank correlation 0.93).
 
 \textbf{Choice of policies for training.} Iterative steering was run on held-out policies with a frozen success rate between 25\% and 90\%, on Lift e8000, and on the two locomotion policies. PPO was trained on the eight manipulation policies between 5\% and 90\%. Lift e8000 and Lift U-Net already succeed in more than 90\% of rollouts, and on Transport 200{,}000 simulator steps are only about 250 episodes.
 

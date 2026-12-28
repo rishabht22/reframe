@@ -333,7 +333,8 @@ the references were checked against arXiv where they are listed there. \pending{
 
 \textbf{Direction (Equation~\ref{eq:update}).} Since $\log(p/p_k)=\log(p/p_0)-L_k$, we have $\mathrm{KL}(p\,\|\,p_k)=\mathrm{KL}(p\,\|\,p_0)-\mathbb E_p[L_k]$, and Equation~\ref{eq:objective} equals $\mathbb E_p[Q+b'L_k]-(b+b')\,\mathrm{KL}(p\,\|\,p_0)$. By the Gibbs variational principle, its maximum is $p\propto p_0\exp\big((Q+b'L_k)/(b+b')\big)$. With $\lambda=1/(b+b')$ and $b'\lambda=1-\lambda b$ this is Equation~\ref{eq:update}. The controller is a fixed point if and only if $Q=bL_k$ up to a function of the state, that is, if $p_k\propto p_0e^{Q/b}$, the policy for which no further nat is worth its cost.
 
-\section{Steps and Predictions of the Earlier Version}
+\section{Results of the Earlier Version}
+\label{app:earlier}
 \begin{figure}[h]
 \centering
 \includegraphics[width=\textwidth]{figures/path.pdf}
