@@ -55,6 +55,8 @@ def numbers(J):
         N |= {name: f(J[k]["value"]), name + "Low": f(J[k]["ci"][0]), name + "High": f(J[k]["ci"][1])}
     N |= dict(HeldImproved=str(len(J["improved"])), HeldWorse=str(len(J["worse"])), HeldStable=str(sum(J["stable"].values())), HeldSteps=str(J["law"]["n"]), HeldCorrelation=f(J["law"]["correlation"]), HeldSlope=f(J["law"]["slope"]))
     N |= dict(HeldPpoWins=str(sum(c["beyond_ppo"] > 2 * c["beyond_ppo_se"] for c in J["by_policy"].values())), HeldPpoLosses=str(sum(c["beyond_ppo"] < -2 * c["beyond_ppo_se"] for c in J["by_policy"].values())))
+    if J.get("before_training"):
+        N["HeldKnown"] = f(J["before_training"]["correlation"])
     return "% written by scripts/y14_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n"
 
 
