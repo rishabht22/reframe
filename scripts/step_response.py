@@ -4,6 +4,7 @@
     python scripts/step_response.py configs/phase3/<name>.json [--workers 1] [--points can_dppo_e5000:0 ...]
 
 The configuration: {"name", "seed", "run": folder pattern with {policy}, "points": [[policy, iteration], ...], "nats": [0, 3, ...], "rollouts": {policy: number}}.
+With "algorithm": "steer" the runs are those of scripts/steer.py: the step is L <- (1 - lambda b) L + lambda Q, and its proposals are those that the run used; lambda is at most 1 / b, so a budget may not be used up.
 The step belongs to controller q + 1 = controller q + lambda * critic; only lambda changes.  0 nats is controller q itself.  Results: results/<name>/<policy>__q<iteration>.json, one entry per budget; finished ones are skipped.
 """
 import argparse
@@ -49,12 +50,47 @@ def sizes(a):
     return [se.step_size(B, p, len(t["score"]), c, shift) for c in budgets], float(after.weights[-members:].sum())
 
 
+def towards(now, after, members, lam, b):
+    """The controller of scripts/steer.py after a step ``lam`` from ``now`` with the newest critic of ``after``."""
+    after.weights = np.r_[now.weights * np.float32(1 - lam * b), np.full(members, lam / members, np.float32)].astype(np.float32)
+    return after
+
+
+def sizes_steer(a):
+    """``sizes`` for a run of scripts/steer.py; ``b``: value of a nat."""
+    import torch
+
+    from reframe.generators.registry import load_generator
+    from reframe.luck import select as se
+    from reframe.luck import td
+    torch.set_num_threads(1)
+    policy, folder, q, budgets, members, b = a
+    gen = load_generator(policy)
+    now, after = [torch.load(f"{folder}/controller_{j:02d}.pt", weights_only=False) for j in (q, q + 1)]
+    now.gen = after.gen = gen
+    t = dict(np.load(f"{folder}/rollouts_{q:02d}.npz"))
+    S = now.state(t["obs"], t["step"] * gen.spec.execute)
+    x = now.candidates(t["fresh"], S)[0]
+    m, n = x.shape[:2]
+    a = now.actions(np.repeat(t["obs"], n, 0), x.reshape(m * n, -1)).reshape(m, n, -1)
+    p, L = td.probabilities(now.phi(now.nets, now.weights, S, a, x)), now.level(S, a)
+    k = len(after.weights) - members
+    newest = after.weights.copy()
+    newest[:k] = 0
+    lam = float(newest.sum())
+    after.weights = newest / lam
+    D = after.level(S, a) - b * L
+    D -= (p * D).sum(1, keepdims=True)
+    return [min(se.step_size(D, p, len(t["score"]), c), 1 / b) for c in budgets], lam
+
+
 def main():
     import torch
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("config"); ap.add_argument("--workers", type=int, default=1); ap.add_argument("--points", nargs="*")
     a = ap.parse_args()
     cfg, t0 = json.loads(Path(a.config).read_text()), time.time()
+    steer = cfg.get("algorithm") == "steer"
     for policy, q in [(v.split(":")[0], int(v.split(":")[1])) for v in a.points] if a.points else cfg["points"]:
         folder, name = ROOT / cfg["run"].format(policy=policy), f"{policy}__q{q}"
         out, work = ROOT / "results" / cfg["name"] / f"{name}.json", ROOT / "artifacts/phase3" / cfg["name"] / name
@@ -63,10 +99,14 @@ def main():
         if done is None:
             hist = json.loads((folder / "history.json").read_text())
             h, first = hist[q], hist[0]
-            lams, own = spread(sizes, [(policy, str(folder), q, [h["budget"], *(c for c in cfg["nats"] if c > 0)], 3)], 1)[0]
+            b = (first["sd"] if h["binary"] else 1.0) / (2 * cfg["per_r2"]) ** 0.5 if steer else None
+            budgets = [h["budget"], *(c for c in cfg["nats"] if c > 0)]
+            lams, own = spread(sizes_steer, [(policy, str(folder), q, budgets, 3, b)], 1)[0] if steer else spread(sizes, [(policy, str(folder), q, budgets, 3)], 1)[0]
             assert abs(lams[0] / own - 1) < 0.02, f"the step size of the run ({own}) is not reproduced ({lams[0]})"
+            if steer:
+                h = h | dict(noise=h["r_se"][0] ** 2)
             r2 = max(h["used"] - h.get("noise", 1 / h["rollouts"]), 0.0)
-            done = dict(policy=policy, iteration=q, run=str(folder.relative_to(ROOT)), seed=cfg["seed"], efficiency=r2, budget=h["budget"], score=h["score"], sd=h["sd"], first_sd=first["sd"], binary=h["binary"],
+            done = dict(policy=policy, iteration=q, run=str(folder.relative_to(ROOT)), seed=cfg["seed"], efficiency=r2, budget=h["budget"], score=h["score"], sd=h["sd"], first_sd=first["sd"], binary=h["binary"], **(dict(b=b) if steer else {}),
                         lams=dict(zip(map(str, [c for c in cfg["nats"] if c > 0]), lams[1:])), certain=certain(h["score"], r2) if h["binary"] else None, results={})
         for c in cfg["nats"]:
             if str(c) in done["results"]:
@@ -74,7 +114,8 @@ def main():
             state = folder / f"controller_{q:02d}.pt"
             if c > 0:
                 state = work / f"controller_{c}.pt"
-                torch.save(rescaled(torch.load(folder / f"controller_{q + 1:02d}.pt", weights_only=False), 3, done["lams"][str(c)]), state)
+                now, after = (torch.load(folder / f"controller_{j:02d}.pt", weights_only=False) for j in (q, q + 1))
+                torch.save(towards(now, after, 3, done["lams"][str(c)], done["b"]) if steer else rescaled(after, 3, done["lams"][str(c)]), state)
             N = cfg["rollouts"][policy]
             res = spread(block, [(policy, cfg["seed"], b, str(state), False) for b in np.array_split(np.arange(N), 4 * a.workers)], a.workers)
             y = np.array([r["score"] for part, _ in res for r in part], float)
