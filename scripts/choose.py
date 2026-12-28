@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The registered choice of the final algorithm among the variants of iterative steering (EXPERIMENTS.md, X38, X43, X47, X48, X53).
+"""The registered choice of the final algorithm among the variants of iterative steering (EXPERIMENTS.md, X38, X43, X47, X48, X53, X56, X58).
 
     python scripts/choose.py          # writes results/choice.json
 
@@ -16,7 +16,7 @@ import numpy as np  # noqa: E402
 from curves import curve, summary  # noqa: E402
 
 POLICIES = ("hopper", "square_dsrl_td100_e3000", "can_dppo_e5000")
-VARIANTS = dict(pooled="x36_pooled", k2000="x39_knows", fade="x43_fade", along5="x46_one_percent", law="x47_newest", pull="x47_newest", same="x48_same", td="x53_td")
+VARIANTS = dict(pooled="x36_pooled", k2000="x39_knows", fade="x43_fade", along5="x46_one_percent", law="x47_newest", pull="x47_newest", same="x48_same", td="x53_td", x56="x56_final", x58="x58_final")
 
 
 def stability(y, binary, n=4):
@@ -29,7 +29,7 @@ def main():
     for v, stage in VARIANTS.items():
         q = {}
         for p in POLICIES:
-            f = ROOT / f"results/{stage}/{p}__{v}__s351.json"
+            f = ROOT / f"results/{stage}/{p}__{'final' if v in ('x56', 'x58') else v}__s351.json"
             if f.exists():
                 r = json.loads(f.read_text())
                 x, y, _ = curve(r, "iterations")
