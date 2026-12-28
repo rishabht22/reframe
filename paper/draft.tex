@@ -251,12 +251,6 @@ Lift e5000, the policy with the highest efficiency, contributes much of the corr
 \end{figure*}
 We answer this question on the policies that we used for development. For two iterations on each robot we take the learned critic and apply it with budgets between 0 and 200 nats (Figure~\ref{fig:step}). Small steps follow the predicted square-root curve, at a somewhat smaller gain. Larger steps add little, and on Can a step of 200 nats destroys most of the gain. The best size differs by an order of magnitude between robots: 12 nats for the first step on Can, 200 on Hopper. No fixed step size suits all of them. The rule of Equation~\ref{eq:step} with one common constant reaches \StepRuleShare\% of the best measured gain on average.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/trace.pdf}
-\caption{Iterative noise steering on three development policies. Top: measured score, and the score predicted before each step. Bottom: size of the step taken after each iteration; without a bar, the controller did not change.}
-\label{fig:trace}
-\end{figure*}
 \textbf{What the algorithm does on a robot.} Figure~\ref{fig:trace} shows complete runs with 1.0M simulator steps. Success on Can rises from \DevCanFrom\% to \DevCanLevel\% (mean of the last four iterations) and is close to this level after \DevCanSteps M steps. Square rises from \DevSquareFrom\% to \DevSquareLevel\%, and the return of Hopper from \DevHopperFrom{} to \DevHopperLevel. As the robot improves, the critic predicts less of the outcome of new rollouts. The steps become small or stop, and the score stays at its level until the end of the run.
 
 \begin{table}[t]
@@ -284,19 +278,9 @@ Table~\ref{tab:main} reports the \PathPolicies{} held-out policies with an earli
 
 \textbf{Comparison with PPO.} On Lift e5000, Can ph and Can mh we train PPO with the same \LongLiftSteps M to \LongCanMhSteps M simulator steps, in two variants: standard settings, and larger batches with a KL limit scaled to the episode length (Section~\ref{sec:cost}). Taking the better variant for each policy, iterative steering is \LongGain{} percentage points better on average (standard error \LongSe). PPO is slightly better on Lift e5000 (\LongLiftBest\% against \LongLiftRounds\%). On Can mh it ends at \LongCanMhBest\%, below the frozen policy.
 
-\subsection{KL Cost of PPO}
+\subsection{Why PPO Fails on Some Robot Policies}
 \label{sec:cost}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/walk.pdf}
-\caption{KL cost of PPO on eight held-out manipulation policies. Left: divergence from the frozen policy during training, in units of the limit per update; one line per run. Right: final cost against the prediction $K\delta T$ (Equation~\ref{eq:kdt}).}
-\label{fig:walk}
-\end{figure}
-To understand why PPO fails on some robot policies, we train \TrainRuns{} controllers on eight held-out manipulation policies for 200{,}000 simulator steps (Table~\ref{tab:training}). PPO improves only Lift e5000. On \TrainLost{} of the eight policies it loses more than three percentage points. Contrary to our hypothesis, efficiency does not rank the improvement by PPO across policies (rank correlation \TrainRho).
-
-The KL cost explains this. PPO spends between \WalkLow{} and \WalkHigh{} nats per episode, far more than the few nats that success requires. Equation~\ref{eq:kdt} predicts this cost with a correlation of \WalkCorrelation{} on a logarithmic scale (Figure~\ref{fig:walk}, right). On the seven policies that PPO does not improve, the divergence grows linearly with the number of updates (exponent \WalkGrowth), as in a random walk; on Lift e5000 the exponent is \WalkGrowthLift, because the updates agree (left). Rescaled to one nat, even the controller that lowers Can mh to \PpoWorstFull\% success performs like the frozen policy (\PpoWorstOne\% against \PpoWorstFrozen\%). The damage comes from the distance, not from the direction.
-
-This suggests scaling the KL limit with the episode length, $\delta=30/(KT)$. On the four policies with the highest cost, this raises the final success by \BudgetUsual{} percentage points (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh) compared with the standard limit $\delta=0.01$. It prevents the damage but does not improve these policies beyond the frozen one. The actual cost exceeds the intended 30 nats (median \BudgetNats) because Adam's momentum correlates successive updates (Appendix~\ref{app:details}).
+Trained for 200{,}000 simulator steps on eight held-out manipulation policies (\TrainRuns{} runs, Appendix~\ref{app:ppo}), PPO improves only Lift e5000 and loses more than three percentage points on \TrainLost{} of them. The KL cost explains this. PPO spends between \WalkLow{} and \WalkHigh{} nats per episode, far more than the few nats that success requires, and Equation~\ref{eq:kdt} predicts this cost with a correlation of \WalkCorrelation{} on a logarithmic scale. On the seven policies that PPO does not improve, the divergence grows linearly with the number of updates, as in a random walk. Rescaled to one nat, even the controller that lowers Can mh to \PpoWorstFull\% success performs like the frozen policy (\PpoWorstOne\% against \PpoWorstFrozen\%): the damage comes from the distance, not from the direction. Scaling the KL limit with the episode length, $\delta=30/(KT)$, raises the final success on the four policies with the highest cost by \BudgetUsual{} percentage points (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh). This is the second PPO variant in Table~\ref{tab:main}.
 
 \section{Limitations}
 \label{sec:limits}
@@ -332,6 +316,24 @@ the references were checked against arXiv where they are listed there. \pending{
 \textbf{Step size.} The gain $\sqrt{2R^2c\,\mathrm{Var}(y)}-b\,c$ is concave in $c$. Setting its derivative to zero gives $\sqrt{R^2\,\mathrm{Var}(y)/(2c)}=b$, hence $c^*=R^2\,\mathrm{Var}(y)/(2b^2)$. With $b=\mathrm{sd}_0/\sqrt{2k}$, where $\mathrm{sd}_0$ is the standard deviation of the frozen policy's outcome, this is $c^*=k\,R^2\,\mathrm{Var}(y)/\mathrm{sd}_0^2$; we use $k=5000$, and a ratio of the variances of at most one. If the critic is independent of the outcome, the square of the estimated correlation has the squared standard error of the estimate as its mean, which we subtract. For a binary outcome with success rate $p$, $\mathrm{Var}(y)=p(1-p)$, and the predicted success $p+\sqrt{2R^2c\,p(1-p)}$ reaches one at $c=(1-p)/(2pR^2)$. We never take a larger step.
 
 \textbf{Direction (Equation~\ref{eq:update}).} Since $\log(p/p_k)=\log(p/p_0)-L_k$, we have $\mathrm{KL}(p\,\|\,p_k)=\mathrm{KL}(p\,\|\,p_0)-\mathbb E_p[L_k]$, and Equation~\ref{eq:objective} equals $\mathbb E_p[Q+b'L_k]-(b+b')\,\mathrm{KL}(p\,\|\,p_0)$. By the Gibbs variational principle, its maximum is $p\propto p_0\exp\big((Q+b'L_k)/(b+b')\big)$. With $\lambda=1/(b+b')$ and $b'\lambda=1-\lambda b$ this is Equation~\ref{eq:update}. The controller is a fixed point if and only if $Q=bL_k$ up to a function of the state, that is, if $p_k\propto p_0e^{Q/b}$, the policy for which no further nat is worth its cost.
+
+\section{Complete Runs on the Development Policies}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/trace.pdf}
+\caption{Iterative noise steering on three development policies. Top: measured score, and the score predicted before each step. Bottom: size of the step taken after each iteration; without a bar, the controller did not change.}
+\label{fig:trace}
+\end{figure}
+
+\section{KL Cost of PPO}
+\label{app:ppo}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/walk.pdf}
+\caption{KL cost of PPO on eight held-out manipulation policies. Left: divergence from the frozen policy during training, in units of the limit per update; one line per run. Right: final cost against the prediction $K\delta T$ (Equation~\ref{eq:kdt}).}
+\label{fig:walk}
+\end{figure}
+We train \TrainRuns{} controllers on eight held-out manipulation policies for 200{,}000 simulator steps (Table~\ref{tab:training}). Contrary to our hypothesis, efficiency does not rank the improvement by PPO across policies (rank correlation \TrainRho). Figure~\ref{fig:walk} shows why: the KL cost hides the effect. On the seven policies that PPO does not improve, the growth exponent of the divergence is \WalkGrowth; on Lift e5000 it is \WalkGrowthLift, because the updates agree. The scaled limit $\delta=30/(KT)$ prevents the damage but does not improve the four policies with the highest cost beyond the frozen ones. The actual cost exceeds the intended 30 nats (median \BudgetNats) because Adam's momentum correlates successive updates (Appendix~\ref{app:details}).
 
 \section{Results of the Earlier Version}
 \label{app:earlier}
