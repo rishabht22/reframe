@@ -76,7 +76,7 @@ def plot(policy, logs, src, out):
     y = np.array(json.loads((REPO / f"results/{logs}/{policy}.json").read_text())["scores"])
     m = json.loads((REPO / f"results/figures/same_start_{policy}.json").read_text())
     F = np.load(src)["frames"]
-    fig = plt.figure(figsize=(PAGE, 2.35))
+    fig = plt.figure(figsize=(PAGE, 2.0))
     gs = fig.add_gridspec(1, 2, width_ratios=(4.55, 1.75), wspace=0.1)
     g = gs[0].subgridspec(2, 4, wspace=0.03, hspace=0.05)
     for i in range(2):

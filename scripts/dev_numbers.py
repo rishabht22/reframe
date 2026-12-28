@@ -85,7 +85,7 @@ def main():
             cells += [f(p, np.mean([a["level"] for a in q])) + ("" if all(a["stable"] for a in q) else r"$^\dagger$"), f"{np.mean([a['ratio'] for a in q]):.2f}"] if q else ["--", "--"]
         L.append(" & ".join([v, *cells]) + r" \\")
     head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{t}}}" for t, _ in POLICIES.values())
-    (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", " & " + head + r" \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Average" * 3 + r" \\", r"\midrule", *L[:1], r"\midrule", *L[1:], r"\bottomrule", r"\end{tabular}"]) + "\n")
+    (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", " & " + head + r" \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Avg." * 3 + r" \\", r"\midrule", *L[:1], r"\midrule", *L[1:], r"\bottomrule", r"\end{tabular}"]) + "\n")
     print((ROOT / "paper/dev_numbers.tex").read_text(), (ROOT / "paper/tables/ablations.tex").read_text(), [round(v, 2) for v in shares()])
 
 

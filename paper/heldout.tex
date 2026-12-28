@@ -3,11 +3,11 @@
 \caption{Held-out robot policies: success rate (\%) and return (Walker2d, HalfCheetah), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. PPO and our algorithm are trained with at most 1.0M simulator steps. Less noise: the frozen policy with its noise scaled by 0.7 or 0.5, without learning. Best mean in bold.}
 \label{tab:main}
 \small
-\input{tables/heldout}
+\IfFileExists{tables/heldout.tex}{\input{tables/heldout}}{\fbox{\parbox[c][11em][c]{0.95\textwidth}{\centering\pending{table of the 14 held-out policies, written by scripts/y14\_table.py}}}}
 \end{table*}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/curves.pdf}
+\IfFileExists{figures/curves.pdf}{\includegraphics[width=\textwidth]{figures/curves.pdf}}{\fbox{\parbox[c][9em][c]{0.95\textwidth}{\centering\pending{learning curves, drawn by scripts/curves.py}}}}
 \caption{Learning curves of our algorithm and the published curves of DSRL and DPPO \citep{wagenmaker2025dsrl} for the six checkpoints that both studies use; the first three are held-out. Thin lines: seeds. Following the published curves, every episode counts with its full time limit.}
 \label{fig:curves}
 \end{figure*}
@@ -17,6 +17,12 @@ We run the algorithm with unchanged settings on all 14 held-out policies, with t
 
 \textbf{Comparison with published results.} \pending{three sentences on Figure~\ref{fig:curves}}
 
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/heldout.pdf}{\includegraphics[width=\columnwidth]{figures/heldout.pdf}}{\fbox{\parbox[c][10em][c]{0.9\columnwidth}{\centering\pending{figure drawn by scripts/figures/heldout.py}}}}
+\caption{Held-out robot policies. Left: efficiency of the frozen policy, measured before training, and the share of its failures that our algorithm removes. Right: predicted and measured gain of every step; open markers are steps of more than 30 nats, numbers give predictions beyond the axis.}
+\label{fig:known}
+\end{figure}
 \textbf{Every step is predicted.} The \HeldSteps{} steps of all runs were predicted before the next rollouts were collected. Predicted and measured gains correlate at \HeldCorrelation, with a slope of \HeldSlope. On \HeldStable{} of 14 policies, the last four iterations are as good as the best four (within 5 points or 5\%).
 
 \textbf{Which policies are worth steering?} The efficiency of the \emph{frozen} policy, measured before any training (Section~\ref{sec:potential}), tells how much the algorithm will achieve. Over the twelve manipulation policies, it has a rank correlation of \HeldKnown{} with the share of the failures that our algorithm removes in the end (Figure~\ref{fig:known}). \pending{one sentence with the two extremes}
