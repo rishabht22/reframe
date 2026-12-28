@@ -4,13 +4,14 @@
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Variant & Final & Average & Final & Average & Final & Average \\
 \midrule
-Final algorithm & 98.5 & 2.09 & 81.8 & 1.55 & 2{,}852 & 2.21 \\
+Final algorithm & 96.8 & 2.06 & 91.6 & 1.76 & 2{,}947 & 2.27 \\
 \midrule
-No pull back & 98.8 & 2.07 & 71.2$^\dagger$ & 1.48 & 2{,}856 & 2.23 \\
+Fixed steps of 12 nats & -- & -- & -- & -- & -- & -- \\
+Full steps ($\lambda=1/b$) & -- & -- & -- & -- & -- & -- \\
+No KL cost to $p_0$ & -- & -- & -- & -- & -- & -- \\
 No undoing & -- & -- & -- & -- & -- & -- \\
-Fixed step size & -- & -- & -- & -- & -- & -- \\
-Shift of the noise only & -- & -- & -- & -- & -- & -- \\
-Selection only & -- & -- & -- & -- & -- & -- \\
-Newest rollouts only & -- & -- & -- & -- & -- & -- \\
+Proposals from $p_0$ & -- & -- & -- & -- & -- & -- \\
+Regression critic & 98.5 & 2.09 & 81.8 & 1.55 & 2{,}852 & 2.21 \\
+Short critic training & 98.1 & 2.06 & 90.2 & 1.69 & 3{,}026 & 2.25 \\
 \bottomrule
 \end{tabular}

@@ -1,0 +1,46 @@
+{
+ "name": "x60_step_response",
+ "stage": "exploratory",
+ "algorithm": "steer",
+ "per_r2": 5000,
+ "seed": 352,
+ "run": "artifacts/phase3/x56_final/{policy}__final__s351",
+ "points": [
+  [
+   "can_dppo_e5000",
+   0
+  ],
+  [
+   "hopper",
+   2
+  ],
+  [
+   "square_dsrl_td100_e3000",
+   0
+  ],
+  [
+   "can_dppo_e5000",
+   1
+  ],
+  [
+   "hopper",
+   0
+  ],
+  [
+   "square_dsrl_td100_e3000",
+   1
+  ]
+ ],
+ "nats": [
+  0,
+  3,
+  12,
+  50,
+  200
+ ],
+ "rollouts": {
+  "can_dppo_e5000": 400,
+  "square_dsrl_td100_e3000": 400,
+  "hopper": 200
+ }
+}

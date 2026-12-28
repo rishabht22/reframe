@@ -3,7 +3,7 @@
 
     python scripts/dev_numbers.py        # paper/dev_numbers.tex, paper/tables/ablations.tex and the entries of claim_manifest.json
 
-Complete runs: the final algorithm (X47 `pull`, seed 351; X49 `final`, seed 352) and its ablations (X47 `law`, X49).  Step size: the six measurements of X40.
+Complete runs: the final algorithm (the stage named in configs/phase3/y16_ours.json, seeds 351 and 352), its ablations (X59), and its forerunners with the critic of version 4 (X47 `pull`) and with less training (X53).  Step size: the measurements of X60, or of X40 as long as X60 does not exist.
 """
 import json
 import sys
@@ -18,15 +18,17 @@ from curves import curve, summary  # noqa: E402
 from step_response import chosen  # noqa: E402
 
 POLICIES = {"can_dppo_e5000": ("Can e5000", "Can"), "square_dsrl_td100_e3000": ("Square td100", "Square"), "hopper": ("Hopper", "Hopper")}
-VARIANTS = {"Final algorithm": ("x47_newest/{}__pull__s351", "x49_ablations/{}__final__s352"), "No pull back": ("x47_newest/{}__law__s351",), "No undoing": ("x49_ablations/{}__no_undo__s351",), "Fixed step size": ("x49_ablations/{}__fixed__s351",),
-            "Shift of the noise only": ("x49_ablations/{}__shift__s351",), "Selection only": ("x49_ablations/{}__selection__s351",), "Newest rollouts only": ("x49_ablations/{}__newest__s351",)}
+STAGE = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["variant"].split("/")[0]
+VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Fixed steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps ($\\lambda=1/b$)": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
+            "No undoing": ("x59_ablations/{}__noundo__s351",), "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short critic training": ("x53_td/{}__td__s351",)}
+STEPS = "results/x60_step_response" if (ROOT / "results/x60_step_response").exists() else "results/x40_step_response"
 BUDGET = 1e6
 
 
 def shares(per_r2=5000):
-    """For every measurement of X40: the gain at the budget of our rule (linear between the measured sizes on the scale log(1 + nats)), divided by the largest measured gain."""
+    """For every measurement of X60: the gain at the budget of our rule (linear between the measured sizes on the scale log(1 + nats)), divided by the largest measured gain."""
     out = []
-    for f in sorted((ROOT / "results/x40_step_response").glob("*.json")):
+    for f in sorted((ROOT / STEPS).glob("*.json")):
         d = json.loads(f.read_text())
         x = np.log1p([float(v) for v in d["results"]])
         y = np.array([v["score"] for v in d["results"].values()])
@@ -41,8 +43,8 @@ def sharper(files):
 
 
 def first_step(policy):
-    """X40, first iteration: the tested size with the best score, and the scores (percent or return) of no step and of the largest step."""
-    q = json.loads((ROOT / f"results/x40_step_response/{policy}__q0.json").read_text())["results"]
+    """First iteration: the tested size with the best score, and the scores (percent or return) of no step and of the largest step."""
+    q = json.loads((ROOT / f"{STEPS}/{policy}__q0.json").read_text())["results"]
     return max(q, key=lambda k: q[k]["score"]), q["0"]["score"], q[max(q, key=float)]["score"]
 
 
@@ -55,7 +57,7 @@ def describe(r):
 
 
 def main():
-    N, C = dict(StepRuleShare=f"{100 * np.mean(shares()):.0f}"), [("StepRuleShare", "gain at the step size of our rule, percent of the best measured gain, mean of six measurements", "results/x40_step_response/")]
+    N, C = dict(StepRuleShare=f"{100 * np.mean(shares()):.0f}"), [("StepRuleShare", "gain at the step size of our rule, percent of the best measured gain, mean over the measurements", STEPS + "/")]
     R = {}
     for v, files in VARIANTS.items():
         for p in POLICIES:
@@ -72,7 +74,7 @@ def main():
     for p in ("can_dppo_e5000", "hopper"):
         short, (size, none, most) = POLICIES[p][1], first_step(p)
         N |= {f"FirstBest{short}": size, f"FirstNone{short}": f(p, none), f"FirstMost{short}": f(p, most)}
-        C += [(f"First{k}{short}", f"X40, first step on {p}: {t}", f"results/x40_step_response/{p}__q0.json") for k, t in {"Best": "best of the four tested KL budgets", "None": "score without a step", "Most": "score at 200 nats"}.items()]
+        C += [(f"First{k}{short}", f"first step on {p}: {t}", f"{STEPS}/{p}__q0.json") for k, t in {"Best": "best of the four tested KL budgets", "None": "score without a step", "Most": "score at 200 nats"}.items()]
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
     register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
     L = []
