@@ -5,6 +5,7 @@
 
 The configuration: {"name", "reference": {"seed", "rollouts"}, "policies": [...], "methods": {name: {"kind", "file": path pattern with {policy} and {seed}, "seeds": [...]}}}.
 kind: "frozen" (no file), "scaled" (the frozen policy with noise of size "scale"), "steering" (a controller file of scripts/iterate.py, optionally with noise of size "scale"), "ppo" (scripts/train_matrix.py), "dsrl" (scripts/dsrl_matrix.py).
+"stages": {policy: stage} fills {stage} in the pattern ("" for all others), "policies": the only policies of a method.
 "within": m makes a "steering" method use the controller that the run had after at most m simulator steps ("file" is then the folder of the run).
 Results: results/<name>/<policy>__<method>[__s<seed>].json with the outcome of every rollout.  Finished ones are skipped, missing controllers are reported.
 """
@@ -71,9 +72,12 @@ def main():
     for p in a.policies or cfg["policies"]:
         for m in a.methods or cfg["methods"]:
             s = cfg["methods"][m]
+            if p not in s.get("policies", [p]):
+                continue
+            stage = s.get("stages", {}).get(p, s.get("stages", {}).get(""))
             for seed in s.get("seeds", [None]):
                 name = f"{p}__{m}" + (f"__s{seed}" if seed is not None else "")
-                out, file = ROOT / "results" / cfg["name"] / f"{name}.json", ROOT / s["file"].format(policy=p, seed=seed) if "file" in s else None
+                out, file = ROOT / "results" / cfg["name"] / f"{name}.json", ROOT / s["file"].format(policy=p, seed=seed, stage=stage) if "file" in s else None
                 if out.exists():
                     continue
                 if file is not None and not file.exists():

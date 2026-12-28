@@ -1,0 +1,111 @@
+{
+ "name": "y16_final",
+ "stage": "confirmatory",
+ "reference": {
+  "seed": 46000,
+  "rollouts": 1024
+ },
+ "policies": [
+  "lift_dppo_e5000",
+  "can_ph_h1",
+  "can_mh_h1",
+  "walker2d",
+  "halfcheetah",
+  "lift_dppo_e8000",
+  "can_unet",
+  "square_dppo_td20_e8000",
+  "square_unet",
+  "lift_unet",
+  "square_mh_h1",
+  "square_ph_h1",
+  "transport_unet",
+  "transport_mlp"
+ ],
+ "methods": {
+  "frozen": {
+   "kind": "frozen"
+  },
+  "noise0.7": {
+   "kind": "scaled",
+   "scale": 0.7
+  },
+  "noise0.5": {
+   "kind": "scaled",
+   "scale": 0.5
+  },
+  "ours": {
+   "kind": "steering",
+   "file": "artifacts/phase3/y16_ours/{policy}__ours__s{seed}",
+   "within": 1000000,
+   "seeds": [
+    450,
+    451,
+    452
+   ]
+  },
+  "ours_end": {
+   "kind": "steering",
+   "file": "artifacts/phase3/y16_ours/{policy}__ours__s{seed}/controller_final.pt",
+   "seeds": [
+    450,
+    451,
+    452
+   ]
+  },
+  "usual": {
+   "kind": "ppo",
+   "file": "artifacts/phase3/{stage}/{policy}__usual__full__s{seed}.pt",
+   "stages": {
+    "lift_unet": "y16_ppo",
+    "square_mh_h1": "y16_ppo",
+    "square_ph_h1": "y16_ppo",
+    "transport_unet": "y16_ppo",
+    "transport_mlp": "y16_ppo",
+    "": "y14_ppo"
+   },
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "large": {
+   "kind": "ppo",
+   "file": "artifacts/phase3/{stage}/{policy}__large__full__s{seed}.pt",
+   "stages": {
+    "lift_unet": "y16_ppo",
+    "square_mh_h1": "y16_ppo",
+    "square_ph_h1": "y16_ppo",
+    "transport_unet": "y16_ppo",
+    "transport_mlp": "y16_ppo",
+    "": "y14_ppo"
+   },
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "version4": {
+   "kind": "steering",
+   "file": "artifacts/phase3/y14_ours/{policy}__ours__s{seed}",
+   "within": 1000000,
+   "seeds": [
+    430,
+    431,
+    432
+   ],
+   "policies": [
+    "lift_dppo_e5000",
+    "can_ph_h1",
+    "can_mh_h1",
+    "walker2d",
+    "halfcheetah",
+    "lift_dppo_e8000",
+    "can_unet",
+    "square_dppo_td20_e8000",
+    "square_unet"
+   ]
+  }
+ }
+}
