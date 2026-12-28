@@ -2,7 +2,7 @@
 """Stage Y15: the final algorithm and PPO on the released policies that see through a camera (D-071).
 
     python scripts/stage_y15.py lengths  # results/y15_lengths.json: decisions per episode of the frozen policies, 64 rollouts each; the KL limit of the PPO variant "large" needs them
-    python scripts/stage_y15.py ours     # configs/phase3/y15_ours.json: exactly the settings of configs/phase3/y14_ours.json
+    python scripts/stage_y15.py ours     # configs/phase3/y15_ours.json: exactly the settings of configs/phase3/y16_ours.json (version 5, D-075; run with scripts/steer.py)
     python scripts/stage_y15.py ppo      # configs/phase3/y15_ppo.json: both variants of Y14
     python scripts/stage_y15.py final    # configs/phase3/y15_final.json: all final controllers on the same 1,024 new initial states (scripts/final.py)
     python scripts/stage_y15.py judge    # results/y15.json
@@ -38,7 +38,7 @@ def lengths():
 
 
 def ours():
-    return read("configs/phase3/y14_ours.json") | dict(name="y15_ours", seeds=list(SEEDS), policies=list(POLICIES), reference=dict(seed=45000, rollouts=1024))
+    return read("configs/phase3/y16_ours.json") | dict(name="y15_ours", seeds=list(SEEDS), policies=list(POLICIES), reference=dict(seed=45000, rollouts=1024))
 
 
 def ppo():

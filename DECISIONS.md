@@ -949,3 +949,33 @@ Entries above this line belong to the first phase and are not edited. They bind 
   choice, because they are about the algorithm that the paper proposes.
 - Status: active
 
+
+## D-075: the final algorithm (version 5), and its test on all 14 held-out policies (Y16, H23 to H27)
+
+- Date: 2026-12-28, 18:21 UTC.
+- **Final algorithm:** the version of X56, chosen by the rule registered with X58: criterion 2.0325, stable on Hopper, Square td100 and Can e5000 (X53 2.001, version 4 1.947). X58, whose critic had won the benchmark, would have needed at least 2.0225. Its last
+  two runs still had 0.07 and 0.11 million steps to go when this was written, and with a success rate of 100% from there on it would reach 2.0219 (Hopper 2.234, Square td100 at most 1.767, Can e5000 at most 2.065). The two runs finish and are reported. **My prediction that the winner of the
+  benchmark would also win the complete runs (55%) was wrong.** One run per robot cannot separate the two: X58 is ahead on Hopper at the end (3,020 against 2,947) and behind on Square on the way. The benchmark does separate both from the critic of version 4 and from short training.
+- In short: 32 action chunks per decision, drawn around a learned mean and chosen by a critic; 64,000 simulator steps per iteration; the critic is three networks, trained by temporal differences on all rollouts with next actions of the present
+  controller; the efficiency of the direction Q - bL is measured on the newest rollouts before the critic learns from them; it sets the KL budget of the step (constant 5,000, never more than what already predicts certain success); a step that measurably
+  lowers the score is undone. Discount and trace count simulator steps, not decisions.
+- **Nothing is changed any more for the held-out policies.** All settings are the same for every robot. If something fails, it is reported as a failure.
+- **Y16:** all 14 held-out policies, seeds 450, 451 and 452, 1.0 million simulator steps for each run (`configs/phase3/y16_ours.json`). PPO in the two variants of Y14 with the same number of steps: the runs of Y14 for its nine policies, and new ones for the other five
+  (seeds 430 to 432, `configs/phase3/y16_ppo.json`). All final controllers, the frozen policy, the frozen policy with noise scales 0.7 and 0.5, and version 4 on its nine policies are scored on the same 1,024 new initial states (seed 46000,
+  `configs/phase3/y16_final.json`). Rules in `scripts/judge_y14.py y16`, written before any run:
+  - **H23:** our final score minus that of the better PPO variant (chosen per policy, in favor of PPO), in standard deviations of the frozen outcome and averaged over the 14 policies: the 95% interval over policies lies above zero. Expected: 93%.
+  - **H24:** no policy ends below the frozen policy by more than two standard errors, and at least ten of 14 end above it by more than two. Expected: 80%.
+  - **H25:** over all steps, predicted and measured gains correlate at 0.6 or more, with a slope between 0.6 and 1.4. Expected: 70%. (Seen on the development policies: 53 steps of X53, X56 and X58, correlation 0.70, slope 0.92.) The range is stricter than that of H18 (0.3 to 1.0), because the
+    efficiency is now measured on rollouts from which the critic has not learned.
+  - **H26:** on at least twelve of 14 policies the mean of the last four iterations is within 5 points of success or 5% of return of the best four in a row. Expected: 80%.
+  - **H27:** over the twelve manipulation policies, the efficiency of the frozen policy as in H20 (Y2, the larger value of the critic on actions and the mean shift) and the share of the failures removed have a rank correlation of at least 0.503, the one-sided 5% value.
+    Expected: 60%. The new critic finds more signal than the critics of Y2, so policies with a measured efficiency near zero, such as Lift U-Net and Square td20, may improve a lot.
+- **What is known about these policies.** Nine of them are not new: the frozen scores, version 1 (Y7), and version 4 with seed 430 on five of them (Y14: Lift e5000 99.6%, Can ph 97.9%, Can mh 66.7%, Walker2d 3,487, HalfCheetah 4,225 at the end), PPO with seed 430 on
+  Lift e5000, Lift e8000, Can ph, Can mh, Walker2d and HalfCheetah, and the published curves of DSRL and DPPO on three. The search for a better critic was motivated by these results (D-074). On the other five (Lift U-Net, Square mh, Square ph, Transport U-Net, Transport MLP) only the frozen policy and
+  single small steps (Y2) and short PPO runs (0.2 million steps, all but Lift U-Net and Transport) were ever run. All settings of version 5 come from recordings and runs of the four development policies. The results are reported for all 14 policies and separately for the five.
+- Expected final scores: Lift e5000 99.5%, Lift e8000 99.8%, Lift U-Net 99%, Can ph 98.5%, Can mh 90%, Can U-Net 94%, Square td20 60%, Square U-Net 60%, Square mh 40%, Square ph 20%, Transport U-Net 20%, Transport MLP 4%, Walker2d 3,900, HalfCheetah 4,500.
+- The runs go in the order of the seeds, so that an early end would still leave complete seeds.
+- **Y15 is amended before any run of our algorithm on a camera policy:** it uses version 5 with exactly the settings of Y16 instead of version 4. H21 and H22, the seeds (440 to 442), the scoring seed and the PPO runs stay as registered in D-071. H22 keeps its range of 0.3 to 1.0,
+  although version 5 has a slope near one on the development policies; a slope above 1.0 would count as a failure of H22.
+- **Y14** is completed as registered with version 4 at the end of the queue. **X49** (ablations of version 4) is dropped: one run had started (`no_undo` on Hopper) and was stopped unfinished; it has no result. The ablations of version 5 are X59.
+- Status: active

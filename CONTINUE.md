@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-28, 09:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-28, 18:21 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-074) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-075) - read this part first
 
 **Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
 use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
@@ -27,9 +27,10 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - **Y14 (running): the final algorithm and PPO (two variants) on the nine held-out policies, seeds 430 to 432, 1.0 million steps each; H16 to H20 (D-069, D-070).** Rules in `scripts/judge_y14.py`, table and numbers in `scripts/y14_table.py`, figure in
   `scripts/figures/heldout.py`, learning curves with `scripts/curves.py configs/phase3/fig_curves.json`, text in `paper/heldout.tex` (replaces the content of the section on held-out policies in `paper/draft.tex` when the results are there).
 - **Y15 (after the first seed of Y14): the same on three policies that see through a camera, seeds 440 to 442; H21, H22 (D-071).** `scripts/stage_y15.py`. It replaces Y13, which never ran.
-- **Version 5 in development (D-074, 28 Dec): the same iterative steering with a bootstrapped critic** (`reframe/luck/td.py`, `scripts/steer.py`). Reason: DSRL's published curves end higher than version 4, and on recorded rollouts a bootstrapped critic predicts
-  about twice as much (X52). X53 (seed 351, development policies): Hopper about 3,030 (version 4: 2,860), Square td100 87 to 90% (83%), Can e5000 98% (98%). X54 and X55 compare critic designs on new rollouts of five recorded controllers (`scripts/critic_bench.py`): more
-  gradient steps help everywhere. If version 5 is chosen by the rule of X47, it is frozen and gets its own registered test on the held-out policies (Y16, seeds 450 to 452); Y14 of version 4 is completed at the end of the queue, and both are reported.
+- **Version 5 is the final algorithm (D-075, 28 Dec, 18:21 UTC): the same iterative steering with a critic trained by temporal differences** (`reframe/luck/td.py`, `scripts/steer.py`, settings of X56). Development runs: Can e5000 45 to 97%, Can e8000 76 to
+  98.5%, Square td100 46 to 92%, Hopper 1,177 to 2,947 within one million steps. The critic was compared with 20 others on recorded rollouts first (X54, X55, X57; `scripts/critic_table.py`).
+- **Y16 (running): version 5 on all 14 held-out policies, seeds 450 to 452; H23 to H27.** `scripts/stage_y16.py`, `scripts/judge_y14.py y16`. PPO on the five additional policies: `configs/phase3/y16_ppo.json`. Then X59 (ablations), X60 (step sizes), version 5 with
+  seed 352 on the development policies, Y15 (camera policies, version 5), and the rest of Y14 (version 4). Then `scripts/final.py configs/phase3/y16_final.json`, `scripts/judge_y14.py y16`, `scripts/y14_table.py`, `scripts/dev_numbers.py`, `scripts/figures/heldout.py`.
 - X50: controllers trained in the fast simulator get the same results in the original robosuite (Lift, Can ph, Can mh). D-073: in comparisons with PPO the controller is chosen within a strict limit of 1.0 million steps.
 - **X49 (in between): ablations on the development policies, seeds 351 and 352.** `configs/phase3/x49_ablations.json`; the table is written by `scripts/dev_numbers.py`.
 - Version 1 is finished: Y10 stopped after two of six policies, Y11 stopped, Y12 withdrawn (D-072); H12 and H13 are undecided.

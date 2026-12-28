@@ -238,7 +238,15 @@
   "stable": true
  },
  "x58": {
-  "policies": {},
+  "policies": {
+   "hopper": {
+    "ratio": 2.234490450153738,
+    "covered": 1.0,
+    "last": 3019.6150981204923,
+    "best": 3036.706381898867,
+    "stable": true
+   }
+  },
   "complete": false,
   "criterion": null,
   "stable": null

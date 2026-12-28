@@ -231,3 +231,7 @@ The final algorithm is frozen. Its test on the nine held-out policies of Y7 with
 ### Addition of 28 December, 03:57 UTC (D-073)
 
 In Y14 and Y15, "1.0 million simulator steps" is a strict limit for the controller that is compared: ours is the one chosen at the last iteration boundary before the limit. The controller at the end of a run (up to 1.13 million steps) is scored too and reported as secondary.
+
+### Addition of 28 December, 18:21 UTC (D-075)
+
+The final algorithm is now version 5, with a critic trained by temporal differences. Its test (Y16) covers all 14 held-out policies with 1.0 million simulator steps, seeds 450 to 452, scoring seed 46000. **H23**, better than the better of two PPO variants with the same number of steps, averaged over the policies; **H24**, no policy worse than the frozen one and at least ten of 14 better; **H25**, the efficiency law predicts the steps (correlation at least 0.6, slope 0.6 to 1.4); **H26**, stable on at least twelve of 14; **H27**, the efficiency of the frozen policy ranks the manipulation policies by the share of failures removed (rank correlation at least 0.503). Nine of the 14 policies had been used with earlier versions, five had not. Rules, expectations and what was known are in D-075. Y15 uses version 5 as well. Y14 is completed with version 4.

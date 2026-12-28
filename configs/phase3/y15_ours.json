@@ -1,7 +1,7 @@
 {
  "name": "y15_ours",
  "stage": "confirmatory",
- "variant": "pull",
+ "variant": "x56_final/final",
  "seeds": [
   440,
   441,
@@ -13,34 +13,27 @@
   "square_img"
  ],
  "common": {
-  "method": "select",
   "rollouts": 256,
   "steps": 64000,
   "iterations": 40,
-  "folds": 4,
-  "nats": 3,
+  "nats": 1000,
   "total": 1000000,
-  "first_steps": 102400
- },
- "reference": {
-  "seed": 45000,
-  "rollouts": 1024
+  "first_steps": 102400,
+  "per_r2": 5000,
+  "certain": true
  },
  "settings": {
   "ours": {
    "learner": {
-    "shift": true,
-    "value_knows": true,
-    "mix": true
-   },
-   "nats": 1000,
-   "per_r2": 5000,
-   "pool": 1,
-   "precise": true,
-   "certain": true,
-   "undo": true,
-   "fade": true,
-   "along": true
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   }
   }
+ },
+ "reference": {
+  "seed": 45000,
+  "rollouts": 1024
  }
 }

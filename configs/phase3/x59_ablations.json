@@ -1,0 +1,70 @@
+{
+ "name": "x59_ablations",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e5000"
+ ],
+ "common": {
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 40,
+  "nats": 1000,
+  "total": 1000000,
+  "first_steps": 102400,
+  "per_r2": 5000,
+  "certain": true
+ },
+ "settings": {
+  "fixed": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "fixed": 12
+  },
+  "full": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "fixed": 1000000000.0
+  },
+  "nopull": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "pull": false
+  },
+  "noshift": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "shift": false
+  },
+  "noundo": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "undo": false
+  }
+ },
+ "variant": "x56_final"
+}
