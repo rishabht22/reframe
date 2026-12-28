@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Numbers and the ablation table of the development policies for the paper.
+
+    python scripts/dev_numbers.py        # paper/dev_numbers.tex and paper/tables/ablations.tex
+
+Complete runs: the final algorithm (X47 `pull`, seed 351; X49 `final`, seed 352) and its ablations (X47 `law`, X49).  Step size: the six measurements of X40.
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "scripts/figures")]
+import numpy as np  # noqa: E402
+from choose import stability  # noqa: E402
+from curves import curve, summary  # noqa: E402
+from step_response import chosen  # noqa: E402
+
+POLICIES = {"can_dppo_e5000": ("Can e5000", "Can"), "square_dsrl_td100_e3000": ("Square td100", "Square"), "hopper": ("Hopper", "Hopper")}
+VARIANTS = {"Final algorithm": ("x47_newest/{}__pull__s351", "x49_ablations/{}__final__s352"), "No pull back": ("x47_newest/{}__law__s351",), "No undoing": ("x49_ablations/{}__no_undo__s351",), "Fixed step size": ("x49_ablations/{}__fixed__s351",),
+            "Shift of the noise only": ("x49_ablations/{}__shift__s351",), "Selection only": ("x49_ablations/{}__selection__s351",), "Newest rollouts only": ("x49_ablations/{}__newest__s351",)}
+BUDGET = 1e6
+
+
+def shares(per_r2=5000):
+    """For every measurement of X40: the gain at the budget of our rule (linear between the measured sizes on the scale log(1 + nats)), divided by the largest measured gain."""
+    out = []
+    for f in sorted((ROOT / "results/x40_step_response").glob("*.json")):
+        d = json.loads(f.read_text())
+        x = np.log1p([float(v) for v in d["results"]])
+        y = np.array([v["score"] for v in d["results"].values()])
+        out.append(float((np.interp(np.log1p(chosen(d, per_r2)), x, y) - y[0]) / (y.max() - y[0])))
+    return out
+
+
+def describe(r):
+    """One run: start, mean of the last four iterations, steps until 95% of that improvement was reached first, average over the budget divided by the start."""
+    x, y, _ = curve(r, "iterations")
+    level = float(y[-4:].mean())
+    q = summary(x, y, BUDGET)
+    return dict(start=float(y[0]), level=level, steps=float(x[np.argmax(y >= y[0] + 0.95 * (level - y[0]))]), ratio=q["average"] / y[0], covered=q["covered"], stable=stability(y, r["history"][0]["binary"])["stable"])
+
+
+def main():
+    N = dict(StepRuleShare=f"{100 * np.mean(shares()):.0f}")
+    R = {}
+    for v, files in VARIANTS.items():
+        for p in POLICIES:
+            F = [ROOT / "results" / (f.format(p) + ".json") for f in files]
+            R[v, p] = [describe(json.loads(f.read_text())) for f in F if f.exists()]
+    f = lambda p, v: f"{v:,.0f}".replace(",", "{,}") if p == "hopper" else f"{100 * v:.1f}"  # noqa: E731
+    for p, (_, short) in POLICIES.items():
+        q = R["Final algorithm", p]
+        N |= {f"Dev{short}{k}": t for k, t in dict(From=f(p, np.mean([a["start"] for a in q])), Level=f(p, np.mean([a["level"] for a in q])), Steps=f"{np.mean([a['steps'] for a in q]) / 1e6:.2f}", Runs=str(len(q))).items()}
+    (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
+    L = []
+    for v in VARIANTS:
+        cells = []
+        for p in POLICIES:
+            q = R[v, p]
+            cells += [f(p, np.mean([a["level"] for a in q])) + ("" if all(a["stable"] for a in q) else r"$^\dagger$"), f"{np.mean([a['ratio'] for a in q]):.2f}"] if q else ["--", "--"]
+        L.append(" & ".join([v, *cells]) + r" \\")
+    head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{t}}}" for t, _ in POLICIES.values())
+    (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", " & " + head + r" \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Average" * 3 + r" \\", r"\midrule", *L[:1], r"\midrule", *L[1:], r"\bottomrule", r"\end{tabular}"]) + "\n")
+    print((ROOT / "paper/dev_numbers.tex").read_text(), (ROOT / "paper/tables/ablations.tex").read_text(), [round(v, 2) for v in shares()])
+
+
+if __name__ == "__main__":
+    main()

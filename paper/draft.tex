@@ -5,7 +5,7 @@
 \usepackage{icml2027}                                   % official style; anonymous unless the option "accepted" is given
 \usepackage{amsmath,amssymb,amsthm}
 \newtheorem{proposition}{Proposition}
-\input{draft_numbers}                                   % written by scripts/draft.py
+\input{dev_numbers}                                     % written by scripts/dev_numbers.py
 \input{numbers}                                         % every number of the text, written by scripts/paper_numbers.py
 % Marks text that waits for the authors. The paper is not finished while any of these remain.
 \newcommand{\pending}[1]{\textcolor{red}{[Pending: #1]}}
@@ -249,7 +249,7 @@ Lift e5000, the policy with the highest efficiency, contributes much of the corr
 \caption{Gain of one step as a function of its KL budget, for the critic of the first iteration and that of a later one, on three development policies. All step sizes of a panel run from the same initial states with the same noise. Dashed: prediction of Equation~\ref{eq:gain}. Arrows: step size of our rule.}
 \label{fig:step}
 \end{figure*}
-We answer this question on the policies that we used for development. For two iterations on each robot we take the learned critic and apply it with budgets between 0 and 200 nats (Figure~\ref{fig:step}). Small steps follow the predicted square-root curve, at a somewhat smaller gain. Larger steps add little, and on Can a step of 200 nats destroys most of the gain. The best size differs by an order of magnitude between robots: 12 nats for the first step on Can, 200 on Hopper. No fixed step size suits all of them. The rule of Equation~\ref{eq:step} with one common constant reaches \pending{91\%} of the best measured gain on average.
+We answer this question on the policies that we used for development. For two iterations on each robot we take the learned critic and apply it with budgets between 0 and 200 nats (Figure~\ref{fig:step}). Small steps follow the predicted square-root curve, at a somewhat smaller gain. Larger steps add little, and on Can a step of 200 nats destroys most of the gain. The best size differs by an order of magnitude between robots: 12 nats for the first step on Can, 200 on Hopper. No fixed step size suits all of them. The rule of Equation~\ref{eq:step} with one common constant reaches \StepRuleShare\% of the best measured gain on average.
 
 \begin{figure*}[t]
 \centering
@@ -257,7 +257,15 @@ We answer this question on the policies that we used for development. For two it
 \caption{Iterative noise steering on three development policies. Top: measured score, and the score predicted before each step. Bottom: size of the step taken after each iteration; without a bar, the controller did not change.}
 \label{fig:trace}
 \end{figure*}
-\textbf{What the algorithm does on a robot.} Figure~\ref{fig:trace} shows complete runs. \pending{three sentences: Can, Square, Hopper with final numbers} On Hopper, the return rises within 0.35M simulator steps from 1{,}168 to about 2{,}860. The critic then no longer predicts the outcome, the rule stops changing the controller, and the return stays at that level for the remaining 0.65M steps. With steps of fixed size, the return falls again after such a phase \pending{ablation}.
+\textbf{What the algorithm does on a robot.} Figure~\ref{fig:trace} shows complete runs with 1.0M simulator steps. Success on Can rises from \DevCanFrom\% to \DevCanLevel\% (mean of the last four iterations) and is close to this level after \DevCanSteps M steps. Square rises from \DevSquareFrom\% to \DevSquareLevel\%, and the return of Hopper from \DevHopperFrom{} to \DevHopperLevel. As the robot improves, the critic predicts less of the outcome of new rollouts. The steps become small or stop, and the score stays at its level until the end of the run.
+
+\begin{table}[t]
+\centering
+\caption{Ablations on the development policies. Final: success (\%) or return, mean of the last four iterations of a run with 1.0M simulator steps. Average: score averaged over the whole run, divided by the score of the frozen policy. $^\dagger$: the last four iterations are more than 5 points or 5\% below the best four in a row. \pending{missing rows}}
+\label{tab:ablations}
+\footnotesize\setlength{\tabcolsep}{2.6pt}
+\input{tables/ablations}
+\end{table}
 
 \subsection{Held-Out Robot Policies}
 \label{sec:rounds}
