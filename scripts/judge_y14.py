@@ -9,6 +9,8 @@ All gains are in standard deviations of the frozen policy's outcome, so that suc
 H16  the final score of our algorithm minus that of the better PPO variant (better on average over its seeds, chosen per policy, in favor of PPO), averaged over the policies: interval above zero
 H17  no policy ends below the frozen policy by more than two standard errors, and at least seven of nine end above it by more than two
 H18  over all steps of all runs (iterations after which the controller changed), predicted and measured gains correlate at 0.6 or more, with a slope (through the origin, as in the rest of the paper) between 0.3 and 1.0
+H20  (D-070) known before training: over the seven manipulation policies, the efficiency of the frozen policy (Y2, 3,072 rollouts; the larger one of the critic on actions and the mean shift, because the final controller uses both) and
+     the share of the failures that our algorithm removes, (final - frozen) / (1 - frozen), have a rank correlation of at least 0.7
 H19  stable: on at least eight of nine policies the mean of the last four iterations is within 5 points of success or 5% of return of the best four in a row (seeds averaged)
 """
 import json
@@ -53,7 +55,19 @@ def stable(scores, binary, n=4):
     return bool(m[-1] >= m.max() - 0.05) if binary else bool(m[-1] >= 0.95 * m.max())
 
 
-def judge(final, runs):
+def ranks(v):
+    """1 for the smallest value; equal values share the average rank."""
+    v = np.asarray(v, float)
+    return np.array([(v < q).sum() + ((v == q).sum() + 1) / 2 for q in v])
+
+
+def before_training(C, r2):
+    """H20.  ``C``: from ``compare``; ``r2``: {policy: efficiency of the frozen policy} of the policies with a success rate."""
+    x, y = zip(*[(r2[p], (C[p]["ours"] - C[p]["frozen"]) / (1 - C[p]["frozen"])) for p in r2])
+    return dict(policies={p: dict(r2=a, share=b) for p, a, b in zip(r2, x, y)}, correlation=float(np.corrcoef(ranks(x), ranks(y))[0, 1]))
+
+
+def judge(final, runs, r2=None):
     C, P = compare(final), steps(runs)
     x, y = np.array([(q["predicted"], q["measured"]) for q in P]).T
     law = dict(n=len(P), correlation=float(np.corrcoef(x, y)[0, 1]), slope=float(x @ y / (x @ x)))
@@ -65,7 +79,10 @@ def judge(final, runs):
     ppo, gain = interval([c["beyond_ppo"] for c in C.values()]), interval([c["gain"] for c in C.values()])
     up, down = [[p for p, c in C.items() if s * c["gain"] > 2 * c["gain_se"]] for s in (1, -1)]
     passed = dict(H16=bool(ppo["ci"][0] > 0), H17=bool(not down and len(up) >= 7), H18=bool(law["correlation"] >= 0.6 and 0.3 <= law["slope"] <= 1.0), H19=bool(sum(S.values()) >= 8))
-    return dict(passed=passed, beyond_ppo=ppo, gain=gain, improved=up, worse=down, law=law, stable=S, by_policy=C, steps=P)
+    known = before_training(C, r2) if r2 else None
+    if known:
+        passed["H20"] = bool(known["correlation"] >= 0.7)
+    return dict(passed=passed, before_training=known, beyond_ppo=ppo, gain=gain, improved=up, worse=down, law=law, stable=S, by_policy=C, steps=P)
 
 
 def outcomes(r):
@@ -80,7 +97,8 @@ def main():
             files = sorted(folder.glob(f"{p}__{m}.json")) + sorted(folder.glob(f"{p}__{m}__s*.json"))
             if files:
                 final[p][m] = np.mean([outcomes(json.loads(f.read_text())) for f in files], 0)
-    out = judge(final, runs)
+    law = {p: json.loads((ROOT / f"results/y2_law/{p}.json").read_text()) for p in final}
+    out = judge(final, runs, {p: max(d["families"][f]["r2"] for f in ("action", "shift")) for p, d in law.items() if d["binary"]})
     (ROOT / "results/y14.json").write_text(json.dumps(out, indent=1))
     print(json.dumps({k: v for k, v in out.items() if k != "steps"}, indent=1))
 

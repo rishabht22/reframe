@@ -36,3 +36,12 @@ def test_judgement():
     final["3"]["ours"] = outcome(.3)
     out = judge(final, runs[:3] + [run("3", scores[::-1])] + runs[4:])
     assert not out["passed"]["H17"] and out["worse"] == ["3"] and out["passed"]["H19"]
+
+
+def test_efficiency_before_training_against_the_share_of_failures_removed():
+    from judge_y14 import before_training, ranks
+    assert list(ranks([3.0, 1.0, 3.0, 2.0])) == [3.5, 1.0, 3.5, 2.0]
+    C = dict(a=dict(frozen=0.5, ours=1.0), b=dict(frozen=0.9, ours=0.95), c=dict(frozen=0.2, ours=0.28))   # shares 1, 0.5, 0.1
+    q = before_training(C, dict(a=0.2, b=0.03, c=0.001))
+    assert abs(q["correlation"] - 1) < 1e-9 and abs(q["policies"]["b"]["share"] - 0.5) < 1e-9
+    assert abs(before_training(C, dict(a=0.001, b=0.03, c=0.2))["correlation"] + 1) < 1e-9

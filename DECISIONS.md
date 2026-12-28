@@ -887,3 +887,17 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - The runs go in the order of the seeds, our algorithm and PPO side by side, so that an early end would still leave complete seeds.
 - After Y14: ablations on the development policies, and the camera policies with the final algorithm.
 - Status: active
+
+## D-070: does the efficiency of the frozen policy tell how much steering will bring? (H20)
+
+- Date: 2026-12-28, 02:49 UTC.
+- Reason: the introduction of the paper starts from the sentence of the DSRL paper that there is no way "to quantify in advance how much improvement is possible with a given diffusion policy". H18 tests single steps. The question of a user is another one: is
+  this policy worth training a controller for? Y14 can answer it without additional runs.
+- **H20:** over the seven held-out manipulation policies, the efficiency measured on 3,072 rollouts of the frozen policy (Y2, `results/y2_law/`, the larger value of the critic on actions and the mean shift, because the final controller uses both) and the share of
+  the failures removed by the final algorithm, (final - frozen) / (1 - frozen), averaged over the seeds and measured on the 1,024 new initial states, have a Spearman correlation of at least 0.7. (With seven policies, 0.71 is significant at 5%, one-sided.)
+- The share of failures is used and not standard deviations, because the policies start between 31 and 93% and the best ones have little left to gain. Walker2d and HalfCheetah have no such limit and are reported beside it.
+- The efficiencies, all known since 26 December: Lift e5000 0.210, Lift e8000 0.031, Can ph 0.026, Can mh 0.020, Can U-Net 0.0039, Square U-Net 0.0029, Square td20 0.0002; Walker2d 0.021, HalfCheetah 0.010.
+- What was seen of Y14 before this entry: Lift e5000 with seed 430 up to 0.09 million steps (75.4, 95.3, 96.9%), nothing of the others. Version 1 on the same policies (Y7) removed 91, 94, 66, 49, 19, 0 and 7% of the failures in the order above, a rank correlation of
+  0.93. So H20 asks whether a relation that was found with version 1 holds for the final algorithm with new seeds; it was not a hypothesis then. H3, the same question for PPO, failed.
+- Expected: 85%.
+- Status: active
