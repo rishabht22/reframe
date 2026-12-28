@@ -2467,6 +2467,14 @@
    "status": "verified"
   },
   {
+   "id": "RunsBest",
+   "text": "score averaged over a complete run, divided by the score of the frozen policy, mean over Can e5000, Square td100 and Hopper",
+   "value": "2.01",
+   "source": "results/x58_final/can_dppo_e5000__final__s351.json, results/x58_final/square_dsrl_td100_e3000__final__s351.json, results/x58_final/hopper__final__s351.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
    "id": "SetHidden",
    "text": "units per layer of the critic",
    "value": "128",

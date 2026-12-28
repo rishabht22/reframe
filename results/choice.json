@@ -245,10 +245,24 @@
     "last": 3019.6150981204923,
     "best": 3036.706381898867,
     "stable": true
+   },
+   "square_dsrl_td100_e3000": {
+    "ratio": 1.7440770073958634,
+    "covered": 1.0,
+    "last": 0.9067396057551684,
+    "best": 0.9067396057551684,
+    "stable": true
+   },
+   "can_dppo_e5000": {
+    "ratio": 2.06127419860743,
+    "covered": 1.0,
+    "last": 0.9769190244193935,
+    "best": 0.9769190244193935,
+    "stable": true
    }
   },
-  "complete": false,
-  "criterion": null,
-  "stable": null
+  "complete": true,
+  "criterion": 2.013280552052344,
+  "stable": true
  }
 }
