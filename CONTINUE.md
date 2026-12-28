@@ -1,8 +1,8 @@
 # Where the work stands
 
-Updated 2026-12-27, 23:55 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-28, 03:48 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
-## Phase three (since 2026-12-25, D-055 to D-068) - read this part first
+## Phase three (since 2026-12-25, D-055 to D-072) - read this part first
 
 **Paper: "An Efficiency Law for Noise Steering of Pretrained Robot Diffusion Policies" (D-062, rewritten in D-063).** The success of a frozen robot policy varies with the initial state and with the noise the policy draws. Noise steering can only
 use the second part. Per nat of KL divergence it gains as much as its *efficiency*: the share of the outcome's variance that its critic predicts on held-out rollouts of the frozen policy. A steered policy is a frozen policy again, so
@@ -22,26 +22,26 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 - X36 to X44, all seed 351, in one line each. X36 (constant 480, average over four iterations): Square 88.9%, Can 98%. X39 (decision-wise efficiency `precise`, value function that knows the controller `value_knows`, constant 2,000): Can 98.3%,
   Hopper 2,791 then 2,536, Square 78.0 then 63.6%. X40 (gain against step size): a larger constant with the limit at certain success (`certain`) is best. X42: too far from the frozen policy hurts, halving the controller helps. X43 (`fade`): too
   strong a pull back, not chosen. X44: starting from the frozen policy with half noise leaves the critic nothing to learn on Hopper.
-- **X46 to X48 (running) are the last development step.** X46 `along5`: constant 5,000 (a nat must bring 1% of a standard deviation). X47: only the newest efficiency counts, one factor of the advantage estimate per network (`mix`), a step that
-  measurably lowers the score is undone (`undo`); `law` without and `pull` with the pull back. **`law` on Hopper: 2,863 after 0.35 million steps, then 2,832 to 2,901 until 1.0 million.** X48 `same`: as `law`, and the evidence of iterations
-  with the same controller is averaged. X45 (less noise for the finished controller) waits.
+- **The final algorithm is fixed (D-069): the variant `pull` of X47**, chosen by the registered rule (`scripts/choose.py`: criterion 1.947; `along5` 1.936, `law` 1.927 but unstable on Square, `same` 1.922). Can e5000 45 to 98.5%, Square td100 46 to 81.8%,
+  Hopper 1,168 to 2,852 within one million steps. X45: less noise for the finished controller does not help, so it is not included. Explained in plain words in `docs/phase3/GUIDE.md`.
+- **Y14 (running): the final algorithm and PPO (two variants) on the nine held-out policies, seeds 430 to 432, 1.0 million steps each; H16 to H20 (D-069, D-070).** Rules in `scripts/judge_y14.py`, table and numbers in `scripts/y14_table.py`, figure in
+  `scripts/figures/heldout.py`, learning curves with `scripts/curves.py configs/phase3/fig_curves.json`, text in `paper/heldout.tex` (replaces the content of the section on held-out policies in `paper/draft.tex` when the results are there).
+- **Y15 (after the first seed of Y14): the same on three policies that see through a camera, seeds 440 to 442; H21, H22 (D-071).** `scripts/stage_y15.py`. It replaces Y13, which never ran.
+- **X49 (in between): ablations on the development policies, seeds 351 and 352.** `configs/phase3/x49_ablations.json`; the table is written by `scripts/dev_numbers.py`.
+- Version 1 is finished: Y10 stopped after two of six policies, Y11 stopped, Y12 withdrawn (D-072); H12 and H13 are undecided.
 - Published curves of DSRL, DPPO and four more methods for six checkpoints that are identical to ours: `results/published/dsrl.json` (`scripts/published_curves.py`). They count 300 or 400 steps for every episode, so ours are counted the
   same way in comparisons (`limit` in `scripts/curves.py`).
 - Working draft of the new paper: `paper/draft.tex` (sent to the owner on 27 Dec, 15:47 UTC). `paper/main.tex` still describes version 1.
 - The DSRL baseline on Can was unfair: its training episodes ended at success, those of its authors do not. Corrected (`to_limit`); X34 repeats it on Can e5000 (seed 349): 54.5% after 0.15 million steps, close to the published curve; paused, resumes. On Hopper nothing changes (X28, resumes as job `x28_hopper_b`).
-- X22 (SAC variant of DSRL on Can e5000) paused: it stays below the frozen policy so far. X24 was stopped (reuse with a mean shift levels off at 84 to 86%).
-- Paused, all with version 1: Y10 (second seed, H12), Y11 (long PPO, second seed, stopped at 05:13 UTC), Y12 (PPO on three more policies, H13), Y13 (camera policies, H14 and H15; nothing has run).
+- X22 (SAC variant of DSRL on Can e5000) and X34 (DSRL-NA on Can e5000, 0.15 million steps) are paused. X24 was stopped.
 
 **Next action**
 
-1. Let X46 to X48 finish on Square td100, Hopper and Can e5000 and choose by the rule registered with X47 and X48 in `EXPERIMENTS.md`. Run X45 with the final controllers of the choice (record that change first).
-2. Freeze the algorithm (D-069), register H16 to H19 and stage Y14 (`scripts/stage_y14.py` writes the configurations, `scripts/judge_y14.py` contains the rules): nine held-out policies, seeds 430 to 432, 1.0 million simulator steps, our method and PPO
-   in two variants, published curves of DSRL for Lift e5000, Walker2d and HalfCheetah. All final controllers on 1,024 new initial states (`scripts/final.py`, seed 44000). Version 1 becomes an ablation.
-3. Then the camera policies with the final algorithm (record the change of Y13 before it runs), Y11 and Y12 as far as they are needed for the PPO columns.
-4. Log every outcome in `EXPERIMENTS.md`. Finish `paper/draft.tex` around the final algorithm. Figures: `scripts/figures/step_response.py`, `scripts/figures/trace.py`, `scripts/curves.py` (with the published curves), `scripts/figures/before_after.py`.
-   Then `make -C paper figures`, `make -C paper`, all tests, and send the new version.
+1. Let the queue go on: Y14 seed 430, Y15 seed 440, Y14 seed 431, X49 seed 351, Y14 seed 432, Y15 seeds 441 and 442, PPO of Y15, X49 seed 352 (in all about 60 hours on four cores from 28 Dec, 02:35 UTC). Commit the results as they come.
+2. When Y14 is complete: `python scripts/final.py configs/phase3/y14_final.json --workers 4`, `python scripts/judge_y14.py`, `python scripts/y14_table.py`, then the figures. Report the outcome of every hypothesis, whatever it is. The same for Y15 (`stage_y15.py judge`).
+3. Finish `paper/draft.tex`, make it `paper/main.tex`, run all tests, check that every number traces to a file (`claim_manifest.json`), and send the PDF to the owner.
 
-Commands: `python scripts/iterate.py configs/phase3/x48_same.json run --workers 1 --policies P --settings S --seeds N`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
+Commands: `python scripts/iterate.py configs/phase3/y14_ours.json run --workers 1 --policies P --seeds N`; `python scripts/dsrl_matrix.py configs/phase3/x34_dsrl_na.json --settings S`; for the paused
 stages `python scripts/path.py <config> run --workers N` (Y10, Y13) and `python scripts/train_matrix.py <config> --workers N` (Y11, Y12). All of them resume. Run them from a frozen git worktree, so that the main copy can be edited.
 
 At most 4 simulator processes at a time. One background run lasts at most two hours here.
