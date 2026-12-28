@@ -40,7 +40,7 @@ def final():
     """PPO of a policy lies in the folder of the stage that trained it."""
     old, S = read("configs/phase3/y14_final.json"), list(SEEDS)
     M = {k: v for k, v in old["methods"].items() if k not in ("ours", "ours_end", "usual", "large")}
-    M |= dict(ours=dict(kind="steering", file=A + "y16_ours/{policy}__ours__s{seed}", within=1_000_000, seeds=S), ours_end=dict(kind="steering", file=A + "y16_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=S))
+    M |= dict(ours=dict(kind="steering", file=A + "y16_ours/{policy}__ours__s{seed}", within=1_000_000, seeds=S), ours_end=dict(kind="steering", file=A + "y16_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=S, same="ours"))
     M |= {k: dict(kind="ppo", file=A + "{stage}/{policy}__" + k + "__full__s{seed}.pt", stages={p: "y16_ppo" for p in MORE} | {"": "y14_ppo"}, seeds=list(PPO_SEEDS)) for k in ("usual", "large")}
     return old | dict(name="y16_final", reference=dict(seed=SCORING, rollouts=1024), policies=[*old["policies"], *MORE], methods=M | dict(version4=old["methods"]["ours"] | dict(policies=old["policies"])))
 
