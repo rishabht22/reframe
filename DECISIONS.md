@@ -925,3 +925,14 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - **H12 and H13 are neither passed nor failed. The paper lists them as registered and stopped.** Nothing seen in the finished part speaks against them. The results that exist stay in `results/y10_repeat/`.
 - H9, H10 and H11 stay as judged: they are statements about version 1, which moves to the appendix as the earlier version.
 - Status: active
+
+## D-073: the comparison with PPO uses the controller that our algorithm has after at most 1.0 million steps
+
+- Date: 2026-12-28, 03:57 UTC. Known: one of the 27 runs of our algorithm in Y14 is finished (Lift e5000, seed 430, 99% success in its last iterations) and both PPO runs for the same policy and seed (their own evaluations at the end: 99.0% and 97.5%). No
+  final controller has been scored on the reference states.
+- Problem: D-069 promises 1.0 million steps for every run and PPO "with the same number of steps". A run of our algorithm checks its budget only between two iterations. It therefore trains on up to 64,000 steps more than PPO (1,046,273 in the finished run)
+  and then collects one more iteration, which measures the last controller and may still undo the last step. PPO stops at 1.0 million.
+- Decision: H16, H17, H20, H21 and the main table use the controller that our algorithm had chosen at the last iteration boundary before 1.0 million steps (`within` in `scripts/final.py`). This is what the algorithm would have returned with a strict budget.
+  The controller at the very end of a run is scored on the same states as well (`ours_end`), and its average difference from the first one is reported.
+- The change can only take data away from our method. The runs, the algorithm, the hypotheses, their rules and the scoring seeds stay the same. The same holds for Y15.
+- Status: active

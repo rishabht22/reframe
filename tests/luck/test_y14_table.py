@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from rounds_judge import interval
-from y14_table import TEXT, numbers, table
+from y14_table import TEXT, camera_numbers, numbers, table
 
 
 def test_table_marks_the_best_mean_and_shows_the_spread():
@@ -16,4 +16,12 @@ def test_table_marks_the_best_mean_and_shows_the_spread():
 def test_numbers_of_the_judgement():
     J = dict(beyond_ppo=interval([0.4, 0.4, 0.4]), gain=interval([-0.1, -0.1]), improved=["a"], worse=[], stable=dict(a=True, b=False), law=dict(n=12, correlation=0.71, slope=0.5), by_policy=dict(a=dict(beyond_ppo=0.5, beyond_ppo_se=0.1), b=dict(beyond_ppo=-0.1, beyond_ppo_se=0.1)))
     n = numbers(J | dict(before_training=dict(correlation=0.9)))
-    assert (n["HeldBeyond"], n["HeldGainLow"], n["HeldPpoWins"], n["HeldPpoLosses"], n["HeldStable"], n["HeldKnown"]) == ("0.40", "$-$0.10", "1", "0", "1", "0.90") and set(n) == set(TEXT)
+    assert (n["HeldBeyond"], n["HeldGainLow"], n["HeldPpoWins"], n["HeldPpoLosses"], n["HeldStable"], n["HeldKnown"]) == ("0.40", "$-$0.10", "1", "0", "1", "0.90")
+    c = camera_numbers(dict(gain=dict(value=0.5, se=0.1), law=dict(n=20, correlation=0.8, slope=0.6), by_policy=dict(a=dict(gain=0.5, gain_se=0.1), b=dict(gain=0.1, gain_se=0.1))))
+    assert (c["CameraGain"], c["CameraImproved"], c["CameraSteps"]) == ("0.50", "1", "20") and set(n) | set(c) == set(TEXT) and not set(n) & set(c)
+
+
+def test_camera_policies_are_a_block_of_their_own():
+    R = dict(can_mh_h1=dict(frozen=[0.57], ours=[0.9, 0.9]))
+    t = table(R, dict(can_img=dict(frozen=[0.7], ours=[0.8, 0.9])))
+    assert t.index("Can mh") < t.index("Camera images") < t.index("Can & 70.0")

@@ -22,6 +22,16 @@
   },
   "ours": {
    "kind": "steering",
+   "file": "artifacts/phase3/y14_ours/{policy}__ours__s{seed}",
+   "within": 1000000,
+   "seeds": [
+    430,
+    431,
+    432
+   ]
+  },
+  "ours_end": {
+   "kind": "steering",
    "file": "artifacts/phase3/y14_ours/{policy}__ours__s{seed}/controller_final.pt",
    "seeds": [
     430,

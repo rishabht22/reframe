@@ -51,7 +51,8 @@ def ppo():
 
 
 def final():
-    M = dict(frozen=dict(kind="frozen"), ours=dict(kind="steering", file=A + "y15_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=list(SEEDS)))
+    M = dict(frozen=dict(kind="frozen"), ours=dict(kind="steering", file=A + "y15_ours/{policy}__ours__s{seed}", within=1_000_000, seeds=list(SEEDS)),
+             ours_end=dict(kind="steering", file=A + "y15_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=list(SEEDS)))
     M |= {k: dict(kind="ppo", file=A + "y15_ppo/{policy}__" + k + "__full__s{seed}.pt", seeds=list(SEEDS)) for k in PPO}
     return dict(name="y15_final", stage="confirmatory", reference=dict(seed=45000, rollouts=1024), policies=list(POLICIES), methods=M | {f"noise{v}": dict(kind="scaled", scale=v) for v in (0.7, 0.5)})
 

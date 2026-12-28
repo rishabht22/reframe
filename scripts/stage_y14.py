@@ -51,7 +51,8 @@ def ppo():
 def final():
     """1,024 new initial states.  The noise scales 0.7 and 0.5 are baselines without learning."""
     A, S = "artifacts/phase3/", list(SEEDS)
-    M = dict(frozen=dict(kind="frozen"), ours=dict(kind="steering", file=A + "y14_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=S))
+    M = dict(frozen=dict(kind="frozen"), ours=dict(kind="steering", file=A + "y14_ours/{policy}__ours__s{seed}", within=1_000_000, seeds=S),
+             ours_end=dict(kind="steering", file=A + "y14_ours/{policy}__ours__s{seed}/controller_final.pt", seeds=S))
     M |= {k: dict(kind="ppo", file=A + "y14_ppo/{policy}__" + k + "__full__s{seed}.pt", seeds=S) for k in ("usual", "large")}
     return dict(name="y14_final", stage="confirmatory", reference=dict(seed=44000, rollouts=1024), policies=names(), methods=M | {f"noise{v}": dict(kind="scaled", scale=v) for v in (0.7, 0.5)})
 

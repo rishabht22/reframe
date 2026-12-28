@@ -5,6 +5,7 @@
 
 The configuration: {"name", "reference": {"seed", "rollouts"}, "policies": [...], "methods": {name: {"kind", "file": path pattern with {policy} and {seed}, "seeds": [...]}}}.
 kind: "frozen" (no file), "scaled" (the frozen policy with noise of size "scale"), "steering" (a controller file of scripts/iterate.py, optionally with noise of size "scale"), "ppo" (scripts/train_matrix.py), "dsrl" (scripts/dsrl_matrix.py).
+"within": m makes a "steering" method use the controller that the run had after at most m simulator steps ("file" is then the folder of the run).
 Results: results/<name>/<policy>__<method>[__s<seed>].json with the outcome of every rollout.  Finished ones are skipped, missing controllers are reported.
 """
 import argparse
@@ -46,6 +47,13 @@ def load(gen, kind, file, scale=None):
     return Rule(actor, gen.normalize_obs, c.magnitude)
 
 
+def within(folder, steps):
+    """The controller that a run of scripts/iterate.py had chosen when it had used at most ``steps`` simulator steps: the choice after the last iteration that was complete by then."""
+    hist = json.loads((folder / "history.json").read_text())
+    n = int((np.cumsum([h["steps"] for h in hist]) <= steps).sum())
+    return folder / f"controller_{hist[n - 1]['next'] if n else 0:02d}.pt"
+
+
 def block(a):
     from reframe.fastsim import rollout as ro
     policy, kind, file, scale, seed, episodes = a
@@ -71,6 +79,8 @@ def main():
                 if file is not None and not file.exists():
                     print("missing:", file.relative_to(ROOT), flush=True)
                     continue
+                if "within" in s:
+                    file = within(file, s["within"])
                 parts = spread(block, [(p, s["kind"], str(file), s.get("scale"), ref["seed"], b) for b in np.array_split(np.arange(ref["rollouts"]), 4 * a.workers)], a.workers)
                 rows = sorted(r for part in parts for r in part)
                 assert [r[0] for r in rows] == list(range(ref["rollouts"]))

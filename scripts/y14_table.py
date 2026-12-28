@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Main table and numbers of the held-out comparison (stage Y14) for the paper.
+"""Main table and numbers of the held-out comparison (stages Y14 and Y15) for the paper.
 
-    python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y14_final and results/y14.json
+    python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y14_final and results/y14.json;
+                                         # with results/y15.json also the block of camera policies and paper/camera_numbers.tex
 
 Every column is the mean score on the same new initial states, averaged over the seeds; the spread behind it is the standard deviation over the seeds.
 """
@@ -17,13 +18,16 @@ from claims import register  # noqa: E402
 from judge_y14 import outcomes  # noqa: E402
 
 NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", walker2d="Walker2d", halfcheetah="HalfCheetah")
+CAMERA = dict(lift_img="Lift", can_img="Can", square_img="Square")
 METHODS = {"frozen": "Frozen", "noise0.7": r"$0.7\,x$", "noise0.5": r"$0.5\,x$", "usual": "Standard", "large": "Large batch", "ours": "Ours"}
 
 
 TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.d., mean over nine policies", HeldBeyondLow="its 95% interval, lower end", HeldBeyondHigh="its 95% interval, upper end", HeldGain="our final score minus the frozen one, s.d., mean over nine policies",
             HeldGainLow="its 95% interval, lower end", HeldGainHigh="its 95% interval, upper end", HeldImproved="policies more than two standard errors above the frozen policy", HeldWorse="policies more than two standard errors below the frozen policy",
             HeldStable="policies whose last four iterations are as good as the best four", HeldSteps="steps with a prediction", HeldCorrelation="correlation of predicted and measured gains of these steps", HeldSlope="slope through zero of measured on predicted gains",
-            HeldPpoWins="policies on which we are more than two standard errors above PPO", HeldPpoLosses="policies on which we are more than two standard errors below PPO", HeldKnown="rank correlation of the efficiency of the frozen policy and the share of failures removed")
+            HeldPpoWins="policies on which we are more than two standard errors above PPO", HeldPpoLosses="policies on which we are more than two standard errors below PPO", HeldKnown="rank correlation of the efficiency of the frozen policy and the share of failures removed",
+            CameraGain="camera policies: our final score minus the frozen one, s.d., mean over three policies", CameraGainSe="its standard error", CameraImproved="camera policies more than two standard errors above the frozen policy",
+            CameraSteps="camera policies: steps with a prediction", CameraCorrelation="camera policies: correlation of predicted and measured gains", CameraSlope="camera policies: slope through zero of measured on predicted gains")
 
 
 def scores(folder, p):
@@ -48,10 +52,12 @@ def row(name, R, binary):
     return " & ".join([name, *cells]) + r" \\"
 
 
-def table(R):
-    """``R``: {policy: {method: scores}}"""
+def table(R, camera=None):
+    """``R`` and ``camera``: {policy: {method: scores}}"""
     B = {p: max(np.mean(v) for v in r.values()) <= 1 for p, r in R.items()}
     lines = [row(NAMES[p], R[p], True) for p in NAMES if p in R and B[p]] + [r"\midrule"] + [row(NAMES[p], R[p], False) for p in NAMES if p in R and not B[p]]
+    if camera:
+        lines += [r"\midrule", r"\multicolumn{7}{l}{\emph{Camera images}} \\"] + [row(CAMERA[p], camera[p], True) for p in CAMERA if p in camera]
     return "\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Less noise} & \multicolumn{2}{c}{PPO} & \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Policy & " + " & ".join(METHODS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
@@ -67,12 +73,26 @@ def numbers(J):
     return N
 
 
+def camera_numbers(J):
+    """The same from results/y15.json."""
+    f = lambda v: f"{v:.2f}".replace("-", "$-$")  # noqa: E731
+    return dict(CameraGain=f(J["gain"]["value"]), CameraGainSe=f(J["gain"]["se"]), CameraImproved=str(sum(c["gain"] > 2 * c["gain_se"] for c in J["by_policy"].values())), CameraSteps=str(J["law"]["n"]), CameraCorrelation=f(J["law"]["correlation"]),
+                CameraSlope=f(J["law"]["slope"]))
+
+
+def write(name, N, source, command):
+    (ROOT / "paper" / name).write_text("% written by scripts/y14_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
+    register(command, [(k, v, TEXT[k], source) for k, v in N.items()])
+
+
 def main():
+    seen = ROOT / "results/y15.json"
     policies = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]
-    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y14_final", p) for p in policies}))
+    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y14_final", p) for p in policies}, {p: scores(ROOT / "results/y15_final", p) for p in CAMERA} if seen.exists() else None))
     N = numbers(json.loads((ROOT / "results/y14.json").read_text()))
-    (ROOT / "paper/heldout_numbers.tex").write_text("% written by scripts/y14_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
-    register("python scripts/y14_table.py", [(k, v, TEXT[k], "results/y14.json") for k, v in N.items()])
+    write("heldout_numbers.tex", N, "results/y14.json", "python scripts/y14_table.py")
+    if seen.exists():
+        write("camera_numbers.tex", camera_numbers(json.loads(seen.read_text())), "results/y15.json", "python scripts/y14_table.py (camera)")
 
 
 if __name__ == "__main__":

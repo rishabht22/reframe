@@ -227,3 +227,7 @@ The final algorithm is frozen. Its test on the nine held-out policies of Y7 with
 ### Addition of 28 December, 03:05 UTC (D-070, D-071)
 
 **H20** (D-070): the efficiency of the frozen policy and the share of failures that the final algorithm removes have a rank correlation of at least 0.7 over the seven held-out manipulation policies of Y14. **H21** and **H22** (D-071): the final algorithm improves policies that see through a camera, and the efficiency law predicts its steps there (Y15, seeds 440 to 442, scoring seed 45000). H14 and H15 are withdrawn before any run.
+
+### Addition of 28 December, 03:57 UTC (D-073)
+
+In Y14 and Y15, "1.0 million simulator steps" is a strict limit for the controller that is compared: ours is the one chosen at the last iteration boundary before the limit. The controller at the end of a run (up to 1.13 million steps) is scored too and reported as secondary.
