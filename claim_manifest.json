@@ -3,6 +3,110 @@
  "phase_two_manifest": "paper/phase_two/claim_manifest.json",
  "claims": [
   {
+   "id": "StepRuleShare",
+   "text": "gain at the step size of our rule, percent of the best measured gain, mean of six measurements",
+   "value": "91",
+   "source": "results/x40_step_response/",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevCanFrom",
+   "text": "final algorithm on can_dppo_e5000: score of the frozen policy in the first iteration",
+   "value": "45.3",
+   "source": "results/x47_newest/can_dppo_e5000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevCanLevel",
+   "text": "final algorithm on can_dppo_e5000: score, mean of the last four iterations",
+   "value": "98.5",
+   "source": "results/x47_newest/can_dppo_e5000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevCanSteps",
+   "text": "final algorithm on can_dppo_e5000: million simulator steps until 95% of the improvement",
+   "value": "0.24",
+   "source": "results/x47_newest/can_dppo_e5000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevCanRuns",
+   "text": "final algorithm on can_dppo_e5000: number of runs",
+   "value": "1",
+   "source": "results/x47_newest/can_dppo_e5000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevSquareFrom",
+   "text": "final algorithm on square_dsrl_td100_e3000: score of the frozen policy in the first iteration",
+   "value": "46.1",
+   "source": "results/x47_newest/square_dsrl_td100_e3000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevSquareLevel",
+   "text": "final algorithm on square_dsrl_td100_e3000: score, mean of the last four iterations",
+   "value": "81.8",
+   "source": "results/x47_newest/square_dsrl_td100_e3000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevSquareSteps",
+   "text": "final algorithm on square_dsrl_td100_e3000: million simulator steps until 95% of the improvement",
+   "value": "0.58",
+   "source": "results/x47_newest/square_dsrl_td100_e3000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevSquareRuns",
+   "text": "final algorithm on square_dsrl_td100_e3000: number of runs",
+   "value": "1",
+   "source": "results/x47_newest/square_dsrl_td100_e3000__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevHopperFrom",
+   "text": "final algorithm on hopper: score of the frozen policy in the first iteration",
+   "value": "1{,}168",
+   "source": "results/x47_newest/hopper__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevHopperLevel",
+   "text": "final algorithm on hopper: score, mean of the last four iterations",
+   "value": "2{,}852",
+   "source": "results/x47_newest/hopper__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevHopperSteps",
+   "text": "final algorithm on hopper: million simulator steps until 95% of the improvement",
+   "value": "0.42",
+   "source": "results/x47_newest/hopper__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DevHopperRuns",
+   "text": "final algorithm on hopper: number of runs",
+   "value": "1",
+   "source": "results/x47_newest/hopper__pull__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "NPolicies",
    "text": "Number of released policies",
    "value": "18",

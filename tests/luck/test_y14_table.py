@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from rounds_judge import interval
-from y14_table import numbers, table
+from y14_table import TEXT, numbers, table
 
 
 def test_table_marks_the_best_mean_and_shows_the_spread():
@@ -15,5 +15,5 @@ def test_table_marks_the_best_mean_and_shows_the_spread():
 
 def test_numbers_of_the_judgement():
     J = dict(beyond_ppo=interval([0.4, 0.4, 0.4]), gain=interval([-0.1, -0.1]), improved=["a"], worse=[], stable=dict(a=True, b=False), law=dict(n=12, correlation=0.71, slope=0.5), by_policy=dict(a=dict(beyond_ppo=0.5, beyond_ppo_se=0.1), b=dict(beyond_ppo=-0.1, beyond_ppo_se=0.1)))
-    t = numbers(J)
-    assert r"\newcommand{\HeldBeyond}{0.40}" in t and r"\newcommand{\HeldGainLow}{$-$0.10}" in t and r"\newcommand{\HeldPpoWins}{1}" in t and r"\newcommand{\HeldPpoLosses}{0}" in t and r"\newcommand{\HeldStable}{1}" in t
+    n = numbers(J | dict(before_training=dict(correlation=0.9)))
+    assert (n["HeldBeyond"], n["HeldGainLow"], n["HeldPpoWins"], n["HeldPpoLosses"], n["HeldStable"], n["HeldKnown"]) == ("0.40", "$-$0.10", "1", "0", "1", "0.90") and set(n) == set(TEXT)

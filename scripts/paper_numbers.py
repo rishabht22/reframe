@@ -12,6 +12,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from claims import register  # noqa: E402
 from law_table import rows, summary  # noqa: E402
 
 from reframe.generators.registry import load_generator  # noqa: E402
@@ -448,7 +449,7 @@ def main(spec_path="configs/phase3/figures.json", out="paper", manifest="claim_m
         (o / "tables" / "seeds.tex").write_text(t + "\n")
     if len(list((ROOT / "results/y3_training").glob("*.json"))) == 32:
         (o / "tables" / "training.tex").write_text(table_training(spec) + "\n")
-    (ROOT / manifest).write_text(json.dumps(dict(schema="Each claim: id (LaTeX macro), text, value, source (committed file), command (recomputes it), status.", phase_two_manifest="paper/phase_two/claim_manifest.json", claims=CLAIMS), indent=1) + "\n")
+    register("python scripts/paper_numbers.py", [(c["id"], c["value"], c["text"], c["source"]) for c in CLAIMS], manifest)
     print(len(CLAIMS), "numbers;", len(held), "held-back and", len(opened), "opened policies")
 
 

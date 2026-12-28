@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Numbers and the ablation table of the development policies for the paper.
 
-    python scripts/dev_numbers.py        # paper/dev_numbers.tex and paper/tables/ablations.tex
+    python scripts/dev_numbers.py        # paper/dev_numbers.tex, paper/tables/ablations.tex and the entries of claim_manifest.json
 
 Complete runs: the final algorithm (X47 `pull`, seed 351; X49 `final`, seed 352) and its ablations (X47 `law`, X49).  Step size: the six measurements of X40.
 """
@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "scripts/figures")]
 import numpy as np  # noqa: E402
 from choose import stability  # noqa: E402
+from claims import register  # noqa: E402
 from curves import curve, summary  # noqa: E402
 from step_response import chosen  # noqa: E402
 
@@ -42,7 +43,7 @@ def describe(r):
 
 
 def main():
-    N = dict(StepRuleShare=f"{100 * np.mean(shares()):.0f}")
+    N, C = dict(StepRuleShare=f"{100 * np.mean(shares()):.0f}"), [("StepRuleShare", "gain at the step size of our rule, percent of the best measured gain, mean of six measurements", "results/x40_step_response/")]
     R = {}
     for v, files in VARIANTS.items():
         for p in POLICIES:
@@ -51,8 +52,11 @@ def main():
     f = lambda p, v: f"{v:,.0f}".replace(",", "{,}") if p == "hopper" else f"{100 * v:.1f}"  # noqa: E731
     for p, (_, short) in POLICIES.items():
         q = R["Final algorithm", p]
+        text = dict(From="score of the frozen policy in the first iteration", Level="score, mean of the last four iterations", Steps="million simulator steps until 95% of the improvement", Runs="number of runs")
+        C += [(f"Dev{short}{k}", f"final algorithm on {p}: {t}", ", ".join(f"results/{v.format(p)}.json" for v in VARIANTS["Final algorithm"][: len(q)])) for k, t in text.items()]
         N |= {f"Dev{short}{k}": t for k, t in dict(From=f(p, np.mean([a["start"] for a in q])), Level=f(p, np.mean([a["level"] for a in q])), Steps=f"{np.mean([a['steps'] for a in q]) / 1e6:.2f}", Runs=str(len(q))).items()}
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
+    register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
     L = []
     for v in VARIANTS:
         cells = []

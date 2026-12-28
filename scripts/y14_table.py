@@ -13,10 +13,17 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+from claims import register  # noqa: E402
 from judge_y14 import outcomes  # noqa: E402
 
 NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", walker2d="Walker2d", halfcheetah="HalfCheetah")
 METHODS = {"frozen": "Frozen", "noise0.7": r"$0.7\,x$", "noise0.5": r"$0.5\,x$", "usual": "Standard", "large": "Large batch", "ours": "Ours"}
+
+
+TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.d., mean over nine policies", HeldBeyondLow="its 95% interval, lower end", HeldBeyondHigh="its 95% interval, upper end", HeldGain="our final score minus the frozen one, s.d., mean over nine policies",
+            HeldGainLow="its 95% interval, lower end", HeldGainHigh="its 95% interval, upper end", HeldImproved="policies more than two standard errors above the frozen policy", HeldWorse="policies more than two standard errors below the frozen policy",
+            HeldStable="policies whose last four iterations are as good as the best four", HeldSteps="steps with a prediction", HeldCorrelation="correlation of predicted and measured gains of these steps", HeldSlope="slope through zero of measured on predicted gains",
+            HeldPpoWins="policies on which we are more than two standard errors above PPO", HeldPpoLosses="policies on which we are more than two standard errors below PPO", HeldKnown="rank correlation of the efficiency of the frozen policy and the share of failures removed")
 
 
 def scores(folder, p):
@@ -49,7 +56,7 @@ def table(R):
 
 
 def numbers(J):
-    """Macros for the text from the judgement (results/y14.json)."""
+    """{macro: value} for the text from the judgement (results/y14.json)."""
     f, N = (lambda v: f"{v:.2f}".replace("-", "$-$")), {}
     for k, name in (("beyond_ppo", "HeldBeyond"), ("gain", "HeldGain")):
         N |= {name: f(J[k]["value"]), name + "Low": f(J[k]["ci"][0]), name + "High": f(J[k]["ci"][1])}
@@ -57,13 +64,15 @@ def numbers(J):
     N |= dict(HeldPpoWins=str(sum(c["beyond_ppo"] > 2 * c["beyond_ppo_se"] for c in J["by_policy"].values())), HeldPpoLosses=str(sum(c["beyond_ppo"] < -2 * c["beyond_ppo_se"] for c in J["by_policy"].values())))
     if J.get("before_training"):
         N["HeldKnown"] = f(J["before_training"]["correlation"])
-    return "% written by scripts/y14_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n"
+    return N
 
 
 def main():
     policies = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]
     (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y14_final", p) for p in policies}))
-    (ROOT / "paper/heldout_numbers.tex").write_text(numbers(json.loads((ROOT / "results/y14.json").read_text())))
+    N = numbers(json.loads((ROOT / "results/y14.json").read_text()))
+    (ROOT / "paper/heldout_numbers.tex").write_text("% written by scripts/y14_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
+    register("python scripts/y14_table.py", [(k, v, TEXT[k], "results/y14.json") for k, v in N.items()])
 
 
 if __name__ == "__main__":
