@@ -34,6 +34,18 @@ def shares(per_r2=5000):
     return out
 
 
+def sharper(files):
+    """Median over all iterations of the standard error of a correlation, 1 / sqrt(rollouts), divided by that of the decision-wise estimate."""
+    H = [h for f in files for h in json.loads(f.read_text())["history"] if h.get("r_se")]
+    return float(np.median([h["rollouts"] ** -0.5 / h["r_se"][0] for h in H]))
+
+
+def first_step(policy):
+    """X40, first iteration: the tested size with the best score, and the scores (percent or return) of no step and of the largest step."""
+    q = json.loads((ROOT / f"results/x40_step_response/{policy}__q0.json").read_text())["results"]
+    return max(q, key=lambda k: q[k]["score"]), q["0"]["score"], q[max(q, key=float)]["score"]
+
+
 def describe(r):
     """One run: start, mean of the last four iterations, steps until 95% of that improvement was reached first, average over the budget divided by the start."""
     x, y, _ = curve(r, "iterations")
@@ -55,6 +67,12 @@ def main():
         text = dict(From="score of the frozen policy in the first iteration", Level="score, mean of the last four iterations", Steps="million simulator steps until 95% of the improvement", Runs="number of runs")
         C += [(f"Dev{short}{k}", f"final algorithm on {p}: {t}", ", ".join(f"results/{v.format(p)}.json" for v in VARIANTS["Final algorithm"][: len(q)])) for k, t in text.items()]
         N |= {f"Dev{short}{k}": t for k, t in dict(From=f(p, np.mean([a["start"] for a in q])), Level=f(p, np.mean([a["level"] for a in q])), Steps=f"{np.mean([a['steps'] for a in q]) / 1e6:.2f}", Runs=str(len(q))).items()}
+        N[f"Sharper{short}"] = f"{sharper([ROOT / 'results' / (v.format(p) + '.json') for v in VARIANTS['Final algorithm'][: len(q)]]):.1f}"
+        C.append((f"Sharper{short}", f"final algorithm on {p}: 1/sqrt(rollouts) divided by the standard error of the decision-wise efficiency, median over iterations", C[-1][2]))
+    for p in ("can_dppo_e5000", "hopper"):
+        short, (size, none, most) = POLICIES[p][1], first_step(p)
+        N |= {f"FirstBest{short}": size, f"FirstNone{short}": f(p, none), f"FirstMost{short}": f(p, most)}
+        C += [(f"First{k}{short}", f"X40, first step on {p}: {t}", f"results/x40_step_response/{p}__q0.json") for k, t in {"Best": "best of the four tested KL budgets", "None": "score without a step", "Most": "score at 200 nats"}.items()]
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
     register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
     L = []
