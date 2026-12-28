@@ -142,7 +142,7 @@ def run(cfg, policy, setting, seed, workers):
         y = np.array([r["score"] for r in rows], float)
         h = dict(iteration=q, rollouts=N, score=float(y.mean()), sd=float(y.std()), se=float(y.std(ddof=1) / np.sqrt(N)), nats=sum(z for _, z in res) / N, steps=int(sum(r["length"] for r in rows)), binary=bool(np.isin(y, (0, 1)).all()))
         h["id"] = hist[-1]["next"] if hist else 0
-        back = worse(hist, h)
+        back = worse(hist, h) if s.get("undo", True) else None      # ablation: without undoing
         if back is not None:
             h |= dict(undone=True, next=back, budget=0.0)
         if final:
