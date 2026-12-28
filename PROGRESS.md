@@ -143,3 +143,16 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 
 - Y9 finished at 01:30 UTC: H11 passes. Rounds end 12.8 points above PPO with the same simulator steps, averaged over three policies; PPO is 1.3 points better on Lift e5000 and far behind on both Can policies.
 - The paper of phase three is complete in `paper/`, and `docs/phase3/GUIDE.md` explains it for its author.
+- Titles and text rewritten for robot policies only, in standard terms (D-063). Draft sent to the owner at 15:47 UTC.
+- DSRL's published curves for six identical checkpoints were read from its paper: they end higher than version 1 of our algorithm on the three policies that both use (D-067). Work on a stronger algorithm began, on the development policies only.
+- X26 to X44 (exploratory): choosing among 32 proposals of the frozen policy with a critic (D-068), then a learned shift of the noise on top, reuse of all rollouts, the efficiency as the rule for the size of every step, and the decision-wise estimate of
+  the efficiency. Several variants rose fast and fell again; these runs and the flaws found in X27 and X33 are in `EXPERIMENTS.md`.
+
+### 2026-12-28
+
+- X45: less noise for the finished controller makes it worse. Not included.
+- X46 and X47: the variant `pull` wins by the registered rule. Can e5000 45 to 98.5%, Square td100 46 to 81.8%, Hopper 1,168 to 2,852 in one million simulator steps, one seed each. **The final algorithm is frozen (D-069).**
+- Y14 registered and started: nine held-out policies, three seeds, two variants of PPO with equally many steps, H16 to H20. Y15 registered: three policies that see through a camera, H21 and H22. X49: ablations.
+- The remaining repetitions of version 1 were stopped; H12 and H13 stay undecided (D-072).
+- First held-out run of the final algorithm: Lift e5000, seed 430, 75 to 99% success.
+- D-073: the comparison with PPO uses the controller chosen within a strict limit of 1.0 million steps, because a run of our algorithm goes on until the end of its iteration.
