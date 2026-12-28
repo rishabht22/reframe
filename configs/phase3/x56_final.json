@@ -1,0 +1,34 @@
+{
+ "name": "x56_final",
+ "stage": "exploratory",
+ "seeds": [
+  351,
+  352
+ ],
+ "policies": [
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e5000",
+  "can_dppo_e8000"
+ ],
+ "common": {
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 40,
+  "nats": 1000,
+  "total": 1000000,
+  "first_steps": 102400,
+  "per_r2": 5000,
+  "certain": true
+ },
+ "settings": {
+  "final": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   }
+  }
+ }
+}
