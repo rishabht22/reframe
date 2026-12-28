@@ -2179,110 +2179,6 @@
    "status": "verified"
   },
   {
-   "id": "CriticOld",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, Advantage regression",
-   "value": "0.06",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticShort",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, Temporal differences, 10k updates",
-   "value": "0.02",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticFirst",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, 20k updates",
-   "value": "0.07",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticLonger",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates",
-   "value": "0.14",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticFast",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates, target rate 0.01",
-   "value": "0.13",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticNorm",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm.",
-   "value": "0.17",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticBest",
-   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm., batch 128, 80k updates",
-   "value": "0.18",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticRatio",
-   "text": "ratio of the last and the first of these",
-   "value": "3.1",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticDesigns",
-   "text": "number of critic designs compared",
-   "value": "21",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "CriticError",
-   "text": "average standard error of a single entry",
-   "value": "0.03",
-   "source": "results/x54_critics/",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "SetHidden",
-   "text": "units per layer of the critic",
-   "value": "128",
-   "source": "configs/phase3/y16_ours.json",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "SetBatch",
-   "text": "batch size of the critic",
-   "value": "256",
-   "source": "configs/phase3/y16_ours.json",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
-   "id": "SetSteps",
-   "text": "gradient steps of the critic per iteration",
-   "value": "40{,}000",
-   "source": "configs/phase3/y16_ours.json",
-   "command": "python scripts/critic_table.py",
-   "status": "verified"
-  },
-  {
    "id": "StepRuleShare",
    "text": "gain at the step size of our rule, percent of the best measured gain, mean over the measurements",
    "value": "91",
@@ -2456,6 +2352,142 @@
    "value": "1{,}559",
    "source": "results/x40_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticOld",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, Advantage regression",
+   "value": "0.06",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticShort",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, Temporal differences, 10k updates",
+   "value": "0.02",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticFirst",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 20k updates",
+   "value": "0.07",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticLonger",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates",
+   "value": "0.14",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticFast",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, 40k updates, target rate 0.01",
+   "value": "0.13",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticNorm",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm.",
+   "value": "0.17",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticBest",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm., batch 128, 80k updates",
+   "value": "0.18",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticOurs",
+   "text": "critic benchmark: mean correlation with the outcome over five controllers, layer norm., 128 units",
+   "value": "0.16",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticRatio",
+   "text": "ratio of CriticOurs and CriticOld",
+   "value": "2.7",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticDesigns",
+   "text": "number of critic designs compared",
+   "value": "21",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "CriticError",
+   "text": "average standard error of a single entry",
+   "value": "0.03",
+   "source": "results/x54_critics/",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "RunsOld",
+   "text": "score averaged over a complete run, divided by the score of the frozen policy, mean over Can e5000, Square td100 and Hopper",
+   "value": "1.95",
+   "source": "results/x47_newest/can_dppo_e5000__pull__s351.json, results/x47_newest/square_dsrl_td100_e3000__pull__s351.json, results/x47_newest/hopper__pull__s351.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "RunsShort",
+   "text": "score averaged over a complete run, divided by the score of the frozen policy, mean over Can e5000, Square td100 and Hopper",
+   "value": "2.00",
+   "source": "results/x53_td/can_dppo_e5000__td__s351.json, results/x53_td/square_dsrl_td100_e3000__td__s351.json, results/x53_td/hopper__td__s351.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "RunsOurs",
+   "text": "score averaged over a complete run, divided by the score of the frozen policy, mean over Can e5000, Square td100 and Hopper",
+   "value": "2.03",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/hopper__final__s351.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "SetHidden",
+   "text": "units per layer of the critic",
+   "value": "128",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "SetBatch",
+   "text": "batch size of the critic",
+   "value": "256",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
+   "status": "verified"
+  },
+  {
+   "id": "SetSteps",
+   "text": "gradient steps of the critic per iteration",
+   "value": "40{,}000",
+   "source": "configs/phase3/y16_ours.json",
+   "command": "python scripts/critic_table.py",
    "status": "verified"
   }
  ]

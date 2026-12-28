@@ -14,6 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from claims import register  # noqa: E402
+from curves import curve, summary  # noqa: E402
 
 RUN = "results/x54_critics/x47_newest__{}__pull__s351__q{}.json"
 CONTROLLERS = dict(can1=("Can", "can_dppo_e5000", 1), hopper2=("Hopper", "hopper", 2), hopper6=("Hopper", "hopper", 6), square3=("Square", "square_dsrl_td100_e3000", 3), square9=("Square", "square_dsrl_td100_e3000", 9))
@@ -24,7 +25,9 @@ DESIGNS = [("Advantage regression", None), ("Temporal differences, 10k updates",
            ("\\quad 3-step targets", FAST | dict(reach=[3])), ("\\quad lowest of three networks as target", FAST | dict(lowest=True)), ("\\quad 128 units", FAST | dict(hidden=128)), ("\\quad 80k updates", FAST | dict(steps=80000)), ("\\quad layer norm.", FAST | dict(norm=True)),
            ("\\quad layer norm., lowest network", FAST | dict(norm=True, lowest=True)), ("\\quad layer norm., 128 units", FAST | dict(norm=True, hidden=128)), ("\\quad layer norm., batch 128", FAST | dict(norm=True, batch=128)), ("\\quad layer norm., 128 units, 80k updates", FAST | dict(norm=True, hidden=128, steps=80000)),
            ("\\quad layer norm., batch 128, 80k updates", FAST | dict(norm=True, batch=128, steps=80000))]
-MACROS = dict(CriticOld=0, CriticShort=1, CriticFirst=2, CriticLonger=3, CriticFast=9, CriticNorm=15, CriticBest=20)
+MACROS = dict(CriticOld=0, CriticShort=1, CriticFirst=2, CriticLonger=3, CriticFast=9, CriticNorm=15, CriticBest=20, CriticOurs=17)
+RUNS = dict(RunsOld="x47_newest/{}__pull__s351", RunsShort="x53_td/{}__td__s351", RunsOurs="x56_final/{}__final__s351", RunsBest="x58_final/{}__final__s351")          # complete runs with four of these critics
+
 
 
 def results():
@@ -54,14 +57,21 @@ def main():
     chosen = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["settings"]["ours"]["learner"]
     (ROOT / "paper/tables/critics.tex").write_text(table(R, {k: v for k, v in chosen.items() if v != dict(hidden=256, batch=256).get(k)}))
     mean = lambda i: float(np.mean([find(R[k], DESIGNS[i][1])["r"]["full"][0] for k in CONTROLLERS]))  # noqa: E731
-    N = {k: f"{mean(i):.2f}" for k, i in MACROS.items()} | dict(CriticRatio=f"{mean(20) / mean(0):.1f}", CriticDesigns=str(len(DESIGNS)), CriticError=f"{np.mean([find(R[k], DESIGNS[20][1])['r']['full'][1] for k in CONTROLLERS]):.2f}")
+    N = {k: f"{mean(i):.2f}" for k, i in MACROS.items()} | dict(CriticRatio=f"{mean(17) / mean(0):.1f}", CriticDesigns=str(len(DESIGNS)), CriticError=f"{np.mean([find(R[k], DESIGNS[20][1])['r']['full'][1] for k in CONTROLLERS]):.2f}")
     text = {k: "critic benchmark: mean correlation with the outcome over five controllers, " + DESIGNS[i][0].replace("\\quad ", "").replace("\\textbf{", "").replace("}", "") for k, i in MACROS.items()}
-    text |= dict(CriticRatio="ratio of the last and the first of these", CriticDesigns="number of critic designs compared", CriticError="average standard error of a single entry")
+    text |= dict(CriticRatio="ratio of CriticOurs and CriticOld", CriticDesigns="number of critic designs compared", CriticError="average standard error of a single entry")
+    assert dict(DESIGNS)["\\quad layer norm., 128 units"] == {k: v for k, v in chosen.items() if v != dict(hidden=256, batch=256).get(k)}
+    for k, f in RUNS.items():                                      # score averaged over the first million steps, divided by that of the frozen policy
+        F = [ROOT / "results" / (f.format(p) + ".json") for p in ("can_dppo_e5000", "square_dsrl_td100_e3000", "hopper")]
+        if all(q.exists() for q in F):
+            C = [curve(json.loads(q.read_text()), "iterations") for q in F]
+            N[k] = f"{np.mean([summary(x, y, 1e6)['average'] / y[0] for x, y, _ in C]):.2f}"
+            text[k] = "score averaged over a complete run, divided by the score of the frozen policy, mean over Can e5000, Square td100 and Hopper"
     S = dict(hidden=256, batch=256) | chosen
     N |= dict(SetHidden=str(S["hidden"]), SetBatch=str(S["batch"]), SetSteps=f"{S['steps']:,}".replace(",", "{,}"))
     text |= dict(SetHidden="units per layer of the critic", SetBatch="batch size of the critic", SetSteps="gradient steps of the critic per iteration")
     (ROOT / "paper/critic_numbers.tex").write_text("% written by scripts/critic_table.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
-    register("python scripts/critic_table.py", [(k, v, text[k], "configs/phase3/y16_ours.json" if k.startswith("Set") else "results/x54_critics/") for k, v in N.items()])
+    register("python scripts/critic_table.py", [(k, v, text[k], "configs/phase3/y16_ours.json" if k.startswith("Set") else ", ".join(f"results/{RUNS[k].format(p)}.json" for p in ("can_dppo_e5000", "square_dsrl_td100_e3000", "hopper")) if k in RUNS else "results/x54_critics/") for k, v in N.items()])
 
 
 if __name__ == "__main__":
