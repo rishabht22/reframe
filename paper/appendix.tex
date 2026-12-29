@@ -124,6 +124,14 @@ H28 & For the steps of at most 30 nats with the second and third seed, predicted
 \IfFileExists{tables/camera.tex}{\input{tables/camera}}{\fbox{\parbox[c][6em][c]{0.7\textwidth}{\centering\pending{table of the policies with camera images, written by scripts/y14\_table.py}}}}
 \end{table}
 
+\begin{table}[h]
+\centering
+\caption{Our algorithm and the published curves of DSRL and DPPO \citep{wagenmaker2025dsrl} on the six checkpoints that both studies use: success rate (\%) or return, averaged over the first 1.0M simulator steps and at their end. Steps are counted as in the published curves, with the full time limit for every episode. Lift e5000, Walker2d and HalfCheetah are held-out policies. Best result in bold.}
+\label{tab:published}
+\small
+\IfFileExists{tables/published.tex}{\input{tables/published}}{\fbox{\parbox[c][6em][c]{0.7\textwidth}{\centering\pending{written by scripts/curve\_numbers.py}}}}
+\end{table}
+
 \section{Efficiency and the Amount of Data}
 \label{app:data}
 \begin{figure}[h]
