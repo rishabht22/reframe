@@ -59,7 +59,7 @@ Our contributions are:
 \vspace{-0.8em}
 \begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \item We introduce steering efficiency and prove that it determines the gain of any noise steering controller for small KL budgets (Section~\ref{sec:theory}).
-\item We derive the best step size, which is proportional to the efficiency, and propose iterative noise steering, an algorithm that takes steps of this size and predicts the result of each. The same quantity selects its critic from recorded rollouts (Sections~\ref{sec:method} and~\ref{sec:critic}).
+\item We derive the best step size, which is proportional to the efficiency, and propose iterative noise steering, an algorithm that takes steps of this size. The same quantity selects its critic from recorded rollouts (Sections~\ref{sec:method} and~\ref{sec:critic}).
 \item We evaluate on \NPolicies{} released policies for manipulation and locomotion, 14 of them held out, with hypotheses and predictions fixed in advance, and compare with PPO and with published results of DSRL (Section~\ref{sec:experiments}).
 \end{itemize}
 
@@ -277,7 +277,7 @@ Trained for 200{,}000 simulator steps on eight held-out manipulation policies (\
 
 \section{Limitations}
 \label{sec:limits}
-All experiments are in simulation, with low-dimensional observations and deterministic dynamics. \pending{policies with camera images} On a real robot, stochastic dynamics would add a third source of variance, and one million control steps are many hours of operation. A low efficiency means that our critics found no signal, not that none exists. The theory covers small steps; at three nats it overestimates gains by about a third. On Square td100, a development policy, the published results of DSRL are better than ours after 1.0M steps. \pending{update after the held-out runs}
+All experiments are in simulation, with low-dimensional observations and deterministic dynamics. \pending{policies with camera images} On a real robot, stochastic dynamics would add a third source of variance, and one million control steps are many hours of operation. A low efficiency means that our critics found no signal, not that none exists. The theory covers small steps; at three nats it overestimates gains by about a third. During training, where the efficiency is measured on a few hundred rollouts, the gain of a single step is overestimated more strongly (Section~\ref{sec:rounds}). On Square td100, a development policy, the published results of DSRL are better than ours after 1.0M steps. \pending{update after the held-out runs}
 
 \section{Conclusion}
 \label{sec:conclusion}
