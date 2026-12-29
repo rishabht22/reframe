@@ -38,6 +38,7 @@ TEXT |= dict(HeldKnownSuccess="post hoc: rank correlation of the success rate of
 TEXT |= dict(HeldSmallSteps="H28: steps of at most 30 nats with the second and third seed", HeldSmallCorrelation="H28: correlation of their predicted and measured gains", HeldSmallSlope="H28: their slope through zero", HeldLargeSteps="steps of more than 30 nats, all seeds",
              HeldLargePredicted="mean predicted gain of these steps, s.d.", HeldLargeMeasured="mean measured gain of these steps, s.d.")
 
+TEXT["HeldErrorShare"] = "post hoc: share of the variance of the correlations measured during training that their standard errors account for, percent"
 VERSIONS = {"frozen": "Frozen", "version4": "Regression critic", "ours": "Final"}
 
 
@@ -118,6 +119,12 @@ def numbers(J):
     return N
 
 
+def error_share(runs):
+    """Post hoc: share of the variance of the correlations measured during training (all iterations of all runs) that their standard errors account for."""
+    r, se = np.array([(h["r"][0], h["r_se"][0]) for q in runs for h in q["history"] if h.get("r") and np.isfinite(h["r"][0]) and h["r_se"][0] > 0]).T
+    return float(min(np.mean(se ** 2) / np.var(r), 1))
+
+
 def camera_numbers(J):
     """The same from results/y15.json."""
     f = lambda v: f"{v:.2f}".replace("-", "$-$")  # noqa: E731
@@ -135,6 +142,7 @@ def main():
     policies = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["policies"]
     (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y16_final", p) for p in policies}))
     N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
+    N["HeldErrorShare"] = f"{100 * error_share([json.loads(f.read_text()) for f in sorted((ROOT / 'results/y16_ours').glob('*.json'))]):.0f}"
     write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")
     if (ROOT / "results/y14.json").exists():
         old = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]

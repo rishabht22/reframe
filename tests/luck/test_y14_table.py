@@ -41,6 +41,13 @@ def test_success_rate_as_a_competing_predictor():
     assert partial(x + z, z + x, z)[2] > 0.99                        # here it tells everything that z does not
 
 
+def test_share_of_measurement_error():
+    from y14_table import error_share
+    g = np.random.default_rng(1)
+    run = lambda true: dict(history=[dict(r=[float(t + 0.05 * e)], r_se=[0.05]) for t, e in zip(true * g.normal(size=5000), g.normal(size=5000))] + [dict(score=1.0)])  # noqa: E731
+    assert error_share([run(0.0)]) > 0.95 and abs(error_share([run(0.05)]) - 0.5) < 0.05
+
+
 def test_camera_policies_have_a_table_with_the_same_columns():
     t, c = table(dict(can_mh_h1=dict(frozen=[0.57], ours=[0.9, 0.9]))), camera_table(dict(can_img=dict(frozen=[0.7], ours=[0.8, 0.9])))
     assert "Can mh" in t and "Can & 70.0" in c and t.splitlines()[:5] == c.splitlines()[:5]
