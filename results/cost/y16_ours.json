@@ -1,0 +1,42 @@
+{
+ "can_mh_h1__ours__s450": {
+  "hours": 3.392087981800238,
+  "iterations": 17,
+  "steps": 1066266
+ },
+ "can_unet__ours__s450": {
+  "hours": 4.208603471484449,
+  "iterations": 17,
+  "steps": 1066493
+ },
+ "halfcheetah__ours__s450": {
+  "hours": 1.4259659949276182,
+  "iterations": 17,
+  "steps": 1126000
+ },
+ "lift_dppo_e5000__ours__s450": {
+  "hours": 2.113949762119187,
+  "iterations": 19,
+  "steps": 1125808
+ },
+ "square_dppo_td20_e8000__ours__s450": {
+  "hours": 2.5880817817317117,
+  "iterations": 17,
+  "steps": 1101068
+ },
+ "square_mh_h1__ours__s450": {
+  "hours": 4.642283036112786,
+  "iterations": 17,
+  "steps": 1117917
+ },
+ "square_unet__ours__s450": {
+  "hours": 6.088184173802535,
+  "iterations": 17,
+  "steps": 1106749
+ },
+ "walker2d__ours__s450": {
+  "hours": 1.4339687177870009,
+  "iterations": 16,
+  "steps": 1068547
+ }
+}

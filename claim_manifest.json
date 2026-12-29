@@ -2497,6 +2497,22 @@
    "source": "results/x40_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "SteerHoursLow",
+   "text": "hours of one complete run on one CPU core: shortest",
+   "value": "1.4",
+   "source": "results/cost/y16_ours.json",
+   "command": "python scripts/run_time.py y16_ours",
+   "status": "verified"
+  },
+  {
+   "id": "SteerHoursHigh",
+   "text": "hours of one complete run on one CPU core: longest",
+   "value": "6.1",
+   "source": "results/cost/y16_ours.json",
+   "command": "python scripts/run_time.py y16_ours",
+   "status": "verified"
   }
  ]
 }
