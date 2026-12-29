@@ -42,12 +42,12 @@ Diffusion policies \citep{chi2023diffusion} have become a standard way to learn 
 
 Noise steering does not work equally well on every robot policy, and it is not known in advance where it will work. In our experiments, the same PPO setup raises the success of a Lift policy from \TrainLiftStart\% to \TrainLiftFinal\% and lowers that of a Can policy from \TrainCanStart\% to \TrainCanFinal\%. Finding out requires training the controller, which takes robot time and can make the robot worse. \citet{wagenmaker2025dsrl} name this as an open problem of their method, which ``does not currently offer a clear way to quantify in advance how much improvement is possible with a given diffusion policy.''
 
-There is reason to expect large gains. Figure~\ref{fig:start} shows a policy that succeeds and fails at the same pick-and-place task from the same initial state, only because it drew different noise. Across our held-out manipulation policies, the initial state explains only \StartMedian\% of the variance of success in the median; the rest comes from the policy's own noise. The question is how much of this variance a learned controller can turn into success.
+There is reason to expect large gains. In Figure~\ref{fig:start}, a frozen pick-and-place policy both succeeds and fails from the same initial state, only because it draws different noise. Across our held-out manipulation policies, the initial state explains only \StartMedian\% of the variance of success in the median; the rest comes from the policy's own noise. The question is how much of this variance a learned controller can turn into success.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/same_start.pdf}
-\caption{Left: two rollouts of the same frozen policy (Can U-Net) from the same initial state with different noise; one places the can in the bin, the other does not. Right: outcomes of the first twelve recorded initial states with 24 rollouts each. The state shown is the first one that succeeds in exactly half of its rollouts, and the rollouts are its first success and first failure.}
+\includegraphics[width=\textwidth]{figures/before_after.pdf}
+\caption{A frozen policy (Can mh) and the same policy after iterative noise steering with 1.0M simulator steps. Left: rollouts from the same initial state with the same noise samples. The frozen policy fails, the steered one places the can in the bin. Right: outcomes of 24 rollouts from each of twelve new initial states. From most initial states, the frozen policy both succeeds and fails, depending on its noise. The rollouts on the left are the first pair in which the frozen policy fails and the steered one succeeds.}
 \label{fig:start}
 \end{figure*}
 
@@ -172,7 +172,7 @@ With $\lambda=1/b$, this is one step of soft policy iteration \citep{haarnoja201
 \mathrm{Cov}(y,Z)=\mathbb E\sum_t D_t\,\big(y_{\ge t}-\beta(s_t)\big)
 \label{eq:cov}
 \end{equation}
-for every function $\beta$ of the state, where $y_{\ge t}$ is the part of the outcome earned from decision $t$ on (Appendix~\ref{app:selection}). We choose a value function $\beta=\hat V$ and replace the bracket by its generalized advantage estimate \citep{schulman2015gae}, which reduces the standard error by a factor of \SharperCan{} (Can), \SharperSquare{} (Square) and \SharperHopper{} (Hopper) in the median iteration. From the square of the estimated correlation we subtract its squared standard error.
+for every function $\beta$ of the state, where $y_{\ge t}$ is the part of the outcome earned from decision $t$ on (Appendix~\ref{app:selection}). We choose a value function $\beta=\hat V$ and replace the bracket by its generalized advantage estimate \citep{schulman2015gae}, which divides the standard error by \SharperHopper{} on Hopper and by \SharperSquare{} on Square in the median iteration, but does not help on Can (\SharperCan). From the square of the estimated correlation we subtract its squared standard error.
 
 \textbf{Step size.} By Proposition~\ref{prop:law}, a step of $c$ nats gains $\sqrt{2R^2c\,\mathrm{Var}(y)}$. We maximize this gain minus $b\,c$, which gives
 \begin{equation}

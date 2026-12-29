@@ -73,6 +73,12 @@ H28 & For the steps of at most 30 nats with the second and third seed, predicted
 \caption{Gain of the critic with the highest efficiency, deployed at three nats, and of halving the noise scale. Bars are standard errors. Half noise is a large change: for a policy with 28 noise dimensions it costs about nine nats per decision, so the efficiency law does not apply to it.}
 \label{fig:choice}
 \end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/same_start.pdf}
+\caption{Left: two rollouts of the same frozen policy (Can U-Net) from the same initial state with different noise; one places the can in the bin, the other does not. Right: outcomes of the first twelve recorded initial states with 24 rollouts each. The state shown is the first one that succeeds in exactly half of its rollouts, and the rollouts are its first success and first failure.}
+\label{fig:samestart}
+\end{figure}
 \textbf{Offline controllers.} Deploying the critic with the highest efficiency at three nats improves the held-out policies by \PickGain{} s.d. on average (95\% confidence interval \PickGainLow{} to \PickGainHigh). The six policies with the highest efficiency gain \PickFirstSix{} s.d., the other eight \PickOthers{} (post hoc analysis). Half noise has the same mean gain but is unreliable: it helps most on HalfCheetah and lowers the success of Lift e5000 from \HalfWorstFrozen\% to \HalfWorstScore\%. Always using the learned mean shift, without looking at the efficiency, gains \PickAlwaysShift{} s.d. on average and always using the action critic \PickAlwaysAction, about as much as selecting by efficiency (\PickGain). On these policies, efficiency tells where steering is worthwhile rather than which critic to use. Its rank correlation with the gain across policies is \PickRho{} (post hoc).
 
 \textbf{Comparison with importance sampling.} The gain can also be estimated by reweighting the same rollouts with the density ratio of the noise. For the \ImpN{} mean-shift controllers at three nats, this estimate correlates with the measured gain at \ImpThreeWeightsCorrelation, against \ImpThreeLawCorrelation{} for efficiency, because the weights reduce the effective sample size to \ImpThreeShare\% of the rollouts.

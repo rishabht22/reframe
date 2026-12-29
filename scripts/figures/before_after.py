@@ -84,7 +84,7 @@ def render(policy, npz, meta, camera, frames_file, size=(800, 800), keep=(0.10, 
 def plot(meta, frames_file, out):
     from style import INK, MUTED, PAGE, plt
     m, F = json.loads(meta.read_text()), np.load(frames_file)["frames"]
-    fig = plt.figure(figsize=(PAGE, 2.2))
+    fig = plt.figure(figsize=(PAGE, 2.0))
     gs = fig.add_gridspec(1, 2, width_ratios=(4.0, 2.6), wspace=0.08)
     g = gs[0].subgridspec(2, 4, wspace=0.03, hspace=0.05)
     for i, name in enumerate(("Frozen", "Steered")):
