@@ -110,6 +110,20 @@ H28 & For the steps of at most 30 nats with the second and third seed, predicted
 \input{tables/training}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\IfFileExists{figures/heldout.pdf}{\includegraphics[width=\columnwidth]{figures/heldout.pdf}}{\fbox{\parbox[c][10em][c]{0.9\columnwidth}{\centering\pending{figure drawn by scripts/figures/heldout.py}}}}
+\caption{Held-out robot policies. Left: efficiency of the frozen policy, measured before training, and the share of its failures that our algorithm removes. Right: predicted and measured gain of every step; open markers are steps of more than 30 nats, numbers give predictions beyond the axis.}
+\label{fig:known}
+\end{figure}
+\begin{table}[h]
+\centering
+\caption{Policies with camera images (Lift, Can and Square, one front camera): success rate (\%), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. Columns as in Table~\ref{tab:main}. \pending{Y15: check number of rollouts and columns}}
+\label{tab:camera}
+\small
+\IfFileExists{tables/camera.tex}{\input{tables/camera}}{\fbox{\parbox[c][6em][c]{0.7\textwidth}{\centering\pending{table of the policies with camera images, written by scripts/y14\_table.py}}}}
+\end{table}
+
 \section{Efficiency and the Amount of Data}
 \label{app:data}
 \begin{figure}[h]

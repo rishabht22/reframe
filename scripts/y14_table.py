@@ -2,7 +2,7 @@
 """Main table and numbers of the held-out comparison (stages Y16 and Y15) for the paper.
 
     python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y16_final and results/y16.json;
-                                         # with results/y15.json also the block of camera policies and paper/camera_numbers.tex;
+                                         # with results/y15.json also paper/tables/camera.tex and paper/camera_numbers.tex;
                                          # with results/y14.json also paper/tables/versions.tex, which compares both versions of the algorithm on the nine policies of Y14
 
 Every column is the mean score on the same new initial states, averaged over the seeds; the spread behind it is the standard deviation over the seeds.
@@ -63,13 +63,20 @@ def row(name, R, binary, methods=METHODS):
     return " & ".join([name, *cells]) + r" \\"
 
 
-def table(R, camera=None):
-    """``R`` and ``camera``: {policy: {method: scores}}"""
+def frame(lines):
+    return "\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Less noise} & \multicolumn{2}{c}{PPO} & \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Policy & " + " & ".join(METHODS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def table(R):
+    """``R``: {policy: {method: scores}}"""
     B = {p: max(np.mean(v) for v in r.values()) <= 1 for p, r in R.items()}
     lines = [row(NAMES[p], R[p], True) for p in NAMES if p in R and B[p]] + [r"\midrule"] + [row(NAMES[p], R[p], False) for p in NAMES if p in R and not B[p]]
-    if camera:
-        lines += [r"\midrule", r"\multicolumn{7}{l}{\emph{Camera images}} \\"] + [row(CAMERA[p], camera[p], True) for p in CAMERA if p in camera]
-    return "\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Less noise} & \multicolumn{2}{c}{PPO} & \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Policy & " + " & ".join(METHODS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
+    return frame(lines)
+
+
+def camera_table(R):
+    """The three policies with camera images; the same columns, in the appendix."""
+    return frame([row(CAMERA[p], R[p], True) for p in CAMERA if p in R])
 
 
 def versions(R):
@@ -126,13 +133,14 @@ def write(name, N, source, command):
 def main():
     seen = ROOT / "results/y15.json"
     policies = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["policies"]
-    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y16_final", p) for p in policies}, {p: scores(ROOT / "results/y15_final", p) for p in CAMERA} if seen.exists() else None))
+    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y16_final", p) for p in policies}))
     N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
     write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")
     if (ROOT / "results/y14.json").exists():
         old = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]
         (ROOT / "paper/tables/versions.tex").write_text(versions({p: scores(ROOT / "results/y16_final", p, VERSIONS) for p in old}))
     if seen.exists():
+        (ROOT / "paper/tables/camera.tex").write_text(camera_table({p: scores(ROOT / "results/y15_final", p) for p in CAMERA}))
         write("camera_numbers.tex", camera_numbers(json.loads(seen.read_text())), "results/y15.json", "python scripts/y14_table.py (camera)")
 
 

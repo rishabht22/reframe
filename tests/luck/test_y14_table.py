@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import numpy as np
 from rounds_judge import interval
-from y14_table import TEXT, camera_numbers, numbers, table
+from y14_table import TEXT, camera_numbers, camera_table, numbers, table
 
 
 def test_table_marks_the_best_mean_and_shows_the_spread():
@@ -41,7 +41,6 @@ def test_success_rate_as_a_competing_predictor():
     assert partial(x + z, z + x, z)[2] > 0.99                        # here it tells everything that z does not
 
 
-def test_camera_policies_are_a_block_of_their_own():
-    R = dict(can_mh_h1=dict(frozen=[0.57], ours=[0.9, 0.9]))
-    t = table(R, dict(can_img=dict(frozen=[0.7], ours=[0.8, 0.9])))
-    assert t.index("Can mh") < t.index("Camera images") < t.index("Can & 70.0")
+def test_camera_policies_have_a_table_with_the_same_columns():
+    t, c = table(dict(can_mh_h1=dict(frozen=[0.57], ours=[0.9, 0.9]))), camera_table(dict(can_img=dict(frozen=[0.7], ours=[0.8, 0.9])))
+    assert "Can mh" in t and "Can & 70.0" in c and t.splitlines()[:5] == c.splitlines()[:5]
