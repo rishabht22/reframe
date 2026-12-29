@@ -18,7 +18,17 @@ def test_numbers_of_the_judgement():
     n = numbers(J | dict(before_training=dict(correlation=0.9)))
     assert (n["HeldBeyond"], n["HeldGainLow"], n["HeldPpoWins"], n["HeldPpoLosses"], n["HeldStable"], n["HeldKnown"]) == ("0.40", "$-$0.10", "1", "0", "1", "0.90")
     c = camera_numbers(dict(gain=dict(value=0.5, se=0.1), law=dict(n=20, correlation=0.8, slope=0.6), by_policy=dict(a=dict(gain=0.5, gain_se=0.1), b=dict(gain=0.1, gain_se=0.1))))
-    assert (c["CameraGain"], c["CameraImproved"], c["CameraSteps"]) == ("0.50", "1", "20") and set(n) | set(c) == set(TEXT) and not set(n) & set(c)
+    assert (c["CameraGain"], c["CameraImproved"], c["CameraSteps"]) == ("0.50", "1", "20") and set(n) | set(c) <= set(TEXT) and not set(n) & set(c)
+
+
+def test_groups_of_policies_and_large_steps():
+    q = lambda f, o, p: dict(frozen=f, ours=o, ppo=p, beyond_ppo=0.5, beyond_ppo_se=0.1)  # noqa: E731
+    J = dict(beyond_ppo=interval([0.4, 0.4]), gain=interval([0.1, 0.1]), improved=[], worse=[], stable={}, law=dict(n=12, correlation=0.71, slope=0.5), before_training=dict(correlation=0.9), small_steps=dict(n=2, correlation=0.8, slope=0.9),
+             by_policy=dict(can_ph_h1=q(.75, .97, .9), can_mh_h1=q(.56, .93, .5), lift_unet=q(.9, .99, .95), square_unet=q(.3, .5, .3), transport_mlp=q(.02, .02, .01), walker2d=q(2000.0, 3700.0, 2900.0)),
+             steps=[dict(budget=200, predicted=4.0, measured=1.0), dict(budget=100, predicted=2.0, measured=1.0), dict(budget=30, predicted=0.1, measured=0.1)])
+    n = numbers(J)
+    assert (n["HeldCanFromLow"], n["HeldCanFromHigh"], n["HeldCanToLow"], n["HeldCanPpoLow"], n["HeldSquareToHigh"]) == ("56", "75", "93", "50", "50") and set(n) <= set(TEXT)
+    assert (n["HeldLargeSteps"], n["HeldLargePredicted"], n["HeldLargeMeasured"], n["HeldSmallSlope"]) == ("2", "3.00", "1.00", "0.90")
 
 
 def test_camera_policies_are_a_block_of_their_own():

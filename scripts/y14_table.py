@@ -18,7 +18,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from claims import register  # noqa: E402
 from judge_y14 import outcomes  # noqa: E402
 
-NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", lift_unet="Lift U-Net", square_mh_h1="Square mh", square_ph_h1="Square ph", transport_unet="Transport U-Net", transport_mlp="Transport", walker2d="Walker2d", halfcheetah="HalfCheetah")
+NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", lift_unet="Lift U-Net", square_mh_h1="Square mh", square_ph_h1="Square ph", transport_unet="Transport U-Net", transport_mlp="Transport MLP", walker2d="Walker2d", halfcheetah="HalfCheetah")
 CAMERA = dict(lift_img="Lift", can_img="Can", square_img="Square")
 METHODS = {"frozen": "Frozen", "noise0.7": r"$0.7\,x$", "noise0.5": r"$0.5\,x$", "usual": "Standard", "large": "Large batch", "ours": "Ours"}
 
@@ -30,6 +30,12 @@ TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.
             CameraGain="camera policies: our final score minus the frozen one, s.d., mean over three policies", CameraGainSe="its standard error", CameraImproved="camera policies more than two standard errors above the frozen policy",
             CameraSteps="camera policies: steps with a prediction", CameraCorrelation="camera policies: correlation of predicted and measured gains", CameraSlope="camera policies: slope through zero of measured on predicted gains")
 
+
+GROUPS = dict(Lift="lift", Can="can", Square="square", Transport="transport")
+for g in GROUPS:
+    TEXT |= {f"Held{g}{a}{b}": f"{g}: {c} success rate of the {d}, percent, held-out policies" for a, d in (("From", "frozen policy"), ("To", "steered policy"), ("Ppo", "better PPO variant")) for b, c in (("Low", "lowest"), ("High", "highest"))}
+TEXT |= dict(HeldSmallSteps="H28: steps of at most 30 nats with the second and third seed", HeldSmallCorrelation="H28: correlation of their predicted and measured gains", HeldSmallSlope="H28: their slope through zero", HeldLargeSteps="steps of more than 30 nats, all seeds",
+             HeldLargePredicted="mean predicted gain of these steps, s.d.", HeldLargeMeasured="mean measured gain of these steps, s.d.")
 
 VERSIONS = {"frozen": "Frozen", "version4": "Regression critic", "ours": "Final"}
 
@@ -81,6 +87,15 @@ def numbers(J):
     N |= dict(HeldPpoWins=str(sum(c["beyond_ppo"] > 2 * c["beyond_ppo_se"] for c in J["by_policy"].values())), HeldPpoLosses=str(sum(c["beyond_ppo"] < -2 * c["beyond_ppo_se"] for c in J["by_policy"].values())))
     if J.get("before_training"):
         N["HeldKnown"] = f(J["before_training"]["correlation"])
+    for g, start in GROUPS.items():
+        for a, k in (("From", "frozen"), ("To", "ours"), ("Ppo", "ppo")):
+            v = [100 * c[k] for p, c in J["by_policy"].items() if p.startswith(start)]
+            if v:
+                N |= {f"Held{g}{a}Low": f"{min(v):.0f}", f"Held{g}{a}High": f"{max(v):.0f}"}
+    if J.get("small_steps"):
+        big = [s for s in J["steps"] if s["budget"] > 30]
+        N |= dict(HeldSmallSteps=str(J["small_steps"]["n"]), HeldSmallCorrelation=f(J["small_steps"]["correlation"]), HeldSmallSlope=f(J["small_steps"]["slope"]), HeldLargeSteps=str(len(big)),
+                  HeldLargePredicted=f(np.mean([s["predicted"] for s in big])) if big else "--", HeldLargeMeasured=f(np.mean([s["measured"] for s in big])) if big else "--")
     return N
 
 
