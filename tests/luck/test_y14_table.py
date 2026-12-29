@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+import numpy as np
 from rounds_judge import interval
 from y14_table import TEXT, camera_numbers, numbers, table
 
@@ -29,6 +30,14 @@ def test_groups_of_policies_and_large_steps():
     n = numbers(J)
     assert (n["HeldCanFromLow"], n["HeldCanFromHigh"], n["HeldCanToLow"], n["HeldCanPpoLow"], n["HeldSquareToHigh"]) == ("56", "75", "93", "50", "50") and set(n) <= set(TEXT)
     assert (n["HeldLargeSteps"], n["HeldLargePredicted"], n["HeldLargeMeasured"], n["HeldSmallSlope"]) == ("2", "3.00", "1.00", "0.90")
+
+
+def test_success_rate_as_a_competing_predictor():
+    from y14_table import partial
+    assert partial([1, 2, 3, 4], [2, 3, 4, 5], [4, 1, 3, 2])[0] == 1
+    x, z = np.random.default_rng(0).normal(size=(2, 4000))
+    a, b, c = partial(x + z, 2 * z + 0.1 * x, z)                     # x + z tells about the outcome mostly through z
+    assert a > 0.6 and b > 0.99 and c < a
 
 
 def test_camera_policies_are_a_block_of_their_own():

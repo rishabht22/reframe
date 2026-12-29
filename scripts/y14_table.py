@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 from claims import register  # noqa: E402
-from judge_y14 import outcomes  # noqa: E402
+from judge_y14 import outcomes, ranks  # noqa: E402
 
 NAMES = dict(lift_dppo_e5000="Lift e5000", lift_dppo_e8000="Lift e8000", can_ph_h1="Can ph", can_mh_h1="Can mh", can_unet="Can U-Net", square_dppo_td20_e8000="Square td20", square_unet="Square U-Net", lift_unet="Lift U-Net", square_mh_h1="Square mh", square_ph_h1="Square ph", transport_unet="Transport U-Net", transport_mlp="Transport MLP", walker2d="Walker2d", halfcheetah="HalfCheetah")
 CAMERA = dict(lift_img="Lift", can_img="Can", square_img="Square")
@@ -34,6 +34,7 @@ TEXT = dict(HeldBeyond="our final score minus that of the better PPO variant, s.
 GROUPS = dict(Lift="lift", Can="can", Square="square", Transport="transport")
 for g in GROUPS:
     TEXT |= {f"Held{g}{a}{b}": f"{g}: {c} success rate of the {d}, percent, held-out policies" for a, d in (("From", "frozen policy"), ("To", "steered policy"), ("Ppo", "better PPO variant")) for b, c in (("Low", "lowest"), ("High", "highest"))}
+TEXT |= dict(HeldKnownSuccess="post hoc: rank correlation of the success rate of the frozen policy and the share of failures removed", HeldKnownPartial="post hoc: partial rank correlation of the efficiency of the frozen policy and the share of failures removed, given its success rate")
 TEXT |= dict(HeldSmallSteps="H28: steps of at most 30 nats with the second and third seed", HeldSmallCorrelation="H28: correlation of their predicted and measured gains", HeldSmallSlope="H28: their slope through zero", HeldLargeSteps="steps of more than 30 nats, all seeds",
              HeldLargePredicted="mean predicted gain of these steps, s.d.", HeldLargeMeasured="mean measured gain of these steps, s.d.")
 
@@ -78,6 +79,13 @@ def versions(R):
     return "\n".join([r"\begin{tabular}{lrrr}", r"\toprule", "Policy & " + " & ".join(VERSIONS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
+def partial(x, y, z):
+    """Rank correlation of x and y, and of z and y, and the partial one of x and y given z."""
+    r = lambda a, b: float(np.corrcoef(ranks(a), ranks(b))[0, 1])  # noqa: E731
+    a, b, c = r(x, y), r(z, y), r(x, z)
+    return a, b, (a - b * c) / ((1 - b ** 2) * (1 - c ** 2)) ** 0.5
+
+
 def numbers(J):
     """{macro: value} for the text from the judgement (results/y16.json)."""
     f, N = (lambda v: f"{v:.2f}".replace("-", "$-$")), {}
@@ -87,6 +95,10 @@ def numbers(J):
     N |= dict(HeldPpoWins=str(sum(c["beyond_ppo"] > 2 * c["beyond_ppo_se"] for c in J["by_policy"].values())), HeldPpoLosses=str(sum(c["beyond_ppo"] < -2 * c["beyond_ppo_se"] for c in J["by_policy"].values())))
     if J.get("before_training"):
         N["HeldKnown"] = f(J["before_training"]["correlation"])
+        Q = J["before_training"].get("policies", {})
+        if len(Q) > 2:                                               # does the success rate alone tell as much? (added after the first seed of Y16)
+            _, a, b = partial([q["r2"] for q in Q.values()], [q["share"] for q in Q.values()], [J["by_policy"][p]["frozen"] for p in Q])
+            N |= dict(HeldKnownSuccess=f(a), HeldKnownPartial=f(b))
     for g, start in GROUPS.items():
         for a, k in (("From", "frozen"), ("To", "ours"), ("Ppo", "ppo")):
             v = [100 * c[k] for p, c in J["by_policy"].items() if p.startswith(start)]
