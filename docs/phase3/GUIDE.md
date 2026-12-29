@@ -89,6 +89,14 @@ and the test that it predicts 82 controllers and 54 steps before they run.
 
 **Why are the predictions too optimistic?** The law holds for tiny steps. At one to three nats the curve already bends, so we get about 70 to 75% of the predicted gain.
 
+**And during training? The predictions of single steps are much worse there.** Yes, and the paper says so. An iteration measures the efficiency on about 200 rollouts, the test of the law used about 3,000. With 200 rollouts the measured correlation has a standard error of about 0.05 to 0.07, often as large as the
+correlation itself. The controller only moves when the measured value is positive. So the steps are taken more often when the value came out too high by chance, and on average the gain is then smaller than predicted. The rule for the size of the step still works, because it only has to be roughly right.
+
+**Could you not simply look at the success rate of the frozen policy to know which policies are worth steering?** For the final result of a whole training run, the success rate is even the better indicator (rank correlation 0.93 against 0.78 with the first seed). A policy that already succeeds often gives the critic many
+successes to learn from. The efficiency adds something: among policies with the same success rate, those with the higher efficiency improve more. And the success rate cannot do the two other jobs of the efficiency: tell which critic is best, and how large a step should be.
+
+**HalfCheetah: half the noise is better than your training?** With the first seed, yes (4,507 against 4,292). Halving the noise costs nothing and helps on both locomotion robots; on Walker2d our training is far better (3,700 against 2,813), and on Lift e5000 halving the noise is harmful. The table shows both columns.
+
 **Is that not a lot of rollouts for a real robot?** One iteration takes 200 to 500 rollouts for the arm tasks. The first one or two iterations bring most of the gain, but it is still a lot, and the paper is about simulation. On a robot one would use the measurement first: recorded rollouts show whether steering is worth trying.
 
 **How does it compare with DSRL?** DSRL's paper has curves for six policies that we also use. We draw them beside ours, counted in the same way. On the development policies ours is faster on Can and about level on Hopper and Square at one million steps. The held-out ones follow with Y16.
