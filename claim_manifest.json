@@ -2323,10 +2323,26 @@
    "status": "verified"
   },
   {
+   "id": "SteerHoursLow",
+   "text": "hours of one complete run on one CPU core: shortest",
+   "value": "1.4",
+   "source": "results/cost/y16_ours.json",
+   "command": "python scripts/run_time.py y16_ours",
+   "status": "verified"
+  },
+  {
+   "id": "SteerHoursHigh",
+   "text": "hours of one complete run on one CPU core: longest",
+   "value": "6.1",
+   "source": "results/cost/y16_ours.json",
+   "command": "python scripts/run_time.py y16_ours",
+   "status": "verified"
+  },
+  {
    "id": "StepRuleShare",
    "text": "gain at the step size of our rule, percent of the best measured gain, mean over the measurements",
-   "value": "91",
-   "source": "results/x40_step_response/",
+   "value": "85",
+   "source": "results/x60_step_response/",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
@@ -2454,7 +2470,7 @@
    "id": "FirstBestCan",
    "text": "first step on can_dppo_e5000: best of the four tested KL budgets",
    "value": "12",
-   "source": "results/x40_step_response/can_dppo_e5000__q0.json",
+   "source": "results/x60_step_response/can_dppo_e5000__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
@@ -2462,15 +2478,15 @@
    "id": "FirstNoneCan",
    "text": "first step on can_dppo_e5000: score without a step",
    "value": "48.0",
-   "source": "results/x40_step_response/can_dppo_e5000__q0.json",
+   "source": "results/x60_step_response/can_dppo_e5000__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "FirstMostCan",
    "text": "first step on can_dppo_e5000: score at 200 nats",
-   "value": "36.0",
-   "source": "results/x40_step_response/can_dppo_e5000__q0.json",
+   "value": "73.2",
+   "source": "results/x60_step_response/can_dppo_e5000__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
@@ -2478,7 +2494,7 @@
    "id": "FirstBestHopper",
    "text": "first step on hopper: best of the four tested KL budgets",
    "value": "200",
-   "source": "results/x40_step_response/hopper__q0.json",
+   "source": "results/x60_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
@@ -2486,32 +2502,16 @@
    "id": "FirstNoneHopper",
    "text": "first step on hopper: score without a step",
    "value": "1{,}166",
-   "source": "results/x40_step_response/hopper__q0.json",
+   "source": "results/x60_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "FirstMostHopper",
    "text": "first step on hopper: score at 200 nats",
-   "value": "1{,}559",
-   "source": "results/x40_step_response/hopper__q0.json",
+   "value": "1{,}734",
+   "source": "results/x60_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
-   "status": "verified"
-  },
-  {
-   "id": "SteerHoursLow",
-   "text": "hours of one complete run on one CPU core: shortest",
-   "value": "1.4",
-   "source": "results/cost/y16_ours.json",
-   "command": "python scripts/run_time.py y16_ours",
-   "status": "verified"
-  },
-  {
-   "id": "SteerHoursHigh",
-   "text": "hours of one complete run on one CPU core: longest",
-   "value": "6.1",
-   "source": "results/cost/y16_ours.json",
-   "command": "python scripts/run_time.py y16_ours",
    "status": "verified"
   }
  ]
