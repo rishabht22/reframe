@@ -35,9 +35,10 @@ def test_groups_of_policies_and_large_steps():
 def test_success_rate_as_a_competing_predictor():
     from y14_table import partial
     assert partial([1, 2, 3, 4], [2, 3, 4, 5], [4, 1, 3, 2])[0] == 1
-    x, z = np.random.default_rng(0).normal(size=(2, 4000))
-    a, b, c = partial(x + z, 2 * z + 0.1 * x, z)                     # x + z tells about the outcome mostly through z
-    assert a > 0.6 and b > 0.99 and c < a
+    x, y, z = np.random.default_rng(0).normal(size=(3, 4000))
+    a, b, c = partial(x + z, z + 0.5 * y, z)                         # x + z tells about the outcome only through z
+    assert a > 0.5 and b > 0.8 and abs(c) < 0.06
+    assert partial(x + z, z + x, z)[2] > 0.99                        # here it tells everything that z does not
 
 
 def test_camera_policies_are_a_block_of_their_own():
