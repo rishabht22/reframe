@@ -156,3 +156,12 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - The remaining repetitions of version 1 were stopped; H12 and H13 stay undecided (D-072).
 - First held-out run of the final algorithm: Lift e5000, seed 430, 75 to 99% success.
 - D-073: the comparison with PPO uses the controller chosen within a strict limit of 1.0 million steps, because a run of our algorithm goes on until the end of its iteration.
+- X53 to X58: a critic trained by temporal differences, compared with 20 other critics on recorded rollouts before any robot run (D-074). **Version 5 with this critic is the final algorithm (D-075, 18:21 UTC).** Y16 registered and started: all 14 held-out policies, H23 to H27.
+- D-076: no step when all measured outcomes are equal (needed for Transport). D-077 registers H28 for the small steps of the second and third seed.
+
+### 2026-12-29
+
+- Y16, first seed: finished on all 14 policies and scored on 1,024 new initial states, together with the frozen policies. Twelve policies improve clearly, the two Transport policies do not. Half the noise without learning is better than our algorithm on HalfCheetah and Transport MLP.
+- The predictions of single steps during training are much too high (slope 0.12 over all steps, 0.30 over the small ones). Measurement error accounts for 82% of the variance of the measured correlations. H25 will fail; the paper says so.
+- The success rate of the frozen policy indicates the final result better than its efficiency does (rank correlations 0.93 and 0.78); given the success rate, the efficiency still adds information (partial 0.63). All three numbers go into the paper.
+- X60: one step of the final critic gains what is predicted on Can and Square up to 12 nats, and more than predicted on Hopper (first expectation missed, two held). Our step size reaches 85% of the best gain.

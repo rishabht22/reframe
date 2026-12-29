@@ -1,6 +1,6 @@
 # Where the work stands
 
-Updated 2026-12-28, 23:20 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
+Updated 2026-12-29, 19:22 UTC. Read this first after an interruption, then act on "Next action". Keep it short and current.
 
 ## Phase three (since 2026-12-25, D-055 to D-077) - read this part first
 
@@ -44,7 +44,7 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **Next action**
 
-1. Keep the queue running: Y16 seed 450 (scored right after each run with `scripts/final.py configs/phase3/y16_final.json --methods ours ours_end --seeds 450 --policies P`), X60, PPO, version 5 with seed 352, X59, then the seeds 451 and 452, Y15 and the rest of Y14.
+1. Keep the queue running (Y16 seed 450, the scores of the frozen policies and X60 are done; every run of Y16 is scored right after it with `scripts/final.py configs/phase3/y16_final.json --methods ours --seeds N --policies P`; `ours_end`, promised in D-073, comes last): PPO seed 430, version 5 with seed 352, X59, then the seeds 451 and 452, Y15 and the rest of Y14.
    Every script resumes: start the same command again. Commit `results/` as runs finish.
 2. When Y16 is complete: `python scripts/final.py configs/phase3/y16_final.json --workers 4`, `python scripts/judge_y14.py y16`, `python scripts/y14_table.py`, `python scripts/figures/heldout.py`, `python scripts/curves.py configs/phase3/fig_curves.json` (with the runs of Y16 and
    X56), `python scripts/dev_numbers.py`. Report the outcome of every hypothesis (H23 to H28), whatever it is. The same for Y15 (`stage_y15.py judge`) and Y14 (`judge_y14.py`).
