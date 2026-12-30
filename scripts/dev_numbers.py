@@ -19,7 +19,7 @@ from step_response import chosen  # noqa: E402
 
 POLICIES = {"can_dppo_e5000": ("Can e5000", "Can"), "square_dsrl_td100_e3000": ("Square td100", "Square"), "hopper": ("Hopper", "Hopper")}
 STAGE = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["variant"].split("/")[0]
-VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps ($\\lambda=1/b$)": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
+VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
             "No undoing": ("x59_ablations/{}__noundo__s351",), "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short training": ("x53_td/{}__td__s351",)}
 STEPS = "results/x60_step_response" if (ROOT / "results/x60_step_response").exists() else "results/x40_step_response"
 BUDGET = 1e6
