@@ -199,6 +199,8 @@ nats, and that fixes `lam`. Without evidence (`R2 = 0`) nothing changes at all.
 ## What is known already
 
 - KL limits for noise steering: LP-DS (2606.01151). Not new here.
+- Found on 30 December: RTN (2612.03730, 2 December 2026) steers with the same target, the noise prior reweighted by a critic of actions, and fits a Gaussian to it; its temperature is a fixed setting. TRQAM (2605.27079, NeurIPS 2026) fine-tunes flow policies with a fixed KL budget
+  and reports that the best budget differs between tasks; it is tuned for each domain. Neither says in advance how much a policy can gain, and neither measures how large a step should be. Both are cited.
 - The gain of the best small step under a KL limit is the natural gradient's (Kakade 2001); regressing returns on summed scores is the episodic natural actor-critic (Peters and
   Schaal 2008). New here, as far as our searches show: normalising by the outcome's variance, which turns it into an efficiency with a hard limit of one, the
   start/noise split for released policies, and its use to compare steering interfaces before training.
