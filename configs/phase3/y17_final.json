@@ -1,0 +1,34 @@
+{
+ "name": "y17_final",
+ "stage": "confirmatory",
+ "reference": {
+  "seed": 46000,
+  "rollouts": 1024
+ },
+ "policies": [
+  "lift_dppo_e5000",
+  "can_ph_h1",
+  "can_mh_h1",
+  "walker2d",
+  "halfcheetah",
+  "lift_dppo_e8000",
+  "can_unet",
+  "square_dppo_td20_e8000",
+  "square_unet",
+  "lift_unet",
+  "square_mh_h1",
+  "square_ph_h1",
+  "transport_unet",
+  "transport_mlp"
+ ],
+ "methods": {
+  "fixed": {
+   "kind": "steering",
+   "file": "artifacts/phase3/y17_fixed/{policy}__fixed__s{seed}",
+   "within": 1000000,
+   "seeds": [
+    450
+   ]
+  }
+ }
+}

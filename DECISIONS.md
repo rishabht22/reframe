@@ -1004,3 +1004,17 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Expected: 60%. On the development policies (X53, X56, X58) the 49 steps of at most 30 nats have a slope of 0.95 but only a correlation of 0.54, because most of these gains are smaller than the error of a measurement (0.07).
 - The algorithm is not changed. An upper limit for a step would be an obvious idea after these two steps, but it would be a choice made on held-out policies.
 - Status: active
+
+## D-078: is the step size of the rule better than a fixed one on the held-out policies? (H29, H30, stage Y17)
+
+- Date: 2026-12-30, 14:12 UTC, before any run of Y17.
+- What was seen: in the ablations X59 (development policies, seed 351), steps of a fixed size of 12 nats made the robot significantly worse, so that they were undone, in 5 of 17 iterations on Can, 4 of 17 on Square and 2 of 16 on Hopper; full steps in 6, 5 and 1.
+  With the rule none was undone, in both development seeds on these three policies. The final scores differ less: Can 91.2 against 96.8%, Square 88.1 against 91.6%, Hopper 3,071 against 2,947. In the 14 held-out runs of Y16 with seed 450, none of 241 iterations was undone.
+- The paper says that the efficiency should set the size of a step. Three development policies are a weak basis for this. **Y17 repeats the algorithm with fixed steps of 12 nats once on all 14 held-out policies**, with seed 450, so that the first iteration is identical.
+  12 nats is a fair opponent: it was the best of the tested sizes for the first step on Can (X60) and close to the best on Square.
+- **H29:** on at least eight of the 14 policies the run with fixed steps has more undone iterations than the run with the rule, and on no policy fewer. **H30:** the score averaged over the whole run is higher with the rule (95% interval over the policies above zero).
+  The final controllers are compared on the initial states of Y16 without a hypothesis.
+- Expected: H29 85%, H30 40% (on the development policies the averages differ by only 0.03 standard deviations). No expectation of a clear difference in the final scores.
+- Known weakness: a variant that takes a step in every iteration has more occasions to be undone by chance than one that takes about five steps in 16 iterations. H30 does not have this problem.
+- Code: `scripts/stage_y17.py`, tests in `tests/luck/test_stage_y17.py`. One seed; no more seeds will be added, whatever comes out.
+- Status: active
