@@ -256,7 +256,7 @@ We answer this question on the policies that we used for development. For two it
 
 \textbf{What the algorithm does on a robot.} Figure~\ref{fig:trace} shows complete runs with 1.0M simulator steps. Success on Can rises from \DevCanFrom\% to \DevCanLevel\% (mean of the last four iterations) and is close to this level after \DevCanSteps M steps. Square rises from \DevSquareFrom\% to \DevSquareLevel\%, and the return of Hopper from \DevHopperFrom{} to \DevHopperLevel. As the robot improves, the critic predicts less of the outcome of new rollouts. The steps become small or stop, and the score stays at its level until the end of the run.
 
-\textbf{Ablations.} Table~\ref{tab:ablations} changes one part of the algorithm at a time. If every step has 12 nats, the best single size on Can, the robot becomes significantly worse in \UndoneFixed{} of \UndoneFixedOf{} iterations, and these steps have to be undone. With full steps, this happens in \UndoneFull{} of \UndoneFullOf{} iterations, with our rule in none of \UndoneRuleOf. The final success on Can and Square is several points lower without the rule. On Hopper, where even large steps are safe, the variants do not differ. \pending{sentences on the other rows}
+\textbf{Ablations.} Table~\ref{tab:ablations} changes one part of the algorithm at a time. If every step has 12 nats, the best single size on Can, the robot becomes significantly worse in \UndoneFixed{} of \UndoneFixedOf{} iterations, and these steps have to be undone. With full steps, this happens in \UndoneFull{} of \UndoneFullOf{} iterations, with our rule in none of \UndoneRuleOf. The final success on Can and Square is several points lower without the rule (Figure~\ref{fig:steprules}). On Hopper, where even large steps are safe, the variants do not differ. \pending{sentences on the other rows}
 
 \begin{table}[t]
 \centering
@@ -330,6 +330,12 @@ Table~\ref{tab:critics} shows the benchmark of Section~\ref{sec:critic}. The fiv
 \includegraphics[width=\textwidth]{figures/trace.pdf}
 \caption{Iterative noise steering on three development policies. Top: measured score, and the score predicted before each step. Bottom: size of the step taken after each iteration; without a bar, the controller did not change.}
 \label{fig:trace}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{figures/step_rules.pdf}
+\caption{The same algorithm with three rules for the step size (Table~\ref{tab:ablations}). With 12 nats in every step or with full steps, the success on Can and Square repeatedly drops and recovers only because the step is undone. All runs of a panel start with the same rollouts.}
+\label{fig:steprules}
 \end{figure}
 
 \section{KL Cost of PPO}
