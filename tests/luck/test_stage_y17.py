@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts")]
-from stage_y17 import judge, run  # noqa: E402
+from stage_y17 import judge, numbers, run, table  # noqa: E402
 
 read = lambda f: json.loads((ROOT / f).read_text())  # noqa: E731
 
@@ -34,3 +34,16 @@ def test_rules():
     assert not judge(rule, worse | dict(p0=history([0.5, 0.8, 0.9])))["passed"]["H29"]                          # seven policies are not enough
     assert not judge(rule | dict(p13=history([0.5, 0.8, 0.6], {2})), worse)["passed"]["H29"]                      # nor eight with one in the other direction
     assert not judge(rule, {p: history([0.5, 0.8, 0.9 + (0.1 if i % 2 else -0.1)]) for i, p in enumerate(rule)})["passed"]["H30"]
+
+
+def test_numbers_and_table_of_the_paper():
+    rule = {f"p{i}": history([0.5, 0.8, 0.9]) for i in range(14)}
+    J = judge(rule, {p: history([0.5, 0.8, 0.6], {2} if i < 9 else ()) for i, p in enumerate(rule)})
+    J["final"] = dict(value=0.5, ci=[0.4, 0.6])
+    for q in J["by_policy"].values():
+        q |= dict(final=0.5, final_se=0.04)
+    N = {k: v for k, (v, _) in numbers(J).items()}
+    assert [N[k] for k in ("FixedRuleUndone", "FixedRuleOf", "FixedStepsUndone", "FixedStepsOf", "FixedMore", "FixedFewer")] == ["0", "42", "9", "42", "9", "0"]
+    assert N["FixedAverageGain"] == "0.15" and N["FixedFinalLow"] == "0.40"
+    t = table(J, {p: p.upper() for p in rule})
+    assert t.count(r"\\") == 16 and r"P0 & 0 of 3 & 1 of 3 & $+0.15$ & $+0.50 \pm 0.04$ \\" in t

@@ -4,6 +4,7 @@
     python scripts/stage_y17.py configs    # configs/phase3/y17_fixed.json and y17_final.json
     python scripts/steer.py configs/phase3/y17_fixed.json, then python scripts/final.py configs/phase3/y17_final.json
     python scripts/stage_y17.py judge      # results/y17.json
+    python scripts/stage_y17.py paper      # paper/fixed_numbers.tex, paper/tables/fixed.tex and the entries of claim_manifest.json
 
 `fixed` is the algorithm of Y16 with one change: every step has 12 nats (as in X59; the best of the tested sizes for the first step on Can e5000, X60).  It runs once on each of the 14 policies with seed 450, so its first iteration has the same rollouts as the run of Y16.
 
@@ -20,6 +21,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+from claims import register  # noqa: E402
 from judge_y14 import difference, outcomes  # noqa: E402
 from rounds_judge import interval  # noqa: E402
 
@@ -62,5 +64,31 @@ def main():
     print(json.dumps(out, indent=1))
 
 
+def numbers(out):
+    """{macro: (value, description)}"""
+    P = out["by_policy"].values()
+    N = {f"Fixed{a}{b}": (str(sum(q[k][c] for q in P)), f"{t} on the 14 held-out policies, seed 450: {u}") for a, k, t in (("Rule", "rule", "step size from the efficiency"), ("Steps", "fixed", "steps of 12 nats")) for b, c, u in (("Undone", "undone", "undone iterations"), ("Of", "iterations", "all iterations"))}
+    N |= dict(FixedMore=(str(out["more"]), "policies with more undone iterations when every step has 12 nats"), FixedFewer=(str(out["fewer"]), "policies with fewer undone iterations when every step has 12 nats"))
+    for k, a, t in (("average", "Average", "score averaged over the run"), ("final", "Final", "score of the final controller on the same 1,024 initial states")):
+        N |= {f"Fixed{a}{b}": (f"{v:.2f}", f"{t}, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: {u}") for b, v, u in (("Gain", out[k]["value"], "value"), ("Low", out[k]["ci"][0], "lower end of the 95% interval"), ("High", out[k]["ci"][1], "upper end of the 95% interval"))}
+    return N
+
+
+def table(out, titles):
+    signed = lambda v: f"${v:+.2f}$"  # noqa: E731
+    rows = [" & ".join([titles[p], *(f"{q[k]['undone']} of {q[k]['iterations']}" for k in ("rule", "fixed")), signed(q["average"]), rf"${q['final']:+.2f} \pm {q['final_se']:.2f}$"]) + r" \\" for p, q in out["by_policy"].items()]
+    return "\n".join([r"\begin{tabular}{lrrrr}", r"\toprule", r" & \multicolumn{2}{c}{Undone iterations} & \multicolumn{2}{c}{Our rule minus 12 nats (s.d.)} \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", r"Policy & Our rule & 12 nats & Average over the run & Final controller \\", r"\midrule", *rows, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def paper():
+    from y14_table import NAMES
+    out = read("results/y17.json")
+    (ROOT / "paper/tables/fixed.tex").write_text(table(out, NAMES))
+    N = numbers(out)
+    (ROOT / "paper/fixed_numbers.tex").write_text("% written by scripts/stage_y17.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, (v, _) in N.items()) + "\n")
+    register("python scripts/stage_y17.py paper", [(k, v, t, "results/y17.json") for k, (v, t) in N.items()])
+    print((ROOT / "paper/tables/fixed.tex").read_text(), (ROOT / "paper/fixed_numbers.tex").read_text())
+
+
 if __name__ == "__main__":
-    dict(configs=configs, judge=main)[sys.argv[1]]()
+    dict(configs=configs, judge=main, paper=paper)[sys.argv[1]]()

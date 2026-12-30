@@ -127,6 +127,13 @@ H30 & The score averaged over the whole run is higher with our rule than with fi
 \end{table}
 \begin{table}[h]
 \centering
+\caption{Our algorithm with the step size from the efficiency and with 12 nats in every step, one seed per held-out policy. Both runs start with the same rollouts. Positive differences favor our rule. Final controllers are compared on the same 1{,}024 new initial states.}
+\label{tab:fixed}
+\small
+\IfFileExists{tables/fixed.tex}{\input{tables/fixed}}{\fbox{\parbox[c][11em][c]{0.7\textwidth}{\centering\pending{written by scripts/stage\_y17.py}}}}
+\end{table}
+\begin{table}[h]
+\centering
 \caption{Policies with camera images (Lift, Can and Square, one front camera): success rate (\%), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. Columns as in Table~\ref{tab:full}. \pending{Y15: check number of rollouts and columns}}
 \label{tab:camera}
 \small
