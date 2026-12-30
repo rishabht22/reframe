@@ -20,7 +20,7 @@ from step_response import chosen  # noqa: E402
 POLICIES = {"can_dppo_e5000": ("Can e5000", "Can"), "square_dsrl_td100_e3000": ("Square td100", "Square"), "hopper": ("Hopper", "Hopper")}
 STAGE = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["variant"].split("/")[0]
 VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
-            "No undoing": ("x59_ablations/{}__noundo__s351",), "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short training": ("x53_td/{}__td__s351",)}
+            "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short training": ("x53_td/{}__td__s351",)}
 STEPS = "results/x60_step_response" if (ROOT / "results/x60_step_response").exists() else "results/x40_step_response"
 BUDGET = 1e6
 
@@ -91,7 +91,7 @@ def main():
             q = R[v, p]
             cells += [f(p, np.mean([a["level"] for a in q])) + ("" if all(a["stable"] for a in q) else r"$^\dagger$"), f"{np.mean([a['ratio'] for a in q]):.2f}"] if q else ["--", "--"]
         U = [a["undone"] for p in POLICIES for a in R[v, p]]
-        L.append(" & ".join([v, *cells, f"{np.mean(U):.1f}" if all(R[v, p] for p in POLICIES) and v != "No undoing" else "--"]) + r" \\")
+        L.append(" & ".join([v, *cells, f"{np.mean(U):.1f}" if all(R[v, p] for p in POLICIES) else "--"]) + r" \\")
     head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{t}}}" for t, _ in POLICIES.values())
     (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", " & " + head + r" & Un- \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Avg." * 3 + r" & done \\", r"\midrule", *L[:2], r"\midrule", *L[2:], r"\bottomrule", r"\end{tabular}"]) + "\n")
     print((ROOT / "paper/dev_numbers.tex").read_text(), (ROOT / "paper/tables/ablations.tex").read_text(), [round(v, 2) for v in shares()])
