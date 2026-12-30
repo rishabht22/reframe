@@ -19,8 +19,8 @@ from step_response import chosen  # noqa: E402
 
 POLICIES = {"can_dppo_e5000": ("Can e5000", "Can"), "square_dsrl_td100_e3000": ("Square td100", "Square"), "hopper": ("Hopper", "Hopper")}
 STAGE = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["variant"].split("/")[0]
-VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Fixed steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps ($\\lambda=1/b$)": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
-            "No undoing": ("x59_ablations/{}__noundo__s351",), "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short critic training": ("x53_td/{}__td__s351",)}
+VARIANTS = {"Final algorithm": (STAGE + "/{}__final__s351", STAGE + "/{}__final__s352"), "Steps of 12 nats": ("x59_ablations/{}__fixed__s351",), "Full steps ($\\lambda=1/b$)": ("x59_ablations/{}__full__s351",), "No KL cost to $p_0$": ("x59_ablations/{}__nopull__s351",),
+            "No undoing": ("x59_ablations/{}__noundo__s351",), "Proposals from $p_0$": ("x59_ablations/{}__noshift__s351",), "Regression critic": ("x47_newest/{}__pull__s351",), "Short training": ("x53_td/{}__td__s351",)}
 STEPS = "results/x60_step_response" if (ROOT / "results/x60_step_response").exists() else "results/x40_step_response"
 BUDGET = 1e6
 
@@ -78,9 +78,9 @@ def main():
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
     register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
     for p in POLICIES:                                                # the ablations share their first rollouts with the first run; the second run shows how much runs differ
-        R["Final algorithm", p], R["Final, second seed", p] = R["Final algorithm", p][:1], R["Final algorithm", p][1:]
+        R["Final algorithm", p], R["Second seed", p] = R["Final algorithm", p][:1], R["Final algorithm", p][1:]
     L = []
-    for v in ["Final algorithm", "Final, second seed", *list(VARIANTS)[1:]]:
+    for v in ["Final algorithm", "Second seed", *list(VARIANTS)[1:]]:
         cells = []
         for p in POLICIES:
             q = R[v, p]
