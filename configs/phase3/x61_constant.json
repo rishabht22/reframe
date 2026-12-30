@@ -1,0 +1,42 @@
+{
+ "name": "x61_constant",
+ "stage": "exploratory",
+ "seeds": [
+  351
+ ],
+ "policies": [
+  "hopper",
+  "square_dsrl_td100_e3000",
+  "can_dppo_e5000"
+ ],
+ "common": {
+  "rollouts": 256,
+  "steps": 64000,
+  "iterations": 40,
+  "nats": 1000,
+  "total": 1000000,
+  "first_steps": 102400,
+  "certain": true
+ },
+ "settings": {
+  "half_b": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "per_r2": 20000
+  },
+  "double_b": {
+   "learner": {
+    "hidden": 128,
+    "norm": true,
+    "steps": 40000,
+    "rate": 0.01
+   },
+   "per_r2": 1250
+  }
+ },
+ "variant": "x56_final"
+}
