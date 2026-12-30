@@ -171,3 +171,8 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - Y16: PPO with its first seed finished on all policies and scored on all but Transport. Our algorithm (first seed) is above the better PPO variant on all twelve scored policies; on Lift e5000 the difference is only 0.1 points.
 - Related work: RTN (2612.03730), TRQAM (2605.27079), DLSRL (2609.11270) and a study of critics under best-of-K selection (2607.27422) added. None measures in advance how much a policy can gain.
 - Paper: the main table shows the better PPO variant and half noise; the complete table is in the appendix. The main text is close to the limit of eight pages.
+- X59, ablations of the final algorithm on three development policies: fixed steps and full steps make the robot significantly worse in 11 and 12 of 50 iterations, our rule in none of 102. The pull towards the frozen policy changes only the distance, not the score.
+- **Y17 registered (D-078):** the same comparison on all 14 held-out policies, H29 and H30, one seed.
+- X28 complete: our DSRL reaches 2,991 on Hopper after one million steps, the published curve 3,031.
+- X61 registered: the constant b halved and doubled. A critical reading of the draft showed that this was never tested for the final version.
+- Y16, second seed: the first runs agree with the first seed (mean of the last four iterations: Lift e5000 99.4 and 99.7%, Can mh 91.6 and 92.0%, Walker2d 3,684 and 3,715, HalfCheetah 4,288 and 4,274).

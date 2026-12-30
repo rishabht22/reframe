@@ -57,19 +57,26 @@ This is the use of our measure for people who build such methods: compare critic
 quickly and then got worse again (X32 and X39 in `EXPERIMENTS.md`).
 
 *Is this not soft actor-critic?* With the largest possible step in every iteration it would be soft policy iteration, the scheme behind soft actor-critic, with the frozen policy as the starting point. Ours goes only as far as the measured efficiency allows. The ablation `full` in X59
-tests what this is worth.
+shows what this is worth: with full steps 12 of 50 iterations made the robot significantly worse, with our rule none of 102.
 
 *How were the settings chosen?* On three development policies (Can e5000, Square td100, Hopper) with rules that were written down before the runs (X43 to X58). The held-out policies were not used, with two exceptions that the paper states: the idea of a critic
 on actions came from a measurement on frozen policies that included held-out ones, and we looked for a better critic after the first held-out runs of the earlier version were behind the published results of DSRL.
 
 ## The figures
 
-1. **Same initial state, different noise.** Two real episodes of the same policy. Nothing was picked by hand: first initial state from which exactly half of the rollouts succeed, its first success, its first failure.
+Main text:
+
+1. **Before and after.** Left: the frozen policy and the steered one start from the same state with the same noise samples; the first fails, the second succeeds. It is the first pair of this kind in the recorded order, not a chosen one. Right: 24 rollouts from each
+   of twelve initial states. From most states the frozen policy both succeeds and fails.
 2. **Variance.** One bar per policy. Blue: initial state. Grey: noise, not predicted. Orange: noise, predicted by the best critic. The point: orange is small, and it is what differs between policies.
 3. **Predicted against measured gain.** Every dot is one controller. If the law were exact, the dots would lie on the line. They lie a bit below it: gains are about three quarters of the prediction.
-4. **Choosing by efficiency, against halving the noise.** Halving the noise is the strongest simple method. Same average, but it ruins Lift e5000 (79% to 40%).
-5. **KL divergence during PPO.** Left: it grows in proportion to the number of updates on seven policies and faster on Lift e5000, the one PPO improves. Right: it can be computed before training.
-6. **Iterative noise steering.** Nine held-out policies. Open circles were written down before each iteration ran.
+4. **How large should a step be?** One step, five sizes, same initial states. On Can and Square 12 nats are about the best, more is worse. On Hopper more is always better. No single size is right for all robots; the arrows show what our rule chooses.
+5. **Learning curves** of our algorithm next to the published ones of DSRL and DPPO.
+
+Appendix: complete runs with the measured efficiency and the size of every step (`trace`), three rules for the step size (`step_rules`), the KL cost of PPO, and which policies improve most (`known`).
+
+**The ablation table in one sentence each.** Steps of 12 nats or full steps: about every fourth iteration makes the robot significantly worse and is undone; with our rule none. No KL cost to the frozen policy: same scores, but the controller ends twice as far away. Candidates
+drawn from the frozen noise: Hopper loses 12%. Regression critic (version 4): Square ends ten points lower. The second seed shows how much two runs of the same algorithm differ.
 
 ## What was predicted, and what came out
 
