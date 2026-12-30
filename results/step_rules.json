@@ -1,0 +1,83 @@
+{
+ "budget": 1000000,
+ "policies": {
+  "can_dppo_e5000": {
+   "Step size from the efficiency": [
+    {
+     "average": 0.9348151818681292,
+     "final": 0.9727225658541141,
+     "best": 0.9757281553398058,
+     "covered": 1.0
+    }
+   ],
+   "12 nats in every step": [
+    {
+     "average": 0.9008469152734445,
+     "final": 0.9031158136720655,
+     "best": 0.9881516587677726,
+     "covered": 1.0
+    }
+   ],
+   "Full steps": [
+    {
+     "average": 0.7807680257064625,
+     "final": 0.8845360600734994,
+     "best": 0.9908256880733946,
+     "covered": 1.0
+    }
+   ]
+  },
+  "square_dsrl_td100_e3000": {
+   "Step size from the efficiency": [
+    {
+     "average": 0.8120733958384143,
+     "final": 0.9245417858126693,
+     "best": 0.9324324324324325,
+     "covered": 1.0
+    }
+   ],
+   "12 nats in every step": [
+    {
+     "average": 0.7879893359008844,
+     "final": 0.8365217621977076,
+     "best": 0.9385665529010239,
+     "covered": 1.0
+    }
+   ],
+   "Full steps": [
+    {
+     "average": 0.6801899971800233,
+     "final": 0.8379120003891346,
+     "best": 0.8929765886287625,
+     "covered": 1.0
+    }
+   ]
+  },
+  "hopper": {
+   "Step size from the efficiency": [
+    {
+     "average": 2674.467093424484,
+     "final": 2925.7021340756155,
+     "best": 2962.325040097545,
+     "covered": 1.0
+    }
+   ],
+   "12 nats in every step": [
+    {
+     "average": 2682.977715624836,
+     "final": 3016.5877496483417,
+     "best": 3140.8711902468717,
+     "covered": 1.0
+    }
+   ],
+   "Full steps": [
+    {
+     "average": 2734.710910403563,
+     "final": 3075.107421646675,
+     "best": 3125.005599217245,
+     "covered": 1.0
+    }
+   ]
+  }
+ }
+}

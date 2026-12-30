@@ -1,0 +1,6 @@
+{"name": "step_rules", "budget": 1000000, "png": true, "columns": 3,
+ "policies": {"can_dppo_e5000": "Can e5000", "square_dsrl_td100_e3000": "Square td100", "hopper": "Hopper"},
+ "methods": {
+  "Step size from the efficiency": {"kind": "iterations", "color": "#257de0", "runs": ["results/x56_final/{policy}__final__s{seed}.json"], "seeds": [351]},
+  "12 nats in every step": {"kind": "iterations", "color": "#f47230", "runs": ["results/x59_ablations/{policy}__fixed__s{seed}.json"], "seeds": [351]},
+  "Full steps": {"kind": "iterations", "color": "#00b894", "runs": ["results/x59_ablations/{policy}__full__s{seed}.json"], "seeds": [351]}}}
