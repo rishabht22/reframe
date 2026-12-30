@@ -165,3 +165,9 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - The predictions of single steps during training are much too high (slope 0.12 over all steps, 0.30 over the small ones). Measurement error accounts for 82% of the variance of the measured correlations. H25 will fail; the paper says so.
 - The success rate of the frozen policy indicates the final result better than its efficiency does (rank correlations 0.93 and 0.78); given the success rate, the efficiency still adds information (partial 0.63). All three numbers go into the paper.
 - X60: one step of the final critic gains what is predicted on Can and Square up to 12 nats, and more than predicted on Hopper (first expectation missed, two held). Our step size reaches 85% of the best gain.
+
+### 2026-12-30
+
+- Y16: PPO with its first seed finished on all policies and scored on all but Transport. Our algorithm (first seed) is above the better PPO variant on all twelve scored policies; on Lift e5000 the difference is only 0.1 points.
+- Related work: RTN (2612.03730), TRQAM (2605.27079), DLSRL (2609.11270) and a study of critics under best-of-K selection (2607.27422) added. None measures in advance how much a policy can gain.
+- Paper: the main table shows the better PPO variant and half noise; the complete table is in the appendix. The main text is close to the limit of eight pages.
