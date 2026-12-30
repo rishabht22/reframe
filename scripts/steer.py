@@ -158,6 +158,8 @@ def run(cfg, policy, setting, seed, workers):
     if not hist:
         torch.save(Controller(max_episode_steps(policy), Settings(**s["learner"]).candidates), folder / "controller_00.pt")
     for q in range(len(hist), s["iterations"] + 1):
+        if hist and finished(s, hist[:-1]):                         # the last iteration is saved already, only the result was not written
+            break
         state, final = folder / f"controller_{q:02d}.pt", finished(s, hist)
         N = rollouts(s, policy, hist, max_episode_steps(policy))
         res = spread(saved, [(folder / f"part_{q:02d}_{i}.pkl", (policy, seed * 100 + q, e, str(state), not final)) for i, e in enumerate(np.array_split(np.arange(N), 4 * workers))], workers)
@@ -191,7 +193,7 @@ def run(cfg, policy, setting, seed, workers):
         for f in folder.glob("part_*.pkl"):
             f.unlink()
         print(f"{name} iteration {q}: score {h['score']:.3f} ± {h['se']:.3f}, {h['nats']:.1f} nats" + (f", r {h['r'][0]:.3f} ± {h['r_se'][0]:.3f} (full {h['r_full'][0]:.3f}, episode {h['r_episode'][0]:.3f})" if "r" in h else "")
-              + (f", next change {h['budget']:.1f} nats, predicts {h['predicted']:.3f}" if "budget" in h else "") + (" UNDONE" if h.get("undone") else "") + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
+              + (f", next change {h['budget']:.1f} nats, predicts {h['predicted']:.3f}" if "predicted" in h else "") + (" UNDONE" if h.get("undone") else "") + f"  [{(time.time() - t0) / 60:.0f} min]", flush=True)
         if final:
             break
     out.parent.mkdir(parents=True, exist_ok=True)
