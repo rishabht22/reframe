@@ -39,6 +39,8 @@ TEXT |= dict(HeldSmallSteps="H28: steps of at most 30 nats with the second and t
              HeldLargePredicted="mean predicted gain of these steps, s.d.", HeldLargeMeasured="mean measured gain of these steps, s.d.")
 
 TEXT["HeldErrorShare"] = "post hoc: share of the variance of the correlations measured during training that their standard errors account for, percent"
+for g, d in dict(EveryStep="the four policies that replan at every simulator step", Chunk="the eight manipulation policies that execute several actions per decision").items():
+    TEXT |= {f"Held{g}{a}": f"mean success rate over {d}, percent: {c}" for a, c in dict(Frozen="frozen policy", Usual="PPO with standard settings", Large="PPO with large batches and a scaled KL limit").items()}
 VERSIONS = {"frozen": "Frozen", "version4": "Regression critic", "ours": "Final"}
 
 
@@ -131,6 +133,16 @@ def numbers(J):
     return N
 
 
+def replanning(R):
+    """Mean success rate of the frozen policy and of both PPO variants, for policies that replan at every step (names ending in h1) and for those that do not."""
+    N = {}
+    for g, chosen in (("EveryStep", [p for p in R if p.endswith("_h1")]), ("Chunk", [p for p in R if not p.endswith("_h1") and np.mean(R[p]["frozen"]) <= 1])):
+        for a, m in (("Frozen", "frozen"), ("Usual", "usual"), ("Large", "large")):
+            if chosen and all(m in R[p] for p in chosen):
+                N[f"Held{g}{a}"] = f"{100 * np.mean([np.mean(R[p][m]) for p in chosen]):.1f}"
+    return N
+
+
 def error_share(runs):
     """Post hoc: share of the variance of the correlations measured during training (all iterations of all runs) that their standard errors account for."""
     r, se = np.array([(h["r"][0], h["r_se"][0]) for q in runs for h in q["history"] if h.get("r") and np.isfinite(h["r"][0]) and h["r_se"][0] > 0]).T
@@ -157,6 +169,7 @@ def main():
     (ROOT / "paper/tables/heldout_full.tex").write_text(table(R))
     N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
     N["HeldErrorShare"] = f"{100 * error_share([json.loads(f.read_text()) for f in sorted((ROOT / 'results/y16_ours').glob('*.json'))]):.0f}"
+    N |= replanning(R)
     write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")
     if (ROOT / "results/y14.json").exists():
         old = json.loads((ROOT / "configs/phase3/y14_ours.json").read_text())["policies"]

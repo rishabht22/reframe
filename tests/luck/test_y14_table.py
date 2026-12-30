@@ -47,6 +47,12 @@ def test_main_table_uses_the_better_ppo_variant():
     assert r"Can mh & 56.0 & 57.0 & 61.0{\scriptsize$\,\pm\,$1.4} & \textbf{92.0}{\scriptsize$\,\pm\,$2.8} \\" in t and r"Walker2d & 2{,}062 & -- & 2{,}900 & \textbf{3{,}700} \\" in t
 
 
+def test_replanning_groups():
+    from y14_table import replanning
+    N = replanning(dict(can_mh_h1=dict(frozen=[0.6], usual=[0.1, 0.3], large=[0.6]), square_ph_h1=dict(frozen=[0.2], usual=[0.0], large=[0.2]), can_unet=dict(frozen=[0.5], usual=[0.7]), walker2d=dict(frozen=[2062.0], usual=[2900.0])))
+    assert N == dict(HeldEveryStepFrozen="40.0", HeldEveryStepUsual="10.0", HeldEveryStepLarge="40.0", HeldChunkFrozen="50.0", HeldChunkUsual="70.0")
+
+
 def test_share_of_measurement_error():
     from y14_table import error_share
     g = np.random.default_rng(1)
