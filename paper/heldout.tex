@@ -1,10 +1,10 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\caption{Held-out robot policies: success rate (\%) and return (Walker2d, HalfCheetah), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. PPO and our algorithm are trained with at most 1.0M simulator steps. Less noise: the frozen policy with its noise scaled by 0.7 or 0.5, without learning. Best mean in bold.}
+\caption{Held-out robot policies: success rate (\%) and return (Walker2d, HalfCheetah), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. PPO (the better variant for each policy) and our algorithm use at most 1.0M simulator steps; half noise needs no training. Best mean in bold. Table~\ref{tab:full} has all variants.}
 \label{tab:main}
-\small
-\IfFileExists{tables/heldout.tex}{\input{tables/heldout}}{\fbox{\parbox[c][11em][c]{0.95\textwidth}{\centering\pending{table of the 14 held-out policies, written by scripts/y14\_table.py}}}}
-\end{table*}
+\footnotesize\setlength{\tabcolsep}{3.4pt}
+\IfFileExists{tables/heldout.tex}{\input{tables/heldout}}{\fbox{\parbox[c][15em][c]{0.9\columnwidth}{\centering\pending{table of the 14 held-out policies, written by scripts/y14\_table.py}}}}
+\end{table}
 \begin{figure*}[t]
 \centering
 \IfFileExists{figures/curves.pdf}{\includegraphics[width=\textwidth]{figures/curves.pdf}}{\fbox{\parbox[c][9em][c]{0.95\textwidth}{\centering\pending{learning curves, drawn by scripts/curves.py}}}}

@@ -41,6 +41,12 @@ def test_success_rate_as_a_competing_predictor():
     assert partial(x + z, z + x, z)[2] > 0.99                        # here it tells everything that z does not
 
 
+def test_main_table_uses_the_better_ppo_variant():
+    from y14_table import short
+    t = short(dict(can_mh_h1={"frozen": [0.56], "noise0.7": [0.99], "noise0.5": [0.57], "usual": [0.5, 0.6], "large": [0.6, 0.62], "ours": [0.9, 0.94]}, walker2d=dict(frozen=[2062.0], usual=[2900.0], large=[2800.0], ours=[3700.0])))
+    assert r"Can mh & 56.0 & 57.0 & 61.0{\scriptsize$\,\pm\,$1.4} & \textbf{92.0}{\scriptsize$\,\pm\,$2.8} \\" in t and r"Walker2d & 2{,}062 & -- & 2{,}900 & \textbf{3{,}700} \\" in t
+
+
 def test_share_of_measurement_error():
     from y14_table import error_share
     g = np.random.default_rng(1)

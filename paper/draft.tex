@@ -167,7 +167,7 @@ L_{k+1}=L_k+\lambda D=(1-\lambda b)\,L_k+\lambda\,Q .
 \end{equation}
 With $\lambda=1/b$, this is one step of soft policy iteration \citep{haarnoja2018sac} with the frozen policy as prior and temperature $b$. Such a step trusts the critic completely. We instead let the efficiency of $D$ decide how far to go. The controller stops moving once $Q=bL_k$, where no further nat is worth its cost.
 
-\textbf{Measuring the efficiency.} We measure the efficiency $R^2$ of $D$ on the newest rollouts before the critic has learned from them: half of the gradient steps of an iteration use only the rollouts of earlier iterations, then we measure, and the other half use all of them. In the first iteration, one half of the rollouts takes the place of the earlier ones. With a few hundred rollouts, the correlation between the summed score $Z=\sum_tD_t$, where $D_t$ is $D(s_t,a_t)$ minus its mean over the controller, and the outcome $y$ is known only roughly; its standard error is $1/\sqrt N$ for $N$ rollouts. We use every decision separately. Since $D_t$ has zero mean given the past,
+\textbf{Measuring the efficiency.} We measure the efficiency $R^2$ of $D$ on the newest rollouts before the critic has learned from them: half of the gradient steps of an iteration use only earlier rollouts, then we measure, and the other half use all of them. With a few hundred rollouts, the correlation between the summed score $Z=\sum_tD_t$, where $D_t$ is $D(s_t,a_t)$ minus its mean over the controller, and the outcome $y$ is known only roughly; its standard error is $1/\sqrt N$ for $N$ rollouts. We use every decision separately. Since $D_t$ has zero mean given the past,
 \begin{equation}
 \mathrm{Cov}(y,Z)=\mathbb E\sum_t D_t\,\big(y_{\ge t}-\beta(s_t)\big)
 \label{eq:cov}
@@ -179,7 +179,7 @@ for every function $\beta$ of the state, where $y_{\ge t}$ is the part of the ou
 c^*=\frac{R^2\,\mathrm{Var}(y)}{2b^2}.
 \label{eq:step}
 \end{equation}
-This budget determines $\lambda$, so $b'$ never has to be chosen. The step is large when the critic predicts the outcome, and it vanishes when the critic finds no signal or when the robot already succeeds almost always. In both cases the controller stays as it is and only collects more data. We fix $b$ once for all robots, to 1/100 of the standard deviation of the frozen policy's outcome. This leaves room for reliable success: by Proposition~\ref{prop:cost}, success from every initial state that the frozen policy can solve takes at most \PriceHigh{} nats on average for our manipulation policies (Section~\ref{sec:potential}), so the controller that maximizes $J-b\,c$ gives up only about 0.02 standard deviations. For tasks with a success rate, we also never take a larger step than the one for which Equation~\ref{eq:gain} predicts certain success.
+This budget determines $\lambda$, so $b'$ never has to be chosen. The step is large when the critic predicts the outcome, and it vanishes when the critic finds no signal or when the robot already succeeds almost always. In both cases the controller stays as it is and only collects more data. We fix $b$ once for all robots, to 1/100 of the standard deviation of the frozen policy's outcome. This leaves room for reliable success (Appendix~\ref{app:details}). For tasks with a success rate, we also never take a larger step than the one for which Equation~\ref{eq:gain} predicts certain success.
 
 \textbf{Undoing a step.} The rollouts of an iteration measure the score of its controller. If this score is lower than that of the best controller so far by more than two standard errors of the difference, we return to that controller. The rollouts stay in the dataset.
 
@@ -193,8 +193,7 @@ This budget determines $\lambda$, so $b'$ never has to be chosen. The step is la
 \STATE Collect rollouts with the controller of Equation~\ref{eq:controller}
 \STATE If the score is significantly below the best so far, return to that controller, add the rollouts to $\mathcal D$, continue
 \STATE Train $Q$ on $\mathcal D$ (Equation~\ref{eq:td})
-\STATE Estimate $R^2$ of $D=Q-bL$ on the new rollouts
-\STATE Add them to $\mathcal D$ and train $Q$ further
+\STATE Estimate $R^2$ of $D=Q-bL$ on the new rollouts; add them to $\mathcal D$; train $Q$ further
 \STATE Set $c^*$ from $R^2$ (Equation~\ref{eq:step}); if zero, continue
 \STATE Predict the next score (Equation~\ref{eq:gain})
 \STATE $L\leftarrow(1-\lambda b)L+\lambda Q$, with $\lambda\le1/b$ such that the step costs $c^*$ nats
@@ -209,11 +208,11 @@ We ask: (1) How much can steering improve robot policies in principle? (2) Does 
 
 \subsection{Setup}
 \label{sec:setup}
-\textbf{Robot policies.} We use \NPolicies{} pretrained diffusion policies released with DPPO \citep{ren2024dppo} and DSRL \citep{wagenmaker2025dsrl} without modification: 15 manipulation policies for the RoboMimic tasks Lift, Can, Square and Transport \citep{mandlekar2021robomimic} and three locomotion policies (Hopper, Walker2d, HalfCheetah). They differ in architecture (MLP, U-Net), action horizon (1 to 16 steps), demonstration quality and training length. Names give the task and the variant, for example Can mh for a Can policy trained on demonstrations from several operators (multi-human). The noise has \DimLow{} to \DimHigh{} dimensions. All policies observe low-dimensional states and run in MuJoCo \citep{todorov2012mujoco}, the manipulation tasks with robosuite \citep{zhu2020robosuite}.
+\textbf{Robot policies.} We use \NPolicies{} pretrained diffusion policies released with DPPO \citep{ren2024dppo} and DSRL \citep{wagenmaker2025dsrl} without modification: 15 manipulation policies for the RoboMimic tasks Lift, Can, Square and Transport \citep{mandlekar2021robomimic} and three locomotion policies (Hopper, Walker2d, HalfCheetah). They differ in architecture (MLP, U-Net), action horizon (1 to 16 steps), demonstration quality and training length. Can mh, for example, was trained on demonstrations from several operators (multi-human). The noise has \DimLow{} to \DimHigh{} dimensions. All policies observe low-dimensional states and run in MuJoCo \citep{todorov2012mujoco}, the manipulation tasks with robosuite \citep{zhu2020robosuite}.
 
 \textbf{Held-out policies.} We developed the method on four policies (Can e5000, Can e8000, Square td100, Hopper) and held out the other fourteen. Before collecting their rollouts we fixed hypotheses, pass criteria, seeds and analysis code, and we recorded every predicted gain before running the controller. Later experiments were registered in the same way. \pending{number of confirmed hypotheses at the end; so far nine of eleven} Appendix~\ref{app:protocol} lists all of them.
 
-\textbf{Controllers.} We evaluate seven critics that represent common steering methods: an \emph{action} critic that resamples among noise candidates by the actions they produce; a learned \emph{mean shift} in all noise directions; shifts restricted to four directions, namely those with the strongest effect on the actions (PSS-style), a balanced version of this ranking, gripper directions, or random ones; and a \emph{constant} shift. Baselines are PPO on the noise mean and \emph{half noise}, which halves the noise scale without any learning. For DSRL we use the learning curves published by its authors on six checkpoints that both studies use. Our own implementation agrees with the published curve on Hopper (Appendix~\ref{app:details}), but one run on a manipulation task would take about a week on our CPUs.
+\textbf{Controllers.} We evaluate seven critics that represent common steering methods: an \emph{action} critic that resamples noise candidates by the actions they produce; a learned \emph{mean shift} in all noise directions; shifts in four directions, namely those with the strongest effect on the actions (PSS-style), a balanced version of this ranking, gripper directions, or random ones; and a \emph{constant} shift. Baselines are PPO on the noise mean and \emph{half noise}, which halves the noise scale without any learning. For DSRL we use the learning curves published by its authors on six checkpoints that both studies use. Our own implementation agrees with the published curve on Hopper, but a run on a manipulation task would take about a week on our CPUs.
 
 \textbf{Metrics.} We report success rates, returns for locomotion, and gains in standard deviations (s.d.) of the frozen policy's outcome, which are comparable across tasks. Controllers are compared on the same initial states.
 
@@ -227,7 +226,7 @@ We ask: (1) How much can steering improve robot policies in principle? (2) Does 
 \end{figure}
 We run every frozen policy \NRepeats{} times from each of \NStarts{} initial states (fewer repetitions for Transport, 32 for locomotion). Figure~\ref{fig:variance} shows that the initial state explains between \StartLow\% and \StartHigh\% of the variance of success on held-out manipulation policies, less than half on all of them, and almost none in locomotion. Most outcomes are therefore decided by noise that a controller could choose.
 
-The change that success requires is small. By Proposition~\ref{prop:cost}, reliable success costs \PriceMedian{} nats in the median policy and at most \PriceHigh, averaged over the initial states with at least one successful rollout. States without any success make up \NeverMedian\% in the median policy, but \NeverHigh\% for Transport MLP.
+The change that success requires is small. By Proposition~\ref{prop:cost}, reliable success costs \PriceMedian{} nats in the median policy and at most \PriceHigh, averaged over the initial states with at least one success. States without any make up \NeverMedian\% in the median policy, but \NeverHigh\% for Transport MLP.
 
 Learned critics reach only a small part of this potential. The best critic of each policy explains between \EffLow\% and \EffHigh\% of the variance of the outcome. Lift and Can policies are predictable, whereas on Square the critics fitted to these rollouts find almost no signal.
 
@@ -236,7 +235,7 @@ Learned critics reach only a small part of this potential. The best critic of ea
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/law.pdf}
-\caption{Predicted against measured gain. Each point is one controller on one robot policy; bars are standard errors. Left and middle: critics fitted offline to rollouts of the frozen policy, deployed at one and three nats. Right: controllers trained by PPO, rescaled to one nat. Filled points are held-out policies, open points development policies; $r$ and slope refer to held-out policies.}
+\caption{Predicted against measured gain of single controllers, with standard errors. Left and middle: critics fitted offline to rollouts of the frozen policy, deployed at one and three nats. Right: controllers trained by PPO, rescaled to one nat. Filled: held-out policies, to which $r$ and slope refer; open: development policies.}
 \label{fig:law}
 \end{figure*}
 We deploy all \LawHeldOneN{} offline controllers of the held-out policies with a KL budget of one nat (Figure~\ref{fig:law}). Predicted and measured gains correlate at $r=\LawHeldOneCorrelation$, with a slope of \LawHeldOneSlope. No parameter of the prediction was fitted to a steered rollout. With three nats, $r=\LawHeldThreeCorrelation$ and the slope is \LawHeldThreeSlope. The predictions are optimistic: measured gains are about three quarters of the predicted ones, as expected when steps are no longer infinitesimal.
@@ -250,7 +249,7 @@ Lift e5000, the policy with the highest efficiency, contributes much of the corr
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/step_response.pdf}
-\caption{Gain of one step as a function of its KL budget, for the critic of the first iteration and that of a later one, on three development policies. All step sizes of a panel run from the same initial states with the same noise. Dashed: prediction of Equation~\ref{eq:gain}. Arrows: step size of our rule.}
+\caption{Gain of one step as a function of its KL budget, for the critics of two iterations on three development policies. All step sizes run from the same initial states with the same noise. Dashed: prediction of Equation~\ref{eq:gain}. Arrows: step size of our rule.}
 \label{fig:step}
 \end{figure*}
 We answer this question on the policies that we used for development. For two iterations on each robot we take the learned critic and apply it with budgets between 0 and 200 nats (Figure~\ref{fig:step}). On Can and Square, steps of 3 and 12 nats gain what the efficiency predicts or slightly less; larger steps add little or lower the success rate again. On Hopper the gain keeps growing up to 200 nats, and the second critic gains more than predicted. The best size therefore differs by an order of magnitude between robots: of the four sizes we tested, \FirstBestCan{} nats are best for the first step on Can and \FirstBestHopper{} on Hopper. No fixed step size suits all of them. The rule of Equation~\ref{eq:step} with one common constant reaches \StepRuleShare\% of the best measured gain on average.
@@ -273,7 +272,7 @@ We answer this question on the policies that we used for development. For two it
 
 \subsection{Why PPO Fails on Some Robot Policies}
 \label{sec:cost}
-Trained for 200{,}000 simulator steps on eight held-out manipulation policies (\TrainRuns{} runs, Appendix~\ref{app:ppo}), PPO improves only Lift e5000 and loses more than three percentage points on \TrainLost{} of them. PPO spends between \WalkLow{} and \WalkHigh{} nats per episode, far more than the few nats that success requires, and Equation~\ref{eq:kdt} predicts this cost with a correlation of \WalkCorrelation{} on a logarithmic scale. Rescaled to one nat, even the controller that lowers Can mh to \PpoWorstFull\% success performs like the frozen policy (\PpoWorstOne\% against \PpoWorstFrozen\%): the damage comes from the distance, not from the direction. Scaling the KL limit with the episode length, $\delta=30/(KT)$, raises the final success on the four policies with the highest cost by \BudgetUsual{} percentage points (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh). This is the second PPO variant in Table~\ref{tab:main}.
+Trained for 200{,}000 simulator steps on eight held-out manipulation policies (\TrainRuns{} runs, Appendix~\ref{app:ppo}), PPO improves only Lift e5000 and loses more than three percentage points on \TrainLost{} of them. PPO spends between \WalkLow{} and \WalkHigh{} nats per episode, far more than the few nats that success requires, and Equation~\ref{eq:kdt} predicts this cost with a correlation of \WalkCorrelation{} on a logarithmic scale. Rescaled to one nat, even the controller that lowers Can mh to \PpoWorstFull\% success performs like the frozen policy (\PpoWorstOne\% against \PpoWorstFrozen\%): the damage comes from the distance, not from the direction. Scaling the KL limit with the episode length, $\delta=30/(KT)$, raises the final success on the four policies with the highest cost by \BudgetUsual{} percentage points (95\% interval \BudgetUsualLow{} to \BudgetUsualHigh). This is the second PPO variant (Table~\ref{tab:full}).
 
 \section{Limitations}
 \label{sec:limits}

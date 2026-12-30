@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Main table and numbers of the held-out comparison (stages Y16 and Y15) for the paper.
 
-    python scripts/y14_table.py          # paper/tables/heldout.tex and paper/heldout_numbers.tex from results/y16_final and results/y16.json;
+    python scripts/y14_table.py          # paper/tables/heldout.tex, heldout_full.tex and paper/heldout_numbers.tex from results/y16_final and results/y16.json;
                                          # with results/y15.json also paper/tables/camera.tex and paper/camera_numbers.tex;
                                          # with results/y14.json also paper/tables/versions.tex, which compares both versions of the algorithm on the nine policies of Y14
 
@@ -68,8 +68,20 @@ def frame(lines):
     return "\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", r" & & \multicolumn{2}{c}{Less noise} & \multicolumn{2}{c}{PPO} & \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}", "Policy & " + " & ".join(METHODS.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
+SHORT = {"frozen": "Frozen", "noise0.5": "Half noise", "ppo": "PPO", "ours": "Ours"}
+
+
+def short(R):
+    """The table of the main text: one column for PPO, the variant that is better on average on each policy."""
+    R = {p: r | ({"ppo": max((r[m] for m in ("usual", "large") if m in r), key=np.mean)} if "usual" in r or "large" in r else {}) for p, r in R.items()}
+    R = {p: {m: v for m, v in r.items() if m in SHORT} for p, r in R.items()}
+    B = {p: max(np.mean(v) for v in r.values()) <= 1 for p, r in R.items()}
+    lines = [row(NAMES[p], R[p], True, SHORT) for p in NAMES if p in R and B[p]] + [r"\midrule"] + [row(NAMES[p], R[p], False, SHORT) for p in NAMES if p in R and not B[p]]
+    return "\n".join([r"\begin{tabular}{lrrrr}", r"\toprule", "Policy & " + " & ".join(SHORT.values()) + r" \\", r"\midrule", *lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
 def table(R):
-    """``R``: {policy: {method: scores}}"""
+    """The complete table, in the appendix.  ``R``: {policy: {method: scores}}"""
     B = {p: max(np.mean(v) for v in r.values()) <= 1 for p, r in R.items()}
     lines = [row(NAMES[p], R[p], True) for p in NAMES if p in R and B[p]] + [r"\midrule"] + [row(NAMES[p], R[p], False) for p in NAMES if p in R and not B[p]]
     return frame(lines)
@@ -140,7 +152,9 @@ def write(name, N, source, command):
 def main():
     seen = ROOT / "results/y15.json"
     policies = json.loads((ROOT / "configs/phase3/y16_ours.json").read_text())["policies"]
-    (ROOT / "paper/tables/heldout.tex").write_text(table({p: scores(ROOT / "results/y16_final", p) for p in policies}))
+    R = {p: scores(ROOT / "results/y16_final", p) for p in policies}
+    (ROOT / "paper/tables/heldout.tex").write_text(short(R))
+    (ROOT / "paper/tables/heldout_full.tex").write_text(table(R))
     N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
     N["HeldErrorShare"] = f"{100 * error_share([json.loads(f.read_text()) for f in sorted((ROOT / 'results/y16_ours').glob('*.json'))]):.0f}"
     write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")

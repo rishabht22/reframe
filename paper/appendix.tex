@@ -118,7 +118,14 @@ H28 & For the steps of at most 30 nats with the second and third seed, predicted
 \end{figure}
 \begin{table}[h]
 \centering
-\caption{Policies with camera images (Lift, Can and Square, one front camera): success rate (\%), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. Columns as in Table~\ref{tab:main}. \pending{Y15: check number of rollouts and columns}}
+\caption{Held-out robot policies, all variants: success rate (\%) and return, mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. Less noise: the frozen policy with its noise scaled by 0.7 or 0.5, without learning. PPO and our algorithm are trained with at most 1.0M simulator steps. Best mean in bold.}
+\label{tab:full}
+\small
+\IfFileExists{tables/heldout_full.tex}{\input{tables/heldout_full}}{\fbox{\parbox[c][11em][c]{0.95\textwidth}{\centering\pending{written by scripts/y14\_table.py}}}}
+\end{table}
+\begin{table}[h]
+\centering
+\caption{Policies with camera images (Lift, Can and Square, one front camera): success rate (\%), mean $\pm$ standard deviation over three seeds, on the same 1{,}024 new initial states. Columns as in Table~\ref{tab:full}. \pending{Y15: check number of rollouts and columns}}
 \label{tab:camera}
 \small
 \IfFileExists{tables/camera.tex}{\input{tables/camera}}{\fbox{\parbox[c][6em][c]{0.7\textwidth}{\centering\pending{table of the policies with camera images, written by scripts/y14\_table.py}}}}
@@ -183,7 +190,7 @@ Proposal mean $G$ & one network, two hidden layers of 128 units, 2{,}000 steps p
 \end{tabular}
 \end{table}
 
-\textbf{Iterative noise steering.} Table~\ref{tab:settings} lists all settings. They were chosen on Can e5000, Square td100 and Hopper. For returns, $\hat V$ is trained with squared errors, for success with the cross-entropy. All inputs are standardized with the first rollouts. When a step is undone, the critic is not trained in that iteration; the restored controller collects the next rollouts, and the next training uses both. Rollouts of different iterations have different initial states. A run on a development policy ends with the first iteration that exceeds 1.0M simulator steps. In the comparisons on held-out policies, we use the controller that the algorithm had chosen before it exceeded 1.0M steps, so that it never has more data than PPO. One run with 1.0M simulator steps takes \SteerHoursLow{} to \SteerHoursHigh{} hours on a single CPU core, including the simulation; no GPU was used in this work.
+\textbf{Iterative noise steering.} Table~\ref{tab:settings} lists all settings. They were chosen on Can e5000, Square td100 and Hopper. The value of $b$ leaves room for reliable success: by Proposition~\ref{prop:cost}, success from every initial state that the frozen policy can solve takes at most \PriceHigh{} nats on average for our manipulation policies, so the controller that maximizes $J-b\,c$ gives up only about 0.02 standard deviations. In the first iteration, the efficiency is measured on one half of the rollouts after training on the other. For returns, $\hat V$ is trained with squared errors, for success with the cross-entropy. All inputs are standardized with the first rollouts. When a step is undone, the critic is not trained in that iteration; the restored controller collects the next rollouts, and the next training uses both. Rollouts of different iterations have different initial states. A run on a development policy ends with the first iteration that exceeds 1.0M simulator steps. In the comparisons on held-out policies, we use the controller that the algorithm had chosen before it exceeded 1.0M steps, so that it never has more data than PPO. One run with 1.0M simulator steps takes \SteerHoursLow{} to \SteerHoursHigh{} hours on a single CPU core, including the simulation; no GPU was used in this work.
 
 \textbf{Critics fitted offline.} The action critic is an ensemble of three networks with state and actions as input, trained with AdamW on the advantage target of Section~\ref{sec:method}. When deployed, it draws one of 32 noise candidates with probability proportional to $\exp(\lambda A)$. Mean shifts are networks with two hidden layers of 128 units. The four directions are found on 1{,}024 recorded states by finite differences of the denoising process. Hyperparameters are the same for all policies.
 
