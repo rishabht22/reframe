@@ -53,7 +53,7 @@ def describe(r):
     x, y, _ = curve(r, "iterations")
     level = float(y[-4:].mean())
     q = summary(x, y, BUDGET)
-    return dict(start=float(y[0]), level=level, steps=float(x[np.argmax(y >= y[0] + 0.95 * (level - y[0]))]), ratio=q["average"] / y[0], covered=q["covered"], stable=stability(y, r["history"][0]["binary"])["stable"], undone=sum(bool(h.get("undone")) for h in r["history"]))
+    return dict(start=float(y[0]), level=level, steps=float(x[np.argmax(y >= y[0] + 0.95 * (level - y[0]))]), ratio=q["average"] / y[0], covered=q["covered"], stable=stability(y, r["history"][0]["binary"])["stable"], undone=sum(bool(h.get("undone")) for h in r["history"]), iterations=len(r["history"]))
 
 
 def main():
@@ -71,6 +71,11 @@ def main():
         N |= {f"Dev{short}{k}": t for k, t in dict(From=f(p, np.mean([a["start"] for a in q])), Level=f(p, np.mean([a["level"] for a in q])), Steps=f"{np.mean([a['steps'] for a in q]) / 1e6:.2f}", Runs=str(len(q))).items()}
         N[f"Sharper{short}"] = f"{sharper([ROOT / 'results' / (v.format(p) + '.json') for v in VARIANTS['Final algorithm'][: len(q)]]):.1f}"
         C.append((f"Sharper{short}", f"final algorithm on {p}: 1/sqrt(rollouts) divided by the standard error of the decision-wise efficiency, median over iterations", C[-1][2]))
+    for k, v, t in (("Rule", "Final algorithm", "the final algorithm"), ("Fixed", "Steps of 12 nats", "steps of 12 nats"), ("Full", "Full steps", "full steps")):
+        q = [a for p in POLICIES for a in R[v, p]]
+        if q:
+            N |= {f"Undone{k}": str(sum(a["undone"] for a in q)), f"Undone{k}Of": str(sum(a["iterations"] for a in q)), f"Undone{k}Runs": str(len(q))}
+            C += [(f"Undone{k}{b}", f"runs with {t} on Can e5000, Square td100 and Hopper: {c}", ", ".join(f"results/{f.format(p)}.json" for f in VARIANTS[v] for p in POLICIES)) for b, c in (("", "undone iterations"), ("Of", "all iterations"), ("Runs", "number of runs"))]
     for p in ("can_dppo_e5000", "hopper"):
         short, (size, none, most) = POLICIES[p][1], first_step(p)
         N |= {f"FirstBest{short}": size, f"FirstNone{short}": f(p, none), f"FirstMost{short}": f(p, most)}

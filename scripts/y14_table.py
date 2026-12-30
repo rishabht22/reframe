@@ -38,6 +38,7 @@ TEXT |= dict(HeldKnownSuccess="post hoc: rank correlation of the success rate of
 TEXT |= dict(HeldSmallSteps="H28: steps of at most 30 nats with the second and third seed", HeldSmallCorrelation="H28: correlation of their predicted and measured gains", HeldSmallSlope="H28: their slope through zero", HeldLargeSteps="steps of more than 30 nats, all seeds",
              HeldLargePredicted="mean predicted gain of these steps, s.d.", HeldLargeMeasured="mean measured gain of these steps, s.d.")
 
+TEXT |= dict(HeldIterations="iterations of all runs of our algorithm on the held-out policies", HeldUndone="iterations that scored more than two standard errors below the best earlier controller and were undone", HeldRuns="runs of our algorithm on the held-out policies")
 TEXT["HeldErrorShare"] = "post hoc: share of the variance of the correlations measured during training that their standard errors account for, percent"
 for g, d in dict(EveryStep="the four policies that replan at every simulator step", Chunk="the eight manipulation policies that execute several actions per decision").items():
     TEXT |= {f"Held{g}{a}": f"mean success rate over {d}, percent: {c}" for a, c in dict(Frozen="frozen policy", Usual="PPO with standard settings", Large="PPO with large batches and a scaled KL limit").items()}
@@ -168,7 +169,8 @@ def main():
     (ROOT / "paper/tables/heldout.tex").write_text(short(R))
     (ROOT / "paper/tables/heldout_full.tex").write_text(table(R))
     N = numbers(json.loads((ROOT / "results/y16.json").read_text()))
-    N["HeldErrorShare"] = f"{100 * error_share([json.loads(f.read_text()) for f in sorted((ROOT / 'results/y16_ours').glob('*.json'))]):.0f}"
+    runs = [json.loads(f.read_text()) for f in sorted((ROOT / "results/y16_ours").glob("*.json"))]
+    N |= dict(HeldErrorShare=f"{100 * error_share(runs):.0f}", HeldIterations=str(sum(len(r["history"]) for r in runs)), HeldUndone=str(sum(bool(h.get("undone")) for r in runs for h in r["history"])), HeldRuns=str(len(runs)))
     N |= replanning(R)
     write("heldout_numbers.tex", N, "results/y16.json", "python scripts/y14_table.py")
     if (ROOT / "results/y14.json").exists():

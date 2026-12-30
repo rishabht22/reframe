@@ -2467,6 +2467,78 @@
    "status": "verified"
   },
   {
+   "id": "UndoneRule",
+   "text": "runs with the final algorithm on Can e5000, Square td100 and Hopper: undone iterations",
+   "value": "0",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/hopper__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json, results/x56_final/hopper__final__s352.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneRuleOf",
+   "text": "runs with the final algorithm on Can e5000, Square td100 and Hopper: all iterations",
+   "value": "102",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/hopper__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json, results/x56_final/hopper__final__s352.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneRuleRuns",
+   "text": "runs with the final algorithm on Can e5000, Square td100 and Hopper: number of runs",
+   "value": "6",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/hopper__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json, results/x56_final/hopper__final__s352.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFixed",
+   "text": "runs with steps of 12 nats on Can e5000, Square td100 and Hopper: undone iterations",
+   "value": "11",
+   "source": "results/x59_ablations/can_dppo_e5000__fixed__s351.json, results/x59_ablations/square_dsrl_td100_e3000__fixed__s351.json, results/x59_ablations/hopper__fixed__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFixedOf",
+   "text": "runs with steps of 12 nats on Can e5000, Square td100 and Hopper: all iterations",
+   "value": "50",
+   "source": "results/x59_ablations/can_dppo_e5000__fixed__s351.json, results/x59_ablations/square_dsrl_td100_e3000__fixed__s351.json, results/x59_ablations/hopper__fixed__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFixedRuns",
+   "text": "runs with steps of 12 nats on Can e5000, Square td100 and Hopper: number of runs",
+   "value": "3",
+   "source": "results/x59_ablations/can_dppo_e5000__fixed__s351.json, results/x59_ablations/square_dsrl_td100_e3000__fixed__s351.json, results/x59_ablations/hopper__fixed__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFull",
+   "text": "runs with full steps on Can e5000, Square td100 and Hopper: undone iterations",
+   "value": "12",
+   "source": "results/x59_ablations/can_dppo_e5000__full__s351.json, results/x59_ablations/square_dsrl_td100_e3000__full__s351.json, results/x59_ablations/hopper__full__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFullOf",
+   "text": "runs with full steps on Can e5000, Square td100 and Hopper: all iterations",
+   "value": "50",
+   "source": "results/x59_ablations/can_dppo_e5000__full__s351.json, results/x59_ablations/square_dsrl_td100_e3000__full__s351.json, results/x59_ablations/hopper__full__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "UndoneFullRuns",
+   "text": "runs with full steps on Can e5000, Square td100 and Hopper: number of runs",
+   "value": "3",
+   "source": "results/x59_ablations/can_dppo_e5000__full__s351.json, results/x59_ablations/square_dsrl_td100_e3000__full__s351.json, results/x59_ablations/hopper__full__s351.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
    "id": "FirstBestCan",
    "text": "first step on can_dppo_e5000: best of the four tested KL budgets",
    "value": "12",
