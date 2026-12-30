@@ -2349,32 +2349,32 @@
   {
    "id": "DevCanFrom",
    "text": "final algorithm on can_dppo_e5000: score of the frozen policy in the first iteration",
-   "value": "45.3",
-   "source": "results/x56_final/can_dppo_e5000__final__s351.json",
+   "value": "42.2",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevCanLevel",
    "text": "final algorithm on can_dppo_e5000: score, mean of the last four iterations",
-   "value": "96.8",
-   "source": "results/x56_final/can_dppo_e5000__final__s351.json",
+   "value": "97.6",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevCanSteps",
    "text": "final algorithm on can_dppo_e5000: million simulator steps until 95% of the improvement",
-   "value": "0.17",
-   "source": "results/x56_final/can_dppo_e5000__final__s351.json",
+   "value": "0.23",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevCanRuns",
    "text": "final algorithm on can_dppo_e5000: number of runs",
-   "value": "1",
-   "source": "results/x56_final/can_dppo_e5000__final__s351.json",
+   "value": "2",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
@@ -2382,87 +2382,87 @@
    "id": "SharperCan",
    "text": "final algorithm on can_dppo_e5000: 1/sqrt(rollouts) divided by the standard error of the decision-wise efficiency, median over iterations",
    "value": "0.9",
-   "source": "results/x56_final/can_dppo_e5000__final__s351.json",
+   "source": "results/x56_final/can_dppo_e5000__final__s351.json, results/x56_final/can_dppo_e5000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevSquareFrom",
    "text": "final algorithm on square_dsrl_td100_e3000: score of the frozen policy in the first iteration",
-   "value": "46.1",
-   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json",
+   "value": "48.6",
+   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevSquareLevel",
    "text": "final algorithm on square_dsrl_td100_e3000: score, mean of the last four iterations",
-   "value": "91.6",
-   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json",
+   "value": "90.7",
+   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevSquareSteps",
    "text": "final algorithm on square_dsrl_td100_e3000: million simulator steps until 95% of the improvement",
-   "value": "0.57",
-   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json",
+   "value": "0.64",
+   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevSquareRuns",
    "text": "final algorithm on square_dsrl_td100_e3000: number of runs",
-   "value": "1",
-   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json",
+   "value": "2",
+   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "SharperSquare",
    "text": "final algorithm on square_dsrl_td100_e3000: 1/sqrt(rollouts) divided by the standard error of the decision-wise efficiency, median over iterations",
-   "value": "1.5",
-   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json",
+   "value": "1.6",
+   "source": "results/x56_final/square_dsrl_td100_e3000__final__s351.json, results/x56_final/square_dsrl_td100_e3000__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevHopperFrom",
    "text": "final algorithm on hopper: score of the frozen policy in the first iteration",
-   "value": "1{,}177",
-   "source": "results/x56_final/hopper__final__s351.json",
+   "value": "1{,}181",
+   "source": "results/x56_final/hopper__final__s351.json, results/x56_final/hopper__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevHopperLevel",
    "text": "final algorithm on hopper: score, mean of the last four iterations",
-   "value": "2{,}947",
-   "source": "results/x56_final/hopper__final__s351.json",
+   "value": "2{,}992",
+   "source": "results/x56_final/hopper__final__s351.json, results/x56_final/hopper__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevHopperSteps",
    "text": "final algorithm on hopper: million simulator steps until 95% of the improvement",
-   "value": "0.42",
-   "source": "results/x56_final/hopper__final__s351.json",
+   "value": "0.59",
+   "source": "results/x56_final/hopper__final__s351.json, results/x56_final/hopper__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "DevHopperRuns",
    "text": "final algorithm on hopper: number of runs",
-   "value": "1",
-   "source": "results/x56_final/hopper__final__s351.json",
+   "value": "2",
+   "source": "results/x56_final/hopper__final__s351.json, results/x56_final/hopper__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },
   {
    "id": "SharperHopper",
    "text": "final algorithm on hopper: 1/sqrt(rollouts) divided by the standard error of the decision-wise efficiency, median over iterations",
-   "value": "2.8",
-   "source": "results/x56_final/hopper__final__s351.json",
+   "value": "2.9",
+   "source": "results/x56_final/hopper__final__s351.json, results/x56_final/hopper__final__s352.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
   },

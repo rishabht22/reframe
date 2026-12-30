@@ -53,7 +53,7 @@ def describe(r):
     x, y, _ = curve(r, "iterations")
     level = float(y[-4:].mean())
     q = summary(x, y, BUDGET)
-    return dict(start=float(y[0]), level=level, steps=float(x[np.argmax(y >= y[0] + 0.95 * (level - y[0]))]), ratio=q["average"] / y[0], covered=q["covered"], stable=stability(y, r["history"][0]["binary"])["stable"])
+    return dict(start=float(y[0]), level=level, steps=float(x[np.argmax(y >= y[0] + 0.95 * (level - y[0]))]), ratio=q["average"] / y[0], covered=q["covered"], stable=stability(y, r["history"][0]["binary"])["stable"], undone=sum(bool(h.get("undone")) for h in r["history"]))
 
 
 def main():
@@ -77,15 +77,18 @@ def main():
         C += [(f"First{k}{short}", f"first step on {p}: {t}", f"{STEPS}/{p}__q0.json") for k, t in {"Best": "best of the four tested KL budgets", "None": "score without a step", "Most": "score at 200 nats"}.items()]
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
     register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
+    for p in POLICIES:                                                # the ablations share their first rollouts with the first run; the second run shows how much runs differ
+        R["Final algorithm", p], R["Final, second seed", p] = R["Final algorithm", p][:1], R["Final algorithm", p][1:]
     L = []
-    for v in VARIANTS:
+    for v in ["Final algorithm", "Final, second seed", *list(VARIANTS)[1:]]:
         cells = []
         for p in POLICIES:
             q = R[v, p]
             cells += [f(p, np.mean([a["level"] for a in q])) + ("" if all(a["stable"] for a in q) else r"$^\dagger$"), f"{np.mean([a['ratio'] for a in q]):.2f}"] if q else ["--", "--"]
-        L.append(" & ".join([v, *cells]) + r" \\")
+        U = [a["undone"] for p in POLICIES for a in R[v, p]]
+        L.append(" & ".join([v, *cells, f"{np.mean(U):.1f}" if all(R[v, p] for p in POLICIES) and v != "No undoing" else "--"]) + r" \\")
     head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{t}}}" for t, _ in POLICIES.values())
-    (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrr}", r"\toprule", " & " + head + r" \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Avg." * 3 + r" \\", r"\midrule", *L[:1], r"\midrule", *L[1:], r"\bottomrule", r"\end{tabular}"]) + "\n")
+    (ROOT / "paper/tables/ablations.tex").write_text("\n".join([r"\begin{tabular}{lrrrrrrr}", r"\toprule", " & " + head + r" & Un- \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}", "Variant" + r" & Final & Avg." * 3 + r" & done \\", r"\midrule", *L[:2], r"\midrule", *L[2:], r"\bottomrule", r"\end{tabular}"]) + "\n")
     print((ROOT / "paper/dev_numbers.tex").read_text(), (ROOT / "paper/tables/ablations.tex").read_text(), [round(v, 2) for v in shares()])
 
 
