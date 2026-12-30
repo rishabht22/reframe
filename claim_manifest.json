@@ -2585,6 +2585,38 @@
    "source": "results/x60_step_response/hopper__q0.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "DsrlOwnEnd",
+   "text": "DSRL on Hopper, our implementation: return after 1.0M steps",
+   "value": "2{,}991",
+   "source": "results/x28_dsrl_na/hopper__s343.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DsrlOwnThird",
+   "text": "DSRL on Hopper, our implementation: return after 0.3M steps",
+   "value": "3{,}024",
+   "source": "results/x28_dsrl_na/hopper__s343.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DsrlPublishedEnd",
+   "text": "DSRL on Hopper, published curve: return after 1.0M steps",
+   "value": "3{,}031",
+   "source": "results/published/dsrl.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "DsrlPublishedThird",
+   "text": "DSRL on Hopper, published curve: return after 0.3M steps",
+   "value": "2{,}788",
+   "source": "results/published/dsrl.json",
+   "command": "python scripts/dev_numbers.py",
+   "status": "verified"
   }
  ]
 }

@@ -48,6 +48,9 @@ def first_step(policy):
     return max(q, key=lambda k: q[k]["score"]), q["0"]["score"], q[max(q, key=float)]["score"]
 
 
+OWN, PUBLISHED = "results/x28_dsrl_na/hopper__s343.json", "results/published/dsrl.json"
+
+
 def describe(r):
     """One run: start, mean of the last four iterations, steps until 95% of that improvement was reached first, average over the budget divided by the start."""
     x, y, _ = curve(r, "iterations")
@@ -80,6 +83,11 @@ def main():
         short, (size, none, most) = POLICIES[p][1], first_step(p)
         N |= {f"FirstBest{short}": size, f"FirstNone{short}": f(p, none), f"FirstMost{short}": f(p, most)}
         C += [(f"First{k}{short}", f"first step on {p}: {t}", f"{STEPS}/{p}__q0.json") for k, t in {"Best": "best of the four tested KL budgets", "None": "score without a step", "Most": "score at 200 nats"}.items()]
+    own = json.loads((ROOT / OWN).read_text())                        # our implementation of DSRL on Hopper against the published curve
+    for k, (x, y, _) in dict(Own=(*zip(*((e["steps"], e["score"]) for e in own["evals"])), None), Published=curve(json.loads((ROOT / PUBLISHED).read_text())["curves"]["hopper"]["DSRL"], "published")).items():
+        for b, v, t in (("End", np.interp(BUDGET, x, y), "return after 1.0M steps"), ("Third", np.interp(3e5, x, y), "return after 0.3M steps")):
+            N[f"Dsrl{k}{b}"] = f("hopper", v)
+            C.append((f"Dsrl{k}{b}", f"DSRL on Hopper, {'our implementation' if k == 'Own' else 'published curve'}: {t}", OWN if k == "Own" else PUBLISHED))
     (ROOT / "paper/dev_numbers.tex").write_text("% written by scripts/dev_numbers.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in N.items()) + "\n")
     register("python scripts/dev_numbers.py", [(k, N[k], t, f) for k, t, f in C])
     for p in POLICIES:                                                # the ablations share their first rollouts with the first run; the second run shows how much runs differ
