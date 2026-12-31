@@ -12,3 +12,13 @@ Hypotheses H9 to H11 were tested with an earlier version of iterative noise stee
 \textbf{Predictions.} Over all \PathN{} steps, predicted and measured gains correlate at \PathCorrelation{} with a slope of \PathSlope. After the first iteration, when gains are smaller, the correlation is \PathLaterCorrelation.
 
 \textbf{Comparison with PPO.} On Lift e5000, Can ph and Can mh we trained PPO with the same \LongLiftSteps M to \LongCanMhSteps M simulator steps. Taking the better variant for each policy, iterative steering is \LongGain{} percentage points better on average (standard error \LongSe). PPO is slightly better on Lift e5000 (\LongLiftBest\% against \LongLiftRounds\%). On Can mh it ends at \LongCanMhBest\%, below the frozen policy.
+
+\begin{table}[h]
+\centering
+\caption{The earlier version: score of the frozen policy (0) and after every iteration, on 2{,}048 new rollouts each. KL: divergence from the frozen policy after the last iteration, in nats. One step: the first critic with a budget of 18 nats. PPO, equal steps: trained with the same number of simulator steps. Stars mark development policies.}
+\label{tab:rounds}
+\footnotesize
+\input{tables/rounds}
+\end{table}
+
+\textbf{When to stop.} Stopping the earlier version at the first iteration whose efficiency is not significantly above zero is too conservative, because with 2{,}048 rollouts the interval is as wide as the efficiencies that remain: \PathLateUp{} of the \PathLate{} steps taken after this point on the first group still improved the score.
