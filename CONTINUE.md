@@ -26,7 +26,7 @@ measuring and small predicted steps can be repeated (iterative noise steering). 
 
 **Next action**
 
-1. Keep the queue running, in this order: Y16 seed 451 and its scores, Y17 and its scores, X61, Y15 seed 440, PPO seed 431 and scores, Y16 seed 452 and scores, PPO seed 432 and scores, Y15 seeds 441 and 442 and its PPO, X50, the rest of Y14, X34, `ours_end` (D-073). Every script resumes: start the same command again. Commit `results/` as runs finish.
+1. Keep the queue running, in this order (changed 31 Dec, 08:06 UTC, so that the main comparison is complete first): Y17 and its scores, PPO seed 431 and scores, Y16 seed 452 and scores, PPO seed 432 and scores, X61, Y15 (all seeds) and its PPO, X50, the rest of Y14, X34, `ours_end` (D-073). Every script resumes: start the same command again. Commit `results/` as runs finish.
 2. When Y17 is complete: `python scripts/stage_y17.py judge`; report H29 and H30 whatever the outcome; put the result into the introduction and the section on held-out policies.
 3. When Y16 is complete: `python scripts/final.py configs/phase3/y16_final.json --workers 4`, `python scripts/judge_y14.py y16`, `python scripts/recheck_y16.py` (second computation, must agree; then say so in the appendix), `python scripts/y14_table.py`, `python scripts/figures/heldout.py`,
    `python scripts/curves.py configs/phase3/fig_curves.json`, `python scripts/curve_numbers.py`, `python scripts/run_time.py y16_ours`, `python scripts/dev_numbers.py`. Report every hypothesis. The same for Y15 (`stage_y15.py judge`) and Y14 (`judge_y14.py`).
