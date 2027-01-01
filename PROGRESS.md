@@ -176,3 +176,12 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - X28 complete: our DSRL reaches 2,991 on Hopper after one million steps, the published curve 3,031.
 - X61 registered: the constant b halved and doubled. A critical reading of the draft showed that this was never tested for the final version.
 - Y16, second seed: the first runs agree with the first seed (mean of the last four iterations: Lift e5000 99.4 and 99.7%, Can mh 91.6 and 92.0%, Walker2d 3,684 and 3,715, HalfCheetah 4,288 and 4,274).
+
+### 2026-12-31
+
+- Y16, second seed: all runs and scores complete. Ten manipulation policies, Walker2d and HalfCheetah agree with the first seed. Transport MLP ends at 0.3% against 2.1% of the frozen policy, so H24 may fail.
+- The owner asked that nothing is cut; the order of the queue is now Y17, the remaining seeds of Y16 and PPO, X61, the policies with camera images, then the runs of version 4.
+
+### 2027-01-01
+
+- **Y17: H29 passes, H30 fails.** With fixed steps of 12 nats, 26 of 237 iterations make the robot significantly worse, on 11 of 14 held-out policies; with the efficiency rule none of 241. The average score during training is the same (+0.04 standard deviations, interval -0.04 to 0.16). The paper now says that the rule makes training safer, not faster.

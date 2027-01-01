@@ -75,7 +75,7 @@ Main text:
 
 Appendix: complete runs with the measured efficiency and the size of every step (`trace`), three rules for the step size (`step_rules`), the KL cost of PPO, and which policies improve most (`known`).
 
-**The ablation table in one sentence each.** Steps of 12 nats or full steps: about every fourth iteration makes the robot significantly worse and is undone; with our rule none. No KL cost to the frozen policy: same scores, but the controller ends twice as far away. Candidates
+**The ablation table in one sentence each.** Steps of 12 nats or full steps: about every fourth iteration makes the robot significantly worse and is undone; with our rule none. **On the 14 held-out policies** the same test gives 26 of 237 against 0 of 241, but the average score during training is equal. So the rule makes training safer, not faster; say it like that. No KL cost to the frozen policy: same scores, but the controller ends twice as far away. Candidates
 drawn from the frozen noise: Hopper loses 12%. Regression critic (version 4): Square ends ten points lower. The second seed shows how much two runs of the same algorithm differ.
 
 ## What was predicted, and what came out
