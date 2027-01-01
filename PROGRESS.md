@@ -184,4 +184,4 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 
 ### 2027-01-01
 
-- **Y17: H29 passes, H30 fails.** With fixed steps of 12 nats, 26 of 237 iterations make the robot significantly worse, on 11 of 14 held-out policies; with the efficiency rule none of 241. The average score during training is the same (+0.04 standard deviations, interval -0.04 to 0.16). The paper now says that the rule makes training safer, not faster.
+- **Y17: H29 passes, H30 fails.** With fixed steps of 12 nats, 26 of 237 iterations make the robot significantly worse, on 11 of 14 held-out policies; with the efficiency rule none of 241. The average score during training is the same (+0.04 standard deviations, interval -0.04 to 0.16). The final controllers do not differ clearly either (+0.05, interval -0.01 to 0.12). The paper now says that the rule makes training safer, not faster.

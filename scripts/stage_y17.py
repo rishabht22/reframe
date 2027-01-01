@@ -75,7 +75,7 @@ def numbers(out):
 
 
 def table(out, titles):
-    signed = lambda v: f"${v:+.2f}$"  # noqa: E731
+    signed = lambda v: f"${v:+.2f}$".replace("$-0.00$", "$0.00$").replace("$+0.00$", "$0.00$")  # noqa: E731
     rows = [" & ".join([titles[p], *(f"{q[k]['undone']} of {q[k]['iterations']}" for k in ("rule", "fixed")), signed(q["average"]), rf"${q['final']:+.2f} \pm {q['final_se']:.2f}$"]) + r" \\" for p, q in out["by_policy"].items()]
     return "\n".join([r"\begin{tabular}{lrrrr}", r"\toprule", r" & \multicolumn{2}{c}{Undone iterations} & \multicolumn{2}{c}{Our rule minus 12 nats (s.d.)} \\", r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", r"Policy & Our rule & 12 nats & Average over the run & Final controller \\", r"\midrule", *rows, r"\bottomrule", r"\end{tabular}"]) + "\n"
 

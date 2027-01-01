@@ -2617,6 +2617,102 @@
    "source": "results/published/dsrl.json",
    "command": "python scripts/dev_numbers.py",
    "status": "verified"
+  },
+  {
+   "id": "FixedRuleUndone",
+   "text": "step size from the efficiency on the 14 held-out policies, seed 450: undone iterations",
+   "value": "0",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedRuleOf",
+   "text": "step size from the efficiency on the 14 held-out policies, seed 450: all iterations",
+   "value": "241",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedStepsUndone",
+   "text": "steps of 12 nats on the 14 held-out policies, seed 450: undone iterations",
+   "value": "26",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedStepsOf",
+   "text": "steps of 12 nats on the 14 held-out policies, seed 450: all iterations",
+   "value": "237",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedMore",
+   "text": "policies with more undone iterations when every step has 12 nats",
+   "value": "11",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedFewer",
+   "text": "policies with fewer undone iterations when every step has 12 nats",
+   "value": "0",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedAverageGain",
+   "text": "score averaged over the run, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: value",
+   "value": "0.04",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedAverageLow",
+   "text": "score averaged over the run, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: lower end of the 95% interval",
+   "value": "-0.04",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedAverageHigh",
+   "text": "score averaged over the run, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: upper end of the 95% interval",
+   "value": "0.16",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedFinalGain",
+   "text": "score of the final controller on the same 1,024 initial states, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: value",
+   "value": "0.05",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedFinalLow",
+   "text": "score of the final controller on the same 1,024 initial states, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: lower end of the 95% interval",
+   "value": "-0.01",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
+  },
+  {
+   "id": "FixedFinalHigh",
+   "text": "score of the final controller on the same 1,024 initial states, step size from the efficiency minus steps of 12 nats, in standard deviations, mean over the policies: upper end of the 95% interval",
+   "value": "0.12",
+   "source": "results/y17.json",
+   "command": "python scripts/stage_y17.py paper",
+   "status": "verified"
   }
  ]
 }
