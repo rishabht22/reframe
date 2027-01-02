@@ -193,3 +193,5 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 - **H24 fails.** Transport MLP ends at 1.1% on average over the seeds, the frozen policy at 2.1% (2.03 standard errors below, the limit is two). The paper says so in the results and in the limitations.
 - Comparison with the published curves, three seeds on the held-out policies: averaged over the first million steps our algorithm is ahead of DSRL on the three manipulation policies and behind on the three locomotion policies; after one million steps DSRL is ahead on five of six.
 - PPO, third seed: Lift e5000, Lift e8000, Can ph, Can mh, Walker2d and HalfCheetah finished.
+- A dry run of the final evaluation on the results so far worked, and the second computation agrees with the first one. The output was deleted; the hypotheses are judged when the third seed of PPO is complete.
+- **Y18 registered (D-079).** Our rule moves only in a third of the iterations and by 5 nats on average, so the comparison with steps of 12 nats (Y17) does not show whether the measured efficiency matters or only the smaller steps. Y18 uses fixed steps of 5 nats on all 14 held-out policies.

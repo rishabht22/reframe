@@ -1018,3 +1018,20 @@ Entries above this line belong to the first phase and are not edited. They bind 
 - Known weakness: a variant that takes a step in every iteration has more occasions to be undone by chance than one that takes about five steps in 16 iterations. H30 does not have this problem.
 - Code: `scripts/stage_y17.py`, tests in `tests/luck/test_stage_y17.py`. One seed; no more seeds will be added, whatever comes out.
 - Status: active
+
+## D-079: does the efficiency rule do more than take smaller steps? (H31, H32, stage Y18)
+
+- Date: 2027-01-02, 19:15 UTC, before any run of Y18.
+- What was seen: all runs of our algorithm in Y16 and of the fixed steps in Y17. In Y16 the rule takes no step in 67% of the iterations and 5.1 nats on average over all iterations; the fixed steps of Y17 have 12 nats. H29 (26 of 237 iterations undone against none of 241) therefore does not separate two explanations: the rule uses the
+  measured efficiency, or it only moves less.
+- A first answer from the recorded runs of Y17 (post hoc, 19:14 UTC): 12 nats were used in every iteration there, whatever the measured efficiency. In the 39 iterations in which the rule would have moved, the step gained 0.055 standard deviations (standard error 0.024) and 3 steps (8%) were undone.
+  In the 158 iterations in which the rule would not have moved, the gain was -0.005 (0.019) and 23 steps (15%) were undone. Per policy, the difference of the gains is 0.067, interval -0.012 to 0.156. The measurement seems to carry information, but this is not significant. Measurement error accounts for most of the variance of the
+  measured correlations.
+- **Y18 repeats the algorithm with fixed steps of 5 nats once on all 14 held-out policies**, seed 450, everything else as in Y17. This opponent knows the average step of the rule, which one could not know before.
+- **H31:** on at least five of the 14 policies the run with steps of 5 nats has more undone iterations than the run with the rule, and on no policy fewer (probability 0.03 if both directions are equally likely). **H32:** the score averaged over the whole run is higher with the rule (95% interval over the policies above zero).
+- Reported without a hypothesis: the final controllers on the initial states of Y16, and the split above for the steps of 5 nats.
+- Expected: H31 50%, H32 20%.
+- What follows: if H31 passes, the paper says that the efficiency makes training safer than equally large fixed steps. If H31 fails, the paper says that small steps are what makes training safe, and that the contribution of the rule is to give their size without tuning. The abstract and the introduction are changed accordingly. Neither outcome changes
+  the algorithm.
+- Code: `scripts/stage_y18.py`, tests in `tests/luck/test_stage_y18.py`. One seed; no more seeds will be added, whatever comes out. Cost: about 60 core hours, so the last results come about 15 hours later than planned.
+- Status: active
