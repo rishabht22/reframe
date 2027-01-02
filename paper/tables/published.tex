@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Mean over 1.0M steps} & \multicolumn{3}{c}{After 1.0M steps} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & Ours & DSRL & DPPO & Ours & DSRL & DPPO \\
+\midrule
+Lift e5000 & \textbf{97.1} & 95.2 & 91.2 & 98.9 & \textbf{99.9} & 97.5 \\
+Can e5000 & \textbf{92.2} & 81.4 & 66.5 & \textbf{96.5} & 94.5 & 83.9 \\
+Square td100 & \textbf{77.8} & 72.5 & 61.7 & 86.7 & \textbf{92.0} & 74.2 \\
+Walker2d & 3{,}508 & \textbf{3{,}574} & 2{,}589 & 3{,}737 & \textbf{4{,}066} & 2{,}841 \\
+HalfCheetah & 4{,}110 & \textbf{4{,}585} & 4{,}202 & 4{,}242 & \textbf{4{,}664} & 4{,}280 \\
+Hopper & 2{,}712 & \textbf{2{,}751} & 1{,}485 & 2{,}979 & \textbf{3{,}031} & 1{,}616 \\
+\bottomrule
+\end{tabular}

@@ -2713,6 +2713,326 @@
    "source": "results/y17.json",
    "command": "python scripts/stage_y17.py paper",
    "status": "verified"
+  },
+  {
+   "id": "CurveLiftOursMean",
+   "text": "lift_dppo_e5000, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "97.1",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveLiftOursEnd",
+   "text": "lift_dppo_e5000, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "98.9",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveLiftDsrlMean",
+   "text": "lift_dppo_e5000, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "95.2",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveLiftDsrlEnd",
+   "text": "lift_dppo_e5000, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "99.9",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveLiftDppoMean",
+   "text": "lift_dppo_e5000, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "91.2",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveLiftDppoEnd",
+   "text": "lift_dppo_e5000, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "97.5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerOursMean",
+   "text": "walker2d, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "3{,}508",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerOursEnd",
+   "text": "walker2d, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "3{,}737",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerDsrlMean",
+   "text": "walker2d, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "3{,}574",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerDsrlEnd",
+   "text": "walker2d, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}066",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerDppoMean",
+   "text": "walker2d, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "2{,}589",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveWalkerDppoEnd",
+   "text": "walker2d, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "2{,}841",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahOursMean",
+   "text": "halfcheetah, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}110",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahOursEnd",
+   "text": "halfcheetah, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}242",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahDsrlMean",
+   "text": "halfcheetah, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}585",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahDsrlEnd",
+   "text": "halfcheetah, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}664",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahDppoMean",
+   "text": "halfcheetah, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}202",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCheetahDppoEnd",
+   "text": "halfcheetah, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "4{,}280",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanOursMean",
+   "text": "can_dppo_e5000, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "92.2",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanOursEnd",
+   "text": "can_dppo_e5000, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "96.5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanDsrlMean",
+   "text": "can_dppo_e5000, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "81.4",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanDsrlEnd",
+   "text": "can_dppo_e5000, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "94.5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanDppoMean",
+   "text": "can_dppo_e5000, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "66.5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveCanDppoEnd",
+   "text": "can_dppo_e5000, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "83.9",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareOursMean",
+   "text": "square_dsrl_td100_e3000, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "77.8",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareOursEnd",
+   "text": "square_dsrl_td100_e3000, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "86.7",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareDsrlMean",
+   "text": "square_dsrl_td100_e3000, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "72.5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareDsrlEnd",
+   "text": "square_dsrl_td100_e3000, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "92.0",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareDppoMean",
+   "text": "square_dsrl_td100_e3000, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "61.7",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveSquareDppoEnd",
+   "text": "square_dsrl_td100_e3000, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "74.2",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperOursMean",
+   "text": "hopper, Ours: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "2{,}712",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperOursEnd",
+   "text": "hopper, Ours: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "2{,}979",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperDsrlMean",
+   "text": "hopper, Dsrl: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "2{,}751",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperDsrlEnd",
+   "text": "hopper, Dsrl: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "3{,}031",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperDppoMean",
+   "text": "hopper, Dppo: score, mean over the first 1.0M simulator steps, steps counted with the full time limit",
+   "value": "1{,}485",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveHopperDppoEnd",
+   "text": "hopper, Dppo: score, after 1.0M simulator steps, steps counted with the full time limit",
+   "value": "1{,}616",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveDsrlMeanWins",
+   "text": "number of the policies on which our average score is above that of Dsrl",
+   "value": "3",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveDsrlEndWins",
+   "text": "number of the policies on which our final score is above that of Dsrl",
+   "value": "1",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveDppoMeanWins",
+   "text": "number of the policies on which our average score is above that of Dppo",
+   "value": "5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
+  },
+  {
+   "id": "CurveDppoEndWins",
+   "text": "number of the policies on which our final score is above that of Dppo",
+   "value": "5",
+   "source": "results/curves.json",
+   "command": "python scripts/curve_numbers.py",
+   "status": "verified"
   }
  ]
 }
