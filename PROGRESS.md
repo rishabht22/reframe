@@ -189,7 +189,7 @@ Facts only, newest at the bottom. The first phase's log is `docs/legacy/PROGRESS
 
 ### 2027-01-02
 
-- Y16: our algorithm has finished all 42 runs (14 policies, three seeds). The third seed agrees with the other two on the twelve policies that improve. Only the score of Transport U-Net is missing.
+- Y16: our algorithm has finished all 42 runs (14 policies, three seeds). The third seed agrees with the other two on the twelve policies that improve. All 42 controllers are scored on the 1,024 new initial states.
 - **H24 fails.** Transport MLP ends at 1.1% on average over the seeds, the frozen policy at 2.1% (2.03 standard errors below, the limit is two). The paper says so in the results and in the limitations.
 - Comparison with the published curves, three seeds on the held-out policies: averaged over the first million steps our algorithm is ahead of DSRL on the three manipulation policies and behind on the three locomotion policies; after one million steps DSRL is ahead on five of six.
-- PPO, third seed: Lift e5000, Can ph and Walker2d finished.
+- PPO, third seed: Lift e5000, Lift e8000, Can ph, Can mh, Walker2d and HalfCheetah finished.
