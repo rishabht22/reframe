@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "scripts")]
-from stage_y18 import NATS, informative, judge  # noqa: E402
+from stage_y17 import judge as judge_y17  # noqa: E402
+from stage_y18 import NATS, informative, judge, numbers, table  # noqa: E402
 
 read = lambda f: json.loads((ROOT / f).read_text())  # noqa: E731
 
@@ -40,3 +41,19 @@ def test_informative_separates_the_steps_by_what_the_rule_would_have_done():
     assert J["moves"]["n"] == 3 and J["moves"]["undone"] == 0 and abs(J["moves"]["gain"] - (1.0 + 0.5 + 0.0) / 3) < 1e-12
     assert J["stays"]["n"] == 2 and J["stays"]["undone"] == 1 and abs(J["stays"]["gain"] + 0.25) < 1e-12
     assert J["policies"] == 2 and abs(J["difference"]["value"] - ((1.0 + 0.5) + (0.25 - 0.0)) / 2) < 1e-12
+
+
+def test_numbers_and_table_of_the_paper():
+    rule = {f"p{i}": history([0.5, 0.8, 0.9]) for i in range(14)}
+    small, fixed = ({p: history([0.5, 0.8, 0.6], {2} if i < k else ()) for i, p in enumerate(rule)} for k in (6, 9))
+    A, B = judge_y17(rule, fixed), judge(rule, small)
+    split = dict(moves=dict(n=10, undone=1, gain=0.05, gain_se=0.02), stays=dict(n=40, undone=6, gain=-0.004, gain_se=0.02), difference=dict(value=0.06, ci=[-0.01, 0.13]))
+    B |= dict(final=dict(value=0.1, ci=[0.0, 0.2]), informative={"12": split, str(NATS): split})
+    for J, v in ((A, 0.5), (B, -0.1)):
+        for q in J["by_policy"].values():
+            q |= dict(final=v, final_se=0.04)
+    N = {k: v for k, (v, _) in numbers(B).items()}
+    assert [N[k] for k in ("SmallUndone", "SmallOf", "SmallMore", "SmallFewer", "SmallFinalGain")] == ["6", "42", "6", "0", "0.10"]
+    assert (N["SplitFiveMovesUndone"], N["SplitFiveStaysUndone"], N["SplitTwelveStaysGain"], N["SplitTwelveLow"]) == ("10", "15", "0.00", "-0.01")
+    t = table(A, B, {p: p.upper() for p in rule})
+    assert t.count(r"\\") == 16 and r"P0 & 0 of 3 & 1 of 3 & 1 of 3 & $+0.15$ & $+0.15$ & $-0.10 \pm 0.04$ & $+0.50 \pm 0.04$ \\" in t

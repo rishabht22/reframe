@@ -4,6 +4,7 @@
     python scripts/stage_y18.py configs    # configs/phase3/y18_small.json and y18_final.json
     python scripts/steer.py configs/phase3/y18_small.json, then python scripts/final.py configs/phase3/y18_final.json
     python scripts/stage_y18.py judge      # results/y18.json
+    python scripts/stage_y18.py paper      # paper/small_numbers.tex, paper/tables/fixed.tex (replaces the table of Y17, adds the steps of 5 nats) and the entries of claim_manifest.json
 
 The fixed steps of Y17 have 12 nats, more than twice the average of the rule.  `small` is the algorithm of Y16 with one change: every step has 5 nats, the average step of the rule over all iterations of its 42 runs in Y16 (5.1, counting iterations without a step as zero).
 It runs once on each of the 14 policies with seed 450, so its first iteration has the same rollouts as the run of Y16.
@@ -22,6 +23,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
+from claims import register  # noqa: E402
 from iterate import budget  # noqa: E402
 from judge_y14 import difference, outcomes  # noqa: E402
 from rounds_judge import interval  # noqa: E402
@@ -79,5 +81,43 @@ def main():
     print(json.dumps(out, indent=1))
 
 
+def numbers(out):
+    """{macro: (value, description)}"""
+    P, t = out["by_policy"].values(), f"steps of {NATS} nats on the 14 held-out policies, seed 450"
+    N = dict(SmallUndone=(str(sum(q["fixed"]["undone"] for q in P)), f"{t}: undone iterations"), SmallOf=(str(sum(q["fixed"]["iterations"] for q in P)), f"{t}: all iterations"),
+             SmallMore=(str(out["more"]), f"policies with more undone iterations when every step has {NATS} nats"), SmallFewer=(str(out["fewer"]), f"policies with fewer undone iterations when every step has {NATS} nats"))
+    for k, a, u in (("average", "Average", "score averaged over the run"), ("final", "Final", "score of the final controller on the same 1,024 initial states")):
+        N |= {f"Small{a}{b}": (f"{v:.2f}", f"{u}, step size from the efficiency minus steps of {NATS} nats, in standard deviations, mean over the policies: {w}") for b, v, w in (("Gain", out[k]["value"], "value"), ("Low", out[k]["ci"][0], "lower end of the 95% interval"), ("High", out[k]["ci"][1], "upper end of the 95% interval"))}
+    for n, a in (("12", "Twelve"), (str(NATS), "Five")):
+        q = out["informative"][n]
+        for k, b, w in (("moves", "Moves", "would have moved"), ("stays", "Stays", "would not have moved")):
+            x = f"fixed steps of {n} nats in iterations in which the rule {w}"
+            N |= {f"Split{a}{b}N": (str(q[k]["n"]), f"{x}: number"), f"Split{a}{b}Undone": (f"{100 * q[k]['undone'] / q[k]['n']:.0f}", f"{x}: undone, percent"), f"Split{a}{b}Gain": (f"{q[k]['gain']:.2f}".replace("-0.00", "0.00"), f"{x}: mean gain, standard deviations"), f"Split{a}{b}Se": (f"{q[k]['gain_se']:.2f}", f"{x}: standard error of the mean gain")}
+        N |= {f"Split{a}{b}": (f"{v:.2f}", f"difference of these mean gains with steps of {n} nats, mean over the policies: {w}") for b, v, w in (("Difference", q["difference"]["value"], "value"), ("Low", q["difference"]["ci"][0], "lower end of the 95% interval"), ("High", q["difference"]["ci"][1], "upper end of the 95% interval"))}
+    return N
+
+
+def table(fixed, small, titles):
+    """``fixed`` and ``small``: the results of Y17 and Y18."""
+    signed = lambda v: f"${v:+.2f}$".replace("$-0.00$", "$0.00$").replace("$+0.00$", "$0.00$")  # noqa: E731
+    rows = []
+    for p, a in fixed["by_policy"].items():
+        b = small["by_policy"][p]
+        rows.append(" & ".join([titles[p], *(f"{q['undone']} of {q['iterations']}" for q in (a["rule"], b["fixed"], a["fixed"])), signed(b["average"]), signed(a["average"]), *(rf"${q['final']:+.2f} \pm {q['final_se']:.2f}$" for q in (b, a))]) + r" \\")
+    head = [r"\begin{tabular}{lrrrrrrr}", r"\toprule", r" & \multicolumn{3}{c}{Undone iterations} & \multicolumn{2}{c}{Our rule minus fixed, run average} & \multicolumn{2}{c}{Our rule minus fixed, final controller} \\", r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}",
+            rf"Policy & Our rule & {NATS} nats & 12 nats & {NATS} nats & 12 nats & {NATS} nats & 12 nats \\", r"\midrule"]
+    return "\n".join([*head, *rows, r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def paper():
+    from y14_table import NAMES
+    out = read("results/y18.json")
+    (ROOT / "paper/tables/fixed.tex").write_text(table(read("results/y17.json"), out, NAMES))
+    N = numbers(out)
+    (ROOT / "paper/small_numbers.tex").write_text("% written by scripts/stage_y18.py\n" + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, (v, _) in N.items()) + "\n")
+    register("python scripts/stage_y18.py paper", [(k, v, t, "results/y18.json") for k, (v, t) in N.items()])
+    print((ROOT / "paper/tables/fixed.tex").read_text(), (ROOT / "paper/small_numbers.tex").read_text())
+
+
 if __name__ == "__main__":
-    dict(configs=configs, judge=main)[sys.argv[1]]()
+    dict(configs=configs, judge=main, paper=paper)[sys.argv[1]]()
