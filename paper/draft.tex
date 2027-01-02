@@ -282,7 +282,7 @@ The runs of Section~\ref{sec:rounds} with 1.0M steps show the same pattern (Tabl
 
 \section{Limitations}
 \label{sec:limits}
-All experiments are in simulation, with low-dimensional observations and deterministic dynamics. \pending{policies with camera images} On a real robot, stochastic dynamics would add a third source of variance, and one million control steps are many hours of operation. A low efficiency means that our critics found no signal, not that none exists. The theory covers small steps, and the gains predicted during training are too high (Section~\ref{sec:rounds}). Policies that almost never succeed are not improved: on the two Transport policies, the critic has too few successes to learn from. After 1.0M steps, the published results of DSRL are better than ours on five of six shared policies. \pending{check with three seeds}
+All experiments are in simulation, with low-dimensional observations and deterministic dynamics. \pending{policies with camera images} On a real robot, stochastic dynamics would add a third source of variance, and one million control steps are many hours of operation. A low efficiency means that our critics found no signal, not that none exists. The theory covers small steps, and the gains predicted during training are too high (Section~\ref{sec:rounds}). Policies that almost never succeed are not improved: on the two Transport policies, the critic has too few successes to learn from, and one of them ends below the frozen policy. After 1.0M steps, the published results of DSRL are better than ours on five of six shared policies. \pending{check with three seeds}
 
 \section{Conclusion}
 \label{sec:conclusion}
