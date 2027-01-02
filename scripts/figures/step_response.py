@@ -29,7 +29,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--per-r2", type=float, default=5000); ap.add_argument("--results", default="results/x60_step_response"); ap.add_argument("--out", default="paper/figures/step_response.pdf"); ap.add_argument("--png", action="store_true")
     a = ap.parse_args()
-    fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.5), gridspec_kw=dict(wspace=0.36))
+    fig, axes = plt.subplots(1, 3, figsize=(PAGE, 1.35), gridspec_kw=dict(wspace=0.36))
     pos = np.log1p
     for ax, (p, title) in zip(axes, PANELS):
         D = sorted((json.loads(f.read_text()) for f in (REPO / a.results).glob(f"{p}__q*.json")), key=lambda d: d["iteration"])
@@ -53,7 +53,7 @@ def main():
         else:
             ax.set_ylim(800, 3400)
     fig.legend([plt.Line2D([], [], color=MUTED, marker="o", markeredgecolor="white"), plt.Line2D([], [], color=MUTED, linewidth=1.0, linestyle=(0, (3, 2))), plt.Line2D([], [], color=MUTED, marker=r"$\uparrow$", linestyle="", markersize=6)],
-               ["Measured", "Predicted by the efficiency", "Step size of our rule"], loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.13))
+               ["Measured", "Predicted by the efficiency", "Step size of our rule"], loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.16))
     out = REPO / a.out
     fig.savefig(out)
     if a.png:

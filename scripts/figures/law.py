@@ -38,7 +38,7 @@ def main():
     for s in spec["measurements"]:
         (opened if s["opened"] else held).extend(rows(json.loads((REPO / s["config"]).read_text())))
     T = trained()
-    fig, axes = plt.subplots(1, 3 if T else 2, figsize=(PAGE, 1.85), sharey=True)
+    fig, axes = plt.subplots(1, 3 if T else 2, figsize=(PAGE, 1.55), sharey=True)
     v = [r[k] for r in held + opened + [q for q, _ in T] if r.get("dose", 1) in (1, 3) for k in ("predicted_gain", "gain")]
     lo, hi = min(v) - 0.06, max(v) + 0.08
     for ax, dose in zip(axes, (1, 3, "ppo")):
@@ -58,9 +58,9 @@ def main():
             z = summary(q)
             ax.text(0.97, 0.05, f"r = {z['correlation']:.2f}\nslope {z['slope']:.2f}", transform=ax.transAxes, va="bottom", ha="right", color=INK, fontsize=6.5)
         ax.set_title({1: "Fitted offline, 1 nat", 3: "Fitted offline, 3 nats"}.get(dose, "Trained by PPO, 1 nat"), loc="left"); ax.set_xlim(lo, hi); ax.set_ylim(lo, hi); ax.set_aspect("equal")
-    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the outcome)", fontsize=7, y=-0.04)
+    axes[0].set_ylabel("Measured gain (s.d.)"); fig.supxlabel("Predicted gain (standard deviations of the outcome)", fontsize=7, y=-0.09)
     h = [plt.Line2D([], [], color=c, marker=m, linestyle="", markeredgecolor="white") for _, c, m in [*KIND.values(), *(TRAINED.values() if T else ())]]
-    fig.legend(h, [n for n, _, _ in [*KIND.values(), *(TRAINED.values() if T else ())]], loc="upper center", ncol=5, frameon=False, handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.5, 1.11))
+    fig.legend(h, [n for n, _, _ in [*KIND.values(), *(TRAINED.values() if T else ())]], loc="upper center", ncol=5, frameon=False, handletextpad=0.2, columnspacing=1.4, bbox_to_anchor=(0.5, 1.14))
     out = REPO / spec["out"] / "law.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out); fig.savefig(out.with_suffix(".png"), dpi=200) if spec.get("png") else None
